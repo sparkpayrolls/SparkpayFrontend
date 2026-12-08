@@ -21,6 +21,7 @@ import { SelectInput } from '../Input/seletct-input';
 import { Radio } from 'antd';
 import { BackSVG, CopySVG } from '../svg';
 import { CompanyWallet } from 'src/api/types';
+import { paystackInlineUrl } from 'src/helpers/paystack-inline-url';
 
 type WalletBillingModalProps = {
   wallet?: CompanyWallet;
@@ -52,18 +53,16 @@ export const WalletBillingModal = NiceModal.create(
 
 const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
   const { wallet } = walletBillingFormProps;
-  const {
-    handleWalletBillingFormSubmit,
-    currency,
-    dva,
-    expiry,
-    back,
-  } = useWalletBillingFormLogic(walletBillingFormProps);
+  const { handleWalletBillingFormSubmit, currency, dva, expiry, back } =
+    useWalletBillingFormLogic(walletBillingFormProps);
 
   return (
     <div className="add-employee-modal">
       <Head>
-        <script src="https://js.paystack.co/v1/inline.js" defer></script>
+        <script
+          src={paystackInlineUrl(process.env.NEXT_PUBLIC_PAYSTACK_INLINE_URL)}
+          defer
+        ></script>
         <script
           src="https://cdn.collect.africa/collect-widget.js"
           defer
