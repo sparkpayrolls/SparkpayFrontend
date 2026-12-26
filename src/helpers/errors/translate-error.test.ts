@@ -1,0 +1,214 @@
+import {
+  ERROR_TEXT,
+  translateError,
+  translateFieldErrors,
+} from './translate-error';
+
+const say = (details: Parameters<typeof translateError>[0]) =>
+  translateError(details).message;
+
+describe('translateError: the standard', () => {
+  it('provider refused the details', () => {
+    expect(
+      say({
+        status: 400,
+        rawMessage: 'Request failed with status code 400',
+        url: '/payments/generate-dva',
+        method: 'post',
+      }),
+    ).toBe(ERROR_TEXT.bankDetails);
+  });
+
+  it('provider is down', () => {
+    expect(
+      say({ status: 503, url: '/payments/generate-dva', method: 'post' }),
+    ).toBe(ERROR_TEXT.bankingPartnerDown);
+  });
+
+  it('no internet', () => {
+    expect(translateError({ status: 0, networkCode: 'ERR_NETWORK' })).toEqual({
+      kind: 'offline',
+      message: ERROR_TEXT.offline,
+    });
+  });
+
+  it.each([
+    { status: 0, networkCode: 'ECONNABORTED' },
+    { status: 0, networkCode: 'ETIMEDOUT' },
+    { status: 408 },
+    { status: 504 },
+  ])('slow connection: %j', (details) => {
+    expect(say(details)).toBe(ERROR_TEXT.timeout);
+  });
+
+  it('session ended takes over the title', () => {
+    expect(translateError({ status: 401, rawMessage: 'Unauthorized' })).toEqual(
+      {
+        kind: 'session',
+        title: 'Please log in again',
+        message: 'Your session has ended.',
+      },
+    );
+  });
+
+  it('no access', () => {
+    expect(say({ status: 403, rawMessage: 'Forbidden resource' })).toBe(
+      ERROR_TEXT.access,
+    );
+  });
+
+  it('too many tries, without the joke', () => {
+    expect(
+      say({ status: 429, rawMessage: 'Pipe down tiger, too many requests.' }),
+    ).toBe(ERROR_TEXT.throttled);
+  });
+
+  it('our fault, with a reference when there is one', () => {
+    expect(say({ status: 500, rawMessage: 'E11000 duplicate key' })).toBe(
+      ERROR_TEXT.server,
+    );
+    expect(say({ status: 500, requestId: 'req-8f2a' })).toBe(
+      `${ERROR_TEXT.server} Reference req-8f2a.`,
+    );
+    expect(say({ status: 500, requestId: '<b>not an id</b>' })).toBe(
+      ERROR_TEXT.server,
+    );
+  });
+});
+
+describe('translateError: never raw', () => {
+  it.each([
+    'Request failed with status code 400',
+    'Cast to ObjectId failed for value "x" (type string) at path "_id"',
+    'Kora says: customer kyc rejected',
+    'TypeError: cannot read properties of undefined',
+    '<html><body>Bad request</body></html>',
+    '',
+  ])('replaces text it does not know: %s', (rawMessage) => {
+    expect(say({ status: 400, rawMessage })).toBe(ERROR_TEXT.request);
+  });
+
+  it('rewords messages it knows', () => {
+    expect(say({ status: 400, rawMessage: 'insufficient wallet balance' })).toBe(
+      'Your wallet balance is too low. Fund your wallet and try again.',
+    );
+    expect(
+      say({ status: 400, rawMessage: 'cannot pause a completed payroll' }),
+    ).toBe(
+      'This payroll has changed since you opened it. Refresh the page and try again.',
+    );
+    expect(
+      say({
+        status: 400,
+        rawMessage: 'accountNumber already in use by another organization',
+      }),
+    ).toBe('This account number is already used by another organisation.');
+  });
+
+  it('gives a 404 and a 422 their own words', () => {
+    expect(say({ status: 404, rawMessage: 'role not found' })).toBe(
+      ERROR_TEXT.notFound,
+    );
+    expect(say({ status: 422, rawMessage: 'Validation Error' })).toBe(
+      ERROR_TEXT.validation,
+    );
+  });
+});
+
+describe('translateError: log in', () => {
+  it.each([400, 401, 403, 404, 422])(
+    'says the same thing for %s, so it never reveals an account',
+    (status) => {
+      expect(
+        translateError({
+          status,
+          rawMessage: 'user not found',
+          url: '/auth/login',
+          method: 'post',
+        }),
+      ).toEqual({ kind: 'request', message: ERROR_TEXT.login });
+    },
+  );
+
+  it('does not reveal an account from the reset page', () => {
+    expect(
+      say({
+        status: 404,
+        rawMessage: 'user not found',
+        url: '/auth/forgot-password',
+        method: 'post',
+      }),
+    ).toBe(ERROR_TEXT.forgotPassword);
+  });
+});
+
+describe('translateError: money', () => {
+  const approve = { url: '/payrolls/64aa/approve-or-reject', method: 'put' };
+
+  it.each([
+    { status: 0, networkCode: 'ERR_NETWORK' },
+    { status: 0, networkCode: 'ECONNABORTED' },
+    { status: 500 },
+    { status: 502 },
+    { status: 504 },
+  ])('never says failed or try again when unclear: %j', (details) => {
+    const result = translateError({ ...details, ...approve });
+    expect(result.kind).toBe('pending-money');
+    expect(result.title).toBe('We are checking this');
+    expect(result.message).not.toMatch(/failed|try again/i);
+  });
+
+  it('covers creating and resuming a payroll, with a full URL too', () => {
+    expect(
+      translateError({
+        status: 0,
+        url: 'https://api.example.com/payrolls?x=1',
+        method: 'POST',
+      }).kind,
+    ).toBe('pending-money');
+    expect(
+      translateError({ status: 0, url: '/payrolls/1/resume', method: 'put' })
+        .kind,
+    ).toBe('pending-money');
+  });
+
+  it('treats a clear refusal, a read and a preview as normal errors', () => {
+    expect(
+      say({ ...approve, status: 400, rawMessage: 'insufficient wallet balance' }),
+    ).toMatch(/wallet balance is too low/);
+    expect(translateError({ status: 0, url: '/payrolls', method: 'get' }).kind)
+      .toBe('offline');
+    expect(
+      translateError({ status: 0, url: '/payrolls/process', method: 'post' })
+        .kind,
+    ).toBe('offline');
+  });
+});
+
+describe('translateFieldErrors', () => {
+  it('rewords each field and keeps nested shapes', () => {
+    expect(
+      translateFieldErrors({
+        email: 'email must be an email',
+        bankId: 'bankId must be a mongodb id',
+        mystery: 'payoutMethodMeta.fooBar exploded',
+        3: { salary: 'salary must be a number and salary should not be empty' },
+      }),
+    ).toEqual({
+      email: 'Enter a valid email address.',
+      bankId: 'Choose an option from the list.',
+      mystery: ERROR_TEXT.field,
+      3: { salary: 'This is required.' },
+    });
+  });
+
+  it.each([undefined, null, 'text'])('gives nothing for %s', (value) => {
+    expect(translateFieldErrors(value)).toEqual({});
+  });
+});
+
+it('uses no HTTP words, codes or em dashes in any wording', () => {
+  Object.values(ERROR_TEXT).forEach((text) => {
+    expect(text).not.toMatch(/http|status|\b[45]\d\d\b|\u2014|oops/i);
+  });
+});
