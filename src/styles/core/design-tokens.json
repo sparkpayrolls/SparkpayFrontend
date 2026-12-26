@@ -1,0 +1,555 @@
+{
+ "name": "SparkPay",
+ "version": 1,
+ "color": {
+  "themes": [
+   {
+    "id": "light",
+    "name": "Light"
+   },
+   {
+    "id": "dark",
+    "name": "Dark"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "surface",
+    "value": {
+     "light": "#ffffff",
+     "dark": "#101522"
+    },
+    "usage": "Page background, and white areas such as bordered cards. Same as the employer dashboard today."
+   },
+   {
+    "name": "canvas",
+    "value": {
+     "light": "#f7f9fb",
+     "dark": "#1a2033"
+    },
+    "usage": "Side menu, number cards, table headings, form boxes and side panel headings."
+   },
+   {
+    "name": "surface-raised",
+    "value": {
+     "light": "#ffffff",
+     "dark": "#212941"
+    },
+    "usage": "Things that float above the page: menus, pop-ups and side panels."
+   },
+   {
+    "name": "hover",
+    "value": {
+     "light": "#f1f5f9",
+     "dark": "#232b44"
+    },
+    "usage": "A row or menu item under the pointer."
+   },
+   {
+    "name": "brand",
+    "value": {
+     "light": "#1d4ed8",
+     "dark": "#2a5cec"
+    },
+    "usage": "Main button and other solid blue fills. Text on it is always on-brand."
+   },
+   {
+    "name": "brand-dark",
+    "value": {
+     "light": "#1e40af",
+     "dark": "#2450d3"
+    },
+    "usage": "Main button under the pointer or pressed."
+   },
+   {
+    "name": "on-brand",
+    "value": {
+     "light": "#ffffff",
+     "dark": "#ffffff"
+    },
+    "usage": "Text and icons on brand, brand-dark, error-solid and wallet."
+   },
+   {
+    "name": "link",
+    "value": {
+     "light": "#1d4ed8",
+     "dark": "#8fb1ff"
+    },
+    "usage": "Links, the active menu item, the active tab and the logo. Never use brand for text in dark."
+   },
+   {
+    "name": "brand-wash",
+    "value": {
+     "light": "#eff6ff",
+     "dark": "#1b2a55"
+    },
+    "usage": "Soft blue behind the active menu item. Pair with link."
+   },
+   {
+    "name": "title",
+    "value": {
+     "light": "#0e347e",
+     "dark": "#dbe5ff"
+    },
+    "usage": "Page titles and card titles."
+   },
+   {
+    "name": "heading",
+    "value": {
+     "light": "#0b2253",
+     "dark": "#eef2fb"
+    },
+    "usage": "Main text: table cells, form values, numbers, menu words."
+   },
+   {
+    "name": "text",
+    "value": {
+     "light": "#5c6884",
+     "dark": "#a9b4cc"
+    },
+    "usage": "Second-level text: labels, table headings, dates. Darker than the old #6d7a98, which was too faint to read on white (4.3 to 1)."
+   },
+   {
+    "name": "muted",
+    "value": {
+     "light": "#677389",
+     "dark": "#8f9bb5"
+    },
+    "usage": "Hints and placeholders. Replaces #9da9b3 for words (it was 2.4 to 1)."
+   },
+   {
+    "name": "icon-idle",
+    "value": {
+     "light": "#b9c8d4",
+     "dark": "#6b7898"
+    },
+    "usage": "Menu icons that are not active. Light keeps the live pale tone (under 3 to 1), so an idle icon must always have its word beside it."
+   },
+   {
+    "name": "line",
+    "value": {
+     "light": "#eaedf4",
+     "dark": "#262e47"
+    },
+    "usage": "Lines between table rows."
+   },
+   {
+    "name": "line-strong",
+    "value": {
+     "light": "#dde5ee",
+     "dark": "#2e3753"
+    },
+    "usage": "Card borders and dividers."
+   },
+   {
+    "name": "field",
+    "value": {
+     "light": "#d7dce0",
+     "dark": "#66718f"
+    },
+    "usage": "Border of the second button, search box and select. In light it is decoration: the words carry the meaning."
+   },
+   {
+    "name": "success-text",
+    "value": {
+     "light": "#15803d",
+     "dark": "#4ade80"
+    },
+    "usage": "Success words and status words. Darker than the old #27be63, which was 2.4 to 1."
+   },
+   {
+    "name": "success-bright",
+    "value": {
+     "light": "#27be63",
+     "dark": "#4ade80"
+    },
+    "usage": "The small status dot. Not for words."
+   },
+   {
+    "name": "success-icon",
+    "value": {
+     "light": "#1aa551",
+     "dark": "#1aa551"
+    },
+    "usage": "Green icon badge on number cards. Icon on it is on-brand."
+   },
+   {
+    "name": "success-background",
+    "value": {
+     "light": "#eafbf1",
+     "dark": "#12301f"
+    },
+    "usage": "Behind success messages and around the success dot."
+   },
+   {
+    "name": "warning-text",
+    "value": {
+     "light": "#a8520a",
+     "dark": "#fbb65c"
+    },
+    "usage": "Waiting and warning words. Darker than the old #d66f0f."
+   },
+   {
+    "name": "warning-background",
+    "value": {
+     "light": "#fdf2e7",
+     "dark": "#38260f"
+    },
+    "usage": "Behind warning messages and around the warning dot."
+   },
+   {
+    "name": "error-text",
+    "value": {
+     "light": "#ca1b1b",
+     "dark": "#ff9490"
+    },
+    "usage": "Error words, error borders and the outline delete button."
+   },
+   {
+    "name": "error-background",
+    "value": {
+     "light": "#fce9e9",
+     "dark": "#3d1a1f"
+    },
+    "usage": "Behind error messages and around the error dot."
+   },
+   {
+    "name": "error-solid",
+    "value": {
+     "light": "#ca1b1b",
+     "dark": "#c92a2a"
+    },
+    "usage": "Solid delete button and the NEW tag. Text on it is on-brand."
+   },
+   {
+    "name": "neutral-text",
+    "value": {
+     "light": "#525c74",
+     "dark": "#b4bdd2"
+    },
+    "usage": "Paused, disabled and withdrawn words."
+   },
+   {
+    "name": "neutral-background",
+    "value": {
+     "light": "#eef0f3",
+     "dark": "#2a3350"
+    },
+    "usage": "Around the neutral dot."
+   },
+   {
+    "name": "wallet",
+    "value": {
+     "light": "#130f26",
+     "dark": "#0a0817"
+    },
+    "usage": "The dark balance card. It stays dark in both themes. Text on it is on-brand."
+   },
+   {
+    "name": "focus",
+    "value": {
+     "light": "#1d4ed8",
+     "dark": "#8fb1ff"
+    },
+    "usage": "Ring around whatever the keyboard has selected."
+   },
+   {
+    "name": "overlay",
+    "value": {
+     "light": "#0d0f114d",
+     "dark": "#00000099"
+    },
+    "usage": "Shade behind side panels and pop-ups."
+   },
+   {
+    "name": "chart-line",
+    "value": {
+     "light": "#1d4ed8",
+     "dark": "#8fb1ff"
+    },
+    "usage": "Line of the payroll trend chart."
+   },
+   {
+    "name": "chart-1",
+    "value": {
+     "light": "#67dde4",
+     "dark": "#67dde4"
+    },
+    "usage": "Chart slice: Salary."
+   },
+   {
+    "name": "chart-2",
+    "value": {
+     "light": "#ffd04d",
+     "dark": "#ffd04d"
+    },
+    "usage": "Chart slice: Bonus."
+   },
+   {
+    "name": "chart-3",
+    "value": {
+     "light": "#8273d9",
+     "dark": "#9a8cf0"
+    },
+    "usage": "Chart slice: Deduction."
+   },
+   {
+    "name": "chart-4",
+    "value": {
+     "light": "#f3a358",
+     "dark": "#f3a358"
+    },
+    "usage": "Chart slice: anything else."
+   }
+  ]
+ },
+ "type": {
+  "fonts": [
+   {
+    "family": "Karla",
+    "file": "fonts/Karla-400.woff2",
+    "weight": "400"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/Karla-500.woff2",
+    "weight": "500"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/Karla-600.woff2",
+    "weight": "600"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/Karla-700.woff2",
+    "weight": "700"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/WorkSans-naira-400.woff2",
+    "weight": "400",
+    "unicodeRange": "U+20A6, U+20B5, U+1E62-1E63"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/WorkSans-naira-500.woff2",
+    "weight": "500",
+    "unicodeRange": "U+20A6, U+20B5, U+1E62-1E63"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/WorkSans-naira-600.woff2",
+    "weight": "600",
+    "unicodeRange": "U+20A6, U+20B5, U+1E62-1E63"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/WorkSans-naira-700.woff2",
+    "weight": "700",
+    "unicodeRange": "U+20A6, U+20B5, U+1E62-1E63"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/WorkSans-yoruba-400.woff2",
+    "weight": "400",
+    "unicodeRange": "U+1EB8-1EB9, U+1ECC-1ECD"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/WorkSans-yoruba-500.woff2",
+    "weight": "500",
+    "unicodeRange": "U+1EB8-1EB9, U+1ECC-1ECD"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/WorkSans-yoruba-600.woff2",
+    "weight": "600",
+    "unicodeRange": "U+1EB8-1EB9, U+1ECC-1ECD"
+   },
+   {
+    "family": "Karla",
+    "file": "fonts/WorkSans-yoruba-700.woff2",
+    "weight": "700",
+    "unicodeRange": "U+1EB8-1EB9, U+1ECC-1ECD"
+   }
+  ],
+  "families": {
+   "app": "\"Karla\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+  },
+  "groups": [
+   {
+    "name": "Headings",
+    "family": "app",
+    "styles": [
+     {
+      "name": "page-title",
+      "fontSize": "28px",
+      "lineHeight": "32px",
+      "fontWeight": 500,
+      "usage": "The title of a page. Colour: title.",
+      "sample": "Overview"
+     },
+     {
+      "name": "panel-title",
+      "fontSize": "24px",
+      "lineHeight": "24px",
+      "fontWeight": 700,
+      "usage": "The title of a side panel. Colour: heading.",
+      "sample": "Fund payroll"
+     },
+     {
+      "name": "card-title",
+      "fontSize": "20px",
+      "lineHeight": "24px",
+      "fontWeight": 500,
+      "usage": "The title of a card. Colour: title.",
+      "sample": "Recent Transactions"
+     },
+     {
+      "name": "section-title",
+      "fontSize": "18px",
+      "lineHeight": "24px",
+      "fontWeight": 700,
+      "usage": "A heading inside a page.",
+      "sample": "3 Payrolls"
+     },
+     {
+      "name": "number",
+      "fontSize": "24px",
+      "lineHeight": "32px",
+      "fontWeight": 700,
+      "usage": "The big number on a number card.",
+      "sample": "₦ 297,500"
+     }
+    ]
+   },
+   {
+    "name": "Text",
+    "family": "app",
+    "styles": [
+     {
+      "name": "body",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": 400,
+      "usage": "Normal text, form values and menu words.",
+      "sample": "Payroll for December: ₦ 255,150"
+     },
+     {
+      "name": "body-strong",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": 500,
+      "usage": "Buttons and words that need weight.",
+      "sample": "Payroll for December: ₦ 255,150"
+     },
+     {
+      "name": "small",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": 400,
+      "usage": "Tables, labels and status words. The smallest size for anything people must read.",
+      "sample": "Payroll for December: ₦ 255,150"
+     },
+     {
+      "name": "small-strong",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": 500,
+      "usage": "Table headings.",
+      "sample": "Payroll for December: ₦ 255,150"
+     },
+     {
+      "name": "hint",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": 400,
+      "usage": "Error and help text under a form box.",
+      "sample": "Enter the 11 digits of your BVN"
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "tokens": [
+   {
+    "name": "space-1",
+    "value": "4px",
+    "usage": "Between a status dot and its word."
+   },
+   {
+    "name": "space-2",
+    "value": "8px",
+    "usage": "Between a label and its box."
+   },
+   {
+    "name": "space-3",
+    "value": "12px",
+    "usage": "Between menu items."
+   },
+   {
+    "name": "space-4",
+    "value": "16px",
+    "usage": "Inside form boxes, and page edges on phones."
+   },
+   {
+    "name": "space-5",
+    "value": "20px",
+    "usage": "Inside table cells and cards."
+   },
+   {
+    "name": "space-6",
+    "value": "24px",
+    "usage": "Between cards, and inside bordered cards."
+   },
+   {
+    "name": "space-8",
+    "value": "32px",
+    "usage": "Inside side panels, and between sections."
+   },
+   {
+    "name": "space-12",
+    "value": "48px",
+    "usage": "Between large blocks of a page."
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-sm",
+    "value": "4px",
+    "usage": "Form boxes, menu items and tags."
+   },
+   {
+    "name": "radius-md",
+    "value": "8px",
+    "usage": "Buttons, cards and messages."
+   },
+   {
+    "name": "radius-lg",
+    "value": "12px",
+    "usage": "Pop-ups and menus."
+   },
+   {
+    "name": "radius-full",
+    "value": "999px",
+    "usage": "Dots, avatars and switches."
+   }
+  ]
+ },
+ "shadow": {
+  "tokens": [
+   {
+    "name": "shadow-raised",
+    "value": {
+     "light": "0px 2px 8px rgba(205, 217, 229, 0.52)",
+     "dark": "0px 8px 24px rgba(0, 0, 0, 0.45)"
+    },
+    "usage": "Menus, pop-ups and side panels only. Cards on the page never have a shadow."
+   }
+  ]
+ }
+}

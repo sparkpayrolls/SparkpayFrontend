@@ -2,7 +2,7 @@ import { isFeatureOn } from './features';
 
 const today = {
   bar: '#B9CFF9',
-  line: '#2563EB',
+  line: '#1D4ED8',
   slices: ['#0B2253', '#6D7A98', '#42D0C8'],
 };
 
@@ -27,4 +27,4 @@ export const sliceColors = (fromApi: string[]) =>
 export const chartTheme = () =>
   isFeatureOn('newLook')
     ? { styleSheet: { fontFamily: "Karla, 'Plus Jakarta Sans', sans-serif" } }
-    : undefined;
+    : { styleSheet: { fontFamily: 'Karla, Helvetica, Arial, sans-serif' } };

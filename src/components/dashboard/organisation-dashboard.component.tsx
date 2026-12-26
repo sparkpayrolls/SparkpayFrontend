@@ -19,7 +19,7 @@ import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import Skeleton from 'react-loading-skeleton';
 
 import 'react-loading-skeleton/dist/skeleton.css';
-import { IF } from '../Misc/if.component';
+import { TableEmptyState } from '../EmptyState/table-emptystate.component';
 
 const ViewMoreButton = withPermission(() => (
   <Link href="/transactions">
@@ -104,47 +104,50 @@ export const OrganisationDashboard = (props: IOrganisationDashboard) => {
       </section>
 
       <section className="dashboard__chart-section">
-        <IF condition={!chartDataEmpty}>
-          <div className="disbursement">
-            <div style={{ marginBottom: '2.5rem' }}>
-              <div className="disbursement__header">
-                <div className="disbursement__info">
-                  <p className="disbursement__title">Payroll trend</p>
-                </div>
-
-                <div className="disbursement__select">
-                  <Select
-                    value={filter.filterBy}
-                    onChange={(filterBy) => {
-                      const filter = {
-                        filterBy,
-                        filterFormat: filterBy === 'years' ? 'YYYY' : 'MMM',
-                      };
-                      setFilter(filter);
-                    }}
-                  >
-                    <Select.Option value="months">Monthly</Select.Option>
-                    <Select.Option value="years">Yearly</Select.Option>
-                  </Select>
-                </div>
+        <div className="disbursement">
+          <div style={{ marginBottom: '2.5rem' }}>
+            <div className="disbursement__header">
+              <div className="disbursement__info">
+                <p className="disbursement__title">Payroll trend</p>
               </div>
-              <p className="disbursement__date">
-                {moment().format('MMMM DD, YYYY, hh:mm A')}
-              </p>
-            </div>
 
-            {!loadingData && chartData && (
-              <OrganizationDashboardBarChart
-                datasets={chartData.barChart.datasets as any}
-                labels={chartData.barChart.labels}
-                currency={currency}
-              />
-            )}
-            {loadingData && (
-              <Skeleton width="100%" borderRadius={4} count={1} height={318} />
-            )}
+              <div className="disbursement__select">
+                <Select
+                  value={filter.filterBy}
+                  onChange={(filterBy) => {
+                    const filter = {
+                      filterBy,
+                      filterFormat: filterBy === 'years' ? 'YYYY' : 'MMM',
+                    };
+                    setFilter(filter);
+                  }}
+                >
+                  <Select.Option value="months">Monthly</Select.Option>
+                  <Select.Option value="years">Yearly</Select.Option>
+                </Select>
+              </div>
+            </div>
+            <p className="disbursement__date">
+              {moment().format('MMMM DD, YYYY, hh:mm A')}
+            </p>
           </div>
-        </IF>
+
+          {!loadingData && chartDataEmpty && (
+            <TableEmptyState
+              text={`No payroll in the last 12 ${filter.filterBy}`}
+            />
+          )}
+          {!loadingData && chartData && !chartDataEmpty && (
+            <OrganizationDashboardBarChart
+              datasets={chartData.barChart.datasets as any}
+              labels={chartData.barChart.labels}
+              currency={currency}
+            />
+          )}
+          {loadingData && (
+            <Skeleton width="100%" borderRadius={4} count={1} height={318} />
+          )}
+        </div>
 
         {!chartDataEmpty && (
           <div className="payroll">
