@@ -1377,6 +1377,25 @@ export type OnboardingCheckIns = {
   upcoming: { day: number; dueOn: string }[];
 };
 
+/** What HR has to chase, for onboarding and for exits (M07-12) */
+export type ChecklistOverview<Waiting> = {
+  /** people with a step still to do */
+  people: number;
+  /** of those, who starts or leaves in the next 30 days */
+  soon: number;
+  latePeople: number;
+  /** all of them; the list holds the 100 oldest */
+  lateSteps: number;
+  late: {
+    checklistId: string;
+    name: string;
+    title: string;
+    /** YYYY-MM-DD */
+    dueDate: string;
+    waitingFor: Waiting;
+  }[];
+};
+
 /** Probation reviews (M07-08) */
 export type ProbationOutcome = 'confirm' | 'extend' | 'end';
 export type ProbationSettings = { months: number | null };

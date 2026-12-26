@@ -6,6 +6,11 @@ type Tab = { key: string; label: string; href: string };
 const TABS: Tab[] = [
   { key: 'hires', label: 'New hires', href: '/employees/onboarding' },
   {
+    key: 'overview',
+    label: 'Overview',
+    href: '/employees/onboarding/overview',
+  },
+  {
     key: 'templates',
     label: 'Templates',
     href: '/employees/onboarding/templates',

@@ -12,6 +12,7 @@ import {
 
 export const EXIT_TABS = [
   { key: 'people', label: 'People leaving', href: '/employees/exits' },
+  { key: 'overview', label: 'Overview', href: '/employees/exits/overview' },
   { key: 'templates', label: 'Templates', href: '/employees/exits/templates' },
 ];
 
