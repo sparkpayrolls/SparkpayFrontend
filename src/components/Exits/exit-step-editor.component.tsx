@@ -28,14 +28,17 @@ export const ExitStepEditor = ({
   onMove,
   onRemove,
 }: IExitStepEditor) => {
-  const name = `Step ${position}`;
+  const isAccess = step.kind === 'access';
+  const name = `${isAccess ? 'Access' : 'Step'} ${position}`;
   const id = (field: string) => `${step.key}_${field}`;
 
   return (
     <div
       role="group"
       aria-label={name}
-      className="onboarding-card onboarding-step"
+      className={`onboarding-card onboarding-step${
+        isAccess ? ' has-choice' : ''
+      }`}
     >
       <header className="onboarding-card__head">
         <h3>{name}</h3>
@@ -60,7 +63,7 @@ export const ExitStepEditor = ({
         </div>
       </header>
       <InputV2
-        label="What needs to be done"
+        label={isAccess ? 'Account or pass' : 'What needs to be done'}
         id={id('title')}
         labelFor={id('title')}
         maxLength={120}
@@ -71,6 +74,7 @@ export const ExitStepEditor = ({
       <OwnerSelect
         value={step.owner}
         people={people}
+        withoutLeaver={isAccess}
         onChange={(owner) => onChange({ owner })}
       />
       <div className="onboarding-step__due">
@@ -97,6 +101,16 @@ export const ExitStepEditor = ({
           </select>
         </label>
       </div>
+      {isAccess && (
+        <label className="ask-hr__field">
+          Time
+          <input
+            type="time"
+            value={step.time}
+            onChange={(e) => onChange({ time: e.target.value })}
+          />
+        </label>
+      )}
       <InputV2
         label="Note (optional)"
         id={id('note')}

@@ -329,6 +329,10 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^only the person named on this step can confirm it$/,
     'Only the person named on this step can confirm it.',
   ],
+  [
+    /^the person leaving cannot confirm that their access is closed$/,
+    'The person leaving cannot confirm this. Choose someone else.',
+  ],
   [/^this step is already done$/, 'This step is already done.'],
   [
     /^this report cannot take more messages$/,

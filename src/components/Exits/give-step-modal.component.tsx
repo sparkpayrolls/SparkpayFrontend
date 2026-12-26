@@ -65,7 +65,12 @@ export const GiveStepForm = ({
         change it, only the new person can.
       </p>
       <div className="onboarding-fields">
-      <OwnerSelect value={owner} people={people} onChange={setOwner} />
+      <OwnerSelect
+          value={owner}
+          people={people}
+          withoutLeaver={task.kind === 'access'}
+          onChange={setOwner}
+        />
       </div>
       <FormError error={failure?.error} title={failure?.title || ''} />
       <Button
