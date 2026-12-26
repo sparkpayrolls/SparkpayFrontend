@@ -1,3 +1,5 @@
+import { HrFacts, HrNotice } from '../HrPage/hr-page.component';
+import { OnboardingCard } from '../Onboarding/onboarding-frame.component';
 import NiceModal from '@ebay/nice-modal-react';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
@@ -90,53 +92,70 @@ export const LetterProgress = ({
   };
 
   return (
-    <section className="hr-document__section">
+    <aside className="onboarding__stack is-side">
       {letter.emailFailed && (
-        <p role="alert" className="text__danger">
-          The last email about this letter was not sent.{' '}
-          {canWrite && (
-            <button type="button" onClick={resend} disabled={busy}>
-              Send it again
-            </button>
-          )}
-        </p>
+        <HrNotice
+          tone="problem"
+          action={
+            canWrite && (
+              <button
+                type="button"
+                className="onboarding-link"
+                onClick={resend}
+                disabled={busy}
+              >
+                Send it again
+              </button>
+            )
+          }
+        >
+          The last email about this letter was not sent.
+        </HrNotice>
       )}
-      {letter.declineReason && (
-        <p>
-          <strong>Reason for declining:</strong> {letter.declineReason}
-        </p>
-      )}
-      <dl>
-        <dt>Signs for the company</dt>
-        <dd>
-          {personName(letter.signatory)}
-          {letter.order === 'employee_first' && ', after the employee'}
-        </dd>
-        <dt>Sign by</dt>
-        <dd>{formatDay(letter.signBy)}</dd>
-        {letter.remindedOn && (
-          <>
-            <dt>Last reminder</dt>
-            <dd>{formatDay(letter.remindedOn)}</dd>
-          </>
+      <OnboardingCard title="Signing">
+        <HrFacts
+          items={[
+            { label: 'Reason for declining', value: letter.declineReason },
+            {
+              label: 'Signs for the company',
+              value: letter.signatory && personName(letter.signatory),
+            },
+            {
+              label: 'Signs first',
+              value:
+                letter.order &&
+                (letter.order === 'employee_first'
+                  ? 'The employee'
+                  : 'The company'),
+            },
+            { label: 'Sign by', value: formatDay(letter.signBy) },
+            { label: 'Last reminder', value: formatDay(letter.remindedOn) },
+          ]}
+        />
+        {canWrite && letter.actions.length > 0 && (
+          <div className="hr-actions is-stacked">
+            {can('remind') && (
+              <Button
+                label="Send a reminder"
+                primary
+                onClick={remind}
+                disabled={busy}
+              />
+            )}
+            {can('replace') && (
+              <Button label="Replace" onClick={replace} disabled={busy} />
+            )}
+            {can('cancel') && (
+              <Button
+                label="Cancel letter"
+                danger
+                onClick={cancel}
+                disabled={busy}
+              />
+            )}
+          </div>
         )}
-      </dl>
-      <div className="hr-document__actions">
-        {can('remind') && (
-          <Button label="Send a reminder" onClick={remind} disabled={busy} />
-        )}
-        {can('replace') && (
-          <Button label="Replace" onClick={replace} disabled={busy} />
-        )}
-        {can('cancel') && (
-          <Button
-            label="Cancel letter"
-            danger
-            onClick={cancel}
-            disabled={busy}
-          />
-        )}
-      </div>
-    </section>
+      </OnboardingCard>
+    </aside>
   );
 };

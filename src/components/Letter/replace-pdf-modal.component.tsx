@@ -1,3 +1,4 @@
+import { HrFile } from '../HrPage/hr-page.component';
 import NiceModal from '@ebay/nice-modal-react';
 import { FormEvent, useState } from 'react';
 import { $api } from 'src/api';
@@ -69,27 +70,19 @@ export const ReplacePdfForm = ({ letterId, onDone }: IReplacePdfForm) => {
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit} noValidate>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
       <p>
-        When you press Replace, this version is cancelled and any signature on
-        it is cleared. You then send the new one.
+        This cancels the current version and clears any signature on it. You
+        then send the new one.
       </p>
-      <div>
-        <label className="text__label" htmlFor="replace_file">
-          PDF, up to 10 MB
-        </label>
-        <input
-          id="replace_file"
-          type="file"
-          accept=".pdf"
-          aria-invalid={!!problem}
-          aria-describedby="replace_file_error"
-          onChange={(e) => setFile(e.target.files?.[0] || null)}
-        />
-        <p id="replace_file_error" className="text__text-sm text__danger">
-          {problem}
-        </p>
-      </div>
+      <HrFile
+        id="replace_file"
+        label="PDF"
+        hint="Up to 10 MB"
+        accept=".pdf"
+        error={problem}
+        onChange={setFile}
+      />
       <FormError error={failure} title="Letter not replaced" />
       <Button
         label="Replace"

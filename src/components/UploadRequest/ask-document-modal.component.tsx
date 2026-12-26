@@ -75,7 +75,7 @@ export const AskDocumentForm = ({ onDone }: { onDone(): void }) => {
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit} noValidate>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
       <InputV2
         label="Which document do you need?"
         id="upload_title"
@@ -115,8 +115,8 @@ export const AskDocumentForm = ({ onDone }: { onDone(): void }) => {
         onChange={(e) => set({ dueDate: e.target.value })}
       />
       <p className="text__text-sm">
-        We remind them 3 days before, 1 day before, on the day and a week after,
-        until they upload it.
+        We remind them before the date, on the day and a week after, until they
+        upload it.
       </p>
       <FormError error={failure} title="Request not sent" />
       <Button

@@ -1,10 +1,14 @@
 import NiceModal from '@ebay/nice-modal-react';
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import DashboardLayout from '../../../src/layouts/dashboard-layout/DashBoardLayout';
+import {
+  DocumentsFrame,
+  HrFilter,
+} from '@/components/HrPage/hr-page.component';
+import { Button } from '@/components/Button/Button.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import { PaginationMeta, UploadRequest } from 'src/api/types';
@@ -118,54 +122,40 @@ const UploadRequestsPage: NextPage = () => {
   };
 
   return (
-    <DashboardLayout pageTitle="Upload requests">
+    <DashboardLayout pageTitle="Documents">
       <Head>
         <title>Upload requests</title>
       </Head>
       {!enabled ? (
         <FeatureOff />
       ) : (
-        <div className="hr-document">
-          <Link href="/employees/documents">
-            <a>Back to documents</a>
-          </Link>
-          <p className="hr-document__filter">
-            <label htmlFor="request_state">Show </label>
-            <select
-              id="request_state"
-              value={params.state || ''}
-              onChange={(e) =>
-                setParams(({ limit }) => ({
-                  page: 1,
-                  limit,
-                  state: e.target.value || undefined,
-                }))
+        <DocumentsFrame
+          tab="requests"
+          action={
+            canChange && (
+              <Button label="Ask for a document" primary onClick={ask} />
+            )
+          }
+        >
+          <div className="hr-filters">
+            <HrFilter
+              label="Show"
+              all="All requests"
+              value={params.state}
+              options={STATES}
+              onChange={(state) =>
+                setParams(({ limit }) => ({ page: 1, limit, state }))
               }
-            >
-              <option value="">All requests</option>
-              {STATES.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </p>
-          <TableLayout
-            title="Upload requests"
-            buttons={
-              canChange
-                ? [{ label: 'Ask for a document', primary: true, action: ask }]
-                : []
-            }
-          >
+            />
+          </div>
+          <TableLayout>
             <TableV2 loading={status === 'loading'}>
               <thead>
                 <tr>
                   <th>Document</th>
-                  <th>Employee</th>
-                  <th>Due</th>
+                  <th className="hr-table__wide">Due</th>
                   <th>Status</th>
-                  <th>Actions</th>
+                  <th className="onboarding-table__action">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -178,29 +168,33 @@ const UploadRequestsPage: NextPage = () => {
                     <tr key={request.id}>
                       <td>
                         {request.title}
+                        <span className="onboarding-table__note">
+                          {personName(request.employee)}
+                        </span>
                         {request.note && (
-                          <div className="hr-document__note text__text-sm">
+                          <span className="onboarding-table__note">
                             {request.note}
-                          </div>
+                          </span>
                         )}
                       </td>
-                      <td>{personName(request.employee)}</td>
-                      <td>{fullDay(request.dueDate)}</td>
+                      <td className="hr-table__wide">
+                        {fullDay(request.dueDate)}
+                      </td>
                       <td>
                         <StatusChip
                           status={STATE_CHIP[request.state]}
-                          label={
-                            request.uploadedAt
-                              ? `Uploaded ${fullDay(request.uploadedAt)}`
-                              : stateLabel(request.state)
-                          }
+                          label={stateLabel(request.state)}
                         />
+                        <span className="onboarding-table__note">
+                          {fullDay(request.uploadedAt)}
+                        </span>
                       </td>
                       <td>
-                        <div className="hr-document__row-actions">
+                        <div className="hr-row-actions">
                           {request.uploadedAt && (
                             <button
                               type="button"
+                              className="onboarding-link"
                               disabled={busy}
                               onClick={() => open(request)}
                               aria-label={`Open ${what}`}
@@ -211,6 +205,7 @@ const UploadRequestsPage: NextPage = () => {
                           {canChange && !request.uploadedAt && (
                             <button
                               type="button"
+                              className="onboarding-link"
                               disabled={busy}
                               onClick={() => remind(request)}
                               aria-label={`Send a reminder for ${what}`}
@@ -221,6 +216,7 @@ const UploadRequestsPage: NextPage = () => {
                           {canChange && (
                             <button
                               type="button"
+                              className="onboarding-link is-danger"
                               disabled={busy}
                               onClick={() => remove(request)}
                               aria-label={`Remove ${what}`}
@@ -238,30 +234,22 @@ const UploadRequestsPage: NextPage = () => {
           </TableLayout>
           {status === 'ready' && requests.length === 0 && (
             <TableEmptyState
-              text={
-                params.state
-                  ? 'No requests to show here.'
-                  : 'Ask an employee for a guarantor form, certificate or ID.'
-              }
+              text={params.state ? 'No requests to show' : 'No requests yet'}
             />
           )}
-          {status === 'failed' && (
-            <button type="button" onClick={load}>
-              Try again
-            </button>
-          )}
+          {status === 'failed' && <Button label="Try again" onClick={load} />}
           <Pagination
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>
-              setParams((current) => ({
-                ...current,
+              setParams((now) => ({
+                ...now,
                 page: Number(page) || 1,
                 limit: Number(perPage),
               }))
             }
           />
-        </div>
+        </DocumentsFrame>
       )}
     </DashboardLayout>
   );

@@ -1,3 +1,4 @@
+import { HrChoice, HrFile } from '../HrPage/hr-page.component';
 import NiceModal from '@ebay/nice-modal-react';
 import { FormEvent, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -86,21 +87,16 @@ export const ShareDocumentForm = ({
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit} noValidate>
-      <fieldset>
-        <legend className="text__label">What are you sharing?</legend>
-        {KINDS.map(({ value, label }) => (
-          <label key={value} className="hr-document-form__choice">
-            <input
-              type="radio"
-              name="document_kind"
-              checked={values.kind === value}
-              onChange={() => set({ kind: value })}
-            />
-            {label}
-          </label>
-        ))}
-      </fieldset>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
+      <HrChoice
+        name="document_kind"
+        legend="What are you sharing?"
+        options={KINDS.map(({ value, label }) => ({
+          label,
+          checked: values.kind === value,
+          onChoose: () => set({ kind: value }),
+        }))}
+      />
       {values.kind === 'letter' && (
         <EmployeeSelect
           label="Employee"
@@ -118,23 +114,15 @@ export const ShareDocumentForm = ({
         error={errors.title}
         onChange={(e) => set({ title: e.target.value })}
       />
-      <div>
-        <label className="text__label" htmlFor="document_file">
-          File (PDF, PNG or JPG, up to 10 MB)
-        </label>
-        <input
-          id="document_file"
-          type="file"
-          accept={FILE_ACCEPT}
-          aria-invalid={!!errors.file}
-          aria-describedby="document_file_error"
-          onChange={(e) => set({ file: e.target.files?.[0] || null })}
-        />
-        <p id="document_file_error" className="text__text-sm text__danger">
-          {errors.file}
-        </p>
-      </div>
-      <label className="hr-document-form__choice">
+      <HrFile
+        id="document_file"
+        label="File"
+        hint="PDF, PNG or JPG, up to 10 MB"
+        accept={FILE_ACCEPT}
+        error={errors.file}
+        onChange={(file) => set({ file })}
+      />
+      <label className="hr-choice">
         <input
           type="checkbox"
           checked={values.mustAcknowledge}

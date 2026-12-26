@@ -3,6 +3,13 @@ import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../../src/layouts/dashboard-layout/DashBoardLayout';
+import {
+  Confirmed,
+  DocumentsFrame,
+  HrSection,
+} from '@/components/HrPage/hr-page.component';
+import { StepsDone } from '@/components/Onboarding/onboarding-frame.component';
+import { TableLayout } from '@/components/Table/table-layout.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import { HrDocument, LetterBatch, LetterCounts } from 'src/api/types';
@@ -12,11 +19,8 @@ import { saveCsv } from 'src/helpers/save-csv';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
-import {
-  completionLabel,
-  formatDay,
-} from '@/components/HrDocument/hr-document.helpers';
-import { signedLabel } from '@/components/Letter/letter-batch.helpers';
+import { formatDay } from '@/components/HrDocument/hr-document.helpers';
+import { askedToSign } from '@/components/Letter/letter-batch.helpers';
 import { LetterFigures } from '@/components/Letter/letter-figures.component';
 import { useMore } from '@/components/Letter/use-more';
 import { FormError } from '@/components/Shared/form-error.component';
@@ -54,30 +58,28 @@ const LetterProgressPage: NextPage = () => {
     }
   };
 
+  const csv = (what: 'letters' | 'policies', isEmpty: boolean) => (
+    <button
+      type="button"
+      className="onboarding-link"
+      aria-label={`Download ${what} (CSV)`}
+      disabled={saving || isEmpty}
+      onClick={() => download(what)}
+    >
+      Download CSV
+    </button>
+  );
+
   return (
-    <DashboardLayout pageTitle="Letters">
+    <DashboardLayout pageTitle="Documents">
       <Head>
         <title>Letters and policies progress</title>
       </Head>
       {!enabled ? (
         <FeatureOff />
       ) : (
-        <div className="ask-hr">
-          <Link href="/employees/letters">
-            <a>Back to letters</a>
-          </Link>
-          <section className="ask-hr">
-            <div className="hr-document__header">
-              <div>
-                <h2 className="ask-hr__title">Letters</h2>
-                {counts && counts.total > 0 && <p>{signedLabel(counts)}</p>}
-              </div>
-              <Button
-                label="Download letters (CSV)"
-                disabled={saving || !counts?.total}
-                onClick={() => download('letters')}
-              />
-            </div>
+        <DocumentsFrame tab="progress">
+          <HrSection title="Letters" aside={csv('letters', !counts?.total)}>
             <FormError error={failure} title="Letters not loaded" />
             {!!failure && (
               <Button
@@ -85,86 +87,95 @@ const LetterProgressPage: NextPage = () => {
                 onClick={() => setVersion((count) => count + 1)}
               />
             )}
-            {counts?.total === 0 && (
-              <TableEmptyState text="You have not written any letters yet." />
-            )}
+            {counts?.total === 0 && <TableEmptyState text="No letters yet" />}
             {!!counts?.total && <LetterFigures counts={counts} linked />}
-          </section>
+          </HrSection>
           {batches.items.length > 0 && (
-            <section className="ask-hr">
-              <h2 className="ask-hr__title">Sent to many people</h2>
-              <TableV2>
-                <thead>
-                  <tr>
-                    <th>Title</th>
-                    <th>Sent</th>
-                    <th>Sign by</th>
-                    <th>Signed</th>
-                    <th>Not sent</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {batches.items.map((batch) => (
-                    <tr key={batch.id}>
-                      <td>
-                        <Link href={`/employees/letters/batches/${batch.id}`}>
-                          <a>{batch.title}</a>
-                        </Link>
-                      </td>
-                      <td>{formatDay(batch.createdAt)}</td>
-                      <td>{formatDay(batch.signBy)}</td>
-                      <td>{signedLabel(batch)}</td>
-                      <td>
-                        {batch.working ? 'Sending' : batch.byStatus.draft}
-                      </td>
+            <HrSection title="Sent to many people">
+              <TableLayout>
+                <TableV2>
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th className="hr-table__wide">Sent</th>
+                      <th className="hr-table__wide">Sign by</th>
+                      <th>Signed</th>
+                      <th>Not sent</th>
                     </tr>
-                  ))}
-                </tbody>
-              </TableV2>
+                  </thead>
+                  <tbody>
+                    {batches.items.map((batch) => (
+                      <tr key={batch.id}>
+                        <td>
+                          <Link href={`/employees/letters/batches/${batch.id}`}>
+                            <a>{batch.title}</a>
+                          </Link>
+                        </td>
+                        <td className="hr-table__wide">
+                          {formatDay(batch.createdAt)}
+                        </td>
+                        <td className="hr-table__wide">
+                          {formatDay(batch.signBy)}
+                        </td>
+                        <td>
+                          <StepsDone
+                            done={batch.byStatus.signed}
+                            total={askedToSign(batch)}
+                          />
+                        </td>
+                        <td>
+                          {batch.working ? 'Sending' : batch.byStatus.draft}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </TableV2>
+              </TableLayout>
               {batches.more}
-            </section>
+            </HrSection>
           )}
-          <section className="ask-hr">
-            <div className="hr-document__header">
-              <h2 className="ask-hr__title">Policies</h2>
-              <Button
-                label="Download policies (CSV)"
-                disabled={saving || !policies.items.length}
-                onClick={() => download('policies')}
-              />
-            </div>
+          <HrSection
+            title="Policies"
+            aside={csv('policies', !policies.items.length)}
+          >
             {policies.items.length > 0 && (
-              <TableV2>
-                <thead>
-                  <tr>
-                    <th>Title</th>
-                    <th>Shared</th>
-                    <th>Confirm by</th>
-                    <th>Confirmed</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {policies.items.map((policy) => (
-                    <tr key={policy.id}>
-                      <td>
-                        <Link href={`/employees/documents/${policy.id}`}>
-                          <a>{policy.title}</a>
-                        </Link>
-                      </td>
-                      <td>{formatDay(policy.sharedAt)}</td>
-                      <td>{formatDay(policy.dueDate)}</td>
-                      <td>{completionLabel(policy)}</td>
+              <TableLayout>
+                <TableV2>
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th className="hr-table__wide">Shared</th>
+                      <th className="hr-table__wide">Confirm by</th>
+                      <th>Confirmed</th>
                     </tr>
-                  ))}
-                </tbody>
-              </TableV2>
+                  </thead>
+                  <tbody>
+                    {policies.items.map((policy) => (
+                      <tr key={policy.id}>
+                        <td>
+                          <Link href={`/employees/documents/${policy.id}`}>
+                            <a>{policy.title}</a>
+                          </Link>
+                        </td>
+                        <td className="hr-table__wide">
+                          {formatDay(policy.sharedAt)}
+                        </td>
+                        <td className="hr-table__wide">
+                          {formatDay(policy.dueDate)}
+                        </td>
+                        <td>
+                          <Confirmed document={policy} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </TableV2>
+              </TableLayout>
             )}
-            {policies.isEmpty && (
-              <TableEmptyState text="You have not shared any policies yet." />
-            )}
+            {policies.isEmpty && <TableEmptyState text="No policies yet" />}
             {policies.more}
-          </section>
-        </div>
+          </HrSection>
+        </DocumentsFrame>
       )}
     </DashboardLayout>
   );
