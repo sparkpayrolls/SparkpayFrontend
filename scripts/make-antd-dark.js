@@ -12,6 +12,8 @@ const fs = require('fs');
 const path = require('path');
 const postcss = require('postcss');
 
+// by path, as jest swaps .css packages for an empty one
+const ANTD = path.join(__dirname, '../node_modules/antd/dist/antd.css');
 const PARTS =
   'alert|btn|checkbox|drawer|dropdown|empty|input|menu|modal|picker|popover|radio|select|skeleton|spin|switch|tabs|tooltip';
 // Ant Design also colors plain headings, links and table captions
@@ -96,7 +98,7 @@ const darkRule = (rule) => {
 };
 
 const make = () => {
-  const css = fs.readFileSync(require.resolve('antd/dist/antd.css'), 'utf8');
+  const css = fs.readFileSync(ANTD, 'utf8');
   const rules = [];
   postcss.parse(css).walkRules((rule) => {
     const { parent } = rule;

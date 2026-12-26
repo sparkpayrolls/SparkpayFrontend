@@ -115,9 +115,10 @@ it('gives every color a dark value, unless it suits both', () => {
   const { light, look, dark } = setsOf();
   const sameInBoth =
     /^(app-font|(error|warning|neutral)-solid|(error|success|warning)-(light|soft|icon|bright)|accent-(teal|cyan|purple|blue)(-soft)?|art-(gold|amber)|social-.*)$/;
-  const missing = Array.from([...light.keys(), ...look.keys()]).filter(
-    (name) => !dark.has(name) && !sameInBoth.test(name),
-  );
+  const missing = [
+    ...Array.from(light.keys()),
+    ...Array.from(look.keys()),
+  ].filter((name) => !dark.has(name) && !sameInBoth.test(name));
 
   expect(missing).toEqual([]);
 });
