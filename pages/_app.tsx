@@ -16,7 +16,8 @@ import { $api } from 'src/api';
 import { useAppDispatch } from 'src/redux/hooks';
 import { useAppLogic } from 'src/helpers/hooks/use-app-logic.hook';
 import { config } from 'src/helpers/config';
-import { useNewLook } from 'src/helpers/new-look';
+import { hasLookTabs, useNewLook } from 'src/helpers/new-look';
+import { LookTabs } from '@/components/LookTabs/look-tabs.component';
 import { ErrorBoundary } from '@/components/CrashPage/error-boundary.component';
 
 const AppLoader = () => (
@@ -172,6 +173,7 @@ function MyApp({ Component, pageProps }: AppProps) {
                   <Component {...pageProps} />
                 </AuthManager>
               )}
+              {configReady && hasLookTabs(pathname) && <LookTabs />}
               {typeof window !== 'undefined' && (
                 <ToastContainer hideProgressBar={true} autoClose={3000} />
               )}

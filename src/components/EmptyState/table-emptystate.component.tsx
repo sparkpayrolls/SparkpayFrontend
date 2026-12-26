@@ -1,4 +1,6 @@
 import classNames from 'classnames';
+import { isFeatureOn } from 'src/helpers/features';
+import { SparkEmptySheet } from '../Icon/spark-icon.component';
 import { FileStorageSVG } from '../svg';
 
 export const TableEmptyState = ({
@@ -12,7 +14,7 @@ export const TableEmptyState = ({
 
   return (
     <div className={className}>
-      <FileStorageSVG />
+      {isFeatureOn('newLook') ? <SparkEmptySheet /> : <FileStorageSVG />}
       <span className="table-empty-state__text">{text ?? 'No data'}</span>
     </div>
   );

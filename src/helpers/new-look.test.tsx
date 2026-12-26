@@ -32,7 +32,7 @@ it('covers dashboard pages and leaves with them', () => {
   expect(isOn()).toBe(false);
 });
 
-it.each(['/login', '/create-account', '/reset-password'])(
+it.each(['/login', '/create-account', '/reset-password', '/speak-up'])(
   'covers %s',
   (path) => {
     switchOn();

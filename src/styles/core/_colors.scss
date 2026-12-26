@@ -4,6 +4,9 @@
 // The names in design-tokens.json come from design-system/ in sparkpay-planning:
 // change them there first. colors.test.ts keeps the two the same.
 :root {
+  // Only the modern look uses these two
+  --panel: #f8f9fb;
+  --underline: #c2ccda;
   --app-font: 'Karla', 'Helvetica Neue', 'Helvetica', 'Arial', system-ui,
     sans-serif;
   --surface: #ffffff;
@@ -133,11 +136,13 @@
 // V-10: the new look, from prd/v-design-refresh.md in sparkpay-planning. On only
 // while NEXT_PUBLIC_FEATURE_NEW_LOOK is true; see helpers/new-look.
 .new-look {
+  --panel: #eff3f9;
+  --underline: #9aa8bd;
   --app-font: 'Karla', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --text: #526079;
-  --text-soft: #64718a;
-  --text-slate: #64718a;
-  --muted: #64718a;
+  --text-soft: #57647c;
+  --text-slate: #57647c;
+  --muted: #57647c;
   --title: #0b2253;
   --ink: #0b2253;
   --navy: #0b2253;
@@ -154,10 +159,10 @@
   --brand-tint: #edf2ff;
   --brand-tint-soft: #edf2ff;
   --brand-wash: #edf2ff;
-  --canvas: #f5f7fb;
-  --canvas-soft: #f5f7fb;
-  --canvas-cool: #f5f7fb;
-  --canvas-neutral: #f5f7fb;
+  --canvas: #ffffff;
+  --canvas-soft: #ffffff;
+  --canvas-cool: #ffffff;
+  --canvas-neutral: #ffffff;
   --hover: #f7f9fd;
   --line: #e3e9f1;
   --line-strong: #e3e9f1;
