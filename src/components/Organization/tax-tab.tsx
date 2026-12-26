@@ -88,8 +88,8 @@ function TaxTab(props: RemittanceTabProps) {
 
                       <button
                         type="button"
-                        style={{ color: 'var(--brand)' }}
-                        className="text-[color:var(--brand)]"
+                        style={{ color: 'var(--link)' }}
+                        className="text-[color:var(--link)]"
                         onClick={handleManageTaxStates(_props)}
                       >
                         manage

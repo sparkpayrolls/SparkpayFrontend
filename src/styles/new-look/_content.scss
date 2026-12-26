@@ -123,10 +123,10 @@ td a,
 .ant-tabs a,
 :where(.dashboardLayout) a:not([class]) {
   font-weight: 500;
-  color: var(--brand);
+  color: var(--link);
 
   &:hover {
-    color: var(--brand-dark);
+    color: var(--link-strong);
     text-decoration: underline;
   }
 }
@@ -199,7 +199,7 @@ td a,
 
   &--processing,
   &--LOGIN {
-    color: var(--brand);
+    color: var(--link);
     background: var(--brand-tint);
 
     .status-chip__indicator::after {
@@ -271,6 +271,6 @@ td a,
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  color: var(--brand);
+  color: var(--link);
   background: var(--brand-tint);
 }

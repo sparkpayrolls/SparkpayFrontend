@@ -1,4 +1,5 @@
 import { sliceColors } from 'src/helpers/chart-colors';
+import { useIsDark } from 'src/helpers/theme';
 import Link from 'next/link';
 import { EmployeeCardSvg, PayrollBurdenCardSvg, PayrollCardSvg } from '../svg';
 import { DashboardCard } from '../Card/dashboard-card.component';
@@ -40,6 +41,8 @@ const LegendColorSVG = ({ color }: { color: string }) => (
 );
 
 export const OrganisationDashboard = (props: IOrganisationDashboard) => {
+  // the legend takes its colors as it draws
+  useIsDark();
   const { administrator, getData, loading, data } = props;
   const [loadingData, setLoadingData] = useState(false);
   const [filter, setFilter] = useState({
