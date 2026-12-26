@@ -1,4 +1,4 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-yarn pre-commit
+npx -y -p node@24 -p yarn@1.22.22 yarn pre-commit

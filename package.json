@@ -59,6 +59,8 @@
     "start": "node ./node_modules/next/dist/bin/next start",
     "test": "jest",
     "lint": "node ./node_modules/next/dist/bin/next lint",
+    "typecheck": "tsc --noEmit",
+    "gate": "yarn lint && yarn typecheck && yarn test && yarn build",
     "prepare": "husky install",
     "pre-commit": "yarn lint --fix"
   },
