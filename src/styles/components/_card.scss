@@ -26,19 +26,19 @@
   }
 
   &--secondary {
-    background: $gray-100;
+    background: var(--fill-gray);
 
     .total-card__content {
-      background: $white;
+      background: var(--surface);
     }
   }
 
   &--primary {
-    color: $white;
-    background: $blue-900;
+    color: var(--on-brand);
+    background: var(--brand-dark);
 
     .total-card__content {
-      background: $blue;
+      background: var(--brand);
     }
   }
 }

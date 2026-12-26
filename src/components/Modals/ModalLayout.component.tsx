@@ -13,7 +13,7 @@ export const ModalLayout = (props: IModalLayout) => {
       placement="right"
       className={`modal-layout ${props.className}`}
       maskStyle={{
-        background: '#0d0f114d',
+        background: 'var(--overlay)',
       }}
     >
       <div className="modal-layout__content">
@@ -50,7 +50,7 @@ const CloseModalSVG = () => (
   >
     <path
       d="M7 5.58623L11.95 0.63623L13.364 2.05023L8.414 7.00023L13.364 11.9502L11.95 13.3642L7 8.41423L2.05 13.3642L0.636002 11.9502L5.586 7.00023L0.636002 2.05023L2.05 0.63623L7 5.58623Z"
-      fill="#6D7A98"
+      fill="var(--text)"
     />
   </svg>
 );

@@ -6,8 +6,8 @@
   gap: 24px;
   min-height: 100vh;
   padding: 24px;
-  background: $white;
-  color: $black;
+  background: var(--surface);
+  color: var(--heading);
   font-family: $font-family-Karla;
   text-align: center;
 
@@ -34,7 +34,7 @@
   }
 
   &__link {
-    color: $primary;
+    color: var(--brand);
     text-decoration: underline;
   }
 }

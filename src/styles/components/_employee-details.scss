@@ -1,6 +1,6 @@
 .employee-details {
   hr {
-    border: 1px solid #f4f5f6;
+    border: 1px solid var(--line-faint);
     width: 100%;
   }
   &__back-icon {
@@ -33,7 +33,7 @@
     font-size: 1.75rem;
     line-height: 2rem;
     letter-spacing: -0.01em;
-    color: #0e347e;
+    color: var(--title);
     // margin-top: 0.6rem;
   }
   &__employee-button {
@@ -43,13 +43,13 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #edf1fd;
+    background: var(--brand-tint);
     border-radius: 8px;
     font-style: normal;
     font-weight: normal;
     text-align: center;
     letter-spacing: -0.01em;
-    color: #1d4ed8;
+    color: var(--brand);
     border: none;
     cursor: pointer;
 
@@ -60,10 +60,10 @@
 
   &__gs-details {
     height: 35rem;
-    background: #ffffff;
+    background: var(--surface);
     box-sizing: border-box;
     border-radius: 8px;
-    border: 1px solid #eaedf4;
+    border: 1px solid var(--line);
     margin-bottom: calc(100vh - 35rem - 126px);
   }
   &__employee-settings-flex {
@@ -83,7 +83,7 @@
     font-weight: normal;
     font-size: 0.8rem;
     line-height: 1rem;
-    color: #9da9b3;
+    color: var(--muted);
     margin-bottom: 10px;
   }
 
@@ -92,6 +92,6 @@
     font-weight: normal;
     font-size: 1rem;
     line-height: 1rem;
-    color: #0b2253;
+    color: var(--heading);
   }
 }

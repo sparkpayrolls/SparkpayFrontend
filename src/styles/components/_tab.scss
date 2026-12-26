@@ -1,6 +1,6 @@
 .tab {
   .ant-tabs-nav::before {
-    border-bottom: 1px solid #dde5ee;
+    border-bottom: 1px solid var(--line-strong);
   }
 
   .ant-tabs-tab {
@@ -13,13 +13,13 @@
       font-size: 14px;
       line-height: 16px;
       letter-spacing: 0.002em;
-      color: $gray-200;
+      color: var(--muted);
       text-shadow: none;
     }
 
     &.ant-tabs-tab-active {
       .ant-tabs-tab-btn {
-        color: $blue;
+        color: var(--brand);
       }
     }
   }

@@ -60,7 +60,7 @@ const BreakdownItem = (props: {
             fontWeight: 500,
             fontSize: '1rem',
             lineHeight: '1rem',
-            color: '#0B2253',
+            color: 'var(--heading)',
           }}
         >
           {props.name}
@@ -71,7 +71,7 @@ const BreakdownItem = (props: {
             fontWeight: 400,
             fontSize: '.875rem',
             lineHeight: '1rem',
-            color: '#6D7A98',
+            color: 'var(--text)',
           }}
         >
           {props.value}%

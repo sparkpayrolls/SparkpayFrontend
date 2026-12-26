@@ -8,7 +8,7 @@
     font-size: 28px;
     line-height: 32px;
     letter-spacing: -0.01em;
-    color: #0e347e;
+    color: var(--title);
     margin-bottom: 10px;
 
     @media screen and (min-width: 1024px) {
@@ -18,7 +18,7 @@
   &__label {
     font-size: 14px;
     line-height: 16px;
-    color: #81909d;
+    color: var(--text-soft);
     margin-bottom: 8px;
     display: block;
   }
@@ -32,17 +32,17 @@
     font-size: 18px;
     line-height: 24px;
     letter-spacing: 0.25px;
-    color: $black;
+    color: var(--heading);
     margin-bottom: 16px;
   }
 
   &__gray400 {
-    color: $n-400;
+    color: var(--text-soft);
   }
   &__danger {
-    color: $red-600;
+    color: var(--error-text);
   }
   &__black {
-    color: $black;
+    color: var(--heading);
   }
 }

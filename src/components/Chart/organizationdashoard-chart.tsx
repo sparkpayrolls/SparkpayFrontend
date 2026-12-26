@@ -1,3 +1,4 @@
+import { chartColors } from 'src/helpers/chart-colors';
 import { ChartDataset } from 'chart.js';
 import React from 'react';
 import { Area, AreaConfig, Pie, PieConfig } from '@ant-design/plots';
@@ -45,9 +46,9 @@ export const OrganizationDashboardBarChart = (
       },
     },
     line: {
-      color: '#2563EB',
+      color: chartColors.line,
     },
-    color: '#B9CFF9',
+    color: chartColors.bar,
     tooltip: {
       formatter: (data) => {
         return {

@@ -48,7 +48,7 @@
     font-weight: 600;
     font-size: 1.75rem;
     line-height: 2rem;
-    color: #0e347e;
+    color: var(--title);
     margin: 0;
   }
 
@@ -86,9 +86,9 @@
     }
   }
   &__employeeInfo {
-    border: 1px solid #d7dce0;
+    border: 1px solid var(--field);
     cursor: pointer;
-    background: #ffffff;
+    background: var(--surface);
     box-sizing: border-box;
     border-radius: 4px;
     width: 40px;
@@ -106,7 +106,7 @@
       font-size: 16px;
       line-height: 24px;
       text-align: center;
-      color: #0b2253;
+      color: var(--heading);
     }
   }
 
@@ -126,7 +126,7 @@
   &__cardDetails {
     width: 264px;
     height: 96px;
-    background: #f7f9fb;
+    background: var(--canvas);
     border-radius: 12px;
     padding-left: 15px;
   }
@@ -135,7 +135,7 @@
     font-style: normal;
     font-weight: 600;
     font-size: 24px;
-    color: #0b2253;
+    color: var(--heading);
     margin-top: 20px;
   }
 
@@ -144,7 +144,7 @@
     font-weight: normal;
     font-size: 16px;
     line-height: 24px;
-    color: #6d7a98;
+    color: var(--text);
     margin-top: -6px;
   }
 
@@ -153,8 +153,8 @@
     box-sizing: border-box;
     border-radius: 0.5rem;
     font-size: 1rem;
-    color: $primary;
-    border: 1px solid $primary;
+    color: var(--brand);
+    border: 1px solid var(--brand);
     padding: 0 1.5rem;
   }
 
@@ -183,8 +183,8 @@
 
   &__search {
     outline: none;
-    background: #ffffff;
-    border: 1px solid #d7dce0;
+    background: var(--surface);
+    border: 1px solid var(--field);
     box-sizing: border-box;
     border-radius: 4px;
     width: 384px;
@@ -213,8 +213,8 @@
     font-size: 14px;
     width: 91px;
     height: 40px;
-    background: #ffffff;
-    border: 1px solid #d7dce0;
+    background: var(--surface);
+    border: 1px solid var(--field);
     box-sizing: border-box;
     border-radius: 4px;
     padding-left: 16px;
@@ -232,24 +232,24 @@
     grid-column-gap: 2rem;
     margin-left: -12px;
     margin-top: -20px;
-    border-bottom: 1px solid #dde5ee;
+    border-bottom: 1px solid var(--line-strong);
     @media (max-width: 768px) {
       width: 90%;
     }
 
     &__tab1 {
-      border-bottom: 2px solid green;
+      border-bottom: 2px solid var(--success-pure);
     }
   }
   &__tabs {
     font-style: normal;
     font-weight: 600;
     font-size: 0.95rem;
-    color: #e8f0f2;
+    color: var(--text-pale);
   }
 
   &__active {
-    color: #1d4ed8;
+    color: var(--brand);
   }
 
   &__employee-tab {
@@ -260,7 +260,7 @@
 
   &__employeeInfo {
     cursor: pointer;
-    background: #ffffff;
+    background: var(--surface);
     box-sizing: border-box;
     border-radius: 4px;
     width: 40px;
@@ -269,11 +269,11 @@
   }
 
   &__employeeTitle {
-    background-color: #f7f9fb;
+    background-color: var(--canvas);
     font-style: normal;
     font-size: 14px;
     line-height: 16px;
-    color: #6d7a98;
+    color: var(--text);
     padding-left: 330px;
   }
 
@@ -283,7 +283,7 @@
     font-size: 16px;
     line-height: 16px;
     letter-spacing: 0.01em;
-    color: #0b2253;
+    color: var(--heading);
     height: 40px;
   }
 
@@ -292,7 +292,7 @@
     margin-left: 16px;
     outline: none;
     font-size: 30px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--line-neutral);
   }
 
   &__employeeImage {
@@ -308,7 +308,7 @@
     font-size: 14px;
     line-height: 24px;
     letter-spacing: 0.4px;
-    color: #6d7a98;
+    color: var(--text);
     margin-top: 24px;
     padding-left: 20px;
   }
@@ -322,17 +322,17 @@
     :hover {
       width: 21px;
       height: 24px;
-      background: #edf1fd;
+      background: var(--brand-tint);
       border-radius: 2px;
-      color: blue;
+      color: var(--accent-blue);
     }
   }
 
   &__employee_pay-time {
-    color: #d7dce0;
+    color: var(--field);
   }
   &__pagination {
-    color: #0d0f11;
+    color: var(--ink);
   }
 
   @media screen and (max-width: 600px) {
@@ -341,7 +341,7 @@
       font-weight: 600;
       font-size: 1.5rem;
       line-height: 2rem;
-      color: #0e347e;
+      color: var(--title);
       margin-right: 0px;
       // margin: 0;
     }
@@ -351,8 +351,8 @@
       box-sizing: border-box;
       border-radius: 0.5rem;
       font-size: 0.5rem;
-      color: $primary;
-      border: 1px solid $primary;
+      color: var(--brand);
+      border: 1px solid var(--brand);
       padding: 0 1.5rem;
       margin-top: 30px;
     }
@@ -372,7 +372,7 @@
 
 .employee-dropdown {
   .ant-dropdown-menu {
-    box-shadow: 0px 20px 40px rgba(22, 1, 32, 0.06);
+    box-shadow: 0px 20px 40px var(--shadow-plum);
     border-radius: 5px;
     padding-block: 8px;
   }
@@ -387,6 +387,6 @@
   }
 
   .ant-dropdown-menu-item:first-child .employee-menu-list {
-    color: #1d4ed8;
+    color: var(--brand);
   }
 }

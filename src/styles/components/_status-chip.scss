@@ -37,13 +37,13 @@
   &--approve,
   &--Accepted,
   &--Enabled {
-    color: $green-600;
+    color: var(--success-bright);
 
     .status-chip__indicator {
-      background: $green-100;
+      background: var(--success-background);
 
       &::after {
-        background: $green-600;
+        background: var(--success-bright);
       }
     }
   }
@@ -55,13 +55,13 @@
   &--rejected,
   &--Rejected,
   &--Disabled {
-    color: $red-600;
+    color: var(--error-text);
 
     .status-chip__indicator {
-      background: $red-100;
+      background: var(--error-wash);
 
       &::after {
-        background: $red-600;
+        background: var(--error-text);
       }
     }
   }
@@ -70,26 +70,26 @@
   &--pending-approval,
   &--EDIT,
   &--Pending {
-    color: $orange-600;
+    color: var(--warning-dark);
 
     .status-chip__indicator {
-      background: $orange-100;
+      background: var(--warning-wash);
 
       &::after {
-        background: $orange-600;
+        background: var(--warning-dark);
       }
     }
   }
 
   &--processing,
   &--LOGIN {
-    color: $blue-600;
+    color: var(--brand-light);
 
     .status-chip__indicator {
-      background: $blue-100;
+      background: var(--brand-wash);
 
       &::after {
-        background: $blue-600;
+        background: var(--brand-light);
       }
     }
   }
@@ -97,13 +97,13 @@
   &--paused,
   &--Withdrawn,
   &--disabled {
-    color: $gray-600;
+    color: var(--text-gray);
 
     .status-chip__indicator {
-      background: $gray-100;
+      background: var(--fill-gray);
 
       &::after {
-        background: $gray-600;
+        background: var(--text-gray);
       }
     }
   }

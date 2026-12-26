@@ -11,19 +11,19 @@
     width: 18px;
     height: 18px;
     margin: 5px;
-    border: 2px solid #fff;
+    border: 2px solid var(--surface);
     border-radius: 50%;
     z-index: 8;
   }
   div:not(:nth-child(4)) {
     animation: spinner 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-    border-color: #fff transparent transparent transparent;
+    border-color: var(--surface) transparent transparent transparent;
     z-index: 9;
   }
 
   &--green {
     div:not(:nth-child(4)) {
-      border-color: $green-600 transparent transparent transparent;
+      border-color: var(--success-bright) transparent transparent transparent;
     }
   }
 

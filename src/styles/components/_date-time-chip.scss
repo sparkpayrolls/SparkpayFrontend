@@ -2,10 +2,10 @@
   font-family: $font-family-Karla;
   font-size: 14px;
   line-height: 16px;
-  color: $black;
+  color: var(--heading);
 
   &__time {
-    color: #9da9b3;
+    color: var(--muted);
   }
 
   &--text-large {

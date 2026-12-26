@@ -4,10 +4,10 @@
     font-size: 28px;
     line-height: 32px;
     letter-spacing: -0.01em;
-    color: #0e347e;
+    color: var(--title);
   }
   &__user-image {
-    border: 4px solid #e1fbeb !important;
+    border: 4px solid var(--success-line) !important;
     border-radius: 50%;
   }
   &__image-upload-link-parent {
@@ -32,9 +32,9 @@
   &__upload-image-text {
     margin-top: 2.1rem;
     margin-left: 2rem;
-    color: #1d4ed8;
+    color: var(--brand);
     font-weight: 500;
-    border-bottom: 1px solid #1d4ed8;
+    border-bottom: 1px solid var(--brand);
     margin-bottom: 2.2rem;
     cursor: pointer;
   }
@@ -83,13 +83,13 @@
     font-weight: 600;
     font-size: 24px;
     line-height: 32px;
-    color: #9da9b3;
+    color: var(--muted);
   }
   &__update-password {
     font-size: 14px;
     line-height: 16px;
     letter-spacing: -0.117188px;
-    color: #6d7a98;
+    color: var(--text);
     margin-top: 2rem;
     display: none;
 
@@ -107,7 +107,7 @@
     font-weight: 500;
     font-size: 16px;
     line-height: 24px;
-    color: #0b2253;
+    color: var(--heading);
     cursor: pointer;
     display: none;
 
@@ -120,7 +120,7 @@
     font-size: 18px;
     line-height: 24px;
     letter-spacing: -0.01em;
-    color: #1d4ed8;
+    color: var(--brand);
     cursor: pointer;
   }
 }

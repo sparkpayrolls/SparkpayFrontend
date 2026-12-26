@@ -6,13 +6,13 @@
   line-height: 32px;
   text-align: right;
   letter-spacing: -0.01em;
-  color: #6d7a98;
+  color: var(--text);
 
   display: inline-flex;
   align-items: center;
   grid-column-gap: 0.625rem;
 
   &__amount {
-    color: $black;
+    color: var(--heading);
   }
 }

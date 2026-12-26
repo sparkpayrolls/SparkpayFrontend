@@ -114,7 +114,7 @@ export const ManageTaxStatesModal = NiceModal.create(
                         style={{
                           textAlign: 'left',
                           padding: '0.5rem',
-                          borderBottom: '1px solid #e5e7eb',
+                          borderBottom: '1px solid var(--line-gray)',
                         }}
                       >
                         State
@@ -123,7 +123,7 @@ export const ManageTaxStatesModal = NiceModal.create(
                         style={{
                           textAlign: 'left',
                           padding: '0.5rem',
-                          borderBottom: '1px solid #e5e7eb',
+                          borderBottom: '1px solid var(--line-gray)',
                         }}
                       >
                         Tax ID
@@ -132,7 +132,7 @@ export const ManageTaxStatesModal = NiceModal.create(
                         style={{
                           textAlign: 'left',
                           padding: '0.5rem',
-                          borderBottom: '1px solid #e5e7eb',
+                          borderBottom: '1px solid var(--line-gray)',
                         }}
                       >
                         Actions
@@ -145,7 +145,7 @@ export const ManageTaxStatesModal = NiceModal.create(
                         <td
                           style={{
                             padding: '0.5rem',
-                            borderBottom: '1px solid #e5e7eb',
+                            borderBottom: '1px solid var(--line-gray)',
                           }}
                         >
                           {taxState.state}
@@ -153,7 +153,7 @@ export const ManageTaxStatesModal = NiceModal.create(
                         <td
                           style={{
                             padding: '0.5rem',
-                            borderBottom: '1px solid #e5e7eb',
+                            borderBottom: '1px solid var(--line-gray)',
                           }}
                         >
                           {taxState.taxId}
@@ -161,18 +161,18 @@ export const ManageTaxStatesModal = NiceModal.create(
                         <td
                           style={{
                             padding: '0.5rem',
-                            borderBottom: '1px solid #e5e7eb',
+                            borderBottom: '1px solid var(--line-gray)',
                           }}
                         >
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
                             <button
-                              style={{ color: '#1d4ed8' }}
+                              style={{ color: 'var(--brand)' }}
                               onClick={handleEdit(index)}
                             >
                               Edit
                             </button>
                             <button
-                              style={{ color: '#dc2626' }}
+                              style={{ color: 'var(--error-bright)' }}
                               onClick={handleRemove(index)}
                             >
                               Remove
@@ -238,8 +238,8 @@ export const ManageTaxStatesModal = NiceModal.create(
                   <Button
                     style={{
                       width: '100%',
-                      border: '1px solid #1d4ed8',
-                      color: '#1d4ed8',
+                      border: '1px solid var(--brand)',
+                      color: 'var(--brand)',
                     }}
                     type="submit"
                     disabled={!formik.isValid || !formik.dirty}

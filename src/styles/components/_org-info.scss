@@ -3,8 +3,8 @@
     padding: 24px 31px;
     width: 100%;
     max-width: 506px;
-    background: #ffffff;
-    border: 1px solid #eaedf4;
+    background: var(--surface);
+    border: 1px solid var(--line);
     box-sizing: border-box;
     border-radius: 8px;
     &__hero-text {
@@ -12,7 +12,7 @@
       font-weight: 700px;
       line-height: 32px;
       font-family: 'Karla';
-      color: #0e347e;
+      color: var(--title);
     }
     &__top {
       display: flex;
@@ -68,8 +68,8 @@
     width: 100%;
     max-width: 506px;
     min-height: 444px;
-    background: #ffffff;
-    border: 1px solid #eaedf4;
+    background: var(--surface);
+    border: 1px solid var(--line);
     box-sizing: border-box;
     border-radius: 8px;
     position: relative;
@@ -81,7 +81,7 @@
       font-weight: 700px;
       line-height: 32px;
       font-family: 'Karla';
-      color: #0e347e;
+      color: var(--title);
       @media screen and (max-width: 1024px) {
         font-size: 18px;
       }
@@ -144,7 +144,7 @@
           font-size: 14px;
           line-height: 16px;
           text-align: center;
-          color: #6d7a98;
+          color: var(--text);
         }
       }
     }
@@ -180,18 +180,18 @@
           > label {
             font-size: 12px;
             line-height: 16px;
-            color: #6d7a98;
+            color: var(--text);
           }
           &__input {
             padding: 8px 10px;
             border-radius: 4px;
             max-width: 188px;
-            background-color: #f7f9fb;
+            background-color: var(--canvas);
             > input {
               background-color: transparent;
               width: 100%;
               outline: none;
-              color: #0b2253;
+              color: var(--heading);
             }
           }
         }
@@ -215,7 +215,7 @@
           font-weight: 700;
           font-size: 12px;
           line-height: 16px;
-          color: #1d4ed8;
+          color: var(--brand);
         }
         &__save {
           border-radius: 8px;
@@ -223,8 +223,8 @@
           font-weight: 700;
           font-size: 12px;
           line-height: 16px;
-          color: #ffffff;
-          background-color: #1d4ed8;
+          color: var(--on-brand);
+          background-color: var(--brand);
         }
       }
       &__cont {
@@ -232,13 +232,13 @@
         align-items: center;
         padding: 4px 12px;
         justify-content: space-between;
-        border: 1px solid #eaedf4;
+        border: 1px solid var(--line);
         border-radius: 4px;
         &__big-text {
           font-size: 16px;
           font-weight: 500;
           line-height: 32px;
-          color: #000000;
+          color: var(--text-black);
         }
         &__buttons {
           display: flex;
@@ -248,7 +248,7 @@
           &-chevron {
             > svg {
               transform: rotate(270deg);
-              color: #1d4ed8;
+              color: var(--brand);
               width: 16px;
               height: 19.43;
               transition: transform 0.5s ease;
@@ -267,7 +267,7 @@
     font-weight: 700px;
     line-height: 32px;
     font-family: 'Karla';
-    color: #0e347e;
+    color: var(--title);
     @media screen and (max-width: 425px) {
       font-size: 18px;
     }
@@ -276,13 +276,13 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background-color: #f7f9fb;
+    background-color: var(--canvas);
     padding: 8px 18px;
     border-radius: 8px;
     font-weight: 500;
     font-size: 14px;
     line-height: 16px;
-    color: #1d4ed8;
+    color: var(--brand);
     @media screen and (max-width: 375px) {
       width: 100%;
       justify-content: center;
@@ -293,13 +293,13 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background-color: #f7f9fb;
+    background-color: var(--canvas);
     padding: 8px 25px;
     border-radius: 8px;
     font-weight: 500;
     font-size: 14px;
     line-height: 16px;
-    color: #1d4ed8;
+    color: var(--brand);
     width: fit-content;
     @media screen and (max-width: 375px) {
       width: 100%;
@@ -321,7 +321,7 @@
       line-height: 16px;
       font-size: 14px;
       font-weight: 500;
-      color: #1d4ed8;
+      color: var(--brand);
       cursor: pointer;
     }
   }
@@ -353,7 +353,7 @@
           font-size: 20px;
           font-weight: 700;
           line-height: 32px;
-          color: #0e347e;
+          color: var(--title);
         }
       }
       &__action {
@@ -372,17 +372,17 @@
         > * {
           transition: 0.2s ease;
         }
-        background-color: #f7f9fb;
+        background-color: var(--canvas);
         border-radius: 4px;
         width: 100%;
         max-width: 312px;
         border: 1px solid transparent;
 
         &--focus {
-          border: 1px solid #1d4ed8;
+          border: 1px solid var(--brand);
         }
         &--error {
-          border: 1px solid crimson;
+          border: 1px solid var(--error-crimson);
         }
       }
       &__input {
@@ -392,15 +392,15 @@
         font-size: 16px;
         font-weight: 400;
         line-height: 24px;
-        color: #0b2253;
-        caret-color: #1d4ed8;
+        color: var(--heading);
+        caret-color: var(--brand);
         width: 100%;
         height: 100%;
         ::placeholder {
           font-size: 16px;
           font-weight: 400;
           line-height: 24px;
-          color: #6d7a98;
+          color: var(--text);
         }
       }
 
@@ -409,15 +409,15 @@
         font-weight: 700;
         line-height: 16px;
         letter-spacing: 0.2%;
-        color: #9da9b3;
+        color: var(--muted);
       }
 
       &__save-btn {
         padding: 16px 20px;
-        background-color: #1d4ed8;
+        background-color: var(--brand);
         border-radius: 8px;
         width: 100%;
-        color: #ffffff;
+        color: var(--on-brand);
         line-height: 24px;
         font-family: 'Inter';
         @media screen and (min-width: 567px) {
@@ -426,13 +426,13 @@
       }
       &__view-btn {
         padding: 16px 40px;
-        background-color: #ffffff;
-        border: 1px solid #1d4ed8;
+        background-color: var(--surface);
+        border: 1px solid var(--brand);
         border-radius: 8px;
         font-size: 18px;
         font-weight: 500;
         width: 100%;
-        color: #1d4ed8;
+        color: var(--brand);
         line-height: 24px;
         font-family: 'Inter';
         @media screen and (min-width: 567px) {
@@ -442,7 +442,7 @@
       &__checkbox {
         font-size: 14px;
         font-weight: bold;
-        color: #0b2253;
+        color: var(--heading);
         line-height: 16px;
       }
       &__checkbox-cont {

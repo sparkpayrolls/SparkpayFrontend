@@ -1,5 +1,5 @@
 .employee-group {
-  background-color: #fff;
+  background-color: var(--surface);
   margin-top: 0.5rem;
 
   &__head {
@@ -14,7 +14,7 @@
     font-weight: 600;
     font-size: 1.75rem;
     line-height: 2rem;
-    color: #0e347e;
+    color: var(--title);
     margin: 0;
   }
 
@@ -30,15 +30,15 @@
     display: flex;
   }
   &__employee-button1 {
-    background: #ffffff;
-    border: 1px solid #1d4ed8;
+    background: var(--surface);
+    border: 1px solid var(--brand);
     box-sizing: border-box;
     border-radius: 8px;
     font-weight: 500;
     font-size: 16px;
     line-height: 24px;
     letter-spacing: -0.01em;
-    color: #1d4ed8;
+    color: var(--brand);
   }
 
   &__submit-btn {
@@ -90,7 +90,7 @@
     font-weight: 600;
     font-size: 1.75rem;
     line-height: 2rem;
-    color: #0e347e;
+    color: var(--title);
     margin: 0;
   }
 
@@ -104,9 +104,9 @@
     font-size: 16px;
     line-height: 24px;
     letter-spacing: -0.01em;
-    color: #1d4ed8;
-    background: #ffffff;
-    border: 1px solid #1d4ed8;
+    color: var(--brand);
+    background: var(--surface);
+    border: 1px solid var(--brand);
     box-sizing: border-box;
     border-radius: 8px;
   }
@@ -128,8 +128,8 @@
   }
 
   &__section {
-    background: #ffffff;
-    border: 1px solid #dde5ee;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
     box-sizing: border-box;
     border-radius: 8px;
     width: 315px;
@@ -138,8 +138,8 @@
     pointer-events: none;
 
     &:hover {
-      background: #f7f9fb;
-      border: 1px solid #1d4ed8;
+      background: var(--canvas);
+      border: 1px solid var(--brand);
       box-sizing: border-box;
       border-radius: 8px;
     }
@@ -156,7 +156,7 @@
     font-size: 20px;
     line-height: 22px;
     letter-spacing: 0.25px;
-    color: #1f6aec;
+    color: var(--brand-vivid);
     margin: 0;
     padding: 0;
   }
@@ -164,13 +164,13 @@
     font-size: 14px;
     line-height: 16px;
     letter-spacing: -0.117188px;
-    color: #9da9b3;
+    color: var(--muted);
   }
   &__date-time-created {
     font-size: 16px;
     line-height: 24px;
     letter-spacing: 0.01em;
-    color: #0b2253;
+    color: var(--heading);
     margin: 2px 0px;
     padding: 0;
   }
@@ -184,7 +184,7 @@
     font-size: 10px;
     line-height: 12px;
     letter-spacing: -0.117188px;
-    color: #6d7a98;
+    color: var(--text);
   }
 
   &__salary-amount-section {
@@ -199,7 +199,7 @@
     font-size: 20px;
     line-height: 24px;
     letter-spacing: 0.25px;
-    color: #0e347e;
+    color: var(--title);
   }
 
   &__group-images {
@@ -208,7 +208,7 @@
   }
 
   hr {
-    border: 1px solid #dde5ee;
+    border: 1px solid var(--line-strong);
   }
 }
 
@@ -232,7 +232,7 @@
       font-size: 1.125rem;
       line-height: 1.5rem;
       letter-spacing: 0.25px;
-      color: #0d0f11;
+      color: var(--ink);
     }
 
     div {
@@ -272,7 +272,7 @@
 
 .group-card {
   padding: 1.125rem;
-  border: 1px solid #dde5ee;
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   width: 100%;
 
@@ -290,7 +290,7 @@
       letter-spacing: 0.25px;
 
       a:not(:hover):not(:focus) {
-        color: #1f6aec;
+        color: var(--brand-vivid);
       }
     }
 
@@ -303,7 +303,7 @@
 
   &__date {
     padding: 0.875rem 0;
-    border-bottom: 1px solid #dde5ee;
+    border-bottom: 1px solid var(--line-strong);
 
     span {
       font-family: $font-family-Karla;
@@ -312,7 +312,7 @@
       font-size: 1rem;
       line-height: 1.5rem;
       letter-spacing: 0.01em;
-      color: #0b2253;
+      color: var(--heading);
     }
 
     span.group-card__date__title {
@@ -320,7 +320,7 @@
       font-size: 0.875rem;
       line-height: 1rem;
       letter-spacing: -0.117188px;
-      color: #9da9b3;
+      color: var(--muted);
       margin-bottom: 2px;
     }
   }
@@ -344,7 +344,7 @@
       font-size: 0.625rem;
       line-height: 0.75rem;
       letter-spacing: -0.117188px;
-      color: #6d7a98;
+      color: var(--text);
     }
 
     &__amount {
@@ -352,7 +352,7 @@
       font-size: 1.25rem;
       line-height: 1.5rem;
       letter-spacing: 0.25px;
-      color: #0e347e;
+      color: var(--title);
     }
   }
 }

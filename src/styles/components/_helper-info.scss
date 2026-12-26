@@ -10,22 +10,22 @@
     width: max-content;
     max-width: 297px;
     padding: 16px;
-    background-color: #ffffff;
+    background-color: var(--surface);
     border-radius: 8px;
-    // box-shadow: 0 4px 4px #d7dce8;
+    // box-shadow: 0 4px 4px var(--shadow-cool);
     transition: transform 0.3s ease, opacity 0.2s ease, box-shadow 0.2s ease;
 
     p {
       font-size: 16px;
       line-height: 22.5px;
       font-weight: 400;
-      color: #000000;
+      color: var(--text-black);
     }
     &.show {
       transform: translate(-260px, 10px);
       width: max-content;
       opacity: 1;
-      box-shadow: 0 4px 4px #d7dce8;
+      box-shadow: 0 4px 4px var(--shadow-cool);
     }
     &.leave {
       transform: translate(-260px, 0px);

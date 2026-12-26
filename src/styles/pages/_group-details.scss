@@ -24,14 +24,14 @@
 
   &__edit-details-btn {
     height: 40px;
-    background: #edf1fd;
+    background: var(--brand-tint);
     border-radius: 8px;
     font-weight: 600;
     font-size: 16px;
     line-height: 24px;
     text-align: center;
     letter-spacing: -0.01em;
-    color: #1d4ed8;
+    color: var(--brand);
     border: none;
     cursor: pointer;
 
@@ -44,10 +44,10 @@
     font-size: 1rem;
     font-weight: 600;
     border-radius: 8px;
-    color: #1d4ed8;
+    color: var(--brand);
     display: inline-block;
     padding: 12px;
-    border: 1px solid #edf1fd;
+    border: 1px solid var(--brand-tint);
   }
 
   &__group-detail-title {
@@ -55,7 +55,7 @@
     font-size: 1.75rem;
     line-height: 2rem;
     letter-spacing: -0.01em;
-    color: #0e347e;
+    color: var(--title);
     margin: 0;
   }
 
@@ -90,8 +90,8 @@
     }
 
     padding: 1.5rem;
-    background: #ffffff;
-    border: 1px solid #eaedf4;
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 8px;
 
     .employee-details__employee-details-text {
@@ -102,19 +102,19 @@
   &__group-titles {
     font-size: 14px;
     line-height: 16px;
-    color: #9da9b3;
+    color: var(--muted);
     margin-top: 1.2rem;
   }
 
   &__group-property-value {
     font-size: 16px;
     line-height: 16px;
-    color: #0b2253;
+    color: var(--heading);
     font-weight: 500;
   }
 
   hr {
-    border: 1px solid #f4f5f6;
+    border: 1px solid var(--line-faint);
     margin-bottom: 1.5rem;
   }
 
@@ -129,13 +129,13 @@
     font-size: 20px;
     line-height: 24px;
     letter-spacing: 0.25px;
-    color: #0e347e;
+    color: var(--title);
     padding: 0;
   }
 
   &__add-employee-container {
-    background: #ffffff;
-    border: 1px solid #eaedf4;
+    background: var(--surface);
+    border: 1px solid var(--line);
     box-sizing: border-box;
     border-radius: 8px;
     height: max-content;
@@ -144,7 +144,7 @@
   }
 
   &__image-container {
-    background-color: #fff;
+    background-color: var(--surface);
     border-radius: 50%;
     width: 8px;
     height: 9px;
@@ -165,7 +165,7 @@
     gap: 0.5rem;
     justify-content: space-between;
     align-items: center;
-    background: #dde5ee;
+    background: var(--line-strong);
     border-radius: 12px;
     padding: 0.125rem 0.5rem;
   }
@@ -174,14 +174,14 @@
     font-size: 0.875rem;
     line-height: 1.25rem;
     letter-spacing: -0.01em;
-    color: #6d7a98;
+    color: var(--text);
     font-family: $font-family-Karla;
     font-style: normal;
     font-weight: normal;
     text-transform: capitalize;
   }
   &__parent-container {
-    background: #f7f9fb;
+    background: var(--canvas);
     border-radius: 4px;
 
     .employee-auto-complete-form {
@@ -237,7 +237,7 @@
         font-size: 1.125rem;
         line-height: 1.5rem;
         letter-spacing: 0.25px;
-        color: #0d0f11;
+        color: var(--ink);
       }
 
       &__actions {
