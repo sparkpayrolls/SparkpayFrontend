@@ -79,3 +79,23 @@ export const SparkIcon = ({ name }: { name: SparkIconName }) => {
     </svg>
   );
 };
+
+/** An unwritten ledger page, for lists with nothing in them yet. */
+export const SparkEmptySheet = () => (
+  <svg width={88} height={72} viewBox="0 0 88 72" fill="none" aria-hidden>
+    <path d="M34 4h46L68 60H22z" fill="var(--panel)" />
+    <path d="M22 12h46L56 68H10z" fill="var(--surface)" />
+    <path
+      d="M22 12h46L56 68H10z"
+      stroke="var(--heading)"
+      strokeWidth={2}
+      strokeLinejoin="bevel"
+    />
+    <path d="M27.4 21h31l-1 5h-31z" fill="var(--heading)" />
+    <path
+      d="M24.4 36h30M22.4 45h30M20.4 54h30"
+      stroke="var(--underline)"
+      strokeWidth={2}
+    />
+  </svg>
+);
