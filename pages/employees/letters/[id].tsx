@@ -1,3 +1,4 @@
+import NiceModal from '@ebay/nice-modal-react';
 import Head from 'next/head';
 import Link from 'next/link';
 import type { NextPage } from 'next';
@@ -20,7 +21,13 @@ import { openInNewTab } from '@/components/HrDocument/hr-document.helpers';
 import { InputV2 } from '@/components/Input/Input.component';
 import { LetterEditor } from '@/components/Letter/letter-editor.component';
 import { LetterPreview } from '@/components/Letter/letter-preview.component';
-import { hasWording } from '@/components/Letter/letter.helpers';
+import { LetterProgress } from '@/components/Letter/letter-progress.component';
+import { LetterTimeline } from '@/components/Letter/letter-timeline.component';
+import {
+  hasWording,
+  LETTER_STATUSES,
+} from '@/components/Letter/letter.helpers';
+import { SendLetterModal } from '@/components/Letter/send-letter-modal.component';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
 
 const PDF_LINK_MS = 60_000;
@@ -113,6 +120,14 @@ const LetterPage: NextPage = () => {
     });
   };
 
+  const send = () =>
+    NiceModal.show(SendLetterModal, { letterId: id }).then((sent) => {
+      show(sent as LetterDetails);
+      toast.success('Letter sent');
+    });
+
+  const draft = letter?.status === 'draft';
+  const canEdit = canWrite && draft;
   const written = letter?.source === 'written';
   const canSave =
     changed && !busy && !!title.trim() && (!written || hasWording(blocks));
@@ -139,7 +154,11 @@ const LetterPage: NextPage = () => {
           <div className="hr-document__header">
             <div>
               <h1>{letter.title}</h1>
-              <p>Draft for {personName(letter.employee)}</p>
+              <p>
+                {LETTER_STATUSES[letter.status]}. For{' '}
+                {personName(letter.employee)}
+                {letter.version > 1 && `, version ${letter.version}`}
+              </p>
             </div>
             <div className="hr-document__actions">
               <Button
@@ -147,13 +166,19 @@ const LetterPage: NextPage = () => {
                 onClick={openPdf}
                 disabled={busy || changed}
               />
-              {canWrite && (
+              {canEdit && (
                 <>
                   <Button
                     label="Save"
-                    primary
+                    primary={changed}
                     onClick={save}
                     disabled={!canSave}
+                  />
+                  <Button
+                    label="Send to sign"
+                    primary={!changed}
+                    onClick={send}
+                    disabled={busy || changed || !letter.ready}
                   />
                   <Button
                     label="Delete draft"
@@ -187,7 +212,14 @@ const LetterPage: NextPage = () => {
                 .join(', ')}
             </p>
           )}
-          {canWrite && (
+          {!draft && (
+            <LetterProgress
+              letter={letter}
+              canWrite={canWrite}
+              onChange={show}
+            />
+          )}
+          {canEdit && (
             <InputV2
               label="Title"
               id="letter_title"
@@ -200,9 +232,9 @@ const LetterPage: NextPage = () => {
               }}
             />
           )}
-          {written ? (
+          {draft && written && (
             <div className="letter-layout">
-              {canWrite && (
+              {canEdit && (
                 <section>
                   <h2>Wording</h2>
                   <p>Changes here do not change the template.</p>
@@ -221,8 +253,15 @@ const LetterPage: NextPage = () => {
                 <LetterPreview content={letter.content} />
               </section>
             </div>
-          ) : (
+          )}
+          {draft && !written && (
             <p>This letter is a finished PDF. Open it to read it.</p>
+          )}
+          {(!draft || letter.version > 1) && (
+            <LetterTimeline
+              key={`${letter.id}-${letter.status}`}
+              letterId={letter.id}
+            />
           )}
         </div>
       )}

@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { readdirSync, readFileSync } from 'fs';
-import { join, relative } from 'path';
+import { join, relative, sep } from 'path';
 
 const SRC = join(__dirname, '..');
 
@@ -21,9 +21,14 @@ const files = (folder: string): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const path = join(folder, entry.name);
 
-    return entry.isDirectory() ? files(path) : [relative(SRC, path)];
+    // Windows separates folders with a backslash; the lists here use a slash
+    return entry.isDirectory()
+      ? files(path)
+      : [relative(SRC, path).split(sep).join('/')];
   });
-const read = (file: string) => readFileSync(join(SRC, file), 'utf8');
+// a Windows checkout can have CRLF line endings
+const read = (file: string) =>
+  readFileSync(join(SRC, file), 'utf8').replace(/\r\n/g, '\n');
 
 const screens = files(SRC).filter(
   (file) =>
@@ -62,4 +67,16 @@ it('every color name in use exists', () => {
   );
 
   expect(missing).toEqual([]);
+});
+
+it('has the same values as the design system', () => {
+  const css = read('styles/core/_colors.scss').split('.new-look')[0];
+  const { tokens } = JSON.parse(read('styles/core/design-tokens.json')).color;
+  const different = tokens.filter(
+    ({ name, value }: { name: string; value: { light: string } }) =>
+      !css.includes(`--${name}: ${value.light};`),
+  );
+
+  expect(tokens.length).toBeGreaterThan(30);
+  expect(different).toEqual([]);
 });

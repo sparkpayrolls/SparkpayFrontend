@@ -1,9 +1,13 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
+  EmployeeTimesheet,
+  LiveTimers,
   TimeProject,
   TimeProjectInput,
+  TimeReport,
   TimeSettings,
   TimeSettingsInput,
+  TimesheetWeek,
 } from '../types';
 
 /** Employer endpoints for the time tracker (M05-07). */
@@ -25,6 +29,55 @@ export class TimeTrackingModule extends HttpRepository {
     const { data } = await this.patch<TimeProject>(
       `/hr/time-projects/${projectId}`,
       changes,
+    );
+
+    return data;
+  }
+
+  /** Everyone's week (M05-09): the one `date` falls in, or this week. */
+  async getTimesheets(date?: string) {
+    const { data } = await this.get<TimesheetWeek>('/hr/timesheets', {
+      params: date ? { date } : {},
+    });
+
+    return data;
+  }
+
+  async getTimesheet(timesheetId: string) {
+    const { data } = await this.get<EmployeeTimesheet>(
+      `/hr/timesheets/${timesheetId}`,
+    );
+
+    return data;
+  }
+
+  async reopenTimesheet(timesheetId: string, reason: string) {
+    const { data } = await this.post<EmployeeTimesheet>(
+      `/hr/timesheets/${timesheetId}/reopen`,
+      { reason },
+    );
+
+    return data;
+  }
+
+  /** Everyone with a timer that is on (M05-10). */
+  async getLive() {
+    return (await this.get<LiveTimers>('/hr/time-report/live')).data;
+  }
+
+  /** Both days are included. */
+  async getReport(from: string, to: string) {
+    const { data } = await this.get<TimeReport>('/hr/time-report', {
+      params: { from, to },
+    });
+
+    return data;
+  }
+
+  async exportReport(from: string, to: string) {
+    const { data } = await this.get<{ filename: string; csv: string }>(
+      '/hr/time-report/export',
+      { params: { from, to } },
     );
 
     return data;

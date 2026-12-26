@@ -27,7 +27,7 @@
     box-shadow: var(--shadow-strong) 0px 0px 0px 1px inset;
 
     &:hover:not(:disabled) {
-      background: var(--surface-hover);
+      background: var(--hover);
     }
   }
 

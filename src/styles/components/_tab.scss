@@ -1,4 +1,8 @@
 .tab {
+  .ant-tabs-ink-bar {
+    background: var(--link);
+  }
+
   .ant-tabs-nav::before {
     border-bottom: 1px solid var(--line-strong);
   }
@@ -19,7 +23,7 @@
 
     &.ant-tabs-tab-active {
       .ant-tabs-tab-btn {
-        color: var(--brand);
+        color: var(--link);
       }
     }
   }

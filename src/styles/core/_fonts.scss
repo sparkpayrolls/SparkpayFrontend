@@ -1,0 +1,17 @@
+// Karla has no ₦, ₵, ẹ, ọ or ṣ, so those signs alone come from Work Sans. The files
+// come from design-system/fonts in sparkpay-planning.
+@mixin face($file, $weight, $range: null) {
+  @font-face {
+    font-family: 'Karla';
+    src: url('/fonts/#{$file}-#{$weight}.woff2') format('woff2');
+    font-weight: $weight;
+    font-display: swap;
+    unicode-range: $range;
+  }
+}
+
+@each $weight in 400, 500, 600, 700 {
+  @include face('Karla', $weight);
+  @include face('WorkSans-naira', $weight, (U+20A6, U+20B5, U+1E62-1E63));
+  @include face('WorkSans-yoruba', $weight, (U+1EB8-1EB9, U+1ECC-1ECD));
+}

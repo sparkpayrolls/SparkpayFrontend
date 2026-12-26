@@ -937,12 +937,31 @@ export type LetterTemplateOptions = {
   starters: LetterTemplateInput[];
 };
 
+export type LetterStatus =
+  | 'draft'
+  | 'awaiting_company'
+  | 'sent'
+  | 'viewed'
+  | 'signed'
+  | 'declined'
+  | 'cancelled'
+  | 'expired';
+
+export type LetterAction = 'send' | 'remind' | 'cancel' | 'replace';
+
+export type LetterOrder = 'company_first' | 'employee_first';
+
 export type Letter = {
   id: string;
   title: string;
-  status: 'draft';
+  status: LetterStatus;
   source: 'written' | 'upload';
   employee: ProfilePerson | null;
+  version: number;
+  /** YYYY-MM-DD, the last day to sign */
+  signBy: string | null;
+  /** The last email about it did not go out */
+  emailFailed: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -961,6 +980,47 @@ export type LetterDetails = Letter & {
   content: LetterContent;
   /** False while something is missing */
   ready: boolean;
+  /** What can be done next (M06-06) */
+  actions: LetterAction[];
+  signatory: LetterPerson | null;
+  order: LetterOrder | null;
+  sentAt: string | null;
+  viewedAt: string | null;
+  /** YYYY-MM-DD */
+  remindedOn: string | null;
+  declineReason: string | null;
+};
+
+export type LetterPerson = { id: string; firstname: string; lastname: string };
+
+export type SendLetterInput = {
+  signatoryId: string;
+  order: LetterOrder;
+  /** YYYY-MM-DD */
+  signBy: string;
+};
+
+export type LetterHistory = {
+  versions: {
+    id: string;
+    version: number;
+    status: LetterStatus;
+    createdAt: string;
+  }[];
+  events: {
+    version: number;
+    type:
+      | 'sent'
+      | 'viewed'
+      | 'code_verified'
+      | 'signed'
+      | 'declined'
+      | 'cancelled'
+      | 'replaced'
+      | 'expired';
+    by: 'company' | 'employee' | 'system';
+    at: string;
+  }[];
 };
 
 export type UploadLetterInput = {
@@ -1064,6 +1124,94 @@ export type TimeSettings = TimeSettingsBase & {
 export type TimeSettingsInput = TimeSettingsBase & {
   groupModes: { group: string; mode: TimeMode }[];
 };
+
+export type TimesheetStatus =
+  | 'open'
+  | 'submitted'
+  | 'approved'
+  | 'returned'
+  | 'reopened';
+
+export type TimesheetWeek = {
+  /** Its Monday, YYYY-MM-DD */
+  week: string;
+  timesheets: {
+    /** null until it is handed in for the first time */
+    id: string | null;
+    employee: ApprovalPerson;
+    status: TimesheetStatus;
+    submittedAt: string | null;
+    totalSeconds: number;
+  }[];
+};
+
+export type TimesheetEntry = {
+  id: string;
+  name: string;
+  project: { name: string; client: string } | null;
+  tags: string[];
+  startedAt: string;
+  endedAt: string | null;
+  clockOff: boolean;
+  edits: {
+    at: string;
+    change: 'added' | 'changed' | 'split';
+    reason: string;
+  }[];
+};
+
+export type EmployeeTimesheet = {
+  id: string;
+  employee: ApprovalPerson;
+  week: string;
+  status: TimesheetStatus;
+  /** From whoever decided it, or why it was reopened */
+  comment: string | null;
+  totalSeconds: number;
+  days: { date: string; seconds: number }[];
+  entries: TimesheetEntry[];
+};
+
+export type LiveTimers = {
+  timers: {
+    employee: ApprovalPerson;
+    name: string;
+    project: { name: string; client: string } | null;
+    status: 'running' | 'paused';
+    startedAt: string;
+    workedSeconds: number;
+  }[];
+};
+
+export type TimeReport = {
+  from: string;
+  to: string;
+  totalSeconds: number;
+  billableSeconds: number;
+  /** From timers left on, until the employee says when they finished */
+  unconfirmedSeconds: number;
+  byEmployee: {
+    employee: ApprovalPerson;
+    seconds: number;
+    billableSeconds: number;
+  }[];
+  byProject: { project: TimeReportProject | null; seconds: number }[];
+  /** null is time for no client */
+  byClient: {
+    client: string | null;
+    seconds: number;
+    billableSeconds: number;
+  }[];
+  /** Weeks that have ended and were not handed in */
+  missing: {
+    employee: ApprovalPerson;
+    week: string;
+    status: TimesheetStatus;
+    seconds: number;
+  }[];
+};
+
+type TimeReportProject = Omit<TimeProject, 'archived'>;
 
 export type TicketSettings = {
   /** Working days */
