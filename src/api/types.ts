@@ -126,9 +126,8 @@ export type EmployeeStatus =
   | EmployeeStatusEnum
   | keyof typeof EmployeeStatusEnum;
 
-export const EmployeeStatuses: EmployeeStatus[] = Object.values(
-  EmployeeStatusEnum,
-);
+export const EmployeeStatuses: EmployeeStatus[] =
+  Object.values(EmployeeStatusEnum);
 
 export type Employee = Document & {
   company: string;
@@ -1245,7 +1244,11 @@ export type TicketSettings = {
 
 /** Anonymous reports (M12-02). Days only: there is never a time or a name. */
 export type SpeakUpConcern =
-  'conduct' | 'harassment' | 'fraud' | 'safety' | 'other';
+  | 'conduct'
+  | 'harassment'
+  | 'fraud'
+  | 'safety'
+  | 'other';
 export type SpeakUpReplyStatus = 'in_progress' | 'waiting_for_you' | 'closed';
 export type SpeakUpStatus = 'new' | SpeakUpReplyStatus;
 
@@ -1284,4 +1287,18 @@ export type TicketReplyInput = {
   status: TicketReplyStatus;
   /** The file as a data URI */
   file?: { filename: string; data: string };
+};
+
+/** What a person can open after logging in. */
+export type Workspaces = {
+  employer: {
+    id: string;
+    selected: boolean;
+    company: { id: string; name: string };
+  }[];
+  employee: {
+    id: string;
+    status: string;
+    company: { id: string; name: string };
+  }[];
 };

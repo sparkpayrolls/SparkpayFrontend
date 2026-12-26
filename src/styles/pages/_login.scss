@@ -153,6 +153,50 @@
     margin-top: 2rem;
   }
 
+  &__opening {
+    font-size: 1rem;
+    color: var(--text);
+    text-align: center;
+  }
+
+  &__choices {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__choice {
+    display: grid;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 1.25rem;
+    text-align: left;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--brand);
+    }
+  }
+
+  &__choice-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--heading);
+    overflow-wrap: anywhere;
+  }
+
+  &__choice-detail {
+    font-size: 0.875rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
   &__sign-up {
     text-align: center;
     margin-top: 14px;

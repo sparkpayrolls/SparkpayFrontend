@@ -6,10 +6,9 @@ import { AppProps } from 'next/app';
 import Router from 'next/router';
 import { ToastContainer } from 'react-toastify';
 import { Provider } from 'react-redux';
-import { store } from '../src/redux/store';
+import { persistor, store } from '../src/redux/store';
 import NiceModal from '@ebay/nice-modal-react';
 import { PersistGate, PersistGateProps } from 'redux-persist/integration/react';
-import { persistStore } from 'redux-persist';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/router';
@@ -19,8 +18,6 @@ import { useAppLogic } from 'src/helpers/hooks/use-app-logic.hook';
 import { config } from 'src/helpers/config';
 import { useNewLook } from 'src/helpers/new-look';
 import { ErrorBoundary } from '@/components/CrashPage/error-boundary.component';
-
-let persistor = persistStore(store);
 
 const AppLoader = () => (
   <div className="app-loader">

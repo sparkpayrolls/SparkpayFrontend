@@ -1,6 +1,7 @@
 import { Button } from '@/components/Button/Button.component';
 import { InputV2 } from '@/components/Input/Input.component';
 import { FormikError } from '@/components/Shared/formik-error.component';
+import { WhereToGo } from '@/components/SharedLogin/where-to-go.component';
 import { Formik } from 'formik';
 import { NextPage } from 'next';
 import Link from 'next/link';
@@ -15,6 +16,14 @@ const Login: NextPage = () => {
   }
 
   const { initialValues, onSubmit } = context;
+
+  if (context.user) {
+    return (
+      <AuthLayout title="SparkPay | Log In">
+        <WhereToGo user={context.user} />
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout title="SparkPay | Log In">
@@ -87,10 +96,16 @@ const Login: NextPage = () => {
       </Formik>
       <div className="login__sign-up">
         <p className="login__sign-up-text">
-          Don’t have an account?
-          <Link href={context.createAccountUrl}>
-            <a className="login__span-text"> Create Account</a>
-          </Link>
+          {context.fromEmployeeApp ? (
+            'New here? Use the invite link your HR sent you.'
+          ) : (
+            <>
+              Don’t have an account?
+              <Link href={context.createAccountUrl}>
+                <a className="login__span-text"> Create Account</a>
+              </Link>
+            </>
+          )}
         </p>
       </div>
     </AuthLayout>

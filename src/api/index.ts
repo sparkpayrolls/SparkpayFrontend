@@ -36,6 +36,7 @@ import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
 import { UploadRequestModule } from './modules/upload-request.module';
 import { LetterModule } from './modules/letter.module';
+import { SessionModule } from './modules/session.module';
 import { SpeakUpModule } from './modules/speak-up.module';
 import { TicketModule } from './modules/ticket.module';
 import { TimeTrackingModule } from './modules/time-tracking.module';
@@ -74,6 +75,8 @@ export class $api {
 
     tokenInterceptor = async (_config: InternalAxiosRequestConfig) => {
       if (
+        // gone after log out, when a session must not be renewed from memory
+        Cookies.get('auth_details') &&
         moment(authDetails.accessTokenExpires).isBefore(moment()) &&
         moment(authDetails.refreshTokenExpires).isAfter(moment())
       ) {
@@ -98,7 +101,11 @@ export class $api {
                 : Promise.reject(error),
             )
             .then((res) => {
-              if (res && res.data && res.data.data) {
+              if (
+                res?.data?.data &&
+                // they may have logged out while this was on its way
+                Cookies.get('auth_details')
+              ) {
                 authDetails = res.data.data;
                 authToken = authDetails.accessToken;
                 Cookies.set('auth_token', authToken);
@@ -179,6 +186,9 @@ export class $api {
 
   // F-03
   static employmentProfile = new EmploymentProfileModule(this.$axios);
+
+  // L-03
+  static session = new SessionModule(this.$axios);
 
   // F-04
   static approvals = new ApprovalsModule(this.$axios);

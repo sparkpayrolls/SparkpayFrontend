@@ -8,6 +8,7 @@ import storage from 'redux-persist/lib/storage';
 import { combineReducers } from 'redux';
 import {
   persistReducer,
+  persistStore,
   FLUSH,
   REHYDRATE,
   PAUSE,
@@ -43,6 +44,8 @@ export const store = configureStore({
     },
   }),
 });
+
+export const persistor = persistStore(store);
 
 export type AppDispatch = typeof store.dispatch;
 export type RootState = ReturnType<typeof store.getState>;
