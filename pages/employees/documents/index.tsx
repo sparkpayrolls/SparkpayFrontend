@@ -71,6 +71,10 @@ const DocumentsPage: NextPage = () => {
             title="Documents"
             buttons={[
               { label: 'Letters to sign', href: '/employees/letters' },
+              {
+                label: 'Upload requests',
+                href: '/employees/documents/requests',
+              },
               ...(canShare
                 ? [{ label: 'Share a document', primary: true, action: share }]
                 : []),
