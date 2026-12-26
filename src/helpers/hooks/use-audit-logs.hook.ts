@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Audit, PaginateParams, Response } from 'src/api/types';
 import { useAppSelector } from 'src/redux/hooks';
-import { Util } from '../util';
 
 export const useAuditLogs = () => {
   const administrator = useAppSelector((state) => state.administrator);
@@ -17,9 +16,7 @@ export const useAuditLogs = () => {
       .getLogs(params)
       .then(setAuditLogs)
       .catch((error) => {
-        Util.onNonAuthError(error, (httpError) => {
-          toast.error(httpError.message);
-        });
+        notifyLoadError(error, 'Audit trail not loaded');
       })
       .finally(() => setLoading(false));
   }, [administrator, params]);

@@ -1,6 +1,7 @@
 import { IWalletBillingForm, WalletBilling } from '@/components/types';
 import { FormikHelpers } from 'formik';
 import { $api } from 'src/api';
+import { notifyError } from 'src/helpers/errors/notify-error';
 import { Company, Country } from 'src/api/types';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import { config } from '../config';
@@ -105,7 +106,10 @@ export const useWalletBillingFormLogic = (params: IWalletBillingForm) => {
           setDVA(result);
           helpers.setSubmitting(false);
         })
-        .catch(() => helpers.setSubmitting(false));
+        .catch((error) => {
+          notifyError(error, 'Account not created');
+          helpers.setSubmitting(false);
+        });
     }
   };
 

@@ -3,11 +3,12 @@ import { FormikHelpers, FormikProps } from 'formik';
 import { omit } from 'lodash';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { RemittanceTabProps } from './types';
 import { PaginateParams, SalaryBreakdown } from 'src/api/types';
 import cloneDeep from 'lodash.clonedeep';
 import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
 import { Util } from 'src/helpers/util';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import _isEmpty from 'lodash.isempty';
@@ -78,6 +79,7 @@ export const useRemittanceTabContext = (
   ) => {
     const toast = (await import('react-toastify')).toast;
     helpers.setSubmitting(true);
+    helpers.setStatus(undefined);
     try {
       if (!props.organizationDetails.canEdit) {
         return;
@@ -99,14 +101,9 @@ export const useRemittanceTabContext = (
         update,
       );
       toast.success('Remittance details updated successfully.');
+      return true;
     } catch (error) {
-      const httpError = error as HttpError;
-      if (httpError.status === 422) {
-        helpers.setErrors({ ...httpError.errors });
-        return;
-      }
-
-      toast.error(httpError.message);
+      failForm(error, 'Remittance details not saved', values, helpers);
     } finally {
       helpers.setSubmitting(false);
     }
@@ -120,11 +117,12 @@ export const useRemittanceTabContext = (
         props.organizationDetails.organization?.statutoryDeductions?.tax
           ?.taxStates ?? [],
       states: props.organizationDetails.states,
-    }).then((res) => {
+    }).then(async (res) => {
       if (res) {
         formik.setFieldValue('taxStates', res);
-        formik.submitForm();
-        if (administrator) {
+        // the result of handleSubmit: only true when the server saved it
+        const saved: unknown = await formik.submitForm();
+        if (saved && administrator) {
           dispatch(
             commitAministrator({
               ...administrator,
@@ -224,9 +222,13 @@ export const useSalaryBreakdownContext = (props: RemittanceTabProps) => {
       );
       toast.success('Salary Breakdown updated successfully.');
     } catch (error) {
-      const httpError = error as HttpError;
+      const { errors, status } = HttpError.parse(error);
+      const reason = errors.salaryBreakdown;
 
-      toast.error(httpError.errors.salaryBreakdown || httpError.message);
+      notifyError(
+        typeof reason === 'string' ? new HttpError(reason, status, {}) : error,
+        'Salary breakdown not saved',
+      );
     } finally {
       setSaving(false);
     }
@@ -284,9 +286,7 @@ export const useRemittanceEmployeesTabContext = () => {
         }, {} as Record<string, number>));
       })
       .catch((error) => {
-        Util.onNonAuthError(error, (httpError) => {
-          toast.error(httpError.message);
-        });
+        notifyLoadError(error, 'Employees not loaded');
       })
       .finally(() => setLoading(false));
   }, [params]);
@@ -326,8 +326,8 @@ export const useRemittanceEmployeesTabContext = () => {
             return getEmployees();
           }
         })
-        .catch(() => {
-          toast.error('Error updating employee tax details');
+        .catch((error) => {
+          notifyError(error, 'Employee details not saved');
         })
         .finally(stopLoadingEmployee);
     };

@@ -6,12 +6,13 @@ import { InputV2 } from '../Input/Input.component';
 import { Button } from '../Button/Button.component';
 import { createOrganizationValidationSchema } from 'src/helpers/validation';
 import { CreateOrganization } from '../types';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { $api } from 'src/api';
 import { getCountries } from 'src/redux/slices/countries/countries.slice';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import { Select } from '../Input/select.component';
 import { IF } from '../Misc/if.component';
+import { FormikError } from '../Shared/formik-error.component';
 
 export const CreateOrgnizationModal = NiceModal.create(() => {
   return (
@@ -56,17 +57,13 @@ const CreateOrganizationForm = ({ modal }: { modal: NiceModalHandler }) => {
     const toast = (await import('react-toastify')).toast;
     try {
       helpers.setSubmitting(true);
+      helpers.setStatus(undefined);
       const company = await $api.company.createCompany(values);
       toast.success('Organization created successfully');
       modal.resolve(company);
       setTimeout(modal.hide, 10);
     } catch (error) {
-      const err = error as HttpError;
-      if (err.errors && Object.keys(err.errors).length) {
-        helpers.setErrors(err.errors);
-      } else {
-        toast.error(err.message);
-      }
+      failForm(error, 'Organisation not created', values, helpers);
     } finally {
       helpers.setSubmitting(false);
     }
@@ -164,6 +161,7 @@ const CreateOrganizationForm = ({ modal }: { modal: NiceModalHandler }) => {
               </div>
             </IF>
 
+            <FormikError />
             <div className="form__submit-button">
               <Button
                 type="submit"

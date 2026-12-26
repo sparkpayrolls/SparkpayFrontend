@@ -1,3 +1,4 @@
+import { FormikError } from '@/components/Shared/formik-error.component';
 import React, { PropsWithChildren } from 'react';
 import NiceModal, { NiceModalHandler } from '@ebay/nice-modal-react';
 import { ModalLayout } from './ModalLayout.component';
@@ -7,7 +8,7 @@ import { Button } from '../Button/Button.component';
 import { EditOrganisationDetailsValidationSchema } from 'src/helpers/validation';
 import { Company } from 'src/api/types';
 import { Util } from 'src/helpers/util';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { $api } from 'src/api';
 import { SingleDetail } from '../Employee/single-detail.component';
 import { UploadFile } from '../svg';
@@ -57,6 +58,7 @@ const OrganisationDetailsForm = (props: IOrganisationDetailsForm) => {
           const toast = (await import('react-toastify')).toast;
           try {
             helpers.setSubmitting(true);
+            helpers.setStatus(undefined);
             const { logo, ...others } = values;
             const [data, filename] = logo?.split(':filename') || [];
             const update = {
@@ -75,13 +77,7 @@ const OrganisationDetailsForm = (props: IOrganisationDetailsForm) => {
             setTimeout(modal.hide, 10);
             toast.success('Organisation details updated successfully.');
           } catch (error) {
-            const httpError = error as HttpError;
-            if (httpError.status === 422) {
-              helpers.setErrors({ ...httpError.errors });
-              return;
-            }
-
-            toast.error(httpError.message);
+            failForm(error, 'Changes not saved', values, helpers);
           } finally {
             helpers.setSubmitting(false);
           }
@@ -204,6 +200,7 @@ const OrganisationDetailsForm = (props: IOrganisationDetailsForm) => {
                 </div>
               </div>
 
+              <FormikError />
               <div className="form__submit-button">
                 <Button
                   type="submit"

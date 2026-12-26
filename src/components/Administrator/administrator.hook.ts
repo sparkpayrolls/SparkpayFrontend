@@ -4,7 +4,8 @@ import debounce from 'lodash.debounce';
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Administrator, PaginationMeta, Role, User } from 'src/api/types';
 import { CreatePayrollApproverValidation } from 'src/helpers/validation';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
@@ -28,6 +29,7 @@ export const useCreateApproverForm = (payload: IuseCreateApproverForm) => {
     values: typeof initialValues,
     helpers: FormikHelpers<typeof initialValues>,
   ) => {
+    helpers.setStatus(undefined);
     $api.admin
       .updateAdministrator(values.id, {
         payrollApproverIndex: values.payrollApproverIndex as number,
@@ -39,13 +41,7 @@ export const useCreateApproverForm = (payload: IuseCreateApproverForm) => {
         dispatch(commitAministrator(administrator));
       })
       .catch((error) => {
-        const err = error as HttpError;
-        if (err.status === 422) {
-          helpers.setErrors(err.errors);
-          return;
-        }
-
-        toast.error(err.message);
+        failForm(error, 'Approver not saved', values, helpers);
       })
       .finally(() => helpers.setSubmitting(false));
   };
@@ -59,9 +55,12 @@ export const useCreateApproverForm = (payload: IuseCreateApproverForm) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const searchAdministrators = useCallback(
     debounce((search: string) => {
-      $api.admin.getAdministrators({ search, limit: 4 }).then(({ data }) => {
-        setAdministrators(data);
-      });
+      $api.admin
+        .getAdministrators({ search, limit: 4 })
+        .then(({ data }) => {
+          setAdministrators(data);
+        })
+        .catch((error) => notifyLoadError(error, 'Administrators not loaded'));
     }, 300),
     [],
   );
@@ -96,8 +95,7 @@ export const useApprovers = () => {
       setAdministrators(data);
       setMeta(meta);
     } catch (error) {
-      const err = error as HttpError;
-      toast.error(err.message);
+      notifyLoadError(error, 'Approvers not loaded');
     } finally {
       setLoading(false);
     }
@@ -132,8 +130,9 @@ export const useApprovers = () => {
         toast.success('Approver removed successfully');
         await getAdministrators();
       } catch (error) {
-        const err = error as HttpError;
-        toast.error(err.message);
+        // nothing changed on the server, so the approver goes back in the list
+        setAdministrators(administrators);
+        notifyError(error, 'Approver not removed');
       } finally {
         setLoading(false);
       }
