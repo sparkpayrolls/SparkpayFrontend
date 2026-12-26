@@ -39,3 +39,9 @@ tsconfig.tsbuildinfo
 
 # yarn project — no npm lockfile
 package-lock.json
+
+# Local Netlify folder
+.netlify
+
+# Netlify build output
+/.netlify

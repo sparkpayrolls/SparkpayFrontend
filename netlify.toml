@@ -1,0 +1,11 @@
+# Netlify build for the employer site (Next.js 12).
+# Netlify's current Next.js adapter needs 13.5 or later, so this stays on its
+# older version 4 until Next.js is upgraded.
+# Set the NEXT_PUBLIC_ values in the Netlify site's environment variables.
+
+[build]
+  command = "yarn build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
