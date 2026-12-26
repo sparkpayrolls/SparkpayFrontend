@@ -9,6 +9,8 @@ export const config = () => ({
   // F-03: off unless set to true (stand-in until F-02 feature switches)
   featureEmploymentProfiles:
     _env.NEXT_PUBLIC_FEATURE_EMPLOYMENT_PROFILES === 'true',
+  // F-04: shows the Approvals menu item; the server's switch still decides
+  featureApprovals: _env.NEXT_PUBLIC_FEATURE_APPROVALS === 'true',
 });
 
 config.setEnv = (env: typeof _env) => (_env = env);

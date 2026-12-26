@@ -821,3 +821,46 @@ export type EmploymentProfileImportReport = {
   updated: number;
   errors: EmploymentProfileImportError[];
 };
+
+// F-04 approvals
+export type ApprovalType =
+  | 'leave'
+  | 'claim'
+  | 'profile_change'
+  | 'bank_change'
+  | 'shift_swap'
+  | 'timesheet'
+  | 'advance';
+
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
+
+export type ApprovalStepKind = 'manager' | 'hr' | 'administrator';
+
+export type ApprovalPerson = {
+  id: string;
+  firstname: string | null;
+  lastname: string | null;
+};
+
+export type ApprovalStep = {
+  kind: ApprovalStepKind;
+  status: 'pending' | 'approved' | 'rejected' | 'skipped' | 'cancelled';
+  approver: (ApprovalPerson & { kind: 'employee' | 'administrator' }) | null;
+  decidedBy: (ApprovalPerson & { kind: string }) | null;
+  decidedAt: string | null;
+  comment: string | null;
+  /** Why the step was skipped, as a code such as no_line_manager */
+  note: string | null;
+};
+
+export type ApprovalRequest = {
+  id: string;
+  type: ApprovalType;
+  subjectId: string;
+  status: ApprovalStatus;
+  waitingOn: ApprovalStepKind | null;
+  employee: ApprovalPerson | null;
+  steps: ApprovalStep[];
+  createdAt: string;
+  updatedAt: string;
+};
