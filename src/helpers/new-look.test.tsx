@@ -28,7 +28,17 @@ it('covers dashboard pages and leaves with them', () => {
   expect(isOn()).toBe(false);
 });
 
-it.each(['/', '/pricing', '/book-a-demo', '/login', '/payroll-guide'])(
+it.each(['/login', '/create-account', '/reset-password'])(
+  'covers %s',
+  (path) => {
+    switchOn();
+    render(<Page path={path} />);
+
+    expect(isOn()).toBe(true);
+  },
+);
+
+it.each(['/', '/pricing', '/book-a-demo', '/payroll-guide'])(
   'leaves %s as it is',
   (path) => {
     switchOn();

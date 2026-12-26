@@ -1,5 +1,10 @@
 /** Tabler outline icons (MIT licence, tabler.io/icons). Add only what is used. */
 export const iconPaths = {
+  cash: [
+    'M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3',
+    'M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8',
+    'M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0',
+  ],
   'layout-dashboard': [
     'M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1',
     'M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1',

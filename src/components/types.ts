@@ -305,6 +305,8 @@ export type IDashboardCard = {
   title: string;
   // eslint-disable-next-line no-undef
   Icon(): JSX.Element;
+  /** the card's icon in the new look */
+  icon: IconName;
   loading?: boolean;
 };
 

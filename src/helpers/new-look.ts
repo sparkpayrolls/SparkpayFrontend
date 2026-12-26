@@ -4,13 +4,13 @@ import { isFeatureOn } from './features';
 const FONT =
   'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
 
-// Pages of the signed-in dashboard. The public website keeps its own design,
-// and the log-in and sign-up screens follow in a later part of V-10.
-const DASHBOARD =
-  /^\/(administrators|approvals|audit|employees|organisations|overview|payroll|profile|remittance-payments|transactions)(\/|$)/;
+// The dashboard, plus logging in and signing up. The public website keeps its
+// own design.
+const PAGES =
+  /^\/(administrators|approvals|audit|check-inbox|create-account|employees|forgot-password|login|organisations|overview|payroll|profile|remittance-payments|reset-password|transactions|verify-email)(\/|$)/;
 
 export const hasNewLook = (pathname: string) =>
-  isFeatureOn('newLook') && DASHBOARD.test(pathname);
+  isFeatureOn('newLook') && PAGES.test(pathname);
 
 const useBrowserLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;

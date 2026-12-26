@@ -204,3 +204,124 @@
   border-radius: 12px;
   box-shadow: var(--shadow-popup);
 }
+
+// Buttons with no class of their own, which browsers draw as grey boxes.
+// :where keeps this weaker than any class.
+:where(button:not([class]), button[class^='text-']) {
+  min-height: 32px;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--brand);
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--brand-tint);
+  }
+}
+
+.button {
+  white-space: nowrap;
+}
+
+.select-input {
+  label {
+    margin-bottom: 6px;
+    line-height: 1.3125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--heading);
+  }
+
+  &__selector {
+    @include control;
+    padding: 10px 14px;
+  }
+
+  &__selector > span {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  &__options {
+    border-radius: 12px;
+  }
+
+  &--open .select-input__options {
+    box-shadow: var(--shadow-popup);
+  }
+}
+
+.date-picker {
+  &__container {
+    background: transparent;
+  }
+
+  &__label {
+    margin-bottom: 6px;
+    line-height: 1.3125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--heading);
+  }
+
+  &__input,
+  .rmdp-container .rmdp-input {
+    @include control;
+    padding: 10px 14px;
+  }
+
+  &--error .date-picker__input {
+    border-color: var(--error-text);
+  }
+}
+
+.search-input__input {
+  padding-right: 2.5rem;
+  text-overflow: ellipsis;
+}
+
+.profile-menu__dropdown a {
+  color: var(--heading);
+
+  &:hover {
+    color: var(--brand);
+  }
+}
+
+.input-error,
+.input-v2__helper,
+.select-input__error-message,
+.date-picker__error {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: 0;
+}
+
+.form-error {
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+}
+
+.search-component input {
+  min-height: 44px;
+  padding-right: 2.5rem;
+  text-overflow: ellipsis;
+}
+
+// Room for the search box and every button, wrapping when there is not
+.table-layout__top-bar__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  width: auto;
+  max-width: 100%;
+
+  &__search {
+    flex: 0 1 24rem;
+    min-width: 12rem;
+  }
+}
