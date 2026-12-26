@@ -47,6 +47,7 @@ it('writes the day in full and passes it on as 2026-12-28', () => {
   const onDay = jest.fn();
   render(<Box onDay={onDay} />);
   expect(box().value).toBe('December 9, 2026');
+  expect(box().readOnly).toBe(false);
 
   fireEvent.change(box(), { target: { value: '28/12/2026' } });
   expect(onDay).toHaveBeenLastCalledWith('2026-12-28');

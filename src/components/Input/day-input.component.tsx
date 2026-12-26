@@ -68,6 +68,9 @@ export const DayInput = ({
           setIsUnread(false);
           onChange(day ? day.format('YYYY-MM-DD') : '');
         }}
+        // the library says "read only" until it is pressed, which is wrong for
+        // anyone who hears the page read out
+        inputRender={(box) => <input {...box} readOnly={false} />}
         onFocus={onFocus}
         onBlur={({ target }) => {
           const text = (target as HTMLInputElement).value;

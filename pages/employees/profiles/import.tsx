@@ -8,13 +8,15 @@ import { $api } from 'src/api';
 import { EmploymentProfileImportReport } from 'src/api/types';
 import { isFeatureOn } from 'src/helpers/features';
 import { Button } from '@/components/Button/Button.component';
-import { FileField } from '@/components/Input/file-field.component';
+import { FileField, isAccepted } from '@/components/Input/file-field.component';
 import { TableV2 } from '@/components/Table/Table.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import {
   IMPORT_TEMPLATE_HEADERS,
   importSummary,
 } from '@/components/EmploymentProfile/employment-profile.helpers';
+
+const FILE_KINDS = '.csv,.xlsx,.xls';
 
 /** A spreadsheet is turned into CSV text in the browser; CSV is sent as it is. */
 const readAsCsv = async (file: File): Promise<string> => {
@@ -53,7 +55,7 @@ const ImportEmploymentProfilesPage: NextPage = () => {
     setError('');
     setCsv('');
     setFile(chosen);
-    if (!chosen) return;
+    if (!chosen || !isAccepted(chosen, FILE_KINDS)) return;
     try {
       setCsv(await readAsCsv(chosen));
     } catch {
@@ -94,7 +96,7 @@ const ImportEmploymentProfilesPage: NextPage = () => {
           <FileField
             id="profiles_file"
             label="CSV or Excel file"
-            accept=".csv,.xlsx,.xls"
+            accept={FILE_KINDS}
             hint="a CSV or Excel file"
             file={file}
             status={report ? 'checked' : 'not checked yet'}

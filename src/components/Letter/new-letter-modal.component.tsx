@@ -1,4 +1,4 @@
-import { HrChoice, HrFile } from '../HrPage/hr-page.component';
+import { HrChoice } from '../HrPage/hr-page.component';
 import NiceModal from '@ebay/nice-modal-react';
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
@@ -10,6 +10,7 @@ import {
   MAX_FILE_BYTES,
   readAsDataUri,
 } from '../HrDocument/hr-document.helpers';
+import { FileField } from '../Input/file-field.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
@@ -170,13 +171,19 @@ export const NewLetterForm = ({
             error={errors.title}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <HrFile
+          <FileField
             id="letter_file"
             label="PDF"
-            hint="Up to 10 MB"
+            hint="a PDF, up to 10 MB"
             accept=".pdf"
-            error={errors.file}
-            onChange={setFile}
+            file={file}
+            status="not saved yet"
+            problem={errors.file}
+            disabled={saving}
+            onChange={(chosen) => {
+              setFile(chosen);
+              setErrors({ ...errors, file: undefined });
+            }}
           />
         </>
       )}

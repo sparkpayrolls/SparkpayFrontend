@@ -202,6 +202,10 @@
     }
   }
 
+  > p[role='alert']:not(:empty) {
+    margin-top: 0.5rem;
+  }
+
   &__file {
     display: flex;
     align-items: center;

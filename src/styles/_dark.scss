@@ -41,6 +41,11 @@
     filter: brightness(0) invert(0.75);
   }
 
+  // a dark outline cannot be seen on a dark page
+  .button--secondary {
+    box-shadow: var(--field) 0 0 0 1px inset;
+  }
+
   .react-loading-skeleton {
     --base-color: var(--skeleton) !important;
     --highlight-color: var(--fill-neutral);

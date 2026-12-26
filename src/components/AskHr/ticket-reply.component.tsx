@@ -1,5 +1,5 @@
-import { HrChoice, HrFile } from '../HrPage/hr-page.component';
-import { FormEvent, useRef, useState } from 'react';
+import { HrChoice } from '../HrPage/hr-page.component';
+import { FormEvent, useState } from 'react';
 import { $api } from 'src/api';
 import { TicketDetails, TicketReplyStatus } from 'src/api/types';
 import { Button } from '../Button/Button.component';
@@ -8,6 +8,7 @@ import {
   fileProblem,
   readAsDataUri,
 } from '../HrDocument/hr-document.helpers';
+import { FileField } from '../Input/file-field.component';
 import { FormError } from '../Shared/form-error.component';
 import { REPLY_OPTIONS } from './ask-hr.helpers';
 import { Options } from './options.component';
@@ -30,12 +31,6 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
   const [problem, setProblem] = useState('');
   const [failure, setFailure] = useState<unknown>(null);
   const [saving, setSaving] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
-
-  const clearFile = () => {
-    setFile(null);
-    if (fileInput.current) fileInput.current.value = '';
-  };
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -59,7 +54,7 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
             }),
           });
       setText('');
-      clearFile();
+      setFile(null);
       onSaved(saved);
     } catch (error) {
       setFailure(error);
@@ -107,23 +102,16 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
               <Options options={REPLY_OPTIONS} />
             </select>
           </label>
-          <HrFile
-            inputRef={fileInput}
+          <FileField
             id="ticket_file"
             label="Add a file (optional)"
-            hint="PDF, PNG or JPG, up to 10 MB"
+            hint="a PDF, PNG or JPG, up to 10 MB"
             accept={FILE_ACCEPT}
+            file={file}
+            status="goes with this reply"
+            disabled={saving}
             onChange={setFile}
           />
-          {file && (
-            <button
-              type="button"
-              className="onboarding-link hr-add"
-              onClick={clearFile}
-            >
-              Remove file
-            </button>
-          )}
         </>
       )}
       {problem && (

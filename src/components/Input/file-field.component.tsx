@@ -6,7 +6,7 @@ type IFileField = {
   label: string;
   /** The endings that can be chosen, such as ".pdf,.png". */
   accept: string;
-  /** Shown in the box: what kind of file, and how big. */
+  /** Shown in the box, and after "Choose": "a PDF, up to 10 MB". */
   hint: string;
   file: File | null;
   /** What is happening to the file. Never "uploaded" before it is saved. */
@@ -17,7 +17,7 @@ type IFileField = {
   onChange(file: File | null): void;
 };
 
-const isAccepted = ({ name }: File, accept: string) =>
+export const isAccepted = ({ name }: File, accept: string) =>
   accept
     .split(',')
     .some((ending) => name.toLowerCase().endsWith(ending.trim()));
@@ -26,16 +26,17 @@ const isAccepted = ({ name }: File, accept: string) =>
 export const FileField = (props: IFileField) => {
   const { id, label, accept, hint, file, status, disabled, onChange } = props;
   const [isOver, setIsOver] = useState(false);
-  const [refused, setRefused] = useState('');
-  const problem = refused || props.problem;
+  // a dropped file skips the browser's own check of its kind. It stays in
+  // sight, so nobody sends the form thinking that it went along
+  const problem =
+    file && !isAccepted(file, accept)
+      ? `This file cannot be used. Choose ${hint}.`
+      : props.problem;
   const messageId = `${id}_message`;
 
   const take = (chosen?: File) => {
     if (!chosen || disabled) return;
-    // a dropped file skips the browser's own check of its kind
-    const isRight = isAccepted(chosen, accept);
-    setRefused(isRight ? '' : `${chosen.name} cannot be used. Choose ${hint}.`);
-    onChange(isRight ? chosen : null);
+    onChange(chosen);
   };
 
   return (
@@ -48,17 +49,15 @@ export const FileField = (props: IFileField) => {
           <div className="file-field__about">
             <p>{file.name}</p>
             <small role="status">
-              {sizeInWords(file.size)}, {status}
+              {sizeInWords(file.size)}
+              {!problem && `, ${status}`}
             </small>
           </div>
           <button
             type="button"
             disabled={disabled}
             aria-label={`Remove ${file.name}`}
-            onClick={() => {
-              setRefused('');
-              onChange(null);
-            }}
+            onClick={() => onChange(null)}
           >
             Remove
           </button>

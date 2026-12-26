@@ -30,12 +30,16 @@ it('takes a dropped file, says what is happening to it, and removes it', () => {
   expect(screen.getByLabelText('Letter')).toBeTruthy();
 });
 
-it('refuses another kind of file by name', () => {
+it('keeps the wrong kind of file in sight, and says so', () => {
   render(<Box />);
   drop('offer.exe');
-  expect(screen.getByRole('alert').textContent).toMatch(/offer\.exe cannot/);
-  expect(screen.queryByRole('status')).toBeNull();
+  expect(screen.getByText('offer.exe')).toBeTruthy();
+  expect(screen.getByRole('alert').textContent).toBe(
+    'This file cannot be used. Choose a PDF, up to 10 MB.',
+  );
+  expect(screen.getByRole('status').textContent).toBe('1 KB');
 
+  fireEvent.click(screen.getByRole('button', { name: 'Remove offer.exe' }));
   drop('offer.pdf');
   expect(screen.getByRole('alert').textContent).toBe('');
 });
