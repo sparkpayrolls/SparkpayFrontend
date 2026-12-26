@@ -1,19 +1,21 @@
 // Every color of the dashboard, named by its job. The admin uses the same names
 // (src/helpers/tokens.ts there). To restyle or add a dark theme, change values
 // here, not in the screens. The public website has its own in marketing/.
+// The names in design-tokens.json come from design-system/ in sparkpay-planning:
+// change them there first. colors.test.ts keeps the two the same.
 :root {
   --app-font: 'Karla', 'Helvetica Neue', 'Helvetica', 'Arial', system-ui,
     sans-serif;
   --surface: #ffffff;
   --on-brand: #ffffff;
   --text-black: #000000;
-  --text: #6d7a98;
+  --text: #5c6884;
   --brand: #1d4ed8;
   --brand-dark: #1e40af;
   --brand-bright: #2563eb;
   --brand-vivid: #1f6aec;
   --brand-alt: #1d4fd8;
-  --brand-antd: #1890ff;
+  --brand-antd: #1d4ed8;
   --brand-light: #3b82f6;
   --brand-tint: #edf1fd;
   --brand-wash: #eff6ff;
@@ -24,7 +26,7 @@
   --brand-veil-hover: rgba(37, 99, 235, 0.06);
   --brand-veil-active: rgba(37, 99, 235, 0.09);
   --brand-veil-faint: rgba(59, 130, 246, 0.04);
-  --link: #0f42a4;
+  --link: #1d4ed8;
   --heading: #0b2253;
   --title: #0e347e;
   --navy: #162a56;
@@ -37,8 +39,8 @@
   --icon-idle: #b9c8d4;
   --icon-disabled: #e6e6e6;
   --icon-line: #a7abb6;
-  --muted: #9da9b3;
-  --text-soft: #81909d;
+  --muted: #677389;
+  --text-soft: #677389;
   --text-slate: #677684;
   --text-steel: #64748b;
   --text-dark: #262626;
@@ -50,12 +52,12 @@
   --canvas-soft: #f5f6fa;
   --canvas-cool: #f4f7fc;
   --canvas-neutral: #f8f8f8;
-  --hover: #f8fafc;
+  --surface-raised: #ffffff;
+  --hover: #f1f5f9;
   --fill-soft: #ebf1f7;
   --fill-neutral: #dcdcdc;
   --scrollbar: #c1c1c1;
   --scrollbar-track: #e7e5e5;
-  --surface-hover: #f2f2f2;
   --line: #eaedf4;
   --line-strong: #dde5ee;
   --line-gray: #e5e7eb;
@@ -65,6 +67,7 @@
   --line-muted: #bac2c9;
   --field: #d7dce0;
   --error-text: #ca1b1b;
+  --error-solid: #ca1b1b;
   --error-dark: #b81a1a;
   --error-deep: #8f1313;
   --error-bright: #dc2626;
@@ -76,7 +79,7 @@
   --error-background: #fce9e9;
   --error-wash: #ffefef;
   --error-tint: #fef2f2;
-  --success-text: #1e944d;
+  --success-text: #15803d;
   --success-bright: #27be63;
   --success-icon: #1aa551;
   --success-pure: green;
@@ -84,8 +87,7 @@
   --success-line: #e1fbeb;
   --success-mint: #d3f8e8;
   --success-soft: #76d1a9;
-  --warning-text: #d66f0f;
-  --warning-dark: #be6d27;
+  --warning-text: #a8520a;
   --warning-icon: #faad13;
   --warning-bright: #f59e0b;
   --warning-soft: #ffd285;
@@ -114,14 +116,18 @@
   --shadow-heading-soft: rgba(11, 34, 83, 0.06);
   --shadow-heading: rgba(11, 34, 83, 0.14);
   --shadow-heading-strong: rgba(11, 34, 83, 0.16);
-  --shadow-blue: rgba(205, 217, 229, 0.52);
-  --shadow-gray: rgba(171, 180, 189, 0.23);
   --shadow-brand: rgba(40, 63, 185, 0.1);
-  --shadow-plum: rgba(22, 1, 32, 0.06);
   --shadow-cool: #d7dce8;
-  --shadow-pale: #f9f8fe;
-  --fill-gray: #eef0f3;
-  --text-gray: #525c74;
+  --neutral-background: #eef0f3;
+  --neutral-text: #525c74;
+  --wallet: #130f26;
+  --focus: #1d4ed8;
+  --chart-line: #1d4ed8;
+  --chart-1: #67dde4;
+  --chart-2: #ffd04d;
+  --chart-3: #8273d9;
+  --chart-4: #f3a358;
+  --shadow-raised: 0px 2px 8px rgba(205, 217, 229, 0.52);
 }
 
 // V-10: the new look, from prd/v-design-refresh.md in sparkpay-planning. On only
@@ -153,7 +159,6 @@
   --canvas-cool: #f5f7fb;
   --canvas-neutral: #f5f7fb;
   --hover: #f7f9fd;
-  --surface-hover: #f7f9fd;
   --line: #e3e9f1;
   --line-strong: #e3e9f1;
   --line-gray: #e3e9f1;
@@ -172,11 +177,11 @@
   --success-icon: #0a7050;
   --success-background: #e3f8f0;
   --warning-text: #8a5200;
-  --warning-dark: #8a5200;
   --warning-background: #fef3df;
   --warning-wash: #fef3df;
   --shadow-card: 0 0 2px rgba(145, 158, 171, 0.24),
     0 12px 24px -4px rgba(145, 158, 171, 0.14);
   --shadow-popup: 0 0 2px rgba(145, 158, 171, 0.3),
     0 16px 32px -4px rgba(80, 96, 120, 0.24);
+  --shadow-raised: var(--shadow-popup);
 }

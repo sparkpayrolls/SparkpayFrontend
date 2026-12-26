@@ -63,3 +63,15 @@ it('every color name in use exists', () => {
 
   expect(missing).toEqual([]);
 });
+
+it('has the same values as the design system', () => {
+  const css = read('styles/core/_colors.scss').split('.new-look')[0];
+  const { tokens } = JSON.parse(read('styles/core/design-tokens.json')).color;
+  const different = tokens.filter(
+    ({ name, value }: { name: string; value: { light: string } }) =>
+      !css.includes(`--${name}: ${value.light};`),
+  );
+
+  expect(tokens.length).toBeGreaterThan(30);
+  expect(different).toEqual([]);
+});

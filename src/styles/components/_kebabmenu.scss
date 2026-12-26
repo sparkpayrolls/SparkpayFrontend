@@ -12,7 +12,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
 
   &__dropdown {
     background: var(--surface);
-    box-shadow: 0px 2px 8px var(--shadow);
+    box-shadow: var(--shadow-raised);
     border-radius: 3px;
     margin: 0;
     padding: 4px;
@@ -78,7 +78,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
     background: var(--surface);
     border: 1px solid var(--line);
     box-sizing: border-box;
-    box-shadow: 0px 2px 8px var(--shadow-blue);
+    box-shadow: var(--shadow-raised);
     border-radius: 8px;
     padding: 20px;
     position: absolute;
@@ -200,7 +200,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
   width: 100%;
   bottom: 0;
   border-top: 1px solid var(--line-strong);
-  background: var(--hover);
+  background: var(--canvas);
   padding-bottom: 1rem;
 
   &__trigger {
@@ -272,7 +272,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
     background: var(--surface);
     border: 1px solid var(--line);
     box-sizing: border-box;
-    box-shadow: 0px 2px 8px var(--shadow-blue);
+    box-shadow: var(--shadow-raised);
     border-radius: 8px;
     padding: 10px;
     position: absolute;
@@ -295,7 +295,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
       }
 
       &:hover {
-        background-color: var(--surface-hover);
+        background-color: var(--hover);
       }
 
       a {

@@ -355,7 +355,7 @@
 .confirmation-popup {
   .ant-modal-content {
     width: 400px;
-    box-shadow: 0px 7.52055px 16.7123px var(--shadow-gray);
+    box-shadow: var(--shadow-raised);
     border-radius: 4px;
     margin: 0 auto;
     padding: 0 24px;

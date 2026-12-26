@@ -43,7 +43,7 @@
   &--approve,
   &--Accepted,
   &--Enabled {
-    color: var(--success-bright);
+    color: var(--success-text);
 
     .status-chip__indicator {
       background: var(--success-background);
@@ -76,26 +76,26 @@
   &--pending-approval,
   &--EDIT,
   &--Pending {
-    color: var(--warning-dark);
+    color: var(--warning-text);
 
     .status-chip__indicator {
       background: var(--warning-wash);
 
       &::after {
-        background: var(--warning-dark);
+        background: var(--warning-text);
       }
     }
   }
 
   &--processing,
   &--LOGIN {
-    color: var(--brand-light);
+    color: var(--link);
 
     .status-chip__indicator {
       background: var(--brand-wash);
 
       &::after {
-        background: var(--brand-light);
+        background: var(--link);
       }
     }
   }
@@ -105,13 +105,13 @@
   &--cancelled,
   &--Withdrawn,
   &--disabled {
-    color: var(--text-gray);
+    color: var(--neutral-text);
 
     .status-chip__indicator {
-      background: var(--fill-gray);
+      background: var(--neutral-background);
 
       &::after {
-        background: var(--text-gray);
+        background: var(--neutral-text);
       }
     }
   }
