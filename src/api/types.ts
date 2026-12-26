@@ -1377,6 +1377,25 @@ export type OnboardingCheckIns = {
   upcoming: { day: number; dueOn: string }[];
 };
 
+/** What HR has to chase, for onboarding and for exits (M07-12) */
+export type ChecklistOverview<Waiting> = {
+  /** people with a step still to do */
+  people: number;
+  /** of those, who starts or leaves in the next 30 days */
+  soon: number;
+  latePeople: number;
+  /** all of them; the list holds the 100 oldest */
+  lateSteps: number;
+  late: {
+    checklistId: string;
+    name: string;
+    title: string;
+    /** YYYY-MM-DD */
+    dueDate: string;
+    waitingFor: Waiting;
+  }[];
+};
+
 /** Probation reviews (M07-08) */
 export type ProbationOutcome = 'confirm' | 'extend' | 'end';
 export type ProbationSettings = { months: number | null };
@@ -1411,11 +1430,16 @@ export type DecideProbationInput = {
 export type ExitReason =
   'resignation' | 'termination' | 'end_of_contract' | 'other';
 export type ExitOwnerKind = 'leaver' | 'manager' | 'administrator';
+/** 'access' is an account or pass to close (M07-09) */
+export type ExitTaskKind = 'step' | 'access';
 export type ExitTemplate = {
   id: string;
   name: string;
   tasks: {
     id: string;
+    kind: ExitTaskKind;
+    /** HH:MM, for access */
+    dueTime: string | null;
     title: string;
     note: string | null;
     /** days from the last day; before it is negative */
@@ -1432,6 +1456,8 @@ export type ExitOwnerInput = {
 export type ExitTemplateInput = {
   name: string;
   tasks: (ExitOwnerInput & {
+    kind: ExitTaskKind;
+    dueTime?: string;
     title: string;
     note?: string;
     dueDays: number;
@@ -1439,6 +1465,9 @@ export type ExitTemplateInput = {
 };
 export type ExitTask = {
   id: string;
+  kind: ExitTaskKind;
+  /** HH:MM, for access */
+  dueTime: string | null;
   title: string;
   note: string | null;
   /** YYYY-MM-DD */

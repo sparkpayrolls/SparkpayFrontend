@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import DashboardLayout from '../../../../src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
@@ -30,6 +30,15 @@ import { OnboardingFrame } from '@/components/Onboarding/onboarding-frame.compon
 import { FormError } from '@/components/Shared/form-error.component';
 
 const LIST = '/employees/exits/templates';
+const SECTIONS = [
+  { kind: 'step', title: 'Steps', note: '', add: 'Add step' },
+  {
+    kind: 'access',
+    title: 'Access to close',
+    note: 'SparkPay does not close these for you. We email you if one is late.',
+    add: 'Add access',
+  },
+] as const;
 
 /** Writes a new template at /new, or changes the one in the address. */
 const ExitTemplatePage: NextPage = () => {
@@ -84,13 +93,15 @@ const ExitTemplatePage: NextPage = () => {
     setProblems({});
     setDraft((now) => now && { ...now, steps: change(now.steps) });
   };
-  const move = (index: number, by: -1 | 1) =>
-    setSteps((steps) => {
-      const next = [...steps];
-      [next[index], next[index + by]] = [next[index + by], next[index]];
+  /** Swaps two steps of the same kind. */
+  const move = (step: ExitStepDraft, other: ExitStepDraft) =>
+    setSteps((steps) =>
+      steps.map((row) => {
+        if (row.key === step.key) return other;
 
-      return next;
-    });
+        return row.key === other.key ? step : row;
+      }),
+    );
 
   const save = async () => {
     if (!draft) return;
@@ -172,43 +183,54 @@ const ExitTemplatePage: NextPage = () => {
               error={problems.name}
               onChange={(e) => set({ name: e.target.value })}
             />
-            <h2>Steps</h2>
-            {draft.steps.map((step, index) => (
-              <ExitStepEditor
-                key={step.key}
-                step={step}
-                position={index + 1}
-                isLast={index === draft.steps.length - 1}
-                people={people}
-                error={problems[step.key]}
-                onChange={(change) =>
-                  setSteps((steps) =>
-                    steps.map((row) =>
-                      row.key === step.key ? { ...row, ...change } : row,
-                    ),
-                  )
-                }
-                onMove={(by) => move(index, by)}
-                onRemove={() =>
-                  setSteps((steps) =>
-                    steps.filter(({ key }) => key !== step.key),
-                  )
-                }
-              />
-            ))}
+            {SECTIONS.map(({ kind, title, note, add }) => {
+              const steps = draft.steps.filter((step) => step.kind === kind);
+
+              return (
+                <Fragment key={kind}>
+                  <h2>{title}</h2>
+                  {note && <p>{note}</p>}
+                  {steps.map((step, index) => (
+                    <ExitStepEditor
+                      key={step.key}
+                      step={step}
+                      position={index + 1}
+                      isLast={index === steps.length - 1}
+                      people={people}
+                      error={problems[step.key]}
+                      onChange={(change) =>
+                        setSteps((rows) =>
+                          rows.map((row) =>
+                            row.key === step.key ? { ...row, ...change } : row,
+                          ),
+                        )
+                      }
+                      onMove={(by) => move(step, steps[index + by])}
+                      onRemove={() =>
+                        setSteps((rows) =>
+                          rows.filter(({ key }) => key !== step.key),
+                        )
+                      }
+                    />
+                  ))}
+                  {draft.steps.length < 40 && (
+                    <button
+                      type="button"
+                      className="onboarding-link"
+                      onClick={() =>
+                        setSteps((rows) => [...rows, newStep({ kind })])
+                      }
+                    >
+                      {add}
+                    </button>
+                  )}
+                </Fragment>
+              );
+            })}
             {problems.steps && (
               <p role="alert" className="text__text-sm text__danger">
                 {problems.steps}
               </p>
-            )}
-            {draft.steps.length < 40 && (
-              <button
-                type="button"
-                className="onboarding-link"
-                onClick={() => setSteps((steps) => [...steps, newStep()])}
-              >
-                Add step
-              </button>
             )}
           </fieldset>
           <FormError error={failure} title="Template not saved" />

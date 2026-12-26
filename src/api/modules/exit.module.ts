@@ -1,9 +1,11 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
+  ChecklistOverview,
   Exit,
   ExitOwnerInput,
   ExitPerson,
   ExitReason,
+  ExitTask,
   ExitTemplate,
   ExitTemplateInput,
 } from '../types';
@@ -38,6 +40,13 @@ export class ExitModule extends HttpRepository {
   /** Administrators who can be named on a step. */
   async getPeople() {
     return (await this.get<ExitPerson[]>('/hr/exits/people')).data;
+  }
+
+  /** Counts, and the late steps, oldest first (M07-12). */
+  async getOverview() {
+    return (
+      await this.get<ChecklistOverview<ExitTask['owner']>>('/hr/exits/overview')
+    ).data;
   }
 
   getExits(params: Record<string, unknown>) {

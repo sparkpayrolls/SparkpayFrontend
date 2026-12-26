@@ -91,6 +91,8 @@ const template: ExitTemplate = {
   tasks: [
     {
       id: 'a',
+      kind: 'step',
+      dueTime: null,
       title: 'Write handover notes',
       note: null,
       dueDays: -5,
@@ -99,6 +101,8 @@ const template: ExitTemplate = {
     },
     {
       id: 'b',
+      kind: 'access',
+      dueTime: '16:30',
       title: 'Take back laptop',
       note: 'Serial number',
       dueDays: 0,
@@ -107,7 +111,14 @@ const template: ExitTemplate = {
     },
   ],
 };
-const step = { note: null, dueDate: '2027-03-11', doneAt: null, mine: false };
+const step = {
+  kind: 'step' as const,
+  dueTime: null,
+  note: null,
+  dueDate: '2027-03-11',
+  doneAt: null,
+  mine: false,
+};
 const exit: Exit = {
   id: 'exit-1',
   employee: { id: 'employee-1', name: 'Tobi Test' },
@@ -254,6 +265,89 @@ describe('Exit checklists (M07-03)', () => {
     expect(api.confirm).toHaveBeenCalledWith('exit-1', 'b', true);
   });
 
+  it('shows access apart from steps, with its time and who closed it', async () => {
+    api.getExit.mockResolvedValue({
+      ...exit,
+      tasks: [
+        ...exit.tasks,
+        {
+          ...step,
+          id: 'd',
+          kind: 'access',
+          title: 'Work email',
+          dueTime: '17:00',
+          owner: { kind: 'administrator', name: 'Ike IT' },
+          state: 'waiting',
+        },
+        {
+          ...step,
+          id: 'e',
+          kind: 'access',
+          title: 'Building pass',
+          dueTime: '17:00',
+          owner: { kind: 'administrator', name: 'Ike IT' },
+          state: 'done',
+          doneAt: '2027-03-11T15:05:00',
+        },
+      ],
+    });
+    show(ExitPage, { id: 'exit-1' });
+    const card = await screen.findByRole('region', { name: 'Access to close' });
+
+    expect(
+      within(card).getByText('Ike IT · Due March 11, 2027, 5:00 pm'),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByText('Closed by Ike IT · March 11, 2027, 3:05 pm'),
+    ).toBeInTheDocument();
+    expect(within(card).getByText('1 of 2')).toBeInTheDocument();
+    expect(within(card).queryByText('Check loans')).toBeNull();
+  });
+
+  it('has no access box when there is none to close', async () => {
+    show(ExitPage, { id: 'exit-1' });
+    await screen.findByText('Check loans');
+
+    expect(screen.queryByText('Access to close')).toBeNull();
+  });
+
+  it('never offers access to the person leaving', async () => {
+    renderWithStore(
+      <GiveStepForm
+        exitId="exit-1"
+        task={{ ...exit.tasks[0], kind: 'access' }}
+        onDone={jest.fn()}
+      />,
+      { user },
+    );
+    await screen.findByRole('option', { name: 'Ike IT' });
+
+    expect(
+      screen.queryByRole('option', { name: 'The person leaving' }),
+    ).toBeNull();
+  });
+
+  it('moves access only among access', async () => {
+    show(TemplatePage, { id: 'new' });
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Move Access 2 up' }),
+    );
+
+    expect(
+      screen
+        .getAllByLabelText('Account or pass')
+        .map((box) => (box as HTMLInputElement).value),
+    ).toEqual([
+      'Apps and shared files',
+      'Work email',
+      'Shared passwords',
+      'Building pass',
+    ]);
+    expect(
+      screen.getByRole('button', { name: 'Move Access 1 up' }),
+    ).toBeDisabled();
+  });
+
   it('gives a step to someone else', async () => {
     const onDone = jest.fn();
     api.giveTo
@@ -335,7 +429,7 @@ describe('Exit checklists (M07-03)', () => {
     expect(screen.getByText('Enter a name.')).toBeInTheDocument();
     // suggested steps for administrators wait for a person to be chosen
     expect(screen.getAllByText('Choose who confirms this step.')).toHaveLength(
-      2,
+      6,
     );
     expect(api.saveTemplate).not.toHaveBeenCalled();
 
@@ -355,6 +449,8 @@ describe('Exit checklists (M07-03)', () => {
     const [saved, id] = api.saveTemplate.mock.calls[0];
     expect(id).toBeUndefined();
     expect(saved.tasks[0]).toEqual({
+      kind: 'step',
+      dueTime: undefined,
       title: 'Write handover notes',
       note: undefined,
       dueDays: -5,
@@ -363,6 +459,11 @@ describe('Exit checklists (M07-03)', () => {
     expect(saved.tasks[3]).toMatchObject({
       owner: 'administrator',
       administratorId: 'admin-2',
+    });
+    expect(saved.tasks[5]).toMatchObject({
+      kind: 'access',
+      title: 'Work email',
+      dueTime: '17:00',
     });
   });
 
@@ -378,12 +479,16 @@ describe('Exit checklists (M07-03)', () => {
       name: 'Everyone',
       tasks: [
         {
+          kind: 'step',
+          dueTime: undefined,
           title: 'Write handover notes',
           note: undefined,
           dueDays: -5,
           owner: 'leaver',
         },
         {
+          kind: 'access',
+          dueTime: '16:30',
           title: 'Take back laptop',
           note: 'Serial number',
           dueDays: 0,
