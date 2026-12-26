@@ -15,25 +15,12 @@ import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
-import { TASK_CHIP } from '@/components/Exits/exit.helpers';
 import { ExitDetailsCard } from '@/components/Exits/exit-details-card.component';
+import { TasksCard } from '@/components/Exits/tasks-card.component';
 import { GiveStepModal } from '@/components/Exits/give-step-modal.component';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
 import { fullDay } from '@/components/Onboarding/onboarding.helpers';
-import {
-  OnboardingCard,
-  OnboardingFrame,
-  StepsDone,
-} from '@/components/Onboarding/onboarding-frame.component';
-import { StatusChip } from '@/components/StatusChip/status-chip.component';
-
-const ownerWords = ({ mine, owner }: ExitTask) => {
-  if (mine) return 'You';
-
-  return owner.kind === 'manager'
-    ? `${owner.name} (line manager)`
-    : owner.name;
-};
+import { OnboardingFrame } from '@/components/Onboarding/onboarding-frame.component';
 
 /** One person's exit: who has confirmed what. */
 const ExitPage: NextPage = () => {
@@ -164,33 +151,20 @@ const ExitPage: NextPage = () => {
           }
         >
           <div className="onboarding__columns">
-            <OnboardingCard
-              title="Steps"
-              note="Only the person named on a step can confirm it."
-              aside={<StepsDone {...exit.progress} />}
-            >
-              <ul className="onboarding-rows">
-                {exit.tasks.map((task) => (
-                  <li key={task.id} className="onboarding-row">
-                    <div className="onboarding-row__main">
-                      <strong>{task.title}</strong>
-                      <span className="onboarding-row__meta">
-                        {ownerWords(task)} · Due {fullDay(task.dueDate)}
-                      </span>
-                      {task.note && (
-                        <span className="onboarding-row__meta">
-                          {task.note}
-                        </span>
-                      )}
-                    </div>
-                    <StatusChip {...TASK_CHIP[task.state]} />
-                    <div className="onboarding-row__action">
-                      {actions(task)}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </OnboardingCard>
+            <div className="onboarding__stack">
+              <TasksCard
+                title="Steps"
+                note="Only the person named on a step can confirm it."
+                tasks={exit.tasks.filter(({ kind }) => kind === 'step')}
+                actions={actions}
+              />
+              <TasksCard
+                title="Access to close"
+                note="Close each one yourself, then confirm it here."
+                tasks={exit.tasks.filter(({ kind }) => kind === 'access')}
+                actions={actions}
+              />
+            </div>
             <ExitDetailsCard exit={exit} canWrite={canWrite} onSaved={setExit} />
           </div>
         </OnboardingFrame>

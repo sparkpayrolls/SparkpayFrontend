@@ -1,8 +1,11 @@
+import moment from 'moment';
 import {
   Exit,
   ExitOwnerInput,
   ExitPerson,
   ExitReason,
+  ExitTask,
+  ExitTaskKind,
   ExitTemplate,
   ExitTemplateInput,
 } from 'src/api/types';
@@ -32,6 +35,9 @@ export const toOwner = (value: string): ExitOwnerInput =>
 /** One step while HR is typing: days are text, and before or after apart. */
 export type ExitStepDraft = {
   key: string;
+  kind: ExitTaskKind;
+  /** HH:MM, used for access only */
+  time: string;
   title: string;
   note: string;
   days: string;
@@ -47,6 +53,8 @@ export const newStep = (step: Partial<ExitStepDraft> = {}): ExitStepDraft => {
 
   return {
     key: `exit-step-${lastKey}`,
+    kind: 'step',
+    time: '17:00',
     title: '',
     note: '',
     days: '0',
@@ -69,6 +77,10 @@ export const starterDraft = (): ExitDraft => ({
     newStep({ title: 'Check the handover is complete', owner: 'manager' }),
     newStep({ title: 'Take back laptop, ID card and keys' }),
     newStep({ title: 'Check loans and money owed' }),
+    newStep({ kind: 'access', title: 'Work email' }),
+    newStep({ kind: 'access', title: 'Apps and shared files' }),
+    newStep({ kind: 'access', title: 'Shared passwords' }),
+    newStep({ kind: 'access', title: 'Building pass' }),
   ],
 });
 
@@ -80,6 +92,8 @@ export const toDraft = (
   name: template.name,
   steps: template.tasks.map((task) =>
     newStep({
+      kind: task.kind,
+      time: task.dueTime || '17:00',
       title: task.title,
       note: task.note || '',
       days: String(Math.abs(task.dueDays)),
@@ -95,6 +109,8 @@ export const toDraft = (
 export const toInput = (draft: ExitDraft): ExitTemplateInput => ({
   name: draft.name.trim(),
   tasks: draft.steps.map((step) => ({
+    kind: step.kind,
+    dueTime: step.kind === 'access' ? step.time : undefined,
     title: step.title.trim(),
     note: step.note.trim() || undefined,
     // "0 days before" must not become minus zero
@@ -113,18 +129,38 @@ export const checkDraft = (draft: ExitDraft): Record<string, string> => {
   const problems: Record<string, string> = {};
   if (!draft.name.trim()) problems.name = 'Enter a name.';
   if (!draft.steps.length) problems.steps = 'Add at least one step.';
-  draft.steps.forEach(({ key, title, owner, days, when }) => {
+  draft.steps.forEach(({ key, kind, title, owner, days, when, time }) => {
     if (!title.trim()) {
-      problems[key] = 'Enter what needs to be done.';
+      problems[key] =
+        kind === 'access'
+          ? 'Enter the account or pass.'
+          : 'Enter what needs to be done.';
     } else if (!owner) {
       problems[key] = 'Choose who confirms this step.';
     } else if (!/^\d+$/.test(days) || Number(days) > LONGEST[when]) {
       problems[key] = `Enter a number of days from 0 to ${LONGEST[when]}.`;
+    } else if (kind === 'access' && !time) {
+      problems[key] = 'Choose a time.';
     }
   });
 
   return problems;
 };
+
+/** How many of these are done, for the bar beside a title. */
+export const countDone = (tasks: ExitTask[]) => ({
+  done: tasks.filter(({ state }) => state === 'done').length,
+  total: tasks.length,
+});
+
+/** "January 1, 2027", with ", 5:00 pm" when there is a time. */
+export const dueWords = ({ dueDate, dueTime }: ExitTask) =>
+  moment(`${dueDate}T${dueTime || '00:00'}`).format(
+    dueTime ? 'MMMM D, YYYY, h:mm a' : 'MMMM D, YYYY',
+  );
+
+export const doneWords = (doneAt: string) =>
+  moment(doneAt).format('MMMM D, YYYY, h:mm a');
 
 export const exitChip = ({
   done,
