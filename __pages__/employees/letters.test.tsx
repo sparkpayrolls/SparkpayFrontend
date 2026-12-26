@@ -185,6 +185,47 @@ describe('lists', () => {
     expect(screen.getByRole('button', { name: 'New letter' })).toBeVisible();
   });
 
+  it('shows where each letter is, when to sign by, and a failed email', async () => {
+    api.getLetters.mockResolvedValue({
+      data: [
+        {
+          ...sent,
+          id: 'letter-2',
+          title: 'Offer letter',
+          signBy: '2026-04-30',
+          emailFailed: true,
+        },
+        letter,
+      ],
+    });
+    at();
+    show(<LettersPage />);
+    const rowOf = async (name: string) =>
+      (await screen.findByRole('link', { name })).closest(
+        'tr',
+      ) as HTMLTableRowElement;
+    const sentRow = await rowOf('Offer letter');
+    const draftRow = await rowOf('Promotion letter');
+    const cellUnder = (row: HTMLTableRowElement, heading: string) =>
+      row.cells[
+        screen
+          .getAllByRole('columnheader')
+          .findIndex(({ textContent }) => textContent === heading)
+      ];
+
+    expect(cellUnder(sentRow, 'Status')).toHaveTextContent(
+      'Sent, not opened yet (email not sent)',
+    );
+    expect(sentRow.querySelector('.status-chip--processing')).toBeTruthy();
+    expect(cellUnder(sentRow, 'Sign by')).toHaveTextContent('30 Apr 2026');
+    expect(cellUnder(sentRow, 'Started')).toHaveTextContent('1 Mar 2026');
+
+    expect(cellUnder(draftRow, 'Status')).toHaveTextContent(/^Draft$/);
+    expect(draftRow.querySelector('.status-chip--draft')).toBeTruthy();
+    expect(cellUnder(draftRow, 'Sign by')).toHaveTextContent(/^$/);
+    expect(cellUnder(draftRow, 'Started')).toHaveTextContent('1 Mar 2026');
+  });
+
   it('hides writing from someone who can only read', async () => {
     at();
     show(<TemplatesPage />, 'read');

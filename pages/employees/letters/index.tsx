@@ -25,7 +25,10 @@ import { Pagination } from '@/components/Pagination/pagination.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { formatDay } from '@/components/HrDocument/hr-document.helpers';
-import { LETTER_STATUSES } from '@/components/Letter/letter.helpers';
+import {
+  LETTER_STATUS_CHIPS,
+  LETTER_STATUSES,
+} from '@/components/Letter/letter.helpers';
 import { NewLetterModal } from '@/components/Letter/new-letter-modal.component';
 
 const LettersPage: NextPage = () => {
@@ -125,8 +128,15 @@ const LettersPage: NextPage = () => {
                     </td>
                     <td>{personName(letter.employee)}</td>
                     <td>
-                      <StatusChip status="draft" label="Draft" />
+                      <StatusChip
+                        status={LETTER_STATUS_CHIPS[letter.status]}
+                        label={LETTER_STATUSES[letter.status]}
+                      />
+                      {letter.emailFailed && (
+                        <span className="text__danger"> (email not sent)</span>
+                      )}
                     </td>
+                    <td>{formatDay(letter.signBy)}</td>
                     <td>{formatDay(letter.createdAt)}</td>
                   </tr>
                 ))}

@@ -4,6 +4,7 @@ import {
   LetterStatus,
   LetterTemplateKind,
 } from 'src/api/types';
+import { IStatusChip } from '@/components/types';
 
 export const LETTER_STATUSES: Record<LetterStatus, string> = {
   draft: 'Draft',
@@ -15,6 +16,19 @@ export const LETTER_STATUSES: Record<LetterStatus, string> = {
   cancelled: 'Cancelled',
   expired: 'Past its deadline',
 };
+
+/** Which color of status chip each one has. */
+export const LETTER_STATUS_CHIPS: Record<LetterStatus, IStatusChip['status']> =
+  {
+    draft: 'draft',
+    awaiting_company: 'pending',
+    sent: 'processing',
+    viewed: 'processing',
+    signed: 'completed',
+    declined: 'rejected',
+    cancelled: 'cancelled',
+    expired: 'failed',
+  };
 
 const EVENT_WORDS: Record<LetterHistory['events'][number]['type'], string> = {
   sent: 'Sent for signing',
