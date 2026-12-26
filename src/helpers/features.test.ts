@@ -17,6 +17,14 @@ describe('isFeatureOn (F-03 stand-in for F-02 feature switches)', () => {
     expect(isFeatureOn('employmentProfiles')).toBe(false);
   });
 
+  it('switches Ask HR on its own', () => {
+    config.setEnv({});
+    expect(isFeatureOn('askHr')).toBe(false);
+    config.setEnv({ NEXT_PUBLIC_FEATURE_ASK_HR: 'true' });
+    expect(isFeatureOn('askHr')).toBe(true);
+    expect(isFeatureOn('approvals')).toBe(false);
+  });
+
   it('is off for anything but "true"', () => {
     config.setEnv({ NEXT_PUBLIC_FEATURE_EMPLOYMENT_PROFILES: 'yes' });
     expect(isFeatureOn('employmentProfiles')).toBe(false);

@@ -111,6 +111,20 @@ export const navListItems = (
         },
       ]
     : []),
+  // M12-01: hidden unless the Ask HR switch is on
+  ...(isFeatureOn('askHr')
+    ? [
+        {
+          Icon: EmployeeSvg,
+          icon: 'message-circle' as const,
+          href: '/ask-hr',
+          match: '/ask-hr',
+          router,
+          title: 'Ask HR',
+          permissions: [['Employee', 'read']] as IAllowedPermissions,
+        },
+      ]
+    : []),
   {
     Icon: PayrollSvg,
     icon: 'receipt-2',

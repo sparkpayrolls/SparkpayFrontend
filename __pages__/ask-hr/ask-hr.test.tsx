@@ -1,0 +1,365 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { useRouter } from 'next/router';
+import { $api } from 'src/api';
+import { HttpError } from 'src/api/repo/http.error';
+import { Administrator, TicketDetails, User } from 'src/api/types';
+import { config } from 'src/helpers/config';
+import { notifyError } from 'src/helpers/errors/notify-error';
+import AskHrPage from '../../pages/ask-hr';
+import TicketPage from '../../pages/ask-hr/[id]';
+import SettingsPage from '../../pages/ask-hr/settings';
+import { renderWithStore } from '../../test/render-with-store';
+
+jest.mock('src/api', () => ({
+  $api: {
+    admin: { getAdministrators: jest.fn() },
+    ticket: {
+      getTickets: jest.fn(),
+      getFigures: jest.fn(),
+      getTicket: jest.fn(),
+      reply: jest.fn(),
+      addNote: jest.fn(),
+      assign: jest.fn(),
+      setStage: jest.fn(),
+      getFileLink: jest.fn(),
+      getSettings: jest.fn(),
+      saveSettings: jest.fn(),
+    },
+  },
+}));
+jest.mock('next/router', () => ({ useRouter: jest.fn() }));
+jest.mock('src/helpers/errors/notify-error', () => ({
+  ...jest.requireActual('src/helpers/errors/notify-error'),
+  notifyError: jest.fn(),
+}));
+
+const api = $api.ticket as unknown as Record<string, jest.Mock>;
+const getAdministrators = $api.admin.getAdministrators as jest.Mock;
+const refused = (status: number, message = 'E11000') =>
+  HttpError.parse({
+    isAxiosError: true,
+    response: { status, data: { message } },
+  } as never);
+
+const user = {
+  id: 'user-1',
+  firstname: 'Ada',
+  lastname: 'Test',
+  emailVerified: true,
+} as User;
+const admin = (
+  id: string,
+  firstname: string,
+  rest: Partial<Administrator> = {},
+) =>
+  ({
+    id,
+    isRoot: false,
+    user: { firstname, lastname: 'Test' },
+    ...rest,
+  }) as unknown as Administrator;
+const withLevel = (level: 'read' | 'write') =>
+  admin('admin-1', 'Ada', {
+    role: { name: 'HR', permissions: [{ group: 'Employee', level }] },
+  } as never);
+const root = admin('admin-1', 'Ada', { isRoot: true });
+
+const ticket: TicketDetails = {
+  id: 'ticket-1',
+  topic: 'pay',
+  subject: 'Pension missing',
+  status: 'new',
+  stage: null,
+  createdAt: '2026-12-20T09:00:00.000Z',
+  lastMessageAt: '2026-12-20T09:00:00.000Z',
+  dueAt: '2026-12-21T09:00:00.000Z',
+  firstRespondedAt: null,
+  helpful: null,
+  overdue: true,
+  employee: { id: 'employee-1', firstname: 'Bola', lastname: 'Example' },
+  assignedTo: null,
+  messages: [
+    {
+      id: 'message-1',
+      from: 'employee',
+      author: null,
+      body: 'Where is my pension?',
+      note: false,
+      file: { id: 'file-1', filename: 'slip.pdf' },
+      at: '2026-12-20T09:00:00.000Z',
+    },
+  ],
+};
+
+const show = (Page: typeof AskHrPage, administrator = withLevel('write')) =>
+  renderWithStore(<Page />, { user, administrator });
+
+describe('Ask HR (M12-01)', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    config.setEnv({ NEXT_PUBLIC_FEATURE_ASK_HR: 'true' });
+    (useRouter as jest.Mock).mockReturnValue({
+      pathname: '/ask-hr',
+      asPath: '/ask-hr',
+      query: { id: 'ticket-1' },
+      push: jest.fn(),
+      replace: jest.fn(),
+      events: { on: jest.fn(), off: jest.fn() },
+    });
+    getAdministrators.mockResolvedValue({
+      data: [root, admin('admin-2', 'Bisi')],
+    });
+    api.getTickets.mockResolvedValue({
+      data: [ticket],
+      meta: { total: 1, perPage: 20, page: 1, pageCount: 1 },
+    });
+    api.getFigures.mockResolvedValue({
+      open: 3,
+      overdue: 1,
+      last30Days: {
+        received: 5,
+        medianFirstResponseHours: 4,
+        rated: 2,
+        helpful: 1,
+      },
+    });
+    api.getTicket.mockResolvedValue(ticket);
+    api.getSettings.mockResolvedValue({
+      responseDays: 1,
+      grievanceHandlers: [],
+    });
+  });
+  afterAll(() => config.setEnv({}));
+
+  describe('the queue', () => {
+    it('shows the requests and the figures', async () => {
+      show(AskHrPage);
+
+      expect(
+        await screen.findByRole('link', { name: 'Pension missing' }),
+      ).toHaveAttribute('href', '/ask-hr/ticket-1');
+      expect(screen.getByText('Bola Example')).toBeInTheDocument();
+      expect(screen.getByText(/^Late, was due/)).toBeInTheDocument();
+      expect(await screen.findByText('4 hours')).toBeInTheDocument();
+      expect(screen.getByText('1 of 2')).toBeInTheDocument();
+      expect(screen.queryByText('Settings')).not.toBeInTheDocument();
+    });
+
+    it('filters from the first page', async () => {
+      show(AskHrPage);
+      await screen.findByText('Pension missing');
+      fireEvent.change(screen.getByLabelText('Show'), {
+        target: { value: 'overdue' },
+      });
+
+      await waitFor(() =>
+        expect(api.getTickets).toHaveBeenLastCalledWith(
+          expect.objectContaining({ page: 1, view: 'overdue' }),
+        ),
+      );
+    });
+
+    it('says when loading failed, and tries again', async () => {
+      api.getTickets.mockRejectedValueOnce(refused(500));
+      show(AskHrPage);
+      expect(
+        await screen.findByText('We could not load the requests.'),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText('Nobody has asked HR anything yet.'),
+      ).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText('Try again'));
+
+      expect(await screen.findByText('Pension missing')).toBeInTheDocument();
+    });
+
+    it('is not available when either switch is off', async () => {
+      api.getTickets.mockRejectedValue(refused(404));
+      api.getFigures.mockRejectedValue(refused(404));
+      const { unmount } = show(AskHrPage);
+      expect(
+        await screen.findByText('This page is not available yet.'),
+      ).toBeInTheDocument();
+      expect(notifyError).not.toHaveBeenCalled();
+      unmount();
+
+      jest.clearAllMocks();
+      config.setEnv({});
+      show(AskHrPage);
+      expect(
+        screen.getByText('This page is not available yet.'),
+      ).toBeInTheDocument();
+      expect(api.getTickets).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('one request', () => {
+    const write = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+    it('sends a reply with what happens next', async () => {
+      api.reply.mockResolvedValue({ ...ticket, status: 'waiting_for_you' });
+      show(TicketPage);
+      await screen.findByText('Where is my pension?');
+      write('Reply', ' Please send your number ');
+      write('After this reply', 'waiting_for_you');
+      fireEvent.click(screen.getByText('Send reply'));
+
+      expect(
+        await screen.findByText('Waiting for employee'),
+      ).toBeInTheDocument();
+      expect(api.reply).toHaveBeenCalledWith('ticket-1', {
+        message: 'Please send your number',
+        status: 'waiting_for_you',
+      });
+      expect(screen.getByLabelText('Reply')).toHaveValue('');
+    });
+
+    it('saves a private note without sending a reply', async () => {
+      api.addNote.mockResolvedValue({
+        ...ticket,
+        messages: [
+          { ...ticket.messages[0], from: 'hr', author: 'Ada', note: true },
+        ],
+      });
+      show(TicketPage);
+      await screen.findByText('Where is my pension?');
+      fireEvent.click(
+        screen.getByLabelText('A private note that the employee never sees'),
+      );
+      write('Private note', 'Ask payroll');
+      fireEvent.click(screen.getByText('Save note'));
+
+      expect(await screen.findByText(/\(private note\)/)).toBeInTheDocument();
+      expect(api.addNote).toHaveBeenCalledWith('ticket-1', 'Ask payroll');
+      expect(api.reply).not.toHaveBeenCalled();
+    });
+
+    it('keeps the reply when it is not sent, and sends nothing empty', async () => {
+      api.reply.mockRejectedValue(refused(500));
+      show(TicketPage);
+      await screen.findByText('Where is my pension?');
+      fireEvent.click(screen.getByText('Send reply'));
+      expect(screen.getByText('Write your reply.')).toBeInTheDocument();
+      expect(api.reply).not.toHaveBeenCalled();
+
+      write('Reply', 'Hello');
+      fireEvent.click(screen.getByText('Send reply'));
+      expect(await screen.findByText('Reply not sent')).toBeInTheDocument();
+      expect(screen.queryByText(/E11000/)).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Reply')).toHaveValue('Hello');
+    });
+
+    it('can be taken, and given to someone else', async () => {
+      api.assign.mockResolvedValue({
+        ...ticket,
+        assignedTo: { id: 'admin-1', name: 'Ada' },
+      });
+      show(TicketPage, root);
+      fireEvent.click(await screen.findByText('Take this request'));
+      await waitFor(() =>
+        expect(screen.getByLabelText('Given to')).toHaveValue('admin-1'),
+      );
+      expect(screen.queryByText('Take this request')).not.toBeInTheDocument();
+
+      write('Given to', 'admin-2');
+      await waitFor(() =>
+        expect(api.assign).toHaveBeenLastCalledWith('ticket-1', 'admin-2'),
+      );
+    });
+
+    it('moves only a grievance through stages', async () => {
+      const grievance = {
+        ...ticket,
+        topic: 'grievance' as const,
+        stage: 'received' as const,
+      };
+      api.setStage.mockResolvedValue({ ...grievance, stage: 'hearing' });
+      const { unmount } = show(TicketPage);
+      await screen.findByText('Where is my pension?');
+      expect(screen.queryByLabelText(/^Stage/)).not.toBeInTheDocument();
+      unmount();
+
+      api.getTicket.mockResolvedValue(grievance);
+      show(TicketPage);
+      fireEvent.change(await screen.findByLabelText(/^Stage/), {
+        target: { value: 'hearing' },
+      });
+      await waitFor(() =>
+        expect(screen.getByLabelText(/^Stage/)).toHaveValue('hearing'),
+      );
+    });
+
+    it('is read-only for someone who cannot change staff records', async () => {
+      show(TicketPage, withLevel('read'));
+      await screen.findByText('Where is my pension?');
+
+      expect(screen.queryByText('Send reply')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Given to')).not.toBeInTheDocument();
+      expect(getAdministrators).not.toHaveBeenCalled();
+    });
+
+    it('closes the blank tab when a file does not open', async () => {
+      const tab = { opener: {}, location: { href: '' }, close: jest.fn() };
+      jest.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+      api.getFileLink.mockRejectedValue(refused(404));
+      show(TicketPage);
+      fireEvent.click(await screen.findByText('Open slip.pdf'));
+
+      await waitFor(() =>
+        expect(notifyError).toHaveBeenCalledWith(
+          expect.anything(),
+          'File not opened',
+        ),
+      );
+      expect(tab.close).toHaveBeenCalled();
+    });
+  });
+
+  describe('settings', () => {
+    it('lets the owner choose the target and who sees grievances', async () => {
+      api.saveSettings.mockImplementation(async (saved) => saved);
+      show(SettingsPage, root);
+      fireEvent.change(
+        await screen.findByLabelText('Reply to a new request within'),
+        { target: { value: '3' } },
+      );
+      fireEvent.click(await screen.findByLabelText('Bisi Test'));
+      // the owner always can, so is not offered
+      expect(
+        within(screen.getByRole('group')).getAllByRole('checkbox'),
+      ).toHaveLength(1);
+      fireEvent.click(screen.getByText('Save'));
+
+      await waitFor(() =>
+        expect(api.saveSettings).toHaveBeenCalledWith({
+          responseDays: 3,
+          grievanceHandlers: ['admin-2'],
+        }),
+      );
+    });
+
+    it('explains why someone cannot be chosen', async () => {
+      api.saveSettings.mockRejectedValue(
+        refused(400, 'choose administrators who can manage employees'),
+      );
+      show(SettingsPage, root);
+      fireEvent.click(await screen.findByText('Save'));
+
+      expect(
+        await screen.findByText(
+          'Choose people whose role lets them change employees.',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('is for the owner only', () => {
+      show(SettingsPage);
+
+      expect(
+        screen.getByText('Only the account owner can change these settings.'),
+      ).toBeInTheDocument();
+      expect(api.getSettings).not.toHaveBeenCalled();
+    });
+  });
+});

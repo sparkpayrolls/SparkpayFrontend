@@ -6,6 +6,14 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
 export const FILE_ACCEPT = '.pdf,.png,.jpg,.jpeg';
 
+/** What is wrong with a chosen file, or nothing. The API checks again. */
+export const fileProblem = (file: File) => {
+  if (!FILE_TYPES.includes(file.type)) return 'Choose a PDF, PNG or JPG file.';
+  if (file.size > MAX_FILE_BYTES) return 'Choose a file of 10 MB or less.';
+
+  return undefined;
+};
+
 export const kindLabel = (kind: HrDocumentKind) =>
   kind === 'policy' ? 'Policy' : 'Letter';
 
@@ -56,12 +64,9 @@ export const checkShareForm = (
   if (values.mustAcknowledge && values.dueDate && values.dueDate < today) {
     errors.dueDate = 'Choose today or a later date.';
   }
-  if (!values.file) {
-    errors.file = 'Choose a file.';
-  } else if (!FILE_TYPES.includes(values.file.type)) {
-    errors.file = 'Choose a PDF, PNG or JPG file.';
-  } else if (values.file.size > MAX_FILE_BYTES) {
-    errors.file = 'Choose a file of 10 MB or less.';
+  const problem = values.file ? fileProblem(values.file) : 'Choose a file.';
+  if (problem) {
+    errors.file = problem;
   }
 
   return errors;

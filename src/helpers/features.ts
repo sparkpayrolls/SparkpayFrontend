@@ -9,6 +9,7 @@ export type WebsiteFeature =
   | 'employmentProfiles'
   | 'approvals'
   | 'documents'
+  | 'askHr'
   | 'newLook';
 
 export const isFeatureOn = (feature: WebsiteFeature): boolean => {
@@ -19,6 +20,8 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureApprovals;
     case 'documents':
       return config().featureDocuments;
+    case 'askHr':
+      return config().featureAskHr;
     case 'newLook':
       return config().featureNewLook;
     default:
