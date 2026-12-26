@@ -29,6 +29,18 @@
     filter: brightness(0) invert(1);
   }
 
+  // small one-color icons that are picture files (public/svgs)
+  img:is(
+    [src*='dropdown.'],
+    [src*='search-icon.'],
+    [src*='back-icon.'],
+    [src*='backicon.'],
+    [src*='Calendar.'],
+    [src*='Close.']
+  ) {
+    filter: brightness(0) invert(0.75);
+  }
+
   .react-loading-skeleton {
     --base-color: var(--skeleton) !important;
     --highlight-color: var(--fill-neutral);
