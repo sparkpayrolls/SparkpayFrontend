@@ -67,7 +67,7 @@
       background: var(--error-wash);
 
       &::after {
-        background: var(--error-text);
+        background: var(--error-solid);
       }
     }
   }
@@ -82,7 +82,7 @@
       background: var(--warning-wash);
 
       &::after {
-        background: var(--warning-text);
+        background: var(--warning-solid);
       }
     }
   }
@@ -95,7 +95,7 @@
       background: var(--brand-wash);
 
       &::after {
-        background: var(--link);
+        background: var(--brand);
       }
     }
   }
@@ -111,7 +111,7 @@
       background: var(--neutral-background);
 
       &::after {
-        background: var(--neutral-text);
+        background: var(--neutral-solid);
       }
     }
   }

@@ -31,6 +31,8 @@ export const config = () => ({
   featureNewLook: _env.NEXT_PUBLIC_FEATURE_NEW_LOOK === 'true',
   // V-15: Legacy and Modern tabs for comparing the looks, staging only
   featureLookTabs: _env.NEXT_PUBLIC_FEATURE_LOOK_TABS === 'true',
+  // T-02: Light, Dark or Same as device, chosen in Profile
+  featureDarkTheme: _env.NEXT_PUBLIC_FEATURE_DARK_THEME === 'true',
 });
 
 config.setEnv = (env: typeof _env) => (_env = env);

@@ -317,6 +317,17 @@
   p {
     margin-bottom: 0.75rem;
   }
+
+  // the paper stays white, so its headings stay dark
+  :is(h2, h3) {
+    color: inherit;
+  }
+
+  // on a dark card the paper has an edge, so it needs a margin
+  [data-theme='dark'] & {
+    padding: 1.25rem;
+    border-radius: 4px;
+  }
 }
 
 .letter-history {

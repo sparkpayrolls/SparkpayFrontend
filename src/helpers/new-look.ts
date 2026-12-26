@@ -10,15 +10,15 @@ const FONTS = [
 
 // The dashboard, plus logging in and signing up. The public website keeps its
 // own design.
-const PAGES =
+export const DASHBOARD_PAGES =
   /^\/(administrators|approvals|ask-hr|audit|check-inbox|create-account|employees|forgot-password|login|logout|organisations|overview|payroll|profile|remittance-payments|reset-password|speak-up|time-tracking|transactions|verify-email)(\/|$)/;
 
 export const hasNewLook = (pathname: string) =>
-  isFeatureOn('newLook') && PAGES.test(pathname);
+  isFeatureOn('newLook') && DASHBOARD_PAGES.test(pathname);
 
 /** Only where the two looks differ, and only while comparing them (V-15). */
 export const hasLookTabs = (pathname: string) =>
-  isFeatureOn('lookTabs') && PAGES.test(pathname);
+  isFeatureOn('lookTabs') && DASHBOARD_PAGES.test(pathname);
 
 const useBrowserLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
