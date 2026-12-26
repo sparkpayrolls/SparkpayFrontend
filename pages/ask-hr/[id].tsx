@@ -175,6 +175,13 @@ const TicketPage: NextPage = () => {
               )}
             </div>
           )}
+          {canAnswer && (
+            <p>
+              <Link href={`/ask-hr/${ticket.id}/export`}>
+                <a className="ask-hr__link">Export for legal review</a>
+              </Link>
+            </p>
+          )}
           <ul className="ask-hr__messages" aria-label="Messages">
             {ticket.messages.map((message) => (
               <li

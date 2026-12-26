@@ -44,6 +44,8 @@ const labelOf = <T>(options: Option<T>[], value: T) =>
   options.find((option) => option.value === value)?.label ?? '';
 
 export const topicLabel = (topic: TicketTopic) => labelOf(TOPIC_OPTIONS, topic);
+export const stageLabel = (stage: GrievanceStage) =>
+  labelOf(STAGE_OPTIONS, stage);
 export const statusLabel = (status: TicketStatus) =>
   labelOf(STATUS_OPTIONS, status);
 
@@ -58,7 +60,9 @@ const formatDeadline = (value: string) =>
   formatTime(moment(value).subtract(1, 'ms').toISOString());
 
 /** What the "First reply" column says. */
-export const firstReplyLabel = (ticket: Ticket) => {
+export const firstReplyLabel = (
+  ticket: Pick<Ticket, 'firstRespondedAt' | 'overdue' | 'dueAt'>,
+) => {
   if (ticket.firstRespondedAt) return formatTime(ticket.firstRespondedAt);
 
   return `${ticket.overdue ? 'Late, was due' : 'Due'} ${formatDeadline(

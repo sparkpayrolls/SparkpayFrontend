@@ -7,6 +7,7 @@ import { config } from 'src/helpers/config';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import AskHrPage from '../../pages/ask-hr';
 import TicketPage from '../../pages/ask-hr/[id]';
+import ExportPage from '../../pages/ask-hr/[id]/export';
 import SettingsPage from '../../pages/ask-hr/settings';
 import { renderWithStore } from '../../test/render-with-store';
 
@@ -21,6 +22,7 @@ jest.mock('src/api', () => ({
       addNote: jest.fn(),
       assign: jest.fn(),
       setStage: jest.fn(),
+      exportTicket: jest.fn(),
       getFileLink: jest.fn(),
       getSettings: jest.fn(),
       saveSettings: jest.fn(),
@@ -347,6 +349,75 @@ describe('Ask HR (M12-01)', () => {
         ),
       );
       expect(tab.close).toHaveBeenCalled();
+    });
+  });
+
+  describe('export for legal review', () => {
+    const { assignedTo: _none, ...rest } = ticket;
+    const exported = {
+      ...rest,
+      topic: 'grievance',
+      stage: 'hearing',
+      company: 'Acme Foods',
+      assignedTo: 'Ada Test',
+      stages: [
+        { stage: 'received', by: null, at: '2026-12-20T09:00:00.000Z' },
+        { stage: 'hearing', by: 'Chidi Admin', at: '2026-12-21T09:00:00.000Z' },
+      ],
+      messages: [
+        ...ticket.messages,
+        {
+          ...ticket.messages[0],
+          id: 'message-2',
+          from: 'hr',
+          author: 'Chidi Admin',
+          body: 'Check the rota',
+          note: true,
+          file: null,
+        },
+      ],
+      exportedAt: '2026-12-22T09:00:00.000Z',
+      exportedBy: 'Ada Test',
+    };
+
+    it('shows the whole request, marks private notes and prints', async () => {
+      api.exportTicket.mockResolvedValue(exported);
+      const print = jest.spyOn(window, 'print').mockImplementation(() => {});
+      show(ExportPage);
+
+      expect(await screen.findByText('Acme Foods')).toBeInTheDocument();
+      expect(screen.getByText(/^Hearing, .*by Chidi Admin$/)).toBeVisible();
+      expect(
+        screen.getAllByText(/Private note, not seen by the employee/),
+      ).toHaveLength(1);
+      expect(screen.getByText('Attached file: slip.pdf')).toBeInTheDocument();
+      expect(screen.getByText(/^Exported .* by Ada Test/)).toBeInTheDocument();
+      fireEvent.click(screen.getByText('Print or save as PDF'));
+      expect(print).toHaveBeenCalled();
+      // each call is one line in the audit trail
+      expect(api.exportTicket).toHaveBeenCalledTimes(1);
+    });
+
+    it('explains a failure and tries again', async () => {
+      api.exportTicket.mockRejectedValueOnce(refused(500));
+      api.exportTicket.mockResolvedValue(exported);
+      show(ExportPage);
+      expect(await screen.findByText('Export not ready')).toBeInTheDocument();
+      expect(screen.queryByText('Print or save as PDF')).toBeNull();
+      fireEvent.click(screen.getByText('Try again'));
+
+      expect(await screen.findByText('Acme Foods')).toBeInTheDocument();
+    });
+
+    it('is offered only to someone who can answer', async () => {
+      const { unmount } = show(TicketPage);
+      expect(
+        await screen.findByText('Export for legal review'),
+      ).toHaveAttribute('href', '/ask-hr/ticket-1/export');
+      unmount();
+      show(TicketPage, withLevel('read'));
+      await screen.findByText('Where is my pension?');
+      expect(screen.queryByText('Export for legal review')).toBeNull();
     });
   });
 

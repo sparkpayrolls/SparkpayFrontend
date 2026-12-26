@@ -1016,6 +1016,16 @@ export type TicketMessage = {
 
 export type TicketDetails = Ticket & { messages: TicketMessage[] };
 
+/** Everything about one request, for a legal review. Names are full names. */
+export type TicketExport = Omit<TicketDetails, 'assignedTo'> & {
+  company: string;
+  assignedTo: string | null;
+  /** A grievance only, oldest first */
+  stages: { stage: GrievanceStage; by: string | null; at: string }[];
+  exportedAt: string;
+  exportedBy: string | null;
+};
+
 export type TicketFigures = {
   open: number;
   overdue: number;

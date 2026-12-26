@@ -3,6 +3,7 @@ import {
   GrievanceStage,
   Ticket,
   TicketDetails,
+  TicketExport,
   TicketFigures,
   TicketReplyInput,
   TicketSettings,
@@ -54,6 +55,15 @@ export class TicketModule extends HttpRepository {
     const { data } = await this.post<TicketDetails>(
       `/hr/tickets/${ticketId}/stage`,
       { stage },
+    );
+
+    return data;
+  }
+
+  /** Each call is recorded in the audit trail. */
+  async exportTicket(ticketId: string) {
+    const { data } = await this.post<TicketExport>(
+      `/hr/tickets/${ticketId}/export`,
     );
 
     return data;
