@@ -1,5 +1,6 @@
 /** M06-05: letter templates, and letters while HR prepares them. */
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import moment from 'moment';
 import { useRouter } from 'next/router';
 import { ReactElement, useState } from 'react';
 import { $api } from 'src/api';
@@ -9,6 +10,8 @@ import { config } from 'src/helpers/config';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
 import { LetterEditor } from '@/components/Letter/letter-editor.component';
 import { NewLetterForm } from '@/components/Letter/new-letter-modal.component';
+import { ReplacePdfForm } from '@/components/Letter/replace-pdf-modal.component';
+import { SendLetterForm } from '@/components/Letter/send-letter-modal.component';
 import LettersPage from '../../pages/employees/letters';
 import LetterPage from '../../pages/employees/letters/[id]';
 import TemplatesPage from '../../pages/employees/letters/templates';
@@ -30,6 +33,11 @@ jest.mock('src/api', () => ({
       upload: jest.fn(),
       getPdf: jest.fn(),
       removeLetter: jest.fn(),
+      getSignatories: jest.fn(),
+      getHistory: jest.fn(),
+      send: jest.fn(),
+      act: jest.fn(),
+      replace: jest.fn(),
     },
   },
 }));
@@ -84,6 +92,9 @@ const letter = {
   status: 'draft',
   source: 'written',
   employee: { id: 'employee-1', firstname: 'Bola', lastname: 'Example' },
+  version: 1,
+  signBy: null as string | null,
+  emailFailed: false,
   createdAt: '2026-03-01T12:00:00.000Z',
   updatedAt: '2026-03-01T12:00:00.000Z',
   blocks,
@@ -103,6 +114,39 @@ const letter = {
     unknownFields: [],
   },
   ready: true,
+  actions: ['send'],
+  signatory: null,
+  order: null,
+  sentAt: null,
+  viewedAt: null,
+  remindedOn: null,
+  declineReason: null as string | null,
+};
+const ngozi = { id: 'admin-2', firstname: 'Ngozi', lastname: 'Admin' };
+const sent = {
+  ...letter,
+  status: 'sent',
+  ready: false,
+  signBy: '2026-04-30',
+  actions: ['remind', 'cancel', 'replace'],
+  signatory: ngozi,
+  order: 'company_first',
+  content: { blocks: [], missing: [], unknownFields: [] },
+};
+const history = {
+  versions: [
+    { id: 'letter-0', version: 1, status: 'cancelled', createdAt: '' },
+    { id: 'letter-1', version: 2, status: 'sent', createdAt: '' },
+  ],
+  events: [
+    {
+      version: 1,
+      type: 'replaced',
+      by: 'company',
+      at: '2026-03-01T12:00:00.000Z',
+    },
+    { version: 2, type: 'sent', by: 'company', at: '2026-03-02T12:00:00.000Z' },
+  ],
 };
 
 const push = jest.fn();
@@ -125,6 +169,8 @@ beforeEach(() => {
   api.getOptions.mockResolvedValue(options);
   api.getLetters.mockResolvedValue({ data: [letter] });
   api.getLetter.mockResolvedValue(letter);
+  api.getSignatories.mockResolvedValue([ngozi]);
+  api.getHistory.mockResolvedValue(history);
 });
 afterEach(() => config.setEnv({}));
 
@@ -255,6 +301,194 @@ describe('one letter', () => {
     await screen.findByLabelText('Letter preview');
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect(screen.queryByLabelText('Part 1: wording')).toBeNull();
+  });
+});
+
+describe('sending a letter (M06-06)', () => {
+  const onDone = jest.fn();
+  const press = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }));
+
+  it('cannot be sent while something is missing or not saved', async () => {
+    at('letter-1');
+    api.getLetter.mockResolvedValue({ ...letter, ready: false });
+    show(<LetterPage />);
+
+    expect(
+      await screen.findByRole('button', { name: 'Send to sign' }),
+    ).toBeDisabled();
+  });
+
+  it('needs a signatory, and has the company sign first within 14 days', async () => {
+    api.send.mockResolvedValue(sent);
+    renderWithStore(<SendLetterForm letterId="letter-1" onDone={onDone} />);
+    await screen.findByText('Ngozi Admin');
+    press('Send');
+    expect(screen.getByText('Choose who signs.')).toBeInTheDocument();
+    expect(api.send).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Who signs for the company?'), {
+      target: { value: 'admin-2' },
+    });
+    press('Send');
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(sent));
+    expect(api.send).toHaveBeenCalledWith('letter-1', {
+      signatoryId: 'admin-2',
+      order: 'company_first',
+      signBy: moment().add(14, 'days').format('YYYY-MM-DD'),
+    });
+  });
+
+  it('refuses a past date and explains a failure', async () => {
+    api.send.mockRejectedValue(new HttpError('x', 500, {}));
+    renderWithStore(<SendLetterForm letterId="letter-1" onDone={onDone} />);
+    await screen.findByText('Ngozi Admin');
+    fireEvent.change(screen.getByLabelText('Who signs for the company?'), {
+      target: { value: 'admin-2' },
+    });
+    const date = screen.getByLabelText('Sign by');
+    fireEvent.change(date, { target: { value: '2020-01-01' } });
+    press('Send');
+    expect(
+      screen.getByText('Choose today or a later date.'),
+    ).toBeInTheDocument();
+
+    fireEvent.change(date, { target: { value: '2999-01-01' } });
+    press('Send');
+    expect(await screen.findByText('Letter not sent')).toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
+  });
+});
+
+describe('a letter that was sent (M06-06)', () => {
+  beforeEach(() => {
+    at('letter-1');
+    api.getLetter.mockResolvedValue(sent);
+  });
+  const button = (name: string) => screen.findByRole('button', { name });
+
+  it('shows where it is, its history, and no editor', async () => {
+    show(<LetterPage />);
+
+    expect(await screen.findByText(/Sent, not opened yet\. For/)).toBeVisible();
+    expect(
+      await screen.findByText(/Replaced with a new version/),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Version 1' })).toHaveAttribute(
+      'href',
+      '/employees/letters/letter-0',
+    );
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Send to sign' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete draft' })).toBeNull();
+  });
+
+  it('shows only the actions the server allows, and none to a reader', async () => {
+    api.getLetter.mockResolvedValue({
+      ...sent,
+      status: 'declined',
+      declineReason: 'Wrong start date',
+      actions: ['replace'],
+    });
+    const { unmount } = show(<LetterPage />);
+    await button('Replace');
+    expect(screen.getByText(/Wrong start date/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Cancel letter' })).toBeNull();
+    unmount();
+
+    show(<LetterPage />, 'read');
+    await screen.findByText(/Wrong start date/);
+    expect(screen.queryByRole('button', { name: 'Replace' })).toBeNull();
+  });
+
+  it('reminds, and cancels only after a yes', async () => {
+    api.act.mockResolvedValue(sent);
+    show(<LetterPage />);
+    fireEvent.click(await button('Send a reminder'));
+    await waitFor(() =>
+      expect(api.act).toHaveBeenCalledWith('letter-1', 'remind'),
+    );
+
+    (confirmation as jest.Mock).mockResolvedValueOnce(false);
+    const cancel = await button('Cancel letter');
+    await waitFor(() => expect(cancel).toBeEnabled());
+    fireEvent.click(cancel);
+    await waitFor(() => expect(confirmation).toHaveBeenCalled());
+    expect(api.act).toHaveBeenCalledTimes(1);
+
+    (confirmation as jest.Mock).mockResolvedValueOnce(true);
+    fireEvent.click(cancel);
+    await waitFor(() =>
+      expect(api.act).toHaveBeenLastCalledWith('letter-1', 'cancel'),
+    );
+  });
+
+  it('shows where the letter is now when an action is refused', async () => {
+    api.act.mockRejectedValue(new HttpError('x', 409, {}));
+    show(<LetterPage />);
+    const remind = await button('Send a reminder');
+    api.getLetter.mockResolvedValue({ ...sent, status: 'signed', actions: [] });
+    fireEvent.click(remind);
+
+    expect(await screen.findByText(/^Signed\. For/)).toBeVisible();
+  });
+
+  it('replaces a written letter and opens the new version', async () => {
+    (confirmation as jest.Mock).mockResolvedValue(true);
+    api.replace.mockResolvedValue({ ...letter, id: 'letter-2', version: 2 });
+    show(<LetterPage />);
+    fireEvent.click(await button('Replace'));
+
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith('/employees/letters/letter-2'),
+    );
+  });
+
+  it('needs a PDF to replace an uploaded letter', async () => {
+    const onDone = jest.fn();
+    api.replace.mockResolvedValue(letter);
+    renderWithStore(<ReplacePdfForm letterId="letter-1" onDone={onDone} />);
+    fireEvent.click(await button('Replace'));
+    expect(screen.getByText('Choose a file.')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/^PDF/), {
+      target: {
+        files: [new File(['%PDF'], 'new.pdf', { type: 'application/pdf' })],
+      },
+    });
+    fireEvent.click(await button('Replace'));
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(letter));
+    expect(api.replace).toHaveBeenCalledWith('letter-1', {
+      filename: 'new.pdf',
+      data: 'data:application/pdf;base64,JVBERg==',
+    });
+  });
+
+  it('says when an email failed and sends it again', async () => {
+    api.getLetter.mockResolvedValue({ ...sent, emailFailed: true });
+    api.act.mockResolvedValue(sent);
+    show(<LetterPage />);
+    fireEvent.click(await button('Send it again'));
+
+    await waitFor(() => expect(screen.queryByText(/was not sent/)).toBeNull());
+    expect(api.act).toHaveBeenCalledWith('letter-1', 'resend-email');
+  });
+
+  it('filters the list by status', async () => {
+    at();
+    show(<LettersPage />);
+    await screen.findByRole('link', { name: 'Promotion letter' });
+    fireEvent.change(screen.getByLabelText('Show'), {
+      target: { value: 'declined' },
+    });
+
+    await waitFor(() =>
+      expect(api.getLetters).toHaveBeenLastCalledWith({
+        page: 1,
+        limit: 20,
+        status: 'declined',
+      }),
+    );
   });
 });
 

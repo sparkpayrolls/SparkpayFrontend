@@ -1,4 +1,36 @@
-import { LetterBlock, LetterTemplateKind } from 'src/api/types';
+import {
+  LetterBlock,
+  LetterHistory,
+  LetterStatus,
+  LetterTemplateKind,
+} from 'src/api/types';
+
+export const LETTER_STATUSES: Record<LetterStatus, string> = {
+  draft: 'Draft',
+  awaiting_company: 'Waiting for the company to sign',
+  sent: 'Sent, not opened yet',
+  viewed: 'Opened, not signed yet',
+  signed: 'Signed',
+  declined: 'Declined',
+  cancelled: 'Cancelled',
+  expired: 'Past its deadline',
+};
+
+const EVENT_WORDS: Record<LetterHistory['events'][number]['type'], string> = {
+  sent: 'Sent for signing',
+  viewed: 'Opened by the employee',
+  code_verified: 'Email code confirmed',
+  signed: 'Signed',
+  declined: 'Declined by the employee',
+  cancelled: 'Cancelled',
+  replaced: 'Replaced with a new version',
+  expired: 'Passed its deadline',
+};
+
+export const eventLabel = ({ type, by }: LetterHistory['events'][number]) =>
+  type === 'signed'
+    ? `Signed by the ${by === 'company' ? 'company' : 'employee'}`
+    : EVENT_WORDS[type];
 
 export const TEMPLATE_KINDS: { value: LetterTemplateKind; label: string }[] = [
   { value: 'offer', label: 'Offer' },
