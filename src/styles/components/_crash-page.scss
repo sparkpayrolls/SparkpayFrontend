@@ -1,0 +1,40 @@
+.crash-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 100vh;
+  padding: 24px;
+  background: $white;
+  color: $black;
+  font-family: $font-family-Karla;
+  text-align: center;
+
+  &__title {
+    margin: 0 0 8px;
+    color: inherit;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  &__message {
+    max-width: 28rem;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  &__link {
+    color: $primary;
+    text-decoration: underline;
+  }
+}
