@@ -13,7 +13,8 @@ import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
-import { formatDay } from '@/components/HrDocument/hr-document.helpers';
+import { fullDay } from '@/components/Onboarding/onboarding.helpers';
+import { OnboardingFrame } from '@/components/Onboarding/onboarding-frame.component';
 import { Pagination } from '@/components/Pagination/pagination.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
@@ -54,28 +55,31 @@ const OnboardingTemplatesPage: NextPage = () => {
       {!enabled ? (
         <FeatureOff />
       ) : (
-        <div className="hr-document">
-          <div className="hr-document__header">
-            <Link href="/employees/onboarding">
-              <a>Back to onboarding</a>
-            </Link>
-            {canWrite && (
+        <OnboardingFrame
+          back={{ href: '/employees', label: 'Employees' }}
+          title="Onboarding"
+          tab="templates"
+          action={
+            canWrite && (
               <Button
                 element="a"
                 href="/employees/onboarding/templates/new"
                 label="New template"
                 primary
               />
-            )}
-          </div>
-          <TableLayout title="Templates">
+            )
+          }
+        >
+          <TableLayout>
             <TableV2 loading={status === 'loading'}>
               <thead>
                 <tr>
                   <th>Name</th>
                   <th>Steps</th>
                   <th>Last changed</th>
-                  <th>Actions</th>
+                  <th className="onboarding-table__action">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -87,15 +91,13 @@ const OnboardingTemplatesPage: NextPage = () => {
                       </Link>
                     </td>
                     <td>{tasks.length}</td>
-                    <td>{formatDay(updatedAt)}</td>
-                    <td>
+                    <td>{fullDay(updatedAt)}</td>
+                    <td className="onboarding-table__action">
                       {canWrite && (
                         <Link
                           href={`/employees/onboarding/templates/new?copy=${id}`}
                         >
-                          <a aria-label={`Make a copy of ${name}`}>
-                            Make a copy
-                          </a>
+                          <a aria-label={`Make a copy of ${name}`}>Copy</a>
                         </Link>
                       )}
                     </td>
@@ -105,7 +107,7 @@ const OnboardingTemplatesPage: NextPage = () => {
             </TableV2>
           </TableLayout>
           {status === 'ready' && templates.length === 0 && (
-            <TableEmptyState text="Add a template for each kind of new hire, such as sales or remote staff." />
+            <TableEmptyState text="No templates yet" />
           )}
           {status === 'failed' && <Button label="Try again" onClick={load} />}
           <Pagination
@@ -118,7 +120,7 @@ const OnboardingTemplatesPage: NextPage = () => {
               }))
             }
           />
-        </div>
+        </OnboardingFrame>
       )}
     </DashboardLayout>
   );

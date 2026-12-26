@@ -291,7 +291,7 @@ describe('Onboarding (M07-01)', () => {
     );
     expect(
       await screen.findByRole('button', {
-        name: 'Not done yet: Order a laptop',
+        name: 'Undo: Order a laptop',
       }),
     ).toBeInTheDocument();
     expect(api.mark).toHaveBeenCalledWith('onboarding-1', 'a', true);
@@ -317,14 +317,21 @@ describe('Onboarding (M07-01)', () => {
   it('changes the first day, and removes only after asking', async () => {
     api.change.mockResolvedValue({ ...checklist, startDate: '2027-04-01' });
     show(ChecklistPage, { id: 'onboarding-1' });
-    fireEvent.change(await screen.findByLabelText('Start date'), {
+    // shown first, and changed only when asked
+    expect(await screen.findByText('Ikeja office')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Start date')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit first day' }));
+    fireEvent.change(screen.getByLabelText('Start date'), {
       target: { value: '2027-04-01' },
     });
-    fireEvent.change(screen.getByLabelText('Who to ask for (optional)'), {
+    expect(screen.getByText(/keep their due date/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Who to ask for'), {
       target: { value: ' Bisi ' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save first day' }));
-    expect(await screen.findByText(/April 1, 2027/)).toBeInTheDocument();
+    expect(
+      await screen.findByText('Sales, Lagos · Starts April 1, 2027'),
+    ).toBeInTheDocument();
     expect(api.change).toHaveBeenCalledWith('onboarding-1', {
       startDate: '2027-04-01',
       firstDay: { place: 'Ikeja office', time: '08:30', askFor: 'Bisi' },
@@ -347,7 +354,8 @@ describe('Onboarding (M07-01)', () => {
     show(ChecklistPage, { id: 'onboarding-1' }, withLevel('read'));
     await screen.findByText('Order a laptop');
     expect(screen.queryByRole('button', { name: /Mark as done/ })).toBeNull();
-    expect(screen.queryByText('Save first day')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit first day' })).toBeNull();
+    expect(screen.queryByText('Remove checklist')).toBeNull();
   });
 
   it('changes a template: order, days and steps', async () => {
@@ -417,9 +425,9 @@ describe('Onboarding (M07-01)', () => {
     expect(await screen.findByText(/1 of 2 answered/)).toBeInTheDocument();
     expect(screen.getByText('The team')).toBeInTheDocument();
     expect(screen.getByText('Not answered yet.')).toBeInTheDocument();
-    expect(
-      screen.getByText('To come: day 60 on May 14, 2027.'),
-    ).toBeInTheDocument();
+    const next = screen.getByText('Day 60').closest('li') as HTMLElement;
+    expect(within(next).getByText('May 14, 2027')).toBeInTheDocument();
+    expect(within(next).getByText('To come')).toBeInTheDocument();
     unmount();
 
     api.getCheckIns.mockResolvedValue({
@@ -428,7 +436,7 @@ describe('Onboarding (M07-01)', () => {
       upcoming: [],
     });
     show(ChecklistPage, { id: 'onboarding-1' });
-    expect(await screen.findByText(/no line manager/)).toBeInTheDocument();
+    expect(await screen.findByText(/No line manager/)).toBeInTheDocument();
   });
 
   it('changes the days and questions of check-ins', async () => {
@@ -440,13 +448,18 @@ describe('Onboarding (M07-01)', () => {
     api.getCheckInSettings.mockResolvedValue(settings);
     api.saveCheckInSettings.mockImplementation(async (saved) => saved);
     show(CheckInsPage);
-    const days = await screen.findByLabelText('Days after the start date');
-    expect(days).toHaveValue('30, 60, 90');
+    const day = await screen.findByLabelText('Check-in day 1');
+    expect(day).toHaveValue('30');
+    // who sees the answers is a promise to the people who give them
+    expect(
+      screen.getByText('Seen by their manager and HR'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Seen by HR only')).toBeInTheDocument();
     const save = screen.getByRole('button', { name: 'Save check-ins' });
-    const questions = screen.getByLabelText('Questions for the new hire');
+    const question = screen.getByLabelText('New hire question 1');
 
-    fireEvent.change(days, { target: { value: '14, soon' } });
-    fireEvent.change(questions, { target: { value: ' ' } });
+    fireEvent.change(day, { target: { value: 'soon' } });
+    fireEvent.change(question, { target: { value: ' ' } });
     fireEvent.click(save);
     expect(screen.getByText(/whole numbers from 1 to 365/)).toBeInTheDocument();
     expect(
@@ -454,17 +467,29 @@ describe('Onboarding (M07-01)', () => {
     ).toBeInTheDocument();
     expect(api.saveCheckInSettings).not.toHaveBeenCalled();
 
-    fireEvent.change(days, { target: { value: '14, 45' } });
-    fireEvent.change(questions, { target: { value: 'One?\n\n Two? ' } });
+    fireEvent.change(day, { target: { value: '14' } });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remove check-in day 2' }),
+    );
+    fireEvent.change(question, { target: { value: ' One? ' } });
+    const [add] = screen.getAllByRole('button', { name: 'Add a question' });
+    fireEvent.click(add);
+    const second = screen.getByLabelText('New hire question 2');
+    expect(second).toHaveFocus();
+    fireEvent.change(second, { target: { value: 'Two?' } });
+    // a box left empty is not sent
+    fireEvent.click(add);
     fireEvent.click(save);
     await waitFor(() =>
       expect(api.saveCheckInSettings).toHaveBeenCalledWith({
-        days: [14, 45],
+        days: [14, 90],
         employeeQuestions: ['One?', 'Two?'],
         managerQuestions: ['Any worries?'],
       }),
     );
-    expect(await screen.findByDisplayValue('14, 45')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByLabelText('New hire question 3')).toBeNull(),
+    );
   });
 
   it('checks a template before it is sent', () => {

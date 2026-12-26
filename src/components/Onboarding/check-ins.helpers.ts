@@ -1,31 +1,25 @@
 import { CheckInSettings } from 'src/api/types';
 
-/** What HR types: days with commas, and one question on each line. */
+/** What HR types, one box for each day and question. */
 export type SettingsDraft = {
-  days: string;
-  employeeQuestions: string;
-  managerQuestions: string;
+  days: string[];
+  employeeQuestions: string[];
+  managerQuestions: string[];
 };
 
 export const toSettingsDraft = (settings: CheckInSettings): SettingsDraft => ({
-  days: settings.days.join(', '),
-  employeeQuestions: settings.employeeQuestions.join('\n'),
-  managerQuestions: settings.managerQuestions.join('\n'),
+  ...settings,
+  days: settings.days.map(String),
 });
 
-const lines = (text: string) =>
-  text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
+/** Boxes left empty are not counted. */
+const filled = (values: string[]) =>
+  values.map((value) => value.trim()).filter(Boolean);
 
 export const toSettings = (draft: SettingsDraft): CheckInSettings => ({
-  days: draft.days
-    .split(/[\s,]+/)
-    .filter(Boolean)
-    .map(Number),
-  employeeQuestions: lines(draft.employeeQuestions),
-  managerQuestions: lines(draft.managerQuestions),
+  days: filled(draft.days).map(Number),
+  employeeQuestions: filled(draft.employeeQuestions),
+  managerQuestions: filled(draft.managerQuestions),
 });
 
 const questionProblem = (questions: string[]) => {
@@ -37,9 +31,16 @@ const questionProblem = (questions: string[]) => {
     : '';
 };
 
+const isWrongDay = (day: number) =>
+  !Number.isInteger(day) || day < 1 || day > 365;
+
+/** For a box as typed. An empty one is not counted, so it is not wrong. */
+export const isWrongDayText = (text: string) =>
+  !!text.trim() && isWrongDay(Number(text));
+
 const dayProblem = (days: number[]) => {
-  if (days.some((day) => !Number.isInteger(day) || day < 1 || day > 365)) {
-    return 'Use whole numbers from 1 to 365, such as 30, 60, 90.';
+  if (days.some(isWrongDay)) {
+    return 'Use whole numbers from 1 to 365.';
   }
   if (days.length > 6) return 'Choose up to 6 days.';
 

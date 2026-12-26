@@ -73,7 +73,7 @@ export const StartOnboardingForm = ({
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit} noValidate>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
       <EmployeeSelect
         label="New hire"
         value={employeeId}
@@ -123,9 +123,8 @@ export const StartOnboardingForm = ({
         onChange={(e) => setStartDate(e.target.value)}
       />
       <p className="text__text-sm">
-        We save this date in their employment details, ask them for the
-        documents and prepare the letters as drafts. You check and send each
-        letter yourself.
+        Saves the date to their employment details and asks for their documents.
+        Letters stay as drafts until you send them.
       </p>
       <FormError error={failure?.error} title={failure?.title || ''} />
       <Button
