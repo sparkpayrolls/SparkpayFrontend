@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -13,13 +12,18 @@ import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
-import { InputV2, TextArea } from '@/components/Input/Input.component';
 import {
   checkSettings,
+  isWrongDayText,
   SettingsDraft,
   toSettings,
   toSettingsDraft,
 } from '@/components/Onboarding/check-ins.helpers';
+import { ListEditor } from '@/components/Onboarding/list-editor.component';
+import {
+  OnboardingCard,
+  OnboardingFrame,
+} from '@/components/Onboarding/onboarding-frame.component';
 import { FormError } from '@/components/Shared/form-error.component';
 
 /** When a company checks in with new hires, and what it asks (M07-07). */
@@ -87,62 +91,78 @@ const CheckInSettingsPage: NextPage = () => {
         </>
       )}
       {enabled && draft && (
-        <form className="hr-document-form" onSubmit={save} noValidate>
-          <Link href="/employees/onboarding">
-            <a>Back to onboarding</a>
-          </Link>
-          <p>
-            New hires and their line managers each answer a few questions on
-            these days. We remind anyone who has not answered.
-          </p>
-          <fieldset disabled={!canWrite} className="hr-document-form">
-            <InputV2
-              label="Days after the start date"
-              id="check_in_days"
-              labelFor="check_in_days"
-              placeholder="30, 60, 90"
-              value={draft.days}
-              error={problems.days}
-              helper="Separate them with commas. Leave this empty to stop check-ins."
-              onChange={(e) => set({ days: e.target.value })}
-            />
-            <TextArea
-              label="Questions for the new hire"
-              id="employee_questions"
-              labelFor="employee_questions"
-              rows={5}
-              value={draft.employeeQuestions}
-              error={problems.employeeQuestions}
-              helper="One on each line, up to 5. Their manager and HR see the answers."
-              onChange={(e) => set({ employeeQuestions: e.target.value })}
-            />
-            <TextArea
-              label="Questions for the manager"
-              id="manager_questions"
-              labelFor="manager_questions"
-              rows={5}
-              value={draft.managerQuestions}
-              error={problems.managerQuestions}
-              helper="One on each line, up to 5. Only HR sees the answers."
-              onChange={(e) => set({ managerQuestions: e.target.value })}
-            />
-          </fieldset>
-          <p className="text__text-sm">
-            Check-ins already sent keep their questions.
-          </p>
-          <FormError error={failure} title="Check-ins not saved" />
-          {canWrite && (
-            <div className="hr-document__actions">
-              <Button
-                label="Save check-ins"
-                type="submit"
-                primary
-                showSpinner={busy}
-                disabled={busy}
-              />
-            </div>
-          )}
-        </form>
+        <OnboardingFrame
+          back={{ href: '/employees', label: 'Employees' }}
+          title="Onboarding"
+          tab="check-ins"
+        >
+          <form className="onboarding__stack" onSubmit={save} noValidate>
+            <fieldset disabled={!canWrite} className="onboarding__stack">
+              <OnboardingCard
+                title="When to check in"
+                note="Days after the start date. We remind anyone who has not answered."
+              >
+                <ListEditor
+                  name="Check-in day"
+                  prefix="Day"
+                  isInline
+                  values={draft.days}
+                  max={6}
+                  addLabel="Add a day"
+                  error={problems.days}
+                  isWrong={isWrongDayText}
+                  inputProps={{ inputMode: 'numeric', maxLength: 3 }}
+                  onChange={(days) => set({ days })}
+                />
+                {draft.days.length === 0 && (
+                  <p className="onboarding-card__empty">
+                    No days, so no check-ins are sent.
+                  </p>
+                )}
+              </OnboardingCard>
+              <div className="onboarding__halves">
+                <OnboardingCard
+                  title="Ask the new hire"
+                  note="Seen by their manager and HR"
+                >
+                  <ListEditor
+                    name="New hire question"
+                    values={draft.employeeQuestions}
+                    max={5}
+                    addLabel="Add a question"
+                    error={problems.employeeQuestions}
+                    inputProps={{ maxLength: 200 }}
+                    onChange={(employeeQuestions) => set({ employeeQuestions })}
+                  />
+                </OnboardingCard>
+                <OnboardingCard title="Ask the manager" note="Seen by HR only">
+                  <ListEditor
+                    name="Manager question"
+                    values={draft.managerQuestions}
+                    max={5}
+                    addLabel="Add a question"
+                    error={problems.managerQuestions}
+                    inputProps={{ maxLength: 200 }}
+                    onChange={(managerQuestions) => set({ managerQuestions })}
+                  />
+                </OnboardingCard>
+              </div>
+            </fieldset>
+            <FormError error={failure} title="Check-ins not saved" />
+            {canWrite && (
+              <div className="onboarding__actions">
+                <Button
+                  label="Save check-ins"
+                  type="submit"
+                  primary
+                  showSpinner={busy}
+                  disabled={busy}
+                />
+                <p>Check-ins already sent keep their questions.</p>
+              </div>
+            )}
+          </form>
+        </OnboardingFrame>
       )}
     </DashboardLayout>
   );

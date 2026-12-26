@@ -12,31 +12,6 @@
   }
 }
 
-.onboarding-step {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-
-  // the reset stretches it, which would erase the top border
-  legend {
-    width: auto;
-    padding: 0 0.25rem;
-  }
-
-  &__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  &__days {
-    width: 5rem;
-  }
-}
-
 .hr-document {
   &__header {
     display: flex;
@@ -86,40 +61,4 @@
       }
     }
   }
-}
-
-// the links beside "Back to employees" stay together on the right
-.onboarding-links {
-  display: flex;
-  gap: 1.5rem;
-}
-
-.check-in-settings-link {
-  display: inline-block;
-  margin-bottom: 0.75rem;
-}
-
-.check-in {
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--line);
-
-  summary {
-    cursor: pointer;
-    min-height: 1.5rem;
-  }
-}
-
-.check-in__side {
-  margin: 1rem 0 0.25rem;
-}
-
-.check-in__answers > div {
-  margin-bottom: 0.5rem;
-}
-
-.check-in__answers dd,
-.check-in__text {
-  margin: 0;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
 }

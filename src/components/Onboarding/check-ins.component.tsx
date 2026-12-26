@@ -5,16 +5,18 @@ import { CheckInSide, OnboardingCheckIns } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { Button } from '@/components/Button/Button.component';
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
+import { StatusChip } from '@/components/StatusChip/status-chip.component';
+import { Glyph, OnboardingCard } from './onboarding-frame.component';
 import { fullDay } from './onboarding.helpers';
 
 const Answers = ({ title, side }: { title: string; side: CheckInSide }) => (
-  <>
-    <h4 className="check-in__side">{title}</h4>
+  <div>
+    <h3>{title}</h3>
     {side.answers ? (
-      <dl className="check-in__answers">
+      <dl>
         {side.questions.map((question, index) => (
           <div key={`${index + 1}. ${question}`}>
-            <dt className="text__text-sm">{question}</dt>
+            <dt>{question}</dt>
             <dd>{side.answers?.[index] || 'No answer'}</dd>
           </div>
         ))}
@@ -22,7 +24,14 @@ const Answers = ({ title, side }: { title: string; side: CheckInSide }) => (
     ) : (
       <p>Not answered yet.</p>
     )}
-  </>
+  </div>
+);
+
+const When = ({ day, dueOn }: { day: number; dueOn: string }) => (
+  <span className="onboarding-row__main">
+    <strong>Day {day}</strong>
+    <span className="onboarding-row__meta">{fullDay(dueOn)}</span>
+  </span>
 );
 
 /** What a new hire and their manager said, for HR (M07-07). */
@@ -47,58 +56,70 @@ export const CheckIns = ({ onboardingId }: { onboardingId: string }) => {
   const { sent = [], upcoming = [], hasManager = true } = checkIns || {};
 
   return (
-    <section
-      className="hr-document__section"
-      aria-labelledby="check-ins-heading"
+    <OnboardingCard
+      title="Check-ins"
+      note={
+        hasManager
+          ? undefined
+          : 'No line manager, so only the new hire is asked. Add one in their employment profile.'
+      }
+      aside={
+        <Link href="/employees/onboarding/check-ins">
+          <a className="onboarding-link" aria-label="Check-in settings">
+            Settings
+          </a>
+        </Link>
+      }
     >
-      <h2 id="check-ins-heading">Check-ins</h2>
-      <Link href="/employees/onboarding/check-ins">
-        <a className="check-in-settings-link">Change days and questions</a>
-      </Link>
       {failed && <Button label="Try again" onClick={load} />}
-      {checkIns && !hasManager && (
-        <p>
-          They have no line manager, so only they will be asked. Add one in
-          their employment profile.
-        </p>
-      )}
       {checkIns && !sent.length && !upcoming.length && (
-        <p>There are no check-ins to come.</p>
+        <p className="onboarding-card__empty">No check-ins planned.</p>
       )}
-      {sent.map((checkIn) => (
-        <details key={checkIn.id} className="check-in">
-          <summary>
-            Day {checkIn.day}, {fullDay(checkIn.dueOn)}:{' '}
-            {
-              [checkIn.employee, checkIn.manager].filter((s) => s.answers)
-                .length
-            }{' '}
-            of 2 answered
-          </summary>
-          <Answers title="New hire" side={checkIn.employee} />
-          <Answers
-            title={
-              checkIn.manager.by
-                ? `Manager, ${personName(checkIn.manager.by)}`
-                : 'Manager'
-            }
-            side={checkIn.manager}
-          />
-          <h4 className="check-in__side">Next steps</h4>
-          <p className="check-in__text">
-            {checkIn.nextSteps || 'Not written yet.'}
-          </p>
-        </details>
-      ))}
-      {upcoming.length > 0 && (
-        <p>
-          To come:{' '}
-          {upcoming
-            .map(({ day, dueOn }) => `day ${day} on ${fullDay(dueOn)}`)
-            .join('; ')}
-          .
-        </p>
-      )}
-    </section>
+      <ul className="onboarding-rows">
+        {sent.map((checkIn) => {
+          const answered = [checkIn.employee, checkIn.manager].filter(
+            (side) => side.answers,
+          ).length;
+
+          return (
+            <li key={checkIn.id}>
+              <details className="check-in">
+                <summary className="onboarding-row">
+                  <When day={checkIn.day} dueOn={checkIn.dueOn} />
+                  <StatusChip
+                    status={answered === 2 ? 'completed' : 'pending'}
+                    label={`${answered} of 2 answered`}
+                  />
+                  <span className="check-in__arrow">
+                    <Glyph name="down" />
+                  </span>
+                </summary>
+                <div className="check-in__answers">
+                  <Answers title="New hire" side={checkIn.employee} />
+                  <Answers
+                    title={
+                      checkIn.manager.by
+                        ? `Manager, ${personName(checkIn.manager.by)}`
+                        : 'Manager'
+                    }
+                    side={checkIn.manager}
+                  />
+                  <div className="check-in__next">
+                    <h3>Next steps</h3>
+                    <p>{checkIn.nextSteps || 'Not written yet.'}</p>
+                  </div>
+                </div>
+              </details>
+            </li>
+          );
+        })}
+        {upcoming.map(({ day, dueOn }) => (
+          <li key={day} className="onboarding-row">
+            <When day={day} dueOn={dueOn} />
+            <StatusChip status="draft" label="To come" />
+          </li>
+        ))}
+      </ul>
+    </OnboardingCard>
   );
 };

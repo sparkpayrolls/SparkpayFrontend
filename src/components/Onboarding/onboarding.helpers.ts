@@ -191,7 +191,7 @@ export const checkDraft = (draft: TemplateDraft): Record<string, string> => {
   return problems;
 };
 
-/** March 15, 2027. For a YYYY-MM-DD day. */
+/** March 15, 2027. For a YYYY-MM-DD day, or a moment that starts with one. */
 export const fullDay = (day: string) =>
   moment(day, 'YYYY-MM-DD').format('MMMM D, YYYY');
 
@@ -206,3 +206,7 @@ export const stateLabel = ({ state, waitingFor, kind }: OnboardingTask) => {
 
   return state === 'overdue' ? 'Late' : 'Waiting';
 };
+
+/** "Starts March 15, 2027", or "Started" once that day has come. */
+export const startWords = (day: string) =>
+  `${moment(day, 'YYYY-MM-DD').isAfter(moment(), 'day') ? 'Starts' : 'Started'} ${fullDay(day)}`;

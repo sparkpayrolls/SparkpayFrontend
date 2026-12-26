@@ -239,3 +239,52 @@
 tbody th {
   vertical-align: middle;
 }
+
+// Onboarding: white boxes need their edge here, and labels are one weight
+.list-editor textarea:not([aria-invalid='true']):not(:focus),
+.onboarding-step .ask-hr__field input:not(:focus) {
+  border-color: var(--field);
+}
+
+.onboarding-step,
+.onboarding-fields,
+.onboarding__stack > .input-v2 {
+  .ask-hr__field,
+  .input-v2__label {
+    margin-bottom: 0;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--heading);
+  }
+
+  .input-v2__label {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.check-in__answers {
+  background: var(--panel);
+}
+
+.list-editor textarea[aria-invalid='true'] {
+  border-color: var(--error-text);
+}
+
+@media screen and (max-width: 599px) {
+  .onboarding .table {
+    th,
+    td {
+      padding-inline: 0.375rem;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 0;
+    }
+  }
+}
