@@ -57,10 +57,34 @@
   @include title(1.25rem, 1.75rem);
 }
 
+.approval-details [role='alert'] {
+  color: var(--error-text);
+}
+
+.hr-document__header {
+  margin-top: 0.5rem;
+}
+
+.hr-document-form .hr-document__actions {
+  margin-top: 0.75rem;
+}
+
+.letter-layout {
+  margin-top: 1.5rem;
+}
+
+.letter-layout section > p {
+  margin-bottom: 0.75rem;
+}
+
 .hr-document__section {
   @include card;
   padding: 1.25rem;
   overflow-x: auto;
+
+  > p {
+    margin-bottom: 0.75rem;
+  }
 
   // the table inside is already on a card
   .table-layout__table-container {

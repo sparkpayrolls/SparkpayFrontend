@@ -28,10 +28,16 @@
     line-height: 16px;
     text-transform: capitalize;
     display: block;
+
+    // words of our own are already written as they should show
+    &--label {
+      text-transform: none;
+    }
   }
 
   &--completed,
   &--successful,
+  &--approved,
   &--active,
   &--CREATE,
   &--approve,
@@ -95,6 +101,8 @@
   }
 
   &--paused,
+  &--draft,
+  &--cancelled,
   &--Withdrawn,
   &--disabled {
     color: var(--text-gray);
