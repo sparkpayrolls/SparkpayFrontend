@@ -17,6 +17,7 @@ import { TableEmptyState } from '@/components/EmptyState/table-emptystate.compon
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
+import { BuddyCard } from '@/components/Onboarding/buddy-card.component';
 import { CheckIns } from '@/components/Onboarding/check-ins.component';
 import { FirstDayCard } from '@/components/Onboarding/first-day-card.component';
 import {
@@ -200,11 +201,18 @@ const OnboardingChecklistPage: NextPage = () => {
               </OnboardingCard>
               <CheckIns onboardingId={checklist.id} />
             </div>
-            <FirstDayCard
-              checklist={checklist}
-              canWrite={canWrite}
-              onSaved={setChecklist}
-            />
+            <div className="onboarding__stack">
+              <FirstDayCard
+                checklist={checklist}
+                canWrite={canWrite}
+                onSaved={setChecklist}
+              />
+              <BuddyCard
+                checklist={checklist}
+                canWrite={canWrite}
+                onSaved={setChecklist}
+              />
+            </div>
           </div>
         </OnboardingFrame>
       )}
