@@ -937,12 +937,31 @@ export type LetterTemplateOptions = {
   starters: LetterTemplateInput[];
 };
 
+export type LetterStatus =
+  | 'draft'
+  | 'awaiting_company'
+  | 'sent'
+  | 'viewed'
+  | 'signed'
+  | 'declined'
+  | 'cancelled'
+  | 'expired';
+
+export type LetterAction = 'send' | 'remind' | 'cancel' | 'replace';
+
+export type LetterOrder = 'company_first' | 'employee_first';
+
 export type Letter = {
   id: string;
   title: string;
-  status: 'draft';
+  status: LetterStatus;
   source: 'written' | 'upload';
   employee: ProfilePerson | null;
+  version: number;
+  /** YYYY-MM-DD, the last day to sign */
+  signBy: string | null;
+  /** The last email about it did not go out */
+  emailFailed: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -961,6 +980,47 @@ export type LetterDetails = Letter & {
   content: LetterContent;
   /** False while something is missing */
   ready: boolean;
+  /** What can be done next (M06-06) */
+  actions: LetterAction[];
+  signatory: LetterPerson | null;
+  order: LetterOrder | null;
+  sentAt: string | null;
+  viewedAt: string | null;
+  /** YYYY-MM-DD */
+  remindedOn: string | null;
+  declineReason: string | null;
+};
+
+export type LetterPerson = { id: string; firstname: string; lastname: string };
+
+export type SendLetterInput = {
+  signatoryId: string;
+  order: LetterOrder;
+  /** YYYY-MM-DD */
+  signBy: string;
+};
+
+export type LetterHistory = {
+  versions: {
+    id: string;
+    version: number;
+    status: LetterStatus;
+    createdAt: string;
+  }[];
+  events: {
+    version: number;
+    type:
+      | 'sent'
+      | 'viewed'
+      | 'code_verified'
+      | 'signed'
+      | 'declined'
+      | 'cancelled'
+      | 'replaced'
+      | 'expired';
+    by: 'company' | 'employee' | 'system';
+    at: string;
+  }[];
 };
 
 export type UploadLetterInput = {

@@ -7,7 +7,12 @@ import { useCallback, useEffect, useState } from 'react';
 import DashboardLayout from '../../../src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
-import { Letter, LetterDetails, PaginationMeta } from 'src/api/types';
+import {
+  Letter,
+  LetterDetails,
+  LetterStatus,
+  PaginationMeta,
+} from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { isFeatureOn } from 'src/helpers/features';
 import { Util } from 'src/helpers/util';
@@ -19,6 +24,7 @@ import { Pagination } from '@/components/Pagination/pagination.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { formatDay } from '@/components/HrDocument/hr-document.helpers';
+import { LETTER_STATUSES } from '@/components/Letter/letter.helpers';
 import { NewLetterModal } from '@/components/Letter/new-letter-modal.component';
 
 const LettersPage: NextPage = () => {
@@ -31,7 +37,11 @@ const LettersPage: NextPage = () => {
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(
     'loading',
   );
-  const [params, setParams] = useState({ page: 1, limit: 20 });
+  const [params, setParams] = useState<{
+    page: number;
+    limit: number;
+    status?: LetterStatus;
+  }>({ page: 1, limit: 20 });
 
   const load = useCallback(async () => {
     setStatus('loading');
@@ -64,6 +74,27 @@ const LettersPage: NextPage = () => {
         <FeatureOff />
       ) : (
         <div>
+          <label className="text__label" htmlFor="letter_status">
+            Show
+          </label>
+          <select
+            id="letter_status"
+            value={params.status || ''}
+            onChange={(e) =>
+              setParams({
+                page: 1,
+                limit: params.limit,
+                status: (e.target.value || undefined) as LetterStatus,
+              })
+            }
+          >
+            <option value="">All letters</option>
+            {Object.entries(LETTER_STATUSES).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
           <TableLayout
             title="Letters"
             buttons={[
@@ -79,6 +110,7 @@ const LettersPage: NextPage = () => {
                   <th>Title</th>
                   <th>Employee</th>
                   <th>Status</th>
+                  <th>Sign by</th>
                   <th>Started</th>
                 </tr>
               </thead>
@@ -91,7 +123,13 @@ const LettersPage: NextPage = () => {
                       </Link>
                     </td>
                     <td>{personName(letter.employee)}</td>
-                    <td>Draft</td>
+                    <td>
+                      {LETTER_STATUSES[letter.status]}
+                      {letter.emailFailed && (
+                        <span className="text__danger"> (email not sent)</span>
+                      )}
+                    </td>
+                    <td>{formatDay(letter.signBy)}</td>
                     <td>{formatDay(letter.createdAt)}</td>
                   </tr>
                 ))}
@@ -99,7 +137,13 @@ const LettersPage: NextPage = () => {
             </TableV2>
           </TableLayout>
           {status === 'ready' && letters.length === 0 && (
-            <TableEmptyState text="Write a letter from a template, or upload a finished PDF." />
+            <TableEmptyState
+              text={
+                params.status
+                  ? 'No letters with this status.'
+                  : 'Write a letter from a template, or upload a finished PDF.'
+              }
+            />
           )}
           {status === 'failed' && (
             <button type="button" onClick={load}>
@@ -110,7 +154,11 @@ const LettersPage: NextPage = () => {
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>
-              setParams({ page: Number(page) || 1, limit: Number(perPage) })
+              setParams({
+                ...params,
+                page: Number(page) || 1,
+                limit: Number(perPage),
+              })
             }
           />
         </div>

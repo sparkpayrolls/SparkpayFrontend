@@ -2,9 +2,12 @@ import { HttpRepository } from '../repo/http.repo';
 import {
   Letter,
   LetterDetails,
+  LetterHistory,
+  LetterPerson,
   LetterTemplate,
   LetterTemplateInput,
   LetterTemplateOptions,
+  SendLetterInput,
   UploadLetterInput,
 } from '../types';
 
@@ -90,6 +93,50 @@ export class LetterModule extends HttpRepository {
     });
 
     return file as unknown as Blob;
+  }
+
+  /** Who can sign for the company (M06-06). */
+  async getSignatories() {
+    const { data } = await this.get<LetterPerson[]>('/hr/letters/signatories');
+
+    return data;
+  }
+
+  async getHistory(letterId: string) {
+    const { data } = await this.get<LetterHistory>(
+      `/hr/letters/${letterId}/history`,
+    );
+
+    return data;
+  }
+
+  async send(letterId: string, input: SendLetterInput) {
+    const { data } = await this.post<LetterDetails>(
+      `/hr/letters/${letterId}/send`,
+      input,
+    );
+
+    return data;
+  }
+
+  /** The actions that need nothing more than the letter. */
+  async act(letterId: string, action: 'remind' | 'cancel' | 'resend-email') {
+    const { data } = await this.post<LetterDetails>(
+      `/hr/letters/${letterId}/${action}`,
+      {},
+    );
+
+    return data;
+  }
+
+  /** Cancels this version and answers with the next one, as a draft. */
+  async replace(letterId: string, file?: { filename: string; data: string }) {
+    const { data } = await this.post<LetterDetails>(
+      `/hr/letters/${letterId}/replace`,
+      file || {},
+    );
+
+    return data;
   }
 
   async removeLetter(letterId: string) {
