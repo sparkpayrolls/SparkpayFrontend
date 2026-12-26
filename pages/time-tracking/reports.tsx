@@ -9,6 +9,7 @@ import { HttpError } from 'src/api/repo/http.error';
 import { TimeReport as Report } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { isFeatureOn } from 'src/helpers/features';
+import { saveCsv } from 'src/helpers/save-csv';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
@@ -41,17 +42,6 @@ const quickChoices = (): { label: string; days: Days }[] => {
       days: { from: `${lastMonthEnd.slice(0, 8)}01`, to: lastMonthEnd },
     },
   ];
-};
-
-const save = ({ filename, csv }: { filename: string; csv: string }) => {
-  const url = URL.createObjectURL(
-    new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-  );
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
 };
 
 const TimeReportsPage: NextPage = () => {
@@ -94,7 +84,7 @@ const TimeReportsPage: NextPage = () => {
   const download = useCallback(async () => {
     setExporting(true);
     try {
-      save(await $api.timeTracking.exportReport(from, to));
+      saveCsv(await $api.timeTracking.exportReport(from, to));
     } catch (error) {
       notifyError(error, 'File not downloaded');
     } finally {

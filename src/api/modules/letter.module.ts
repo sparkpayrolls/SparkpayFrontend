@@ -1,6 +1,8 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
   Letter,
+  LetterBatch,
+  LetterCounts,
   LetterDetails,
   LetterHistory,
   LetterPerson,
@@ -8,6 +10,7 @@ import {
   LetterTemplateInput,
   LetterTemplateOptions,
   SendLetterInput,
+  SendManyInput,
   UploadLetterInput,
 } from '../types';
 
@@ -124,6 +127,49 @@ export class LetterModule extends HttpRepository {
     const { data } = await this.post<LetterDetails>(
       `/hr/letters/${letterId}/${action}`,
       {},
+    );
+
+    return data;
+  }
+
+  /** One letter for each person, from the same template (M06-08). */
+  async sendMany(input: SendManyInput) {
+    const { data } = await this.post<LetterBatch>('/hr/letter-batches', input);
+
+    return data;
+  }
+
+  getBatches(params: Record<string, unknown>) {
+    return this.get<LetterBatch[]>('/hr/letter-batches', { params });
+  }
+
+  async getBatch(batchId: string) {
+    const { data } = await this.get<LetterBatch>(
+      `/hr/letter-batches/${batchId}`,
+    );
+
+    return data;
+  }
+
+  /** Sends only what was not sent. */
+  async retryBatch(batchId: string) {
+    const { data } = await this.post<LetterBatch>(
+      `/hr/letter-batches/${batchId}/retry`,
+      {},
+    );
+
+    return data;
+  }
+
+  async getCounts() {
+    const { data } = await this.get<LetterCounts>('/hr/letter-report');
+
+    return data;
+  }
+
+  async exportReport(what: 'letters' | 'policies') {
+    const { data } = await this.get<{ filename: string; csv: string }>(
+      `/hr/letter-report/${what}`,
     );
 
     return data;

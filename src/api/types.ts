@@ -969,6 +969,8 @@ export type Letter = {
   signBy: string | null;
   /** The last email about it did not go out */
   emailFailed: boolean;
+  /** Why a letter sent with many others did not go out (M06-08) */
+  notSentReason: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -1005,6 +1007,30 @@ export type SendLetterInput = {
   order: LetterOrder;
   /** YYYY-MM-DD */
   signBy: string;
+};
+
+export type SendManyInput = SendLetterInput & {
+  templateId: string;
+  employeeIds: string[];
+  key: string;
+};
+
+/** Counted from the letters themselves (M06-08) */
+export type LetterCounts = {
+  total: number;
+  byStatus: Record<LetterStatus, number>;
+  notSent: number;
+};
+
+export type LetterBatch = LetterCounts & {
+  id: string;
+  title: string;
+  order: LetterOrder;
+  /** YYYY-MM-DD */
+  signBy: string;
+  createdAt: string;
+  /** Letters are still going out */
+  working: boolean;
 };
 
 export type LetterHistory = {
