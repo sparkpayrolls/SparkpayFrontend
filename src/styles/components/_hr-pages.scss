@@ -455,3 +455,10 @@
 .onboarding-fields[class] .ant-select-selection-placeholder {
   color: var(--muted);
 }
+
+// says on a phone what a hidden column says elsewhere
+@media screen and (min-width: 600px) {
+  .onboarding .hr-table__narrow {
+    display: none;
+  }
+}

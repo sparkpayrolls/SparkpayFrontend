@@ -188,6 +188,11 @@ const UploadRequestsPage: NextPage = () => {
                         <span className="onboarding-table__note">
                           {fullDay(request.uploadedAt)}
                         </span>
+                        {!request.uploadedAt && (
+                          <span className="onboarding-table__note hr-table__narrow">
+                            Due {fullDay(request.dueDate)}
+                          </span>
+                        )}
                       </td>
                       <td>
                         <div className="hr-row-actions">
