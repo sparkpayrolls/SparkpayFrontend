@@ -5,6 +5,7 @@ import { Company, Country } from 'src/api/types';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import { config } from '../config';
 import { Util } from '../util';
+import { withoutSpaces } from '../validation';
 import { useBanks } from './use-banks.hook';
 import { useEffect, useMemo, useState } from 'react';
 import debounce from 'lodash.debounce';
@@ -155,6 +156,8 @@ export const useNGMoreInfoFormContext = (params: IWalletBillingForm) => {
     Record<string, string>
   >({});
 
+  const [submitError, setSubmitError] = useState<unknown>(null);
+
   const resolveAccount = useMemo(() => {
     return debounce(async (bankId?: string, accountNumber?: string) => {
       if (bankId && accountNumber) {
@@ -185,9 +188,16 @@ export const useNGMoreInfoFormContext = (params: IWalletBillingForm) => {
   };
 
   const handleSubmit = (
-    values: typeof initialValues,
+    formValues: typeof initialValues,
     helpers: FormikHelpers<typeof initialValues>,
   ) => {
+    const values = {
+      ...formValues,
+      bvn: withoutSpaces(formValues.bvn),
+      accountNumber: withoutSpaces(formValues.accountNumber),
+    };
+    setSubmitError(null);
+
     $api.company
       .updateCompanyById(company.id, values)
       .then(() => {
@@ -209,7 +219,7 @@ export const useNGMoreInfoFormContext = (params: IWalletBillingForm) => {
       })
 
       .catch((error) => {
-        toast.error(error.message);
+        setSubmitError(error);
         helpers.setSubmitting(false);
       });
   };
@@ -222,5 +232,6 @@ export const useNGMoreInfoFormContext = (params: IWalletBillingForm) => {
     resolveAccount,
     resolutionResult,
     handleSubmit,
+    submitError,
   };
 };

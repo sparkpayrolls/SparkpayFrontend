@@ -207,6 +207,39 @@ describe('translateFieldErrors', () => {
   });
 });
 
+describe('creating a wallet account with a BVN', () => {
+  const refusal = (rawMessage: string) =>
+    say({
+      status: 400,
+      rawMessage,
+      url: 'https://api.example.test/company-wallets/transactions/accounts',
+      method: 'post',
+    });
+
+  it.each([400, 404, 422])('says the BVN is the problem for a %d', (code) => {
+    expect(refusal(`Request failed with status code ${code}`)).toBe(
+      ERROR_TEXT.bvn,
+    );
+  });
+
+  it.each([401, 403])('does not blame the BVN when our key fails: %d', (code) => {
+    expect(refusal(`Request failed with status code ${code}`)).toBe(
+      ERROR_TEXT.ourSetup,
+    );
+  });
+
+  it.each([
+    'Request failed with status code 502',
+    'Request failed with status code 429',
+    'Network Error',
+    'timeout of 30000ms exceeded',
+    'connect ECONNREFUSED 10.0.0.1:443',
+    'Wallet account details were not returned by the payment provider',
+  ])('says the banking partner is down: %s', (rawMessage) => {
+    expect(refusal(rawMessage)).toBe(ERROR_TEXT.bankingPartnerDown);
+  });
+});
+
 it('uses no HTTP words, codes or em dashes in any wording', () => {
   Object.values(ERROR_TEXT).forEach((text) => {
     expect(text).not.toMatch(/http|status|\b[45]\d\d\b|\u2014|oops/i);

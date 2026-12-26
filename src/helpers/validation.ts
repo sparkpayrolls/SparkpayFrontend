@@ -84,11 +84,30 @@ export const fundWalletValidationSchema = Yup.object().shape({
   // channel: Yup.string().required('select payment method'),
 });
 
+/** Spaces are ignored, because people paste "222 1234 5678". */
+export const withoutSpaces = (value = '') => value.replace(/\s/g, '');
+
+const exactDigits = (what: string, length: number) =>
+  Yup.string().test('exact-digits', function (value) {
+    const digits = withoutSpaces(value);
+    if (!digits || new RegExp(`^\\d{${length}}$`).test(digits)) {
+      return true;
+    }
+
+    return this.createError({
+      message: /^\d+$/.test(digits)
+        ? `${what} has ${length} digits. You entered ${digits.length}.`
+        : `${what} has numbers only.`,
+    });
+  });
+
 export const ngMoreInfoValidation = Yup.object().shape({
-  accountNumber: Yup.string().required('account number is required').min(10),
-  bank: Yup.string().required('bank is required'),
-  bvn: Yup.string().required('bvn is required').min(11),
-  bvnName: Yup.string().required('bvn name is required'),
+  accountNumber: exactDigits('An account number', 10).required(
+    'Enter your account number',
+  ),
+  bank: Yup.string().required('Choose your bank'),
+  bvn: exactDigits('A BVN', 11).required('Enter your BVN'),
+  bvnName: Yup.string().trim().required('Enter the name on your BVN'),
 });
 
 export const savePayrollValidationSchema = Yup.object().shape({
