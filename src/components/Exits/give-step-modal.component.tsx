@@ -12,7 +12,7 @@ type IGiveStep = { exitId: string; task: ExitTask };
 
 /** Hands an unfinished step to someone else. */
 export const GiveStepModal = NiceModal.create((props: IGiveStep) => (
-  <ModalLayout title="Give to someone else">
+  <ModalLayout title="Change person">
     {(modal) => (
       <GiveStepForm
         {...props}
@@ -52,7 +52,7 @@ export const GiveStepForm = ({
     try {
       onDone(await $api.exit.giveTo(exitId, task.id, toOwner(owner)));
     } catch (error) {
-      setFailure({ error, title: 'Step not given' });
+      setFailure({ error, title: 'Step not changed' });
     } finally {
       setSaving(false);
     }
@@ -64,10 +64,12 @@ export const GiveStepForm = ({
         {task.title}. {task.owner.name || 'Nobody'} confirms this now. After you
         change it, only the new person can.
       </p>
+      <div className="onboarding-fields">
       <OwnerSelect value={owner} people={people} onChange={setOwner} />
+      </div>
       <FormError error={failure?.error} title={failure?.title || ''} />
       <Button
-        label="Give step"
+        label="Save"
         type="submit"
         primary
         showSpinner={saving}

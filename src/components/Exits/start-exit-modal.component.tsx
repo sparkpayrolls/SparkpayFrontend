@@ -80,6 +80,7 @@ export const StartExitForm = ({
         error={errors.employeeId}
         onChange={setEmployeeId}
       />
+      <div className="onboarding-fields">
       <InputV2
         label="Last day"
         id="exit_last_day"
@@ -120,10 +121,10 @@ export const StartExitForm = ({
           </p>
         )}
       </div>
+      </div>
       <p className="text__text-sm">
-        We tell them, their line manager and everyone named on a step. This does
-        not change their salary or remove them from payroll. Do that yourself
-        when it is time.
+        We tell everyone who has a step. This does not change their salary or
+        payroll.
       </p>
       <FormError error={failure?.error} title={failure?.title || ''} />
       <Button

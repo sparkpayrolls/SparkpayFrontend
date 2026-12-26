@@ -16,19 +16,17 @@ import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
-import { exitChip } from '@/components/Exits/exit.helpers';
+import { EXIT_TABS, exitChip } from '@/components/Exits/exit.helpers';
 import { StartExitModal } from '@/components/Exits/start-exit-modal.component';
 import { fullDay } from '@/components/Onboarding/onboarding.helpers';
+import {
+  OnboardingFrame,
+  StepsDone,
+} from '@/components/Onboarding/onboarding-frame.component';
 import { Pagination } from '@/components/Pagination/pagination.component';
 import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
-
-const EMPTY: Record<string, string> = {
-  open: 'Nobody is leaving right now.',
-  complete: 'No exit checklists are complete yet.',
-  '': 'No exit checklists yet. Add a template, then start one when someone is leaving.',
-};
 
 /** People who are leaving, and how far their checklists are. */
 const ExitsPage: NextPage = () => {
@@ -38,7 +36,7 @@ const ExitsPage: NextPage = () => {
   const canWrite = Util.canActivate([['Employee', 'write']], administrator);
   const [exits, setExits] = useState<Exit[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
-  const [params, setParams] = useState({ page: 1, limit: 20, state: '' });
+  const [params, setParams] = useState({ page: 1, limit: 20 });
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed' | 'off'>(
     'loading',
   );
@@ -50,7 +48,7 @@ const ExitsPage: NextPage = () => {
     let current = true;
     setStatus('loading');
     $api.exit
-      .getExits({ ...params, state: params.state || undefined })
+      .getExits(params)
       .then((res) => {
         if (!current) return;
         setExits(res.data);
@@ -87,53 +85,25 @@ const ExitsPage: NextPage = () => {
       {!enabled || status === 'off' ? (
         <FeatureOff />
       ) : (
-        <div className="hr-document">
-          <div className="hr-document__header">
-            <Link href="/employees">
-              <a>Back to employees</a>
-            </Link>
-            <Link href="/employees/exits/templates">
-              <a>Templates</a>
-            </Link>
-          </div>
-          <label className="ask-hr__field hr-document__filter">
-            Show
-            <select
-              value={params.state}
-              onChange={(e) =>
-                setParams((now) => ({
-                  ...now,
-                  page: 1,
-                  state: e.target.value,
-                }))
-              }
-            >
-              <option value="">Everyone</option>
-              <option value="open">In progress</option>
-              <option value="complete">Complete</option>
-            </select>
-          </label>
-          <TableLayout
-            title="People leaving"
-            buttons={
-              canWrite
-                ? [
-                    {
-                      label: 'Start exit checklist',
-                      primary: true,
-                      action: start,
-                    },
-                  ]
-                : []
-            }
-          >
+        <OnboardingFrame
+          back={{ href: '/employees', label: 'Employees' }}
+          title="Leaving"
+          tab="people"
+          tabs={EXIT_TABS}
+          tabsLabel="Leaving"
+          action={
+            canWrite && (
+              <Button label="Start exit checklist" primary onClick={start} />
+            )
+          }
+        >
+          <TableLayout>
             <TableV2 loading={status === 'loading'}>
               <thead>
                 <tr>
                   <th>Name</th>
                   <th>Last day</th>
-                  <th>Template</th>
-                  <th>Steps done</th>
+                  <th className="onboarding-table__progress">Progress</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -144,11 +114,13 @@ const ExitsPage: NextPage = () => {
                       <Link href={`/employees/exits/${exit.id}`}>
                         <a>{exit.employee.name}</a>
                       </Link>
+                      <span className="onboarding-table__note">
+                        {exit.templateName}
+                      </span>
                     </td>
                     <td>{fullDay(exit.lastDay)}</td>
-                    <td>{exit.templateName}</td>
-                    <td>
-                      {exit.progress.done} of {exit.progress.total}
+                    <td className="onboarding-table__progress">
+                      <StepsDone {...exit.progress} />
                     </td>
                     <td>
                       <StatusChip {...exitChip(exit.progress)} />
@@ -159,7 +131,7 @@ const ExitsPage: NextPage = () => {
             </TableV2>
           </TableLayout>
           {status === 'ready' && exits.length === 0 && (
-            <TableEmptyState text={EMPTY[params.state]} />
+            <TableEmptyState text="Nobody is leaving" />
           )}
           {status === 'failed' && (
             <Button
@@ -172,13 +144,12 @@ const ExitsPage: NextPage = () => {
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>
               setParams((now) => ({
-                ...now,
                 page: Number(page) || 1,
                 limit: Number(perPage) || now.limit,
               }))
             }
           />
-        </div>
+        </OnboardingFrame>
       )}
     </DashboardLayout>
   );

@@ -7,6 +7,11 @@ import {
   ExitTemplateInput,
 } from 'src/api/types';
 
+export const EXIT_TABS = [
+  { key: 'people', label: 'People leaving', href: '/employees/exits' },
+  { key: 'templates', label: 'Templates', href: '/employees/exits/templates' },
+];
+
 export const REASONS: { value: ExitReason; label: string }[] = [
   { value: 'resignation', label: 'They resigned' },
   { value: 'termination', label: 'We ended their employment' },

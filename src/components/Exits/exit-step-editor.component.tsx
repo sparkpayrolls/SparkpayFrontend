@@ -1,6 +1,6 @@
 import { ExitPerson } from 'src/api/types';
-import { Button } from '../Button/Button.component';
 import { InputV2 } from '../Input/Input.component';
+import { GlyphButton } from '../Onboarding/onboarding-frame.component';
 import { ExitStepDraft } from './exit.helpers';
 import { OwnerSelect } from './owner-select.component';
 
@@ -32,8 +32,33 @@ export const ExitStepEditor = ({
   const id = (field: string) => `${step.key}_${field}`;
 
   return (
-    <fieldset className="onboarding-step">
-      <legend className="text__label">{name}</legend>
+    <div
+      role="group"
+      aria-label={name}
+      className="onboarding-card onboarding-step"
+    >
+      <header className="onboarding-card__head">
+        <h3>{name}</h3>
+        <div className="onboarding-step__tools">
+          <GlyphButton
+            name="up"
+            label={`Move ${name} up`}
+            disabled={position === 1}
+            onClick={() => onMove(-1)}
+          />
+          <GlyphButton
+            name="down"
+            label={`Move ${name} down`}
+            disabled={isLast}
+            onClick={() => onMove(1)}
+          />
+          <GlyphButton
+            name="remove"
+            label={`Remove ${name}`}
+            onClick={onRemove}
+          />
+        </div>
+      </header>
       <InputV2
         label="What needs to be done"
         id={id('title')}
@@ -43,12 +68,12 @@ export const ExitStepEditor = ({
         error={error}
         onChange={(e) => onChange({ title: e.target.value })}
       />
-      <div className="onboarding-step__row">
-        <OwnerSelect
-          value={step.owner}
-          people={people}
-          onChange={(owner) => onChange({ owner })}
-        />
+      <OwnerSelect
+        value={step.owner}
+        people={people}
+        onChange={(owner) => onChange({ owner })}
+      />
+      <div className="onboarding-step__due">
         <label className="ask-hr__field">
           Days
           <input
@@ -73,32 +98,13 @@ export const ExitStepEditor = ({
         </label>
       </div>
       <InputV2
-        label="Note for that person (optional)"
+        label="Note (optional)"
         id={id('note')}
         labelFor={id('note')}
         maxLength={500}
         value={step.note}
         onChange={(e) => onChange({ note: e.target.value })}
       />
-      <div className="hr-document__actions">
-        <Button
-          label="Move up"
-          aria-label={`Move ${name} up`}
-          disabled={position === 1}
-          onClick={() => onMove(-1)}
-        />
-        <Button
-          label="Move down"
-          aria-label={`Move ${name} down`}
-          disabled={isLast}
-          onClick={() => onMove(1)}
-        />
-        <Button
-          label="Remove step"
-          aria-label={`Remove ${name}`}
-          onClick={onRemove}
-        />
-      </div>
-    </fieldset>
+    </div>
   );
 };

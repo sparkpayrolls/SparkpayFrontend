@@ -170,7 +170,7 @@ describe('Exit checklists (M07-03)', () => {
   });
   afterEach(() => config.setEnv({}));
 
-  it('lists who is leaving and who is late, and filters', async () => {
+  it('lists who is leaving and who is late', async () => {
     show(ListPage);
     const row = (
       await screen.findByRole('link', { name: 'Tobi Test' })
@@ -178,17 +178,6 @@ describe('Exit checklists (M07-03)', () => {
     expect(within(row).getByText('March 15, 2027')).toBeInTheDocument();
     expect(within(row).getByText('1 of 3')).toBeInTheDocument();
     expect(within(row).getByText('1 late')).toBeInTheDocument();
-
-    api.getExits.mockResolvedValue({ data: [] });
-    fireEvent.change(screen.getByLabelText('Show'), {
-      target: { value: 'complete' },
-    });
-    expect(
-      await screen.findByText('No exit checklists are complete yet.'),
-    ).toBeInTheDocument();
-    expect(api.getExits).toHaveBeenLastCalledWith(
-      expect.objectContaining({ state: 'complete', page: 1 }),
-    );
   });
 
   it('is off without the switch here, or on the server', async () => {
@@ -256,11 +245,11 @@ describe('Exit checklists (M07-03)', () => {
     );
     // a finished step cannot be given away
     expect(
-      screen.queryByRole('button', { name: /someone else: Agree handover/ }),
+      screen.queryByRole('button', { name: /Change person: Agree handover/ }),
     ).toBeNull();
     fireEvent.click(confirm);
     expect(
-      await screen.findByRole('button', { name: 'Not done yet: Check loans' }),
+      await screen.findByRole('button', { name: 'Undo: Check loans' }),
     ).toBeInTheDocument();
     expect(api.confirm).toHaveBeenCalledWith('exit-1', 'b', true);
   });
@@ -281,7 +270,7 @@ describe('Exit checklists (M07-03)', () => {
       fireEvent.change(screen.getByLabelText('Who confirms it'), {
         target: { value },
       });
-      fireEvent.click(screen.getByRole('button', { name: 'Give step' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     };
     choose('manager');
     expect(
@@ -298,11 +287,14 @@ describe('Exit checklists (M07-03)', () => {
   it('changes the last day, and removes only after asking', async () => {
     api.change.mockResolvedValue({ ...exit, lastDay: '2027-04-01' });
     show(ExitPage, { id: 'exit-1' });
-    fireEvent.change(await screen.findByLabelText('Last day'), {
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Edit exit details' }),
+    );
+    fireEvent.change(screen.getByLabelText('Last day'), {
       target: { value: '2027-04-01' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText(/April 1, 2027/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save exit details' }));
+    expect(await screen.findAllByText(/April 1, 2027/)).toHaveLength(2);
     expect(api.change).toHaveBeenCalledWith('exit-1', {
       lastDay: '2027-04-01',
       reason: 'resignation',
@@ -323,8 +315,8 @@ describe('Exit checklists (M07-03)', () => {
     expect(
       await screen.findByRole('button', { name: 'Confirm: Check loans' }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /someone else/ })).toBeNull();
-    expect(screen.queryByLabelText('Last day')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Change person/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Edit|Remove/ })).toBeNull();
   });
 
   it('offers another try when it cannot load', async () => {
