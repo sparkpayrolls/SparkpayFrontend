@@ -9,6 +9,7 @@ import {
   PayrollSvg,
   RemittancePaymentsSvg,
   // RemittancesSvg,
+  TimeTrackingSvg,
   TransactionsSvg,
 } from '@/components/svg';
 import {
@@ -132,7 +133,7 @@ export const navListItems = (
   ...(isFeatureOn('timeTracking')
     ? [
         {
-          Icon: EmployeeSvg,
+          Icon: TimeTrackingSvg,
           icon: 'clock' as const,
           href: '/time-tracking',
           match: '/time-tracking',

@@ -315,6 +315,24 @@ export const AskHrSvg = () => (
   </svg>
 );
 
+/** A clock. Drawn to match the menu's other icons. */
+export const TimeTrackingSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M10 2.3a7.7 7.7 0 1 0 0 15.4a7.7 7.7 0 1 0 0 -15.4ZM10 5.7a0.7 0.7 0 0 1 0.7 0.7V9.6H13a0.7 0.7 0 0 1 0 1.4H10a0.7 0.7 0 0 1 -0.7 -0.7V6.4a0.7 0.7 0 0 1 0.7 -0.7Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** A public office: tax and pension payments go there. Drawn to match the menu's other icons. */
 export const RemittancePaymentsSvg = () => (
   <svg
