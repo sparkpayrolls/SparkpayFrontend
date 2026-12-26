@@ -1,3 +1,4 @@
+import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import { Dispatch, FormEvent, useState } from 'react';
 import { $api } from 'src/api';
 import { ApprovalRequest } from 'src/api/types';
@@ -71,7 +72,12 @@ export const ApprovalDetails = ({
         <dt>Type</dt>
         <dd>{approvalTypeLabel(request.type)}</dd>
         <dt>Status</dt>
-        <dd>{approvalStatusLabel(request.status)}</dd>
+        <dd>
+          <StatusChip
+            status={request.status}
+            label={approvalStatusLabel(request.status)}
+          />
+        </dd>
         <dt>Requested</dt>
         <dd>{formatDate(request.createdAt)}</dd>
       </dl>
@@ -136,4 +142,3 @@ export const ApprovalDetails = ({
     </div>
   );
 };
-

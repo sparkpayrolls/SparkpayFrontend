@@ -21,6 +21,7 @@ import React, {
 import { InputRangeProps } from 'react-input-range';
 import {
   Administrator,
+  ApprovalStatus,
   AuditAction,
   Company,
   CompanyWallet,
@@ -326,6 +327,8 @@ export type IIdentity = {
 export type IStatusChip = {
   status:
     | PayrollStatus
+    | ApprovalStatus
+    | 'draft'
     | EmployeeStatus
     | WalletTransactionStatus
     | AuditAction
@@ -335,6 +338,8 @@ export type IStatusChip = {
     | 'Enabled'
     | 'Disabled'
     | PayrollApprovalAction;
+  /** The words to show, when they are not the status itself. */
+  label?: string;
 };
 
 /** TransactionMethod */

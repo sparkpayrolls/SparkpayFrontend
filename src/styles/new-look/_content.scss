@@ -171,6 +171,7 @@ td a,
   // the kinds of status set the text color; the label takes a matching tint
   &--completed,
   &--successful,
+  &--approved,
   &--active,
   &--CREATE,
   &--approve,
@@ -207,6 +208,8 @@ td a,
   }
 
   &--paused,
+  &--draft,
+  &--cancelled,
   &--Withdrawn,
   &--disabled {
     background: var(--fill-gray);
@@ -252,6 +255,7 @@ td a,
 }
 
 .sparkpay-payroll-ag-grid {
+  --ag-font-family: var(--app-font);
   --ag-checkbox-checked-color: var(--brand);
 
   .ag-root-wrapper {

@@ -26,5 +26,5 @@ export const sliceColors = (fromApi: string[]) =>
 /** Chart text is drawn too, so it needs the font by name. */
 export const chartTheme = () =>
   isFeatureOn('newLook')
-    ? { styleSheet: { fontFamily: "'Plus Jakarta Sans', sans-serif" } }
+    ? { styleSheet: { fontFamily: "Karla, 'Plus Jakarta Sans', sans-serif" } }
     : undefined;

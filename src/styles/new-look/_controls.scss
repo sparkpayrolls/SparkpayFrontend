@@ -316,6 +316,7 @@
 // Room for the search box and every button, wrapping when there is not
 .table-layout__top-bar__actions {
   flex-wrap: wrap;
+  row-gap: 0.5rem;
   justify-content: flex-end;
   width: auto;
   max-width: 100%;

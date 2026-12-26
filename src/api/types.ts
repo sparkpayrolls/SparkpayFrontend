@@ -1037,6 +1037,34 @@ export type TicketFigures = {
   };
 };
 
+export type TimeProjectInput = {
+  name: string;
+  /** Empty when the work is not for a client */
+  client: string;
+  billable: boolean;
+};
+
+export type TimeProject = TimeProjectInput & { id: string; archived: boolean };
+
+/** What a group of staff uses to record time */
+export type TimeMode = 'clock_in' | 'tracker' | 'both';
+
+type TimeSettingsBase = {
+  reminderHours: number;
+  stopHours: number;
+  requireName: boolean;
+  requireProject: boolean;
+  tags: string[];
+};
+
+export type TimeSettings = TimeSettingsBase & {
+  groups: { id: string; name: string; mode: TimeMode }[];
+};
+
+export type TimeSettingsInput = TimeSettingsBase & {
+  groupModes: { group: string; mode: TimeMode }[];
+};
+
 export type TicketSettings = {
   /** Working days */
   responseDays: number;

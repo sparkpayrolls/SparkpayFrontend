@@ -6,6 +6,7 @@ import axios, {
 import { stringify } from 'query-string';
 
 import { config } from '../helpers/config';
+import { isApprovalRefusal } from '../helpers/errors/translate-error';
 import { AuthModule } from './modules/auth.module';
 import { CompanyWalletModule } from './modules/company-wallet.module';
 import { CompanyModule } from './modules/company.module';
@@ -36,6 +37,7 @@ import { HrDocumentModule } from './modules/hr-document.module';
 import { LetterModule } from './modules/letter.module';
 import { TicketModule } from './modules/ticket.module';
 import { LeaveModule } from './modules/leave.module';
+import { TimeTrackingModule } from './modules/time-tracking.module';
 
 let authToken: string;
 let authDetails: AuthDetails;
@@ -125,6 +127,12 @@ export class $api {
           break;
         }
         case 403: {
+          const { message } = (error.response.data || {}) as {
+            message?: string;
+          };
+          if (isApprovalRefusal(error.config?.url, message)) {
+            break;
+          }
           dispatch(commitAministrator(null));
           refreshCompanies(dispatch);
         }
@@ -182,6 +190,7 @@ export class $api {
 
   // M12-01
   static ticket = new TicketModule(this.$axios);
+  static timeTracking = new TimeTrackingModule(this.$axios);
 
   // M04-01
   static leave = new LeaveModule(this.$axios);

@@ -17,8 +17,12 @@ export const config = () => ({
   featureAskHr: _env.NEXT_PUBLIC_FEATURE_ASK_HR === 'true',
   // M04-01: shows Leave policies; the server's switch still decides
   featureLeave: _env.NEXT_PUBLIC_FEATURE_LEAVE === 'true',
+  // M05-07: shows Time tracking; the server's switch still decides
+  featureTimeTracking: _env.NEXT_PUBLIC_FEATURE_TIME_TRACKING === 'true',
   // V-10: the dashboard's new look, off until every page is done
   featureNewLook: _env.NEXT_PUBLIC_FEATURE_NEW_LOOK === 'true',
+  // V-15: Legacy and Modern tabs for comparing the looks, staging only
+  featureLookTabs: _env.NEXT_PUBLIC_FEATURE_LOOK_TABS === 'true',
 });
 
 config.setEnv = (env: typeof _env) => (_env = env);
