@@ -6,6 +6,7 @@ import { ModalLayout } from './ModalLayout.component';
 import { Formik, FormikProps } from 'formik';
 import { InputV2 } from '../Input/Input.component';
 import { Button } from '../Button/Button.component';
+import { FormError } from '../Shared/form-error.component';
 import { IWalletBillingForm, WalletBilling } from '../types';
 import {
   fundWalletValidationSchema,
@@ -284,6 +285,7 @@ const NGMoreInfoForm = (props: IWalletBillingForm) => {
     resolveAccount,
     resolutionResult,
     handleSubmit,
+    submitError,
   } = useNGMoreInfoFormContext(props);
 
   return (
@@ -307,7 +309,6 @@ const NGMoreInfoForm = (props: IWalletBillingForm) => {
           handleBlur(ev);
           const _values = { ...values, [ev.target.name]: ev.target.value };
 
-          console.log(_values.bank, _values.accountNumber);
           resolveAccount(_values.bank, _values.accountNumber);
         };
 
@@ -380,6 +381,8 @@ const NGMoreInfoForm = (props: IWalletBillingForm) => {
                 }
               />
             </div>
+
+            <FormError error={submitError} title="Account not created" />
 
             <div className="form__submit-button">
               <Button

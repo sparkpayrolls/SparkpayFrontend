@@ -52,6 +52,10 @@ export const ERROR_TEXT = {
     'We could not send the reset link. Check the email address and try again.',
   bankDetails:
     'We could not confirm these details. Check the BVN, the name on it and the account number.',
+  bvn:
+    'We could not confirm this BVN. Check the number and the name on it, then try again.',
+  ourSetup:
+    'We could not check your details because of a problem on our side. Your details are safe. Try again later or contact support.',
   accountDetails:
     'We could not confirm these details. Check the bank and the account number.',
   bankingPartnerDown:
@@ -68,6 +72,9 @@ const MONEY_ACTIONS: { method: string; path: RegExp }[] = [
 ];
 
 const BVN_ENDPOINTS = /^\/?payments\/generate-dva$/;
+/** Creates the account a company funds its wallet with. Checks the BVN. */
+const WALLET_ACCOUNT_ENDPOINT =
+  /^\/?company-wallets\/transactions\/accounts$/;
 const ACCOUNT_ENDPOINTS = /^\/?(payouts\/validate|payments\/resolve-account|employees\/onboard\/validate-payout)$/;
 
 /** API messages we know, matched whole and without regard to case. */
@@ -214,6 +221,30 @@ const knownMessage = (rawMessage = '') => {
   return known && known[1];
 };
 
+/**
+ * For bank checks the API answers 400 whatever went wrong, and only its text
+ * holds what the provider said. A provider that refuses our own key (401) or
+ * is down must not be blamed on the client's BVN.
+ */
+const providerProblem = (rawMessage = '') => {
+  const text = rawMessage.trim().toLowerCase();
+  const status = Number(
+    (/^request failed with status code (\d{3})$/.exec(text) || [])[1],
+  );
+
+  if ([401, 403].includes(status)) {
+    return ERROR_TEXT.ourSetup;
+  }
+
+  return status === 429 ||
+    status >= 500 ||
+    /^(network error|timeout of |connect |read |getaddrinfo |socket hang up|wallet account details were not returned)/.test(
+      text,
+    )
+    ? ERROR_TEXT.bankingPartnerDown
+    : undefined;
+};
+
 const REFERENCE = /^[\w-]{4,64}$/;
 const withReference = (message: string, requestId?: string) =>
   requestId && REFERENCE.test(requestId)
@@ -281,7 +312,9 @@ export const translateError = (details: ErrorDetails): TranslatedError => {
   }
 
   const isBankCheck =
-    BVN_ENDPOINTS.test(path) || ACCOUNT_ENDPOINTS.test(path);
+    BVN_ENDPOINTS.test(path) ||
+    WALLET_ACCOUNT_ENDPOINT.test(path) ||
+    ACCOUNT_ENDPOINTS.test(path);
 
   if (status >= 500) {
     return {
@@ -305,6 +338,15 @@ export const translateError = (details: ErrorDetails): TranslatedError => {
   }
 
   if (isBankCheck) {
+    const problem = providerProblem(rawMessage);
+    if (problem) {
+      return { kind: 'server', message: withReference(problem, requestId) };
+    }
+
+    if (WALLET_ACCOUNT_ENDPOINT.test(path)) {
+      return { kind: 'request', message: ERROR_TEXT.bvn };
+    }
+
     return {
       kind: 'request',
       message: BVN_ENDPOINTS.test(path)
