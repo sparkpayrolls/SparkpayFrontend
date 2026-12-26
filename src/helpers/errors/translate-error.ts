@@ -277,6 +277,23 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^the independent contact cannot be the account owner or handle grievances$/,
     'Choose someone who does not handle grievances, so they can be independent.',
   ],
+  // onboarding
+  [
+    /^this employee already has an onboarding checklist$/,
+    'This person already has a checklist. Open it from the list.',
+  ],
+  [
+    /^steps to upload, sign or read need documents, /,
+    'Steps to upload, sign or read need Documents, which is not switched on for your company.',
+  ],
+  [
+    /^the letter template for .* was not found, choose another one$/,
+    'One of the letter templates was removed. Choose another one in the onboarding template.',
+  ],
+  [
+    /^the policy for .* was not found, choose another one$/,
+    'One of the policies was removed. Choose another one in the onboarding template.',
+  ],
   [
     /^this report cannot take more messages$/,
     'This report has reached its limit.',

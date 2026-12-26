@@ -108,8 +108,7 @@ export enum PayoutMethodNameEnum {
 }
 
 export type PayoutMethodName =
-  | PayoutMethodNameEnum
-  | keyof typeof PayoutMethodNameEnum;
+  PayoutMethodNameEnum | keyof typeof PayoutMethodNameEnum;
 
 export type PayoutMethod = Document & {
   name: PayoutMethodName;
@@ -123,8 +122,7 @@ export enum EmployeeStatusEnum {
 }
 
 export type EmployeeStatus =
-  | EmployeeStatusEnum
-  | keyof typeof EmployeeStatusEnum;
+  EmployeeStatusEnum | keyof typeof EmployeeStatusEnum;
 
 export const EmployeeStatuses: EmployeeStatus[] =
   Object.values(EmployeeStatusEnum);
@@ -230,11 +228,9 @@ export enum PermissionLevelEnum {
 }
 
 export type PermissionGroup =
-  | PermissionGroupEnum
-  | keyof typeof PermissionGroupEnum;
+  PermissionGroupEnum | keyof typeof PermissionGroupEnum;
 export type PermissionLevel =
-  | PermissionLevelEnum
-  | keyof typeof PermissionLevelEnum;
+  PermissionLevelEnum | keyof typeof PermissionLevelEnum;
 
 export type Permission = Document & {
   group: PermissionGroup;
@@ -439,16 +435,13 @@ export enum SalaryAddOnFrequencyEnum {
 }
 
 export type SalaryAddOnFrequency =
-  | SalaryAddOnFrequencyEnum
-  | keyof typeof SalaryAddOnFrequencyEnum;
+  SalaryAddOnFrequencyEnum | keyof typeof SalaryAddOnFrequencyEnum;
 
 export type SalaryAddOnStatus =
-  | SalaryAddOnStatusEnum
-  | keyof typeof SalaryAddOnStatusEnum;
+  SalaryAddOnStatusEnum | keyof typeof SalaryAddOnStatusEnum;
 
 export type SalaryAddOnType =
-  | SalaryAddOnTypeEnum
-  | keyof typeof SalaryAddOnTypeEnum;
+  SalaryAddOnTypeEnum | keyof typeof SalaryAddOnTypeEnum;
 
 export type PayrollEmployeePayoutStatus =
   | PayrollEmployeePayoutStatusEnum
@@ -771,11 +764,7 @@ export type RemittancePayment = {
 
 // F-03: employment profiles
 export type EmploymentType =
-  | 'full_time'
-  | 'part_time'
-  | 'contract'
-  | 'intern'
-  | 'temporary';
+  'full_time' | 'part_time' | 'contract' | 'intern' | 'temporary';
 
 export type ProfilePerson = {
   id: string;
@@ -935,11 +924,7 @@ export type LetterBlock = {
 };
 
 export type LetterTemplateKind =
-  | 'offer'
-  | 'contract'
-  | 'confirmation'
-  | 'promotion'
-  | 'other';
+  'offer' | 'contract' | 'confirmation' | 'promotion' | 'other';
 
 export type LetterTemplateInput = {
   kind: LetterTemplateKind;
@@ -1056,16 +1041,10 @@ export type UploadLetterInput = {
 // M12-01: Ask HR
 export type TicketTopic = 'pay' | 'leave' | 'documents' | 'grievance' | 'other';
 export type TicketStatus =
-  | 'new'
-  | 'in_progress'
-  | 'waiting_for_you'
-  | 'answered';
+  'new' | 'in_progress' | 'waiting_for_you' | 'answered';
 export type TicketReplyStatus = Exclude<TicketStatus, 'new'>;
 export type GrievanceStage =
-  | 'received'
-  | 'under_review'
-  | 'hearing'
-  | 'decision';
+  'received' | 'under_review' | 'hearing' | 'decision';
 
 export type Ticket = {
   id: string;
@@ -1148,11 +1127,7 @@ export type TimeSettingsInput = TimeSettingsBase & {
 };
 
 export type TimesheetStatus =
-  | 'open'
-  | 'submitted'
-  | 'approved'
-  | 'returned'
-  | 'reopened';
+  'open' | 'submitted' | 'approved' | 'returned' | 'reopened';
 
 export type TimesheetWeek = {
   /** Its Monday, YYYY-MM-DD */
@@ -1244,11 +1219,7 @@ export type TicketSettings = {
 
 /** Anonymous reports (M12-02). Days only: there is never a time or a name. */
 export type SpeakUpConcern =
-  | 'conduct'
-  | 'harassment'
-  | 'fraud'
-  | 'safety'
-  | 'other';
+  'conduct' | 'harassment' | 'fraud' | 'safety' | 'other';
 export type SpeakUpReplyStatus = 'in_progress' | 'waiting_for_you' | 'closed';
 export type SpeakUpStatus = 'new' | SpeakUpReplyStatus;
 
@@ -1348,6 +1319,70 @@ export type LeavePolicyEmployee = {
     eligibleFrom: string | null;
     startDateMissing: boolean;
   };
+};
+
+/** Onboarding (M07-01) */
+export type OnboardingTaskKind = 'bank' | 'upload' | 'sign' | 'read' | 'todo';
+export type OnboardingOwner = 'employee' | 'company';
+export type OnboardingFirstDay = {
+  place: string | null;
+  /** HH:MM */
+  time: string | null;
+  askFor: string | null;
+  bring: string | null;
+};
+export type OnboardingTemplateTask = {
+  id: string;
+  kind: OnboardingTaskKind;
+  title: string;
+  note: string | null;
+  /** days from the start date; before it is negative */
+  dueDays: number;
+  owner: OnboardingOwner;
+  /** the letter template to sign, or the policy to read */
+  source: string | null;
+};
+export type OnboardingTemplate = {
+  id: string;
+  name: string;
+  tasks: OnboardingTemplateTask[];
+  firstDay: OnboardingFirstDay;
+  updatedAt: string;
+};
+export type OnboardingTemplateInput = {
+  name: string;
+  tasks: {
+    kind: OnboardingTaskKind;
+    title: string;
+    note?: string;
+    dueDays: number;
+    owner: OnboardingOwner;
+    source?: string;
+  }[];
+  firstDay: Partial<OnboardingFirstDay>;
+};
+export type OnboardingTask = {
+  id: string;
+  kind: OnboardingTaskKind;
+  title: string;
+  note: string | null;
+  /** YYYY-MM-DD */
+  dueDate: string;
+  owner: OnboardingOwner;
+  state: 'waiting' | 'overdue' | 'done';
+  waitingFor: OnboardingOwner | null;
+  letterId: string | null;
+  doneAt: string | null;
+};
+export type Onboarding = {
+  id: string;
+  employee: ProfilePerson | null;
+  templateName: string;
+  /** YYYY-MM-DD */
+  startDate: string;
+  firstDay: OnboardingFirstDay;
+  tasks: OnboardingTask[];
+  progress: { done: number; total: number; overdue: number };
 };
 
 /** What a person can open after logging in. */
