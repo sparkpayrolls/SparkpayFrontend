@@ -35,6 +35,7 @@ import { EmploymentProfileModule } from './modules/employment-profile.module';
 import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
 import { LetterModule } from './modules/letter.module';
+import { SpeakUpModule } from './modules/speak-up.module';
 import { TicketModule } from './modules/ticket.module';
 import { TimeTrackingModule } from './modules/time-tracking.module';
 
@@ -189,6 +190,7 @@ export class $api {
 
   // M12-01
   static ticket = new TicketModule(this.$axios);
+  static speakUp = new SpeakUpModule(this.$axios);
   static timeTracking = new TimeTrackingModule(this.$axios);
 
   static async joinWaitList(email: string, name: string) {

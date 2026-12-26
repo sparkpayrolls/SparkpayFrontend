@@ -269,6 +269,14 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'Choose people whose role lets them change employees.',
   ],
   [
+    /^the independent contact cannot be the account owner or handle grievances$/,
+    'Choose someone who does not handle grievances, so they can be independent.',
+  ],
+  [
+    /^this report cannot take more messages$/,
+    'This report has reached its limit.',
+  ],
+  [
     /^this request is full, please start a new one$/,
     'This request has reached its limit. Ask the employee to start a new one.',
   ],

@@ -82,6 +82,7 @@ describe('DashboardLayout', () => {
 
   it.each([
     ['Ask HR', '/ask-hr', 'NEXT_PUBLIC_FEATURE_ASK_HR'],
+    ['Speak up', '/speak-up', 'NEXT_PUBLIC_FEATURE_SPEAK_UP'],
     ['Time tracking', '/time-tracking', 'NEXT_PUBLIC_FEATURE_TIME_TRACKING'],
   ])('links to %s only while its switch is on', (name, href, variable) => {
     const props = { user, administrator: administratorWith('Employee') };
