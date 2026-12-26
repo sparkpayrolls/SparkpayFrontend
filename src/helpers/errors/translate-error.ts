@@ -71,6 +71,45 @@ const MONEY_ACTIONS: { method: string; path: RegExp }[] = [
   { method: 'put', path: /^\/?payrolls\/[^/]+\/(resume|approve-or-reject)$/ },
 ];
 
+/**
+ * A 403 here means this admin may not decide this request, not that they have
+ * lost access to the company.
+ */
+const APPROVAL_DECISION = /^\/?hr\/approvals\/[^/]+\/(approve|reject)$/;
+
+const APPROVAL_REFUSALS: [RegExp, string][] = [
+  [
+    /^someone else must decide this step/,
+    'You decided an earlier step of this request. Another admin has to decide this one.',
+  ],
+  [
+    /^you cannot decide your own request$/,
+    'You cannot decide your own request. Ask another admin to decide it.',
+  ],
+  [
+    /^this step is waiting for another administrator$/,
+    'This step is waiting for another admin.',
+  ],
+  [
+    /^you are the named approver of a later step/,
+    'You are the approver of a later step of this request. Another admin has to decide this one.',
+  ],
+];
+
+const approvalRefusal = (path: string, rawMessage = '') => {
+  if (!APPROVAL_DECISION.test(path)) {
+    return undefined;
+  }
+  const text = rawMessage.trim().toLowerCase();
+  const refusal = APPROVAL_REFUSALS.find(([pattern]) => pattern.test(text));
+
+  return refusal && refusal[1];
+};
+
+/** Whether a 403 is about one approval, so the page should stay as it is. */
+export const isApprovalRefusal = (url = '', rawMessage = '') =>
+  !!approvalRefusal(pathOf(url), rawMessage);
+
 const BVN_ENDPOINTS = /^\/?payments\/generate-dva$/;
 /** Creates the account a company funds its wallet with. Checks the BVN. */
 const WALLET_ACCOUNT_ENDPOINT =
@@ -320,7 +359,10 @@ export const translateError = (details: ErrorDetails): TranslatedError => {
   }
 
   if (status === 403) {
-    return { kind: 'access', message: ERROR_TEXT.access };
+    return {
+      kind: 'access',
+      message: approvalRefusal(path, rawMessage) || ERROR_TEXT.access,
+    };
   }
 
   if (status === 429) {

@@ -1,3 +1,4 @@
+import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import Head from 'next/head';
 import type { NextPage } from 'next';
 import { ChangeEvent, useCallback, useEffect, useState } from 'react';
@@ -152,7 +153,12 @@ const ApprovalsPage: NextPage = () => {
                         ? stepKindLabel(request.waitingOn)
                         : '-'}
                     </td>
-                    <td>{approvalStatusLabel(request.status)}</td>
+                    <td>
+                      <StatusChip
+                        status={request.status}
+                        label={approvalStatusLabel(request.status)}
+                      />
+                    </td>
                     <td>{formatDate(request.createdAt)}</td>
                     <td>
                       <button type="button" onClick={() => setOpen(request)}>
