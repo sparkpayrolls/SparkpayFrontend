@@ -80,3 +80,53 @@ it('has the same values as the design system', () => {
   expect(tokens.length).toBeGreaterThan(30);
   expect(different).toEqual([]);
 });
+
+// T-02: the dark theme, from the dark section of design-system/tokens.css
+const darkBlock = () => {
+  const css = read('styles/core/_colors.scss');
+  const start = css.indexOf("[data-theme='dark'] {");
+
+  return css.slice(start, css.indexOf('\n}', start));
+};
+
+it('has the same dark values as the design system', () => {
+  const css = darkBlock();
+  const { tokens } = JSON.parse(read('styles/core/design-tokens.json')).color;
+  const different = tokens.filter(
+    ({ name, value }: { name: string; value: { dark: string } }) =>
+      !css.includes(`--${name}: ${value.dark};`),
+  );
+
+  expect(css.length).toBeGreaterThan(0);
+  expect(different).toEqual([]);
+});
+
+// the same in both themes: the font, a see-through blue, picture colors and
+// other companies' colors
+const SAME_IN_BOTH = [
+  '--app-font',
+  '--brand-clear',
+  '--accent-blue-soft',
+  '--accent-teal',
+  '--accent-teal-soft',
+  '--accent-cyan',
+  '--accent-cyan-soft',
+  '--accent-purple',
+  '--accent-purple-soft',
+  '--art-gold',
+  '--art-amber',
+  '--social-twitter',
+  '--social-linkedin',
+];
+
+it('gives every other light color name a dark value', () => {
+  const css = read('styles/core/_colors.scss').split('.new-look')[0];
+  const dark = darkBlock();
+  const names = Array.from(css.matchAll(/(--[\w-]+):/g), (match) => match[1]);
+  const missing = names.filter(
+    (name) => !SAME_IN_BOTH.includes(name) && !dark.includes(`${name}:`),
+  );
+
+  expect(names.length).toBeGreaterThan(100);
+  expect(missing).toEqual([]);
+});
