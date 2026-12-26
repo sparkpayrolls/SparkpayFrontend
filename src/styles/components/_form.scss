@@ -30,15 +30,23 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    border: 2px dashed var(--line-muted);
+    border: 2px dashed var(--field);
     box-sizing: border-box;
-    border-radius: 6px;
-    padding: 26px;
+    border-radius: 8px;
+    padding: 1.5rem;
+    background: var(--canvas);
     cursor: pointer;
     position: relative;
 
+    &:hover,
     &.active {
-      border: 2px solid var(--line-muted);
+      border-color: var(--link);
+      background: var(--brand-wash);
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
     }
 
     input {
@@ -67,10 +75,10 @@
 
   &__file-upload-subtext {
     font-weight: normal;
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 14px;
+    line-height: 20px;
     text-align: center;
-    color: var(--muted);
+    color: var(--text);
     margin-top: 4px;
   }
 

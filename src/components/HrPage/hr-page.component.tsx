@@ -1,4 +1,4 @@
-import { PropsWithChildren, ReactNode, Ref } from 'react';
+import { PropsWithChildren, ReactNode } from 'react';
 import { HrDocument } from 'src/api/types';
 import { Options } from '../AskHr/options.component';
 import {
@@ -180,42 +180,4 @@ export const HrChoice = ({ name, legend, options }: IHrChoice) => (
       </label>
     ))}
   </fieldset>
-);
-
-type IHrFile = {
-  id: string;
-  label: string;
-  hint: string;
-  accept: string;
-  error?: string;
-  inputRef?: Ref<HTMLInputElement>;
-  // eslint-disable-next-line no-unused-vars
-  onChange(file: File | null): void;
-};
-
-export const HrFile = ({
-  id,
-  label,
-  hint,
-  accept,
-  error,
-  inputRef,
-  onChange,
-}: IHrFile) => (
-  <div className="hr-file">
-    <label htmlFor={id}>{label}</label>
-    <input
-      ref={inputRef}
-      id={id}
-      type="file"
-      accept={accept}
-      aria-invalid={!!error}
-      aria-describedby={`${id}_hint ${id}_error`}
-      onChange={(e) => onChange(e.target.files?.[0] || null)}
-    />
-    <p id={`${id}_hint`}>{hint}</p>
-    <p id={`${id}_error`} className="onboarding-problem">
-      {error}
-    </p>
-  </div>
 );

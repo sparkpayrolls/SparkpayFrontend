@@ -231,6 +231,7 @@ describe('Ask HR (M12-01)', () => {
       ).toBeInTheDocument();
       expect(api.reply).not.toHaveBeenCalled();
 
+      fireEvent.click(screen.getByText('Remove'));
       choose(new File(['x'], 'slip.pdf', { type: 'application/pdf' }));
       fireEvent.click(screen.getByText('Send reply'));
       await waitFor(() =>
@@ -245,7 +246,7 @@ describe('Ask HR (M12-01)', () => {
       );
       // sent, so the next reply does not carry it again
       await waitFor(() =>
-        expect(screen.queryByText('Remove file')).not.toBeInTheDocument(),
+        expect(screen.queryByText('slip.pdf')).not.toBeInTheDocument(),
       );
     });
 

@@ -263,23 +263,6 @@
   }
 }
 
-.hr-file {
-  display: grid;
-  gap: 0.5rem;
-
-  label,
-  > p:not(.onboarding-problem) {
-    font-size: 14px;
-    line-height: 16px;
-    color: var(--text);
-  }
-}
-
-.onboarding-fields .hr-file input {
-  padding: 0.625rem 0.875rem;
-  font-size: 14px;
-}
-
 .onboarding-fields .hr-text {
   height: auto;
   padding: 0.6875rem 0.875rem;

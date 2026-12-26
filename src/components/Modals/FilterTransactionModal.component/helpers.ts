@@ -1,3 +1,4 @@
+import type { Moment } from 'moment';
 import { NiceModalHandler } from '@ebay/nice-modal-react';
 import { FormikProps } from 'formik';
 import { IFilterTransactionModal } from './types';
@@ -28,13 +29,14 @@ export const useLogic = (props: IFilterTransactionModal) => {
       };
     };
     const getDatePickerChangeHandler = () => {
-      return (_: unknown, dateString: string | string[]) => {
-        let _dateString = dateString as string[];
-        if (!Array.isArray(dateString)) {
-          _dateString = [dateString];
-        }
+      return (value: unknown, shown: string | string[]) => {
+        const days = (Array.isArray(value) ? value : [value]) as Moment[];
+        // the server wants 2026-12-28, not the words in the box
+        const createdAt = (Array.isArray(shown) ? shown : [shown]).map(
+          (text, index) => (text ? days[index].format('YYYY-MM-DD') : ''),
+        );
 
-        setValues({ ...values, createdAt: _dateString });
+        setValues({ ...values, createdAt });
       };
     };
     const handleResetButtonClick = (event: { preventDefault: () => void }) => {

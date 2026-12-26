@@ -732,6 +732,7 @@ describe('new letter', () => {
     submit();
     expect(screen.getByText('Choose a PDF file.')).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Remove offer.pdf' }));
     choose('application/pdf');
     submit();
     await waitFor(() => expect(onDone).toHaveBeenCalled());

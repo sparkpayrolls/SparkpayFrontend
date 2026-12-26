@@ -1,4 +1,4 @@
-import { HrChoice, HrFile } from '../HrPage/hr-page.component';
+import { HrChoice } from '../HrPage/hr-page.component';
 import NiceModal from '@ebay/nice-modal-react';
 import { FormEvent, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -6,6 +6,7 @@ import { $api } from 'src/api';
 import { HrDocument, HrDocumentKind } from 'src/api/types';
 import { Button } from '../Button/Button.component';
 import { EmployeeSelect } from '../EmploymentProfile/employee-select.component';
+import { FileField } from '../Input/file-field.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
@@ -114,13 +115,19 @@ export const ShareDocumentForm = ({
         error={errors.title}
         onChange={(e) => set({ title: e.target.value })}
       />
-      <HrFile
+      <FileField
         id="document_file"
         label="File"
-        hint="PDF, PNG or JPG, up to 10 MB"
+        hint="a PDF, PNG or JPG, up to 10 MB"
         accept={FILE_ACCEPT}
-        error={errors.file}
-        onChange={(file) => set({ file })}
+        file={values.file}
+        status="not shared yet"
+        problem={errors.file}
+        disabled={saving}
+        onChange={(file) => {
+          set({ file });
+          setErrors({ ...errors, file: undefined });
+        }}
       />
       <label className="hr-choice">
         <input
