@@ -7,6 +7,7 @@ import inbox from '../../public/svgs/letter.svg';
 import { NextRouter, useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { toast } from 'react-toastify';
+import { notifyError } from 'src/helpers/errors/notify-error';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import { AppDispatch } from 'src/redux/store';
 import Cookies from 'js-cookie';
@@ -32,7 +33,7 @@ const processMessageAndFineprint = (
       await $api.auth.resendEmailVerification();
       toast.success('Email verification link resent successfully.');
     } catch (error) {
-      toast.error('Error triggering resend.');
+      notifyError(error, 'Email not sent');
     }
   };
 
