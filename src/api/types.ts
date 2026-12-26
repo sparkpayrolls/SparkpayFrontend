@@ -1285,3 +1285,67 @@ export type TicketReplyInput = {
   /** The file as a data URI */
   file?: { filename: string; data: string };
 };
+
+/** Onboarding (M07-01) */
+export type OnboardingTaskKind = 'bank' | 'upload' | 'sign' | 'read' | 'todo';
+export type OnboardingOwner = 'employee' | 'company';
+export type OnboardingFirstDay = {
+  place: string | null;
+  /** HH:MM */
+  time: string | null;
+  askFor: string | null;
+  bring: string | null;
+};
+export type OnboardingTemplateTask = {
+  id: string;
+  kind: OnboardingTaskKind;
+  title: string;
+  note: string | null;
+  /** days from the start date; before it is negative */
+  dueDays: number;
+  owner: OnboardingOwner;
+  /** the letter template to sign, or the policy to read */
+  source: string | null;
+};
+export type OnboardingTemplate = {
+  id: string;
+  name: string;
+  tasks: OnboardingTemplateTask[];
+  firstDay: OnboardingFirstDay;
+  updatedAt: string;
+};
+export type OnboardingTemplateInput = {
+  name: string;
+  tasks: {
+    kind: OnboardingTaskKind;
+    title: string;
+    note?: string;
+    dueDays: number;
+    owner: OnboardingOwner;
+    source?: string;
+  }[];
+  firstDay: Partial<OnboardingFirstDay>;
+};
+export type OnboardingTask = {
+  id: string;
+  kind: OnboardingTaskKind;
+  title: string;
+  note: string | null;
+  /** YYYY-MM-DD */
+  dueDate: string;
+  owner: OnboardingOwner;
+  state: 'waiting' | 'overdue' | 'done';
+  waitingFor: OnboardingOwner | null;
+  letterId: string | null;
+  doneAt: string | null;
+};
+export type Onboarding = {
+  id: string;
+  employee: ProfilePerson | null;
+  templateName: string;
+  /** YYYY-MM-DD */
+  startDate: string;
+  firstDay: OnboardingFirstDay;
+  tasks: OnboardingTask[];
+  progress: { done: number; total: number; overdue: number };
+};
