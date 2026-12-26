@@ -2,8 +2,8 @@ import { useRouter } from 'next/router';
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Employee, PaginationMeta } from 'src/api/types';
-import { Util } from '../util';
 import { useSelectItems } from './use-select-items.hook';
 
 export const useGroupEmployeesPageContext = () => {
@@ -47,9 +47,7 @@ export const useGroupEmployeesPageContext = () => {
         setPaginationMeta((p) => ({ ...p, ...meta }));
       })
       .catch((error) => {
-        Util.onNonAuthError(error, (error) => {
-          toast.error(`error fetching employees - ${error.message}`);
-        });
+        notifyLoadError(error, 'Employees not loaded');
       })
       .finally(() => {
         setLoading(false);
@@ -77,9 +75,12 @@ export const useGroupEmployeesPageContext = () => {
           clearSelection();
         })
         .catch((error) => {
-          Util.onNonAuthError(error, (error) => {
-            toast.error(`error adding ${employee} ${error.message}`);
-          });
+          notifyError(
+            error,
+            id.length > 1
+              ? 'Employees not added to group'
+              : 'Employee not added to group',
+          );
         })
         .finally(() => {
           setLoading(false);

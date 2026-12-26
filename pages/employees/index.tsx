@@ -5,6 +5,7 @@ import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout'
 import withAuth from 'src/helpers/HOC/withAuth';
 import { Employee } from 'src/api/types';
 import { $api } from 'src/api';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { CreateEmployeeGroupModal } from '@/components/Modals/CreateEmployeeGroupModal.component';
 import { useAppSelector } from 'src/redux/hooks';
 import { EmployeeTab } from '@/components/Employee/employee-tab.component';
@@ -57,7 +58,7 @@ const EmployeePage: NextPage = () => {
           setPaginationMeta(res.meta);
         }
       } catch (error) {
-        // error getting employees...
+        notifyLoadError(error, 'Employees not loaded');
       } finally {
         setLoading(false);
       }

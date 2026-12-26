@@ -14,8 +14,8 @@ import { TableEmptyState } from '../EmptyState/table-emptystate.component';
 import { PaginationMeta, SalaryAddOn, SalaryAddOnStatus } from 'src/api/types';
 import useApiCall from 'src/helpers/hooks/useapicall.hook';
 import { toast } from 'react-toastify';
-import { HttpError } from 'src/api/repo/http.error';
 import { $api } from 'src/api';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { useAppSelector } from 'src/redux/hooks';
 import { confirmation } from '../Modals/ConfirmationModal.component';
 
@@ -47,8 +47,7 @@ export const Addon = (props: IAddon) => {
       setAddons(data);
       setMeta(meta);
     } catch (error) {
-      const httpError = error as HttpError;
-      toast.error(httpError.message);
+      notifyLoadError(error, 'Add-ons not loaded');
     } finally {
       endLoading();
     }
@@ -108,8 +107,7 @@ export const Addon = (props: IAddon) => {
         getAddons();
         toast.success('Addon status updated succesfully');
       } catch (error) {
-        const httpError = error as HttpError;
-        toast.error(httpError.message);
+        notifyError(error, 'Add-on status not changed');
       } finally {
         endLoading();
       }
@@ -131,8 +129,7 @@ export const Addon = (props: IAddon) => {
         getAddons();
         toast.success('Addon deleted successfully');
       } catch (error) {
-        const httpError = error as HttpError;
-        toast.error(httpError.message);
+        notifyError(error, 'Add-on not deleted');
       } finally {
         endLoading();
       }

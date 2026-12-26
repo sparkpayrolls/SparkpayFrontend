@@ -6,6 +6,7 @@ import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import {
   EmployeePayrollHistory as EmployeePayrollHistoryType,
   PaginationMeta,
@@ -66,9 +67,7 @@ export const EmployeePayrollHistory = () => {
         setPaginationMeta((p) => ({ ...p, ...meta }));
       })
       .catch((error) => {
-        Util.onNonAuthError(error, (error) => {
-          toast.error(`error fetching employee payroll - ${error.message}`);
-        });
+        notifyLoadError(error, 'Payroll history not loaded');
       })
       .finally(() => {
         setLoading(false);
@@ -110,9 +109,12 @@ export const EmployeePayrollHistory = () => {
           toast.success(`payslips ${verb} successfully.`);
         })
         .catch((error) => {
-          Util.onNonAuthError(error, (error) => {
-            toast.error(`error fetching employee payslips - ${error.message}`);
-          });
+          notifyError(
+            error,
+            params.shouldDownloadOnly
+              ? 'Payslips not downloaded'
+              : 'Payslips not sent',
+          );
         })
         .finally(() => {
           setLoading(false);

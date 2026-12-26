@@ -4,6 +4,8 @@ import { useRef, useState, useCallback, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import NiceModal from '@ebay/nice-modal-react';
 import { $api } from 'src/api';
+import { HttpError } from 'src/api/repo/http.error';
+import { notifyError } from 'src/helpers/errors/notify-error';
 import { useBanks } from 'src/helpers/hooks/use-banks.hook';
 import { usePayoutMethods } from 'src/helpers/hooks/use-payout-methods.hook';
 import { Util } from 'src/helpers/util';
@@ -154,7 +156,7 @@ export const useEmployeeListContext = () => {
           const bankId = await resolveBankId(bank);
           if (!bankId) {
             if (bank) {
-              setCellError(6, rowIndex, 'bank not found');
+              setCellError(6, rowIndex, 'Choose a bank from the list.');
             }
             return;
           }
@@ -172,8 +174,8 @@ export const useEmployeeListContext = () => {
               );
             }
           } catch {
-            setCellError(7, rowIndex, 'unable to resolve account details');
-            setCellError(8, rowIndex, 'invalid account details');
+            setCellError(7, rowIndex, 'We could not confirm this account number.');
+            setCellError(8, rowIndex, 'Check the bank and account number.');
           }
         }),
       );
@@ -265,31 +267,30 @@ export const useEmployeeListContext = () => {
               setCellError(columnIndex, rowIndex, message);
             });
             toast.error(
-              'fix errors in cells highlighted with red to continue',
+              'Employees not added. Fix the cells marked in red, then try again.',
               {
                 position: 'top-center',
               },
             );
           })
           .catch((err) => {
-            Util.onNonAuthError(err, (httpError) => {
-              if (httpError.status === 422) {
-                const errors = (httpError.errors as unknown) as Record<
-                  string,
-                  Record<string, string>
-                >;
-                Object.keys(errors).map((index) => {
-                  Object.keys(errors[index]).map((name) => {
-                    setCellError(
-                      getColumnIndex(name),
-                      indexes[index].index,
-                      errors[index][name],
-                    );
-                  });
+            const httpError = HttpError.parse(err);
+            if (httpError.status === 422) {
+              const errors = (httpError.errors as unknown) as Record<
+                string,
+                Record<string, string>
+              >;
+              Object.keys(errors).map((index) => {
+                Object.keys(errors[index]).map((name) => {
+                  setCellError(
+                    getColumnIndex(name),
+                    indexes[index].index,
+                    errors[index][name],
+                  );
                 });
-              }
-              toast.error(httpError.message);
-            });
+              });
+            }
+            notifyError(err, 'Employees not added');
           })
           .finally(() => {
             setIsSubmitting(false);
@@ -410,9 +411,9 @@ export const useEmployeeListContext = () => {
                   setCellError(
                     7,
                     +rowIndex,
-                    'unable to resolve account details',
+                    'We could not confirm this account number.',
                   );
-                  setCellError(8, +rowIndex, 'invalid account details');
+                  setCellError(8, +rowIndex, 'Check the bank and account number.');
                 });
             }
           }

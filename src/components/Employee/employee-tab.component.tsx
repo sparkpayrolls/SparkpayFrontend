@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { notifyError } from 'src/helpers/errors/notify-error';
 import { Administrator } from 'src/api/types';
 import { EmployeeFilterModal } from '../Modals/EmployeeFilterModal.component';
 import { EmployeeTable } from '../Table/employee-table.component';
@@ -35,8 +35,12 @@ export const EmployeeTab = (props: IEmployeeTab) => {
           toast.success(`employee(s) deleted successfully`);
           refreshEmployees();
         } catch (error) {
-          const err = error as HttpError;
-          toast.error(err.message);
+          notifyError(
+            error,
+            Array.isArray(id) && id.length > 1
+              ? 'Employees not deleted'
+              : 'Employee not deleted',
+          );
         } finally {
           setIsLoading(false);
         }
@@ -57,8 +61,12 @@ export const EmployeeTab = (props: IEmployeeTab) => {
       toast.success(`employee(s) ${action}d successfully`.toLowerCase());
       refreshEmployees();
     } catch (error) {
-      const err = error as HttpError;
-      toast.error(err.message);
+      notifyError(
+        error,
+        action === 'Activate'
+          ? 'Employee not activated'
+          : 'Employee not deactivated',
+      );
     } finally {
       setIsLoading(false);
     }
@@ -70,8 +78,7 @@ export const EmployeeTab = (props: IEmployeeTab) => {
       await $api.employee.resendOnboardingLink(id);
       toast.success(`onboarding link resent successfully`);
     } catch (error) {
-      const err = error as HttpError;
-      toast.error(err.message);
+      notifyError(error, 'Onboarding link not sent');
     } finally {
       setIsLoading(false);
     }

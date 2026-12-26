@@ -1,3 +1,4 @@
+import { FormikError } from '@/components/Shared/formik-error.component';
 import { Button } from '@/components/Button/Button.component';
 import { Select } from '@/components/Input/select.component';
 import { IF } from '@/components/Misc/if.component';
@@ -115,6 +116,7 @@ export const EmployeeBulkAddForm = (props: EmployeeBulkAddFormProps) => {
               </button>
             </IF>
 
+            <FormikError />
             <div className="form__submit-button">
               <Button
                 type="submit"

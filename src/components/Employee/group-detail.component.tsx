@@ -10,8 +10,8 @@ import { useAppSelector } from 'src/redux/hooks';
 import { Util } from 'src/helpers/util';
 import { useRouter } from 'next/router';
 import { HttpError } from 'src/api/repo/http.error';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { GroupEmployees } from '../Group/group-employees.component';
 import { IF } from '../Misc/if.component';
 
@@ -44,7 +44,7 @@ export const GroupDetails = (props: IGroupDetails) => {
         return;
       }
 
-      toast.error(httpError.message);
+      notifyLoadError(error, 'Group not loaded');
     } finally {
       setLoading(false);
     }

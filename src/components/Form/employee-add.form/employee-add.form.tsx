@@ -1,3 +1,4 @@
+import { FormikError } from '@/components/Shared/formik-error.component';
 import { useState } from 'react';
 import { Formik, FormikProps } from 'formik';
 import { Util } from 'src/helpers/util';
@@ -190,6 +191,7 @@ export const EmployeeAddForm = (props: IEmployeeAddForm) => {
               />
             </div>
 
+            <FormikError />
             <div className="form__submit-button">
               <Button
                 type="submit"

@@ -1,13 +1,13 @@
 import { Formik } from 'formik';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { Group } from 'src/api/types';
 import { Util } from 'src/helpers/util';
 import { EmployeeGroupValidation } from 'src/helpers/validation';
 import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '../Button/Button.component';
 import { InputV2, TextArea } from '../Input/Input.component';
+import { FormikError } from '../Shared/formik-error.component';
 
 interface IEmployeeGroupForm {
   id?: string;
@@ -35,6 +35,7 @@ export const EmployeeGroupForm = (props: IEmployeeGroupForm) => {
       onSubmit={async (values, helpers) => {
         try {
           helpers.setSubmitting(true);
+          helpers.setStatus(undefined);
           let data: Group;
           if (id) {
             data = await $api.employee.updateEmployeeGroup(id, values);
@@ -45,13 +46,12 @@ export const EmployeeGroupForm = (props: IEmployeeGroupForm) => {
             onDone(data);
           }
         } catch (error) {
-          const httpError = error as HttpError;
-          if (httpError.status === 422) {
-            helpers.setErrors(httpError.errors);
-            return;
-          }
-
-          toast.error(httpError.message);
+          failForm(
+            error,
+            id ? 'Group not saved' : 'Group not created',
+            values,
+            helpers,
+          );
         } finally {
           helpers.setSubmitting(false);
         }
@@ -112,6 +112,7 @@ export const EmployeeGroupForm = (props: IEmployeeGroupForm) => {
                 return `${currency} ${valTransformed.toLocaleString()}`;
               }}
             />
+            <FormikError />
             <Button
               label={id ? 'Save Group' : 'Create Group'}
               type="submit"

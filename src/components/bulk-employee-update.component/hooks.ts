@@ -3,6 +3,8 @@ import { useRouter } from 'next/router';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { HttpError } from 'src/api/repo/http.error';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Employee } from 'src/api/types';
 import { useBanks } from 'src/helpers/hooks/use-banks.hook';
 import { usePayoutMethods } from 'src/helpers/hooks/use-payout-methods.hook';
@@ -59,7 +61,7 @@ export const useBulkEmployeeUpdateContext = () => {
         });
         setOriginalData(original);
       } catch (error) {
-        toast.error('Failed to load employees');
+        notifyLoadError(error, 'Employees not loaded');
       } finally {
         setLoading(false);
       }
@@ -333,23 +335,22 @@ export const useBulkEmployeeUpdateContext = () => {
         router.push('/employees');
       })
       .catch((err) => {
-        Util.onNonAuthError(err, (httpError) => {
-          if (httpError.status === 422) {
-            const errors = (httpError.errors as unknown) as Record<
-              string,
-              Record<string, string>
-            >;
-            Object.keys(errors).forEach((index) => {
-              const idx = parseInt(index, 10);
-              if (!isNaN(idx) && data[idx]) {
-                Object.keys(errors[index]).forEach((name) => {
-                  setCellError(getColumnIndex(name), idx, errors[index][name]);
-                });
-              }
-            });
-          }
-          toast.error(httpError.message);
-        });
+        const httpError = HttpError.parse(err);
+        if (httpError.status === 422) {
+          const errors = (httpError.errors as unknown) as Record<
+            string,
+            Record<string, string>
+          >;
+          Object.keys(errors).forEach((index) => {
+            const idx = parseInt(index, 10);
+            if (!isNaN(idx) && data[idx]) {
+              Object.keys(errors[index]).forEach((name) => {
+                setCellError(getColumnIndex(name), idx, errors[index][name]);
+              });
+            }
+          });
+        }
+        notifyError(err, 'Changes not saved');
       })
       .finally(() => {
         setIsSubmitting(false);
