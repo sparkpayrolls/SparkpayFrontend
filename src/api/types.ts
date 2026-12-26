@@ -902,3 +902,71 @@ export type ShareHrDocumentInput = {
   /** The file as a data URI */
   data: string;
 };
+
+/** Letter templates and letters (M06-05) */
+export type LetterBlock = {
+  type: 'heading' | 'paragraph' | 'list';
+  /** A heading or paragraph */
+  text?: string;
+  /** A list */
+  items?: string[];
+};
+
+export type LetterTemplateKind =
+  | 'offer'
+  | 'contract'
+  | 'confirmation'
+  | 'promotion'
+  | 'other';
+
+export type LetterTemplateInput = {
+  kind: LetterTemplateKind;
+  name: string;
+  blocks: LetterBlock[];
+};
+
+export type LetterTemplate = LetterTemplateInput & {
+  id: string;
+  updatedAt: string;
+};
+
+export type LetterField = { field: string; label: string };
+
+export type LetterTemplateOptions = {
+  fields: LetterField[];
+  starters: LetterTemplateInput[];
+};
+
+export type Letter = {
+  id: string;
+  title: string;
+  status: 'draft';
+  source: 'written' | 'upload';
+  employee: ProfilePerson | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type LetterContent = {
+  blocks: {
+    type: LetterBlock['type'];
+    lines: { text: string; bold: boolean; missing: boolean }[][];
+  }[];
+  missing: LetterField[];
+  unknownFields: string[];
+};
+
+export type LetterDetails = Letter & {
+  blocks: LetterBlock[];
+  content: LetterContent;
+  /** False while something is missing */
+  ready: boolean;
+};
+
+export type UploadLetterInput = {
+  employeeId: string;
+  title: string;
+  filename: string;
+  /** The PDF as a data URI */
+  data: string;
+};
