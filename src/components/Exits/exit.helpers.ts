@@ -159,6 +159,10 @@ export const dueWords = ({ dueDate, dueTime }: ExitTask) =>
     dueTime ? 'MMMM D, YYYY, h:mm a' : 'MMMM D, YYYY',
   );
 
+/** Leavers can read for 12 months; the server decides (M07-11). */
+export const accessEndsOn = (lastDay: string) =>
+  moment(lastDay).add(1, 'year').format('YYYY-MM-DD');
+
 export const doneWords = (doneAt: string) =>
   moment(doneAt).format('MMMM D, YYYY, h:mm a');
 
