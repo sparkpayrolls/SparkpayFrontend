@@ -109,7 +109,7 @@
   &__upload-image-text {
     margin-top: 2.1rem;
     margin-left: 2rem;
-    color: var(--brand);
+    color: var(--link);
     font-weight: 500;
     border-bottom: 1px solid var(--brand);
     margin-bottom: 2.2rem;
@@ -176,7 +176,7 @@
   color: var(--text);
 }
 .fas {
-  color: var(--brand);
+  color: var(--link);
   margin-left: 20px;
   padding-top: 5px;
   cursor: pointer;

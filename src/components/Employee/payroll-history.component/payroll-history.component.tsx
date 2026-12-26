@@ -18,7 +18,7 @@ const actionButtonStyle = {
   padding: '.5rem 1.5rem',
   borderRadius: '8px',
   backgroundColor: 'var(--brand-tint)',
-  color: 'var(--brand)',
+  color: 'var(--link)',
   lineHeight: '1.5rem',
   fontSize: '1rem',
   fontWeight: 700,

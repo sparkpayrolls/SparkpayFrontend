@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import 'react-toastify/dist/ReactToastify.css';
 import 'antd/dist/antd.css';
+import '../src/styles/antd-dark.css';
 import '../src/styles/globals.scss';
 import { AppProps } from 'next/app';
 import Router from 'next/router';
@@ -17,6 +18,7 @@ import { useAppDispatch } from 'src/redux/hooks';
 import { useAppLogic } from 'src/helpers/hooks/use-app-logic.hook';
 import { config } from 'src/helpers/config';
 import { hasLookTabs, useNewLook } from 'src/helpers/new-look';
+import { useTheme } from 'src/helpers/theme';
 import { LookTabs } from '@/components/LookTabs/look-tabs.component';
 import { ModuleGate } from '@/components/HrModule/module-gate.component';
 import { ErrorBoundary } from '@/components/CrashPage/error-boundary.component';
@@ -117,6 +119,7 @@ function MyApp({ Component, pageProps }: AppProps) {
   }, []);
 
   useNewLook(pathname, configReady);
+  useTheme(pathname, configReady);
 
   // land at the top of every new page (footer, nav, any link); animated unless
   // reduced motion is preferred. In-page anchor links (#…) keep their jump.
