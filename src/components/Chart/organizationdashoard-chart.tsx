@@ -1,4 +1,4 @@
-import { chartColors } from 'src/helpers/chart-colors';
+import { chartColors, chartTheme, sliceColors } from 'src/helpers/chart-colors';
 import { ChartDataset } from 'chart.js';
 import React from 'react';
 import { Area, AreaConfig, Pie, PieConfig } from '@ant-design/plots';
@@ -30,6 +30,7 @@ export const OrganizationDashboardBarChart = (
     xAxis: {
       range: [0, 1],
     },
+    theme: chartTheme(),
     yAxis: {
       grid: {
         line: {
@@ -46,9 +47,9 @@ export const OrganizationDashboardBarChart = (
       },
     },
     line: {
-      color: chartColors.line,
+      color: chartColors().line,
     },
-    color: chartColors.bar,
+    color: chartColors().bar,
     tooltip: {
       formatter: (data) => {
         return {
@@ -83,7 +84,8 @@ export const OrganizationDashboardPieChart = (
     data,
     angleField: 'value',
     colorField: 'type', // or seriesField in some cases
-    color: datasets[0].backgroundColor as string,
+    color: sliceColors(datasets[0].backgroundColor as string[]),
+    theme: chartTheme(),
     radius: 1,
     innerRadius: props.innerRadius || 0.7,
     // autoFit: false,

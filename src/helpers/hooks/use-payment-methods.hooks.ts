@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { $api } from 'src/api';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Company, Country, PaymentMethod } from 'src/api/types';
 import { useAppSelector } from 'src/redux/hooks';
 
@@ -17,7 +18,7 @@ export const usePaymentMethods = () => {
 
       setPaymentMethods(paymentMethods);
     } catch (error) {
-      // ...
+      notifyLoadError(error, 'Payment methods not loaded');
     } finally {
       setLoading(false);
     }

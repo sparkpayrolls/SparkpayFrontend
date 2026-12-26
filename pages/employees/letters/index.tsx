@@ -1,3 +1,4 @@
+import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import NiceModal from '@ebay/nice-modal-react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -124,12 +125,8 @@ const LettersPage: NextPage = () => {
                     </td>
                     <td>{personName(letter.employee)}</td>
                     <td>
-                      {LETTER_STATUSES[letter.status]}
-                      {letter.emailFailed && (
-                        <span className="text__danger"> (email not sent)</span>
-                      )}
+                      <StatusChip status="draft" label="Draft" />
                     </td>
-                    <td>{formatDay(letter.signBy)}</td>
                     <td>{formatDay(letter.createdAt)}</td>
                   </tr>
                 ))}

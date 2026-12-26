@@ -24,6 +24,10 @@ it('covers dashboard pages and leaves with them', () => {
   const { rerender } = render(<Page path="/employees/[id]" />);
   expect(isOn()).toBe(true);
 
+  expect(document.querySelectorAll('link[href*="family=Karla"]')).toHaveLength(
+    1,
+  );
+
   rerender(<Page path="/" />);
   expect(isOn()).toBe(false);
 });

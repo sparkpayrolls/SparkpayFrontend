@@ -6,6 +6,7 @@ import axios, {
 import { stringify } from 'query-string';
 
 import { config } from '../helpers/config';
+import { isApprovalRefusal } from '../helpers/errors/translate-error';
 import { AuthModule } from './modules/auth.module';
 import { CompanyWalletModule } from './modules/company-wallet.module';
 import { CompanyModule } from './modules/company.module';
@@ -34,6 +35,8 @@ import { EmploymentProfileModule } from './modules/employment-profile.module';
 import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
 import { LetterModule } from './modules/letter.module';
+import { TicketModule } from './modules/ticket.module';
+import { TimeTrackingModule } from './modules/time-tracking.module';
 
 let authToken: string;
 let authDetails: AuthDetails;
@@ -123,6 +126,12 @@ export class $api {
           break;
         }
         case 403: {
+          const { message } = (error.response.data || {}) as {
+            message?: string;
+          };
+          if (isApprovalRefusal(error.config?.url, message)) {
+            break;
+          }
           dispatch(commitAministrator(null));
           refreshCompanies(dispatch);
         }
@@ -177,6 +186,10 @@ export class $api {
 
   // M06-05
   static letter = new LetterModule(this.$axios);
+
+  // M12-01
+  static ticket = new TicketModule(this.$axios);
+  static timeTracking = new TimeTrackingModule(this.$axios);
 
   static async joinWaitList(email: string, name: string) {
     await $api.$axios().post('/join-wait-list', { email, name });

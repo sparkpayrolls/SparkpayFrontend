@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { $api } from 'src/api';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { PayoutMethod } from 'src/api/types';
 
 export const usePayoutMethods = (
@@ -18,7 +19,7 @@ export const usePayoutMethods = (
         setPayoutMethods(payoutMethods);
       }
     } catch (error) {
-      // ....
+      notifyLoadError(error, 'Payment methods not loaded');
     } finally {
       setLoading(false);
     }

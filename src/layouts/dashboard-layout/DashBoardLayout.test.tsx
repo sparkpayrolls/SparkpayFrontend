@@ -20,7 +20,7 @@ const administratorWith = (group: string) =>
     id: 'admin-1',
     isRoot: false,
     role: { name: 'Viewer', permissions: [{ group, level: 'read' }] },
-  } as unknown as Administrator);
+  }) as unknown as Administrator;
 
 describe('DashboardLayout', () => {
   beforeEach(() => {
@@ -40,7 +40,9 @@ describe('DashboardLayout', () => {
       { user },
     );
 
-    expect(within(screen.getByRole('main')).getByText('Page content')).toBeVisible();
+    expect(
+      within(screen.getByRole('main')).getByText('Page content'),
+    ).toBeVisible();
     expect(screen.getByText('Ada Test')).toBeInTheDocument();
   });
 
@@ -73,6 +75,27 @@ describe('DashboardLayout', () => {
         'href',
         '/approvals',
       );
+    } finally {
+      config.setEnv({});
+    }
+  });
+
+  it.each([
+    ['Ask HR', '/ask-hr', 'NEXT_PUBLIC_FEATURE_ASK_HR'],
+    ['Time tracking', '/time-tracking', 'NEXT_PUBLIC_FEATURE_TIME_TRACKING'],
+  ])('links to %s only while its switch is on', (name, href, variable) => {
+    const props = { user, administrator: administratorWith('Employee') };
+    const { unmount } = renderWithStore(
+      <DashboardLayout pageTitle="Employees" />,
+      props,
+    );
+    expect(screen.queryByRole('link', { name })).toBeNull();
+    unmount();
+
+    config.setEnv({ [variable]: 'true' });
+    try {
+      renderWithStore(<DashboardLayout pageTitle="Employees" />, props);
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
     } finally {
       config.setEnv({});
     }

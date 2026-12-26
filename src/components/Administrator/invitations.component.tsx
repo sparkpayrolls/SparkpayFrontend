@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import {
   Invite,
   InviteTypeStatus,
@@ -45,10 +45,7 @@ export const Invitations = (props: IInvitations) => {
       setInvitations(data ?? []);
       setMeta(meta);
     } catch (error) {
-      const httpError = error as HttpError;
-      if ([401, 403].includes(httpError.status)) {
-        toast.error(httpError.message);
-      }
+      notifyLoadError(error, 'Invitations not loaded');
     } finally {
       setLoading(false);
     }
@@ -69,10 +66,8 @@ export const Invitations = (props: IInvitations) => {
         await $api.admin.deleteInvitation(id);
         toast.success('Invitation deleted successfully');
       } catch (error) {
-        const httpError = error as HttpError;
-        if ([401, 403].includes(httpError.status)) {
-          toast.error(httpError.message);
-        }
+        setInvitations(invitations);
+        notifyError(error, 'Invitation not deleted');
       } finally {
         setLoading(false);
       }
@@ -84,20 +79,15 @@ export const Invitations = (props: IInvitations) => {
       try {
         setLoading(true);
         setInvitations(
-          invitations.map((i) => {
-            if (i.id === id) {
-              i.status = 'Withdrawn';
-            }
-            return i;
-          }),
+          invitations.map((i) =>
+            i.id === id ? { ...i, status: 'Withdrawn' } : i,
+          ),
         );
         await $api.admin.withdrawInvitation(id);
         toast.success('Invitation withdrawn successfully');
       } catch (error) {
-        const httpError = error as HttpError;
-        if ([401, 403].includes(httpError.status)) {
-          toast.error(httpError.message);
-        }
+        setInvitations(invitations);
+        notifyError(error, 'Invitation not withdrawn');
       } finally {
         setLoading(false);
       }

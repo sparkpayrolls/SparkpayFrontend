@@ -1,5 +1,6 @@
 import {
   ERROR_TEXT,
+  isApprovalRefusal,
   translateError,
   translateFieldErrors,
 } from './translate-error';
@@ -57,6 +58,20 @@ describe('translateError: the standard', () => {
     );
   });
 
+  it('says why this admin may not decide an approval', () => {
+    const url = '/hr/approvals/6b2fb9c33cdaaf0833565284/approve';
+    const rawMessage =
+      'someone else must decide this step: you decided an earlier one';
+
+    expect(say({ status: 403, rawMessage, url, method: 'post' })).toBe(
+      'You decided an earlier step of this request. Another admin has to decide this one.',
+    );
+    expect(isApprovalRefusal(url, rawMessage)).toBe(true);
+    // losing access altogether is still that
+    expect(isApprovalRefusal(url, 'Forbidden resource')).toBe(false);
+    expect(isApprovalRefusal('/payrolls', rawMessage)).toBe(false);
+  });
+
   it('too many tries, without the joke', () => {
     expect(
       say({ status: 429, rawMessage: 'Pipe down tiger, too many requests.' }),
@@ -106,6 +121,10 @@ describe('translateError: never raw', () => {
   });
 
   it('gives a 404 and a 422 their own words', () => {
+    // the API answers 400 here, not 404
+    expect(say({ status: 400, rawMessage: 'payroll not found' })).toBe(
+      'We could not find this payroll. It may have been deleted.',
+    );
     expect(say({ status: 404, rawMessage: 'role not found' })).toBe(
       ERROR_TEXT.notFound,
     );

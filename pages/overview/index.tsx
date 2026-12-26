@@ -9,6 +9,7 @@ import NiceModal from '@ebay/nice-modal-react';
 import { useCallback, useEffect, useState } from 'react';
 import { OrganisationDashboardData, UserDashboardData } from 'src/api/types';
 import { $api } from 'src/api';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { CreateOrgnizationModal } from '@/components/Modals/CreateOrganizationModal.component';
 import { refreshCompanies } from 'src/redux/slices/companies/companies.slice';
 import { getCurrentAdministrator } from 'src/redux/slices/administrator/administrator.slice';
@@ -42,7 +43,7 @@ const Dashboard: NextPage = () => {
 
       setUserDashboardData(data);
     } catch (error) {
-      // ...
+      notifyLoadError(error, 'Overview not loaded');
     } finally {
       setLoading(false);
     }
@@ -55,7 +56,7 @@ const Dashboard: NextPage = () => {
 
       setOrganisationDashboardData(data);
     } catch (error) {
-      // ...
+      notifyLoadError(error, 'Overview not loaded');
     } finally {
       setLoading(false);
     }

@@ -1,12 +1,16 @@
 import {
   AdminManagementSvg,
+  ApprovalsSvg,
+  AskHrSvg,
   AuditTrailSvg,
   DashboardSvg,
   EmployeeSvg,
   OrganizationSettingsSvg,
   PayrollSvg,
+  RemittancePaymentsSvg,
   // RemittancesSvg,
-  WalletBillingsSvg,
+  TimeTrackingSvg,
+  TransactionsSvg,
 } from '@/components/svg';
 import {
   IAllowedPermissions,
@@ -101,12 +105,40 @@ export const navListItems = (
   ...(isFeatureOn('approvals')
     ? [
         {
-          Icon: EmployeeSvg,
+          Icon: ApprovalsSvg,
           icon: 'circle-check' as const,
           href: '/approvals',
           match: '/approvals',
           router,
           title: 'Approvals',
+          permissions: [['Employee', 'read']] as IAllowedPermissions,
+        },
+      ]
+    : []),
+  // M12-01: hidden unless the Ask HR switch is on
+  ...(isFeatureOn('askHr')
+    ? [
+        {
+          Icon: AskHrSvg,
+          icon: 'message-circle' as const,
+          href: '/ask-hr',
+          match: '/ask-hr',
+          router,
+          title: 'Ask HR',
+          permissions: [['Employee', 'read']] as IAllowedPermissions,
+        },
+      ]
+    : []),
+  // M05-07: hidden unless the Time tracking switch is on
+  ...(isFeatureOn('timeTracking')
+    ? [
+        {
+          Icon: TimeTrackingSvg,
+          icon: 'clock' as const,
+          href: '/time-tracking',
+          match: '/time-tracking',
+          router,
+          title: 'Time tracking',
           permissions: [['Employee', 'read']] as IAllowedPermissions,
         },
       ]
@@ -121,7 +153,7 @@ export const navListItems = (
     permissions: [['Payroll', 'read']],
   },
   {
-    Icon: PayrollSvg,
+    Icon: RemittancePaymentsSvg,
     icon: 'building-bank',
     href: '/remittance-payments',
     match: '/remittance-payment',
@@ -134,7 +166,7 @@ export const navListItems = (
     },
   },
   {
-    Icon: WalletBillingsSvg,
+    Icon: TransactionsSvg,
     icon: 'arrows-exchange',
     href: '/transactions',
     match: '/transactions',

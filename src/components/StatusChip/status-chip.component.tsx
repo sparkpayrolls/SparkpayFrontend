@@ -9,7 +9,13 @@ export const StatusChip = (props: IStatusChip) => {
   return (
     <span className={className}>
       <span className="status-chip__indicator"></span>{' '}
-      <span className="status-chip__text">{props.status}</span>
+      <span
+        className={classNames('status-chip__text', {
+          'status-chip__text--label': !!props.label,
+        })}
+      >
+        {props.label || props.status}
+      </span>
     </span>
   );
 };

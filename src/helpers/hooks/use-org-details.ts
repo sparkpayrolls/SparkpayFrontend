@@ -10,7 +10,7 @@ import {
 } from 'src/api/types';
 import { Util } from '../util';
 import { $api } from 'src/api';
-import { toast } from 'react-toastify';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import moment from 'moment';
 import { refreshCompanies } from 'src/redux/slices/companies/companies.slice';
 import { OrganisationDetailsModal } from '@/components/Modals/OrganisationDetailsModal.component';
@@ -26,9 +26,7 @@ export const useStates = () => {
       .then(({ data: states }) => {
         setStates(states);
       })
-      .catch(() => {
-        // do nothing...
-      });
+      .catch((error) => notifyLoadError(error, 'States not loaded'));
   }, [country?.id]);
 
   return { states };
@@ -45,9 +43,9 @@ export const usePFAs = () => {
       .then(({ data: pfas }) => {
         setPFAs(pfas);
       })
-      .catch(() => {
-        // do nothing...
-      });
+      .catch((error) =>
+        notifyLoadError(error, 'Pension administrators not loaded'),
+      );
   }, [country?.id]);
 
   return { pfas };
@@ -81,7 +79,7 @@ export const useOrganizationDetails = () => {
           return;
         }
 
-        toast.error(httpError.message);
+        notifyLoadError(error, 'Organisation not loaded');
       });
     } finally {
       apiCallDone();

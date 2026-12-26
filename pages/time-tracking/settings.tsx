@@ -1,0 +1,210 @@
+import Head from 'next/head';
+import Link from 'next/link';
+import type { NextPage } from 'next';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
+import withAuth from 'src/helpers/HOC/withAuth';
+import { $api } from 'src/api';
+import { HttpError } from 'src/api/repo/http.error';
+import { TimeMode, TimeSettings } from 'src/api/types';
+import { notifyError } from 'src/helpers/errors/notify-error';
+import { isFeatureOn } from 'src/helpers/features';
+import { Util } from 'src/helpers/util';
+import { useAppSelector } from 'src/redux/hooks';
+import { Button } from '@/components/Button/Button.component';
+import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
+import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
+import { FormError } from '@/components/Shared/form-error.component';
+import { TagEditor } from '@/components/TimeTracking/tag-editor.component';
+
+const HOURS = Array.from({ length: 24 }, (_, index) => index + 1);
+const MODES: { value: TimeMode; label: string }[] = [
+  { value: 'both', label: 'Site clock-in and time tracker' },
+  { value: 'clock_in', label: 'Site clock-in only' },
+  { value: 'tracker', label: 'Time tracker only' },
+];
+
+const TimeTrackingSettingsPage: NextPage = () => {
+  const enabled = isFeatureOn('timeTracking');
+  const administrator = useAppSelector((state) => state.administrator);
+  const canEdit = Util.canActivate([['Employee', 'write']], administrator);
+  const [settings, setSettings] = useState<TimeSettings | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [switchedOff, setSwitchedOff] = useState(false);
+  const [failure, setFailure] = useState<unknown>(null);
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(async () => {
+    setFailed(false);
+    try {
+      setSettings(await $api.timeTracking.getSettings());
+    } catch (error) {
+      if (HttpError.parse(error).status === 404) {
+        setSwitchedOff(true);
+        return;
+      }
+      setFailed(true);
+      notifyError(error, 'Settings not loaded');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (enabled) load();
+  }, [enabled, load]);
+
+  const change = (changes: Partial<TimeSettings>) =>
+    setSettings((now) => now && { ...now, ...changes });
+
+  const onSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!settings) return;
+    setFailure(null);
+    setSaving(true);
+    const { groups, ...rest } = settings;
+    try {
+      setSettings(
+        await $api.timeTracking.saveSettings({
+          ...rest,
+          groupModes: groups.map(({ id, mode }) => ({ group: id, mode })),
+        }),
+      );
+      toast.success('Settings saved');
+    } catch (error) {
+      setFailure(error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const hours = (name: 'reminderHours' | 'stopHours', label: string) =>
+    settings && (
+      <label className="ask-hr__field">
+        {label}
+        <select
+          value={settings[name]}
+          onChange={(e) => change({ [name]: Number(e.target.value) })}
+        >
+          {HOURS.map((count) => (
+            <option key={count} value={count}>
+              {count === 1 ? '1 hour' : `${count} hours`}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+
+  return (
+    <DashboardLayout pageTitle="Time tracking settings">
+      <Head>
+        <title>Time tracking settings</title>
+      </Head>
+      {(!enabled || switchedOff) && <FeatureOff />}
+      {enabled && failed && (
+        <>
+          <TableEmptyState text="We could not load the settings." />
+          <Button label="Try again" onClick={load} />
+        </>
+      )}
+      {enabled && settings && (
+        <div className="ask-hr">
+          <Link href="/time-tracking">
+            <a className="ask-hr__link">Back to projects</a>
+          </Link>
+          <form className="ask-hr__card ask-hr__form" onSubmit={onSubmit}>
+            {!canEdit && <p>You can see these settings but not change them.</p>}
+            <fieldset disabled={!canEdit} className="ask-hr__form">
+              <legend className="sr-only">Time tracking settings</legend>
+              {hours('reminderHours', 'Remind someone whose timer has run for')}
+              {hours('stopHours', 'Stop a timer that has run for')}
+              <p>
+                When a timer is stopped this way, the employee is asked when
+                they really finished.
+              </p>
+              <fieldset>
+                <legend className="text__label">
+                  What must each piece of time have?
+                </legend>
+                <label className="ask-hr__choice">
+                  <input
+                    type="checkbox"
+                    checked={settings.requireName}
+                    onChange={() =>
+                      change({ requireName: !settings.requireName })
+                    }
+                  />
+                  A name
+                </label>
+                <label className="ask-hr__choice">
+                  <input
+                    type="checkbox"
+                    checked={settings.requireProject}
+                    onChange={() =>
+                      change({ requireProject: !settings.requireProject })
+                    }
+                  />
+                  A project
+                </label>
+                <p>Employees can still start first and add these later.</p>
+              </fieldset>
+              <TagEditor
+                tags={settings.tags}
+                onChange={(tags) => change({ tags })}
+              />
+              <fieldset className="ask-hr__form">
+                <legend className="text__label">
+                  What does each group use?
+                </legend>
+                <p>
+                  Someone in more than one group can use the time tracker if any
+                  of their groups does.
+                </p>
+                {settings.groups.map((group) => (
+                  <label key={group.id} className="ask-hr__field">
+                    {group.name}
+                    <select
+                      value={group.mode}
+                      onChange={(e) =>
+                        change({
+                          groups: settings.groups.map((other) =>
+                            other.id === group.id
+                              ? { ...other, mode: e.target.value as TimeMode }
+                              : other,
+                          ),
+                        })
+                      }
+                    >
+                      {MODES.map(({ value, label }) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+                {settings.groups.length === 0 && (
+                  <p>
+                    You have no employee groups yet, so everyone can use the
+                    time tracker.
+                  </p>
+                )}
+              </fieldset>
+            </fieldset>
+            <FormError error={failure} title="Settings not saved" />
+            {canEdit && (
+              <Button
+                label="Save"
+                type="submit"
+                primary
+                showSpinner={saving}
+                disabled={saving}
+              />
+            )}
+          </form>
+        </div>
+      )}
+    </DashboardLayout>
+  );
+};
+
+export default withAuth(TimeTrackingSettingsPage, ['Employee', 'read']);

@@ -1,6 +1,7 @@
 import { useCreateApproverForm } from '../Administrator/administrator.hook';
 import { Button } from '../Button/Button.component';
 import { SelectInput } from '../Input/seletct-input';
+import { FormError } from '../Shared/form-error.component';
 
 export const CreateApproverForm = (
   props: Parameters<typeof useCreateApproverForm>[0],
@@ -17,6 +18,7 @@ export const CreateApproverForm = (
     handleChange,
     handleBlur,
     handleSubmit,
+    status,
   } = useCreateApproverForm(props);
 
   return (
@@ -48,6 +50,8 @@ export const CreateApproverForm = (
         displayValue="name"
         error={touched.payrollApproverIndex && errors.payrollApproverIndex}
       />
+
+      <FormError error={status?.error} title={status?.title || ''} />
 
       <Button
         disabled={isSubmitting}

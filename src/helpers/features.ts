@@ -1,4 +1,5 @@
 import { config } from './config';
+import { savedLook } from './saved-look';
 
 /**
  * Website features that ship switched off. A stand-in until per-company
@@ -9,7 +10,10 @@ export type WebsiteFeature =
   | 'employmentProfiles'
   | 'approvals'
   | 'documents'
-  | 'newLook';
+  | 'askHr'
+  | 'timeTracking'
+  | 'newLook'
+  | 'lookTabs';
 
 export const isFeatureOn = (feature: WebsiteFeature): boolean => {
   switch (feature) {
@@ -19,8 +23,18 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureApprovals;
     case 'documents':
       return config().featureDocuments;
-    case 'newLook':
-      return config().featureNewLook;
+    case 'askHr':
+      return config().featureAskHr;
+    case 'timeTracking':
+      return config().featureTimeTracking;
+    case 'newLook': {
+      // the tabs win over the switch once someone has picked a look
+      const picked = config().featureLookTabs ? savedLook() : null;
+
+      return picked ? picked === 'modern' : config().featureNewLook;
+    }
+    case 'lookTabs':
+      return config().featureLookTabs;
     default:
       return false;
   }

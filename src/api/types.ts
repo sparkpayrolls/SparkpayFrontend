@@ -1030,3 +1030,111 @@ export type UploadLetterInput = {
   /** The PDF as a data URI */
   data: string;
 };
+
+// M12-01: Ask HR
+export type TicketTopic = 'pay' | 'leave' | 'documents' | 'grievance' | 'other';
+export type TicketStatus =
+  | 'new'
+  | 'in_progress'
+  | 'waiting_for_you'
+  | 'answered';
+export type TicketReplyStatus = Exclude<TicketStatus, 'new'>;
+export type GrievanceStage =
+  | 'received'
+  | 'under_review'
+  | 'hearing'
+  | 'decision';
+
+export type Ticket = {
+  id: string;
+  topic: TicketTopic;
+  subject: string;
+  status: TicketStatus;
+  /** A grievance only */
+  stage: GrievanceStage | null;
+  createdAt: string;
+  lastMessageAt: string;
+  dueAt: string;
+  firstRespondedAt: string | null;
+  helpful: boolean | null;
+  overdue: boolean;
+  employee: ProfilePerson | null;
+  assignedTo: { id: string; name: string } | null;
+};
+
+export type TicketMessage = {
+  id: string;
+  from: 'employee' | 'hr';
+  /** First name of the administrator who wrote it */
+  author: string | null;
+  body: string;
+  /** A private note the employee never sees */
+  note: boolean;
+  file: { id: string; filename: string } | null;
+  at: string;
+};
+
+export type TicketDetails = Ticket & { messages: TicketMessage[] };
+
+/** Everything about one request, for a legal review. Names are full names. */
+export type TicketExport = Omit<TicketDetails, 'assignedTo'> & {
+  company: string;
+  assignedTo: string | null;
+  /** A grievance only, oldest first */
+  stages: { stage: GrievanceStage; by: string | null; at: string }[];
+  exportedAt: string;
+  exportedBy: string | null;
+};
+
+export type TicketFigures = {
+  open: number;
+  overdue: number;
+  last30Days: {
+    received: number;
+    medianFirstResponseHours: number | null;
+    rated: number;
+    helpful: number;
+  };
+};
+
+export type TimeProjectInput = {
+  name: string;
+  /** Empty when the work is not for a client */
+  client: string;
+  billable: boolean;
+};
+
+export type TimeProject = TimeProjectInput & { id: string; archived: boolean };
+
+/** What a group of staff uses to record time */
+export type TimeMode = 'clock_in' | 'tracker' | 'both';
+
+type TimeSettingsBase = {
+  reminderHours: number;
+  stopHours: number;
+  requireName: boolean;
+  requireProject: boolean;
+  tags: string[];
+};
+
+export type TimeSettings = TimeSettingsBase & {
+  groups: { id: string; name: string; mode: TimeMode }[];
+};
+
+export type TimeSettingsInput = TimeSettingsBase & {
+  groupModes: { group: string; mode: TimeMode }[];
+};
+
+export type TicketSettings = {
+  /** Working days */
+  responseDays: number;
+  /** Administrator ids */
+  grievanceHandlers: string[];
+};
+
+export type TicketReplyInput = {
+  message: string;
+  status: TicketReplyStatus;
+  /** The file as a data URI */
+  file?: { filename: string; data: string };
+};
