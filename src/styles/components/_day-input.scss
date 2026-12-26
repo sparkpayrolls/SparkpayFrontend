@@ -25,6 +25,12 @@
       background: none;
       font-size: 16px;
       color: var(--heading);
+
+      // the box around it shows the focus
+      &:focus {
+        outline: 0;
+        box-shadow: none;
+      }
     }
   }
 
@@ -90,6 +96,19 @@
   }
 }
 
+// two months side by side do not fit on a phone, so it shows one at a time
+@media screen and (max-width: 640px) {
+  .date-picker__calendar-popup .ant-picker-panels {
+    > .ant-picker-panel:not(:first-child) {
+      display: none;
+    }
+
+    > .ant-picker-panel:first-child button[class*='next-btn'] {
+      visibility: visible !important;
+    }
+  }
+}
+
 .day-input__calendar .ant-picker-cell {
   padding: 2px 0;
 
@@ -105,11 +124,23 @@
   }
 }
 
+// the box around a date shows the focus, not a second box inside it
+.date-picker__input .ant-picker-input > input,
+.date-picker__input .ant-picker-input > input:focus {
+  background: none;
+  outline: 0;
+  box-shadow: none;
+}
+
 .file-field {
   small {
     font-size: 14px;
     line-height: 20px;
     color: var(--text);
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
   }
 
   &__drop {
