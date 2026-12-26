@@ -53,7 +53,7 @@ export const CheckIns = ({ onboardingId }: { onboardingId: string }) => {
     >
       <h2 id="check-ins-heading">Check-ins</h2>
       <Link href="/employees/onboarding/check-ins">
-        <a>Change days and questions</a>
+        <a className="check-in-settings-link">Change days and questions</a>
       </Link>
       {failed && <Button label="Try again" onClick={load} />}
       {checkIns && !hasManager && (

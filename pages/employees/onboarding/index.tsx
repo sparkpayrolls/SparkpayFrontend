@@ -96,12 +96,14 @@ const OnboardingPage: NextPage = () => {
             <Link href="/employees">
               <a>Back to employees</a>
             </Link>
-            <Link href="/employees/onboarding/templates">
-              <a>Templates</a>
-            </Link>
-            <Link href="/employees/onboarding/check-ins">
-              <a>Check-ins</a>
-            </Link>
+            <div className="onboarding-links">
+              <Link href="/employees/onboarding/templates">
+                <a>Templates</a>
+              </Link>
+              <Link href="/employees/onboarding/check-ins">
+                <a>Check-ins</a>
+              </Link>
+            </div>
           </div>
           <TableLayout
             title="New hires"
