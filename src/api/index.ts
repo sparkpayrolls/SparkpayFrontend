@@ -35,6 +35,7 @@ import { EmploymentProfileModule } from './modules/employment-profile.module';
 import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
 import { UploadRequestModule } from './modules/upload-request.module';
+import { HrModulesModule } from './modules/hr-modules.module';
 import { LetterModule } from './modules/letter.module';
 import { OnboardingModule } from './modules/onboarding.module';
 import { SessionModule } from './modules/session.module';
@@ -198,6 +199,9 @@ export class $api {
   static hrDocument = new HrDocumentModule(this.$axios);
 
   static uploadRequest = new UploadRequestModule(this.$axios);
+
+  // B-04
+  static hrModules = new HrModulesModule(this.$axios);
 
   // M06-05
   static letter = new LetterModule(this.$axios);

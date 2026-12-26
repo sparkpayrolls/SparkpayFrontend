@@ -18,6 +18,7 @@ import { useAppLogic } from 'src/helpers/hooks/use-app-logic.hook';
 import { config } from 'src/helpers/config';
 import { hasLookTabs, useNewLook } from 'src/helpers/new-look';
 import { LookTabs } from '@/components/LookTabs/look-tabs.component';
+import { ModuleGate } from '@/components/HrModule/module-gate.component';
 import { ErrorBoundary } from '@/components/CrashPage/error-boundary.component';
 
 const AppLoader = () => (
@@ -170,7 +171,9 @@ function MyApp({ Component, pageProps }: AppProps) {
                 <AppLoader />
               ) : (
                 <AuthManager>
-                  <Component {...pageProps} />
+                  <ModuleGate>
+                    <Component {...pageProps} />
+                  </ModuleGate>
                 </AuthManager>
               )}
               {configReady && hasLookTabs(pathname) && <LookTabs />}
