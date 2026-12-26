@@ -385,7 +385,7 @@ input[type='file']::file-selector-button {
   color: var(--text);
 }
 
-.look-icon--danger {
+.look-icon.look-icon--danger {
   color: var(--error-text);
 }
 
@@ -393,4 +393,9 @@ input[type='file']::file-selector-button {
 .employee-details__back-icon,
 .group-details__prev-icon {
   color: var(--heading);
+}
+
+// Updating employees: the row around the search box shrinks to fit
+.employee-list__actions .search-component {
+  min-width: 16rem;
 }
