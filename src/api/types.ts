@@ -1125,6 +1125,53 @@ export type TimeSettingsInput = TimeSettingsBase & {
   groupModes: { group: string; mode: TimeMode }[];
 };
 
+export type TimesheetStatus =
+  | 'open'
+  | 'submitted'
+  | 'approved'
+  | 'returned'
+  | 'reopened';
+
+export type TimesheetWeek = {
+  /** Its Monday, YYYY-MM-DD */
+  week: string;
+  timesheets: {
+    /** null until it is handed in for the first time */
+    id: string | null;
+    employee: ApprovalPerson;
+    status: TimesheetStatus;
+    submittedAt: string | null;
+    totalSeconds: number;
+  }[];
+};
+
+export type TimesheetEntry = {
+  id: string;
+  name: string;
+  project: { name: string; client: string } | null;
+  tags: string[];
+  startedAt: string;
+  endedAt: string | null;
+  clockOff: boolean;
+  edits: {
+    at: string;
+    change: 'added' | 'changed' | 'split';
+    reason: string;
+  }[];
+};
+
+export type EmployeeTimesheet = {
+  id: string;
+  employee: ApprovalPerson;
+  week: string;
+  status: TimesheetStatus;
+  /** From whoever decided it, or why it was reopened */
+  comment: string | null;
+  totalSeconds: number;
+  days: { date: string; seconds: number }[];
+  entries: TimesheetEntry[];
+};
+
 export type TicketSettings = {
   /** Working days */
   responseDays: number;

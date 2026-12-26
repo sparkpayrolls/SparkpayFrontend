@@ -1,0 +1,33 @@
+.timesheet {
+  &__line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+
+    &--day {
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+
+  &__entries {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+
+    strong {
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+}
