@@ -16,6 +16,10 @@ const PAGES =
 export const hasNewLook = (pathname: string) =>
   isFeatureOn('newLook') && PAGES.test(pathname);
 
+/** Only where the two looks differ, and only while comparing them (V-15). */
+export const hasLookTabs = (pathname: string) =>
+  isFeatureOn('lookTabs') && PAGES.test(pathname);
+
 const useBrowserLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
