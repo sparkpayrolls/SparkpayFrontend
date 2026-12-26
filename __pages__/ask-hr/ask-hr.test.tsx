@@ -215,6 +215,40 @@ describe('Ask HR (M12-01)', () => {
       expect(screen.getByLabelText('Reply')).toHaveValue('');
     });
 
+    it('sends a file with the reply, and refuses the wrong kind', async () => {
+      api.reply.mockResolvedValue(ticket);
+      show(TicketPage);
+      await screen.findByText('Where is my pension?');
+      write('Reply', 'See attached');
+      const choose = (file: File) =>
+        fireEvent.change(screen.getByLabelText(/^Add a file/), {
+          target: { files: [file] },
+        });
+      choose(new File(['x'], 'notes.txt', { type: 'text/plain' }));
+      fireEvent.click(screen.getByText('Send reply'));
+      expect(
+        screen.getByText('Choose a PDF, PNG or JPG file.'),
+      ).toBeInTheDocument();
+      expect(api.reply).not.toHaveBeenCalled();
+
+      choose(new File(['x'], 'slip.pdf', { type: 'application/pdf' }));
+      fireEvent.click(screen.getByText('Send reply'));
+      await waitFor(() =>
+        expect(api.reply).toHaveBeenCalledWith('ticket-1', {
+          message: 'See attached',
+          status: 'answered',
+          file: {
+            filename: 'slip.pdf',
+            data: 'data:application/pdf;base64,eA==',
+          },
+        }),
+      );
+      // sent, so the next reply does not carry it again
+      await waitFor(() =>
+        expect(screen.queryByText('Remove file')).not.toBeInTheDocument(),
+      );
+    });
+
     it('saves a private note without sending a reply', async () => {
       api.addNote.mockResolvedValue({
         ...ticket,
