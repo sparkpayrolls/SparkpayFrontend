@@ -64,6 +64,15 @@ const HR_MODULES: HrModuleInfo[] = [
     description:
       'Give every new hire a checklist for their first weeks, and see which steps are done and which are late.',
   },
+  {
+    // sold with onboarding, so the same key
+    key: 'onboarding',
+    path: /^\/employees\/exits(\/|$)/,
+    website: 'exits',
+    title: 'Exit checklist',
+    description:
+      'Give everyone who leaves a checklist, and see who has confirmed each step before their last day.',
+  },
 ];
 
 /** The released HR module a page belongs to. Payroll pages have none. */

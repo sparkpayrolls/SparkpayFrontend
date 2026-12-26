@@ -60,6 +60,7 @@ describe('ModuleGate (B-04)', () => {
       NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
       NEXT_PUBLIC_FEATURE_DOCUMENTS: 'true',
       NEXT_PUBLIC_FEATURE_ONBOARDING: 'true',
+      NEXT_PUBLIC_FEATURE_EXITS: 'true',
     });
   });
   afterEach(() => config.setEnv({}));
@@ -73,6 +74,7 @@ describe('ModuleGate (B-04)', () => {
     ['/employees/documents', 'Documents'],
     ['/employees/letters/templates/[id]', 'Documents'],
     ['/employees/onboarding/[id]', 'Onboarding'],
+    ['/employees/exits/[id]', 'Exit checklist'],
   ])('explains %s when it is not in the plan', async (pathname, title) => {
     getOpenModules.mockResolvedValue({});
     open(pathname);
