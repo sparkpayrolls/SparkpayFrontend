@@ -10,6 +10,7 @@ export type WebsiteFeature =
   | 'approvals'
   | 'documents'
   | 'askHr'
+  | 'timeTracking'
   | 'newLook';
 
 export const isFeatureOn = (feature: WebsiteFeature): boolean => {
@@ -22,6 +23,8 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureDocuments;
     case 'askHr':
       return config().featureAskHr;
+    case 'timeTracking':
+      return config().featureTimeTracking;
     case 'newLook':
       return config().featureNewLook;
     default:

@@ -125,6 +125,20 @@ export const navListItems = (
         },
       ]
     : []),
+  // M05-07: hidden unless the Time tracking switch is on
+  ...(isFeatureOn('timeTracking')
+    ? [
+        {
+          Icon: EmployeeSvg,
+          icon: 'clock' as const,
+          href: '/time-tracking',
+          match: '/time-tracking',
+          router,
+          title: 'Time tracking',
+          permissions: [['Employee', 'read']] as IAllowedPermissions,
+        },
+      ]
+    : []),
   {
     Icon: PayrollSvg,
     icon: 'receipt-2',
