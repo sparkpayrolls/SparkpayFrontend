@@ -308,6 +308,28 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^the policy for .* was not found, choose another one$/,
     'One of the policies was removed. Choose another one in the onboarding template.',
   ],
+  // exits
+  [
+    /^this employee already has an exit checklist$/,
+    'This person already has an exit checklist. Open it from the list.',
+  ],
+  [
+    /^choose an administrator who can see employees$/,
+    'Someone named on a step can no longer see employees. Choose another person.',
+  ],
+  [
+    /^this employee has no line manager who can confirm it$/,
+    'This person has no line manager on SparkPay. Choose someone else.',
+  ],
+  [
+    /^an administrator cannot confirm steps for their own exit$/,
+    'This is the person who is leaving. Choose someone else.',
+  ],
+  [
+    /^only the person named on this step can confirm it$/,
+    'Only the person named on this step can confirm it.',
+  ],
+  [/^this step is already done$/, 'This step is already done.'],
   [
     /^this report cannot take more messages$/,
     'This report has reached its limit.',

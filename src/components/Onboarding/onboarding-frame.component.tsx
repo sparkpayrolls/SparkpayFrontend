@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { PropsWithChildren, ReactNode } from 'react';
 
-const TABS = [
+type Tab = { key: string; label: string; href: string };
+
+const TABS: Tab[] = [
   { key: 'hires', label: 'New hires', href: '/employees/onboarding' },
   {
     key: 'templates',
@@ -65,7 +67,10 @@ type IOnboardingFrame = {
   /** the one main button, or a quiet one */
   action?: ReactNode;
   /** set on the pages people move between */
-  tab?: 'hires' | 'templates' | 'check-ins' | 'probation';
+  tab?: string;
+  /** the onboarding ones, unless another section brings its own */
+  tabs?: Tab[];
+  tabsLabel?: string;
 };
 
 /** Where you are, what you can do, and the way back: the same on each page. */
@@ -75,6 +80,8 @@ export const OnboardingFrame = ({
   note,
   action,
   tab,
+  tabs = TABS,
+  tabsLabel = 'Onboarding',
   children,
 }: PropsWithChildren<IOnboardingFrame>) => (
   <div className="onboarding">
@@ -92,8 +99,8 @@ export const OnboardingFrame = ({
       {action}
     </header>
     {tab && (
-      <nav className="onboarding__tabs" aria-label="Onboarding">
-        {TABS.map(({ key, label, href }) => (
+      <nav className="onboarding__tabs" aria-label={tabsLabel}>
+        {tabs.map(({ key, label, href }) => (
           <Link key={key} href={href}>
             <a aria-current={key === tab ? 'page' : undefined}>{label}</a>
           </Link>
