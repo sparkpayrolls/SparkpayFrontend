@@ -2,7 +2,7 @@ import NiceModal from '@ebay/nice-modal-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Administrator, PaginationMeta, Role, User } from 'src/api/types';
 import { useAppSelector } from 'src/redux/hooks';
 import { DateTimeChip } from '../DateTimeChip/date-time-chip';
@@ -41,8 +41,7 @@ export const Administrators = (props: IAdministrators) => {
       setAdministrators(data ?? []);
       setMeta(meta);
     } catch (error) {
-      const err = error as HttpError;
-      toast.error(err.message);
+      notifyLoadError(error, 'Administrators not loaded');
     } finally {
       setLoading(false);
     }
@@ -89,8 +88,9 @@ export const Administrators = (props: IAdministrators) => {
         toast.success('Administrator deleted successfully');
         await getAdministrators();
       } catch (error) {
-        const err = error as HttpError;
-        toast.error(err.message);
+        // nothing changed on the server, so they go back in the list
+        setAdministrators(administrators);
+        notifyError(error, 'Administrator not deleted');
       } finally {
         setLoading(false);
       }

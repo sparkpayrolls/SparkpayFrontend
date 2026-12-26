@@ -3,7 +3,8 @@ import { Formik } from 'formik';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Role, User } from 'src/api/types';
 import { CreateAdministratorValidation } from 'src/helpers/validation';
 import { useAppSelector } from 'src/redux/hooks';
@@ -11,6 +12,7 @@ import { Button } from '../Button/Button.component';
 import { Select } from '../Input/select.component';
 import { UserAutoComplete } from '../Input/user-autocomplete.component';
 import { CreateRoleModal } from '../Modals/CreateRoleModal.component';
+import { FormikError } from '../Shared/formik-error.component';
 import { PlusSvg } from '../svg';
 
 type ICreateAdministratorForm = {
@@ -60,7 +62,7 @@ export const CreateAdministratorForm = (props: ICreateAdministratorForm) => {
       const { data } = await $api.role.getCompanyRoles({ all: true });
       setRoles(data);
     } catch (error) {
-      //...
+      notifyLoadError(error, 'Roles not loaded');
     } finally {
       setLoading(false);
     }
@@ -85,6 +87,7 @@ export const CreateAdministratorForm = (props: ICreateAdministratorForm) => {
       onSubmit={async (values, helpers) => {
         try {
           helpers.setSubmitting(true);
+          helpers.setStatus(undefined);
           if (!values.user) {
             //@ts-ignore
             delete values.user;
@@ -100,13 +103,12 @@ export const CreateAdministratorForm = (props: ICreateAdministratorForm) => {
             onDone();
           }
         } catch (error) {
-          const err = error as HttpError;
-          if (err.status === 422) {
-            helpers.setErrors(err.errors);
-            return;
-          }
-
-          toast.error(err.message);
+          failForm(
+            error,
+            id ? 'Administrator not saved' : 'Invitation not sent',
+            values,
+            helpers,
+          );
         } finally {
           helpers.setSubmitting(false);
         }
@@ -231,6 +233,7 @@ export const CreateAdministratorForm = (props: ICreateAdministratorForm) => {
               {hasNoRoles && <NoRolesHint onCreate={createRole} />}
             </div>
 
+            <FormikError />
             <Button
               disabled={
                 isSubmitting || hasNoRoles || values.role === initialValues?.role

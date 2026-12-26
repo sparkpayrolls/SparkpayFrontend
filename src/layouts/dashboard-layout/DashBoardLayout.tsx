@@ -9,8 +9,7 @@ import {
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import { IImageLoader } from '@/components/types';
 import { Administrator, Company, Role } from 'src/api/types';
-import { HttpError } from 'src/api/repo/http.error';
-import { toast } from 'react-toastify';
+import { notifyError } from 'src/helpers/errors/notify-error';
 import { $api } from 'src/api';
 import { logOut } from 'src/redux/slices/user/user.slice';
 import { NavList } from './dashboard-navigation-list';
@@ -115,8 +114,7 @@ const DashboardLayout: React.FC<Props> = ({
       }
       await getCurrentAdministrator(dispatch);
     } catch (error) {
-      const err = error as HttpError;
-      toast.error(`error toggling company - ${err.message}`);
+      notifyError(error, 'Organisation not changed');
     } finally {
       setLoadingCompanySelect('');
     }

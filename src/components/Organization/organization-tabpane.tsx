@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Administrator, Company } from 'src/api/types';
 import { Util } from 'src/helpers/util';
 import { useAppDispatch } from 'src/redux/hooks';
@@ -30,7 +30,7 @@ export const OrganizationTabPane = (props: IOrganizationTabPane) => {
 
       setData((i) => res as typeof i);
     } catch (error) {
-      // error getting orgs...
+      notifyLoadError(error, 'Organisations not loaded');
     } finally {
       setLoading(false);
     }
@@ -56,8 +56,7 @@ export const OrganizationTabPane = (props: IOrganizationTabPane) => {
           refreshCompanies(dispatch);
           toast.success('company deleted successfully');
         } catch (error) {
-          const err = error as HttpError;
-          toast.error(err.message);
+          notifyError(error, 'Organisation not deleted');
           setData({ meta, data: clone });
         } finally {
           setLoading(false);

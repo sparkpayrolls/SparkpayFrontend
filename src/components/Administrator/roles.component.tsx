@@ -2,7 +2,7 @@ import NiceModal from '@ebay/nice-modal-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { PaginationMeta, Permission, Role } from 'src/api/types';
 import { useAppSelector } from 'src/redux/hooks';
 import { DateTimeChip } from '../DateTimeChip/date-time-chip';
@@ -39,10 +39,7 @@ export const Roles = (props: IRoles) => {
       setRoles(data ?? []);
       setMeta(meta);
     } catch (error) {
-      const httpError = error as HttpError;
-      if (![401, 403].includes(httpError.status)) {
-        toast.error(httpError.message);
-      }
+      notifyLoadError(error, 'Roles not loaded');
     } finally {
       setLoading(false);
     }
@@ -65,10 +62,9 @@ export const Roles = (props: IRoles) => {
         toast.success('Role deleted successfully');
         await getRoles();
       } catch (error) {
-        const httpError = error as HttpError;
-        if (![401, 403].includes(httpError.status)) {
-          toast.error(httpError.message);
-        }
+        // nothing changed on the server, so the role goes back in the list
+        setRoles(roles);
+        notifyError(error, 'Role not deleted');
       } finally {
         setLoading(false);
       }

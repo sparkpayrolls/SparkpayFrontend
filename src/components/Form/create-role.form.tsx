@@ -1,9 +1,11 @@
+import { FormikError } from '@/components/Shared/formik-error.component';
 import classNames from 'classnames';
 import { Formik } from 'formik';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Permission, Role } from 'src/api/types';
 import { Util } from 'src/helpers/util';
 import { CreateRoleValidation } from 'src/helpers/validation';
@@ -95,7 +97,7 @@ export const CreateRoleForm = (props: ICreateRoleForm) => {
       const { data } = await $api.role.getPermissions({ all: true });
       setPermissions(data);
     } catch (error) {
-      //...
+      notifyLoadError(error, 'Permissions not loaded');
     } finally {
       setLoading(false);
     }
@@ -146,6 +148,7 @@ export const CreateRoleForm = (props: ICreateRoleForm) => {
       onSubmit={async (values, helpers) => {
         try {
           helpers.setSubmitting(true);
+          helpers.setStatus(undefined);
           let role: Role;
           if (!id) {
             role = await $api.role.createRole(values);
@@ -158,14 +161,12 @@ export const CreateRoleForm = (props: ICreateRoleForm) => {
             onDone(role);
           }
         } catch (error) {
-          const httpError = error as HttpError;
-          if (httpError.status === 422) {
-            helpers.setErrors(httpError.errors);
-            return;
-          }
-          if (![401, 403].includes(httpError.status)) {
-            toast.error(httpError.message);
-          }
+          failForm(
+            error,
+            id ? 'Role not saved' : 'Role not created',
+            values,
+            helpers,
+          );
         } finally {
           helpers.setSubmitting(false);
         }
@@ -327,6 +328,7 @@ export const CreateRoleForm = (props: ICreateRoleForm) => {
               )}
             </fieldset>
 
+            <FormikError />
             <Button
               disabled={
                 isSubmitting || Util.deepEquals(values, formInitialValues)

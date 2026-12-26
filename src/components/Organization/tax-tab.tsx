@@ -1,3 +1,4 @@
+import { FormikError } from '@/components/Shared/formik-error.component';
 import { Radio } from 'antd';
 import { Formik } from 'formik';
 import { useRemittanceTabContext } from './organization-hooks';
@@ -125,6 +126,7 @@ function TaxTab(props: RemittanceTabProps) {
                 </div>
               </div>
 
+              <FormikError />
               <div className="info__remittance__form__action">
                 {props.organizationDetails.canEdit && (
                   <Button

@@ -10,6 +10,7 @@ import { Company, Country, Invite, PaginationMeta, Role } from 'src/api/types';
 import { HttpError } from 'src/api/repo/http.error';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Identity } from '../Identity/identity.component';
 import { TableEmptyState } from '../EmptyState/table-emptystate.component';
 import { useAppDispatch } from 'src/redux/hooks';
@@ -36,8 +37,7 @@ const InvitationTab: NextPage = () => {
       const invites = await $api.admin.getInvites(params);
       setInvites((i) => invites as typeof i);
     } catch (error) {
-      const httpError = error as HttpError;
-      toast.error(httpError.message);
+      notifyLoadError(error, 'Invitations not loaded');
     } finally {
       setLoading(false);
     }
@@ -64,7 +64,12 @@ const InvitationTab: NextPage = () => {
           if (httpError.status === 400) {
             getInvites();
           }
-          toast.error(httpError.message);
+          notifyError(
+            error,
+            action === 'accept'
+              ? 'Invitation not accepted'
+              : 'Invitation not rejected',
+          );
         } finally {
           setLoading(false);
         }
