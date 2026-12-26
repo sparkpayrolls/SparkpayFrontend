@@ -82,7 +82,7 @@ export const navListItems = (
     Icon: DashboardSvg,
     icon: 'layout-dashboard',
     href: '/overview',
-    match: '(\\/overview|^\\/$)',
+    match: '^\\/(overview|$)',
     router,
     title: 'Overview',
     permissions: [['Overview', 'read']],

@@ -1,12 +1,14 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
   CheckInSettings,
+  ChecklistOverview,
   DecideProbationInput,
   Onboarding,
   OnboardingCheckIns,
   Probation,
   ProbationSettings,
   OnboardingFirstDay,
+  OnboardingOwner,
   OnboardingTemplate,
   OnboardingTemplateInput,
 } from '../types';
@@ -115,6 +117,15 @@ export class OnboardingModule extends HttpRepository {
     );
 
     return data;
+  }
+
+  /** Counts, and the late steps, oldest first (M07-12). */
+  async getOverview() {
+    return (
+      await this.get<ChecklistOverview<OnboardingOwner>>(
+        '/hr/onboarding/overview',
+      )
+    ).data;
   }
 
   async getCheckInSettings() {
