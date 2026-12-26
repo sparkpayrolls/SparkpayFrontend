@@ -105,16 +105,18 @@ export const DecideProbationForm = ({
   return (
     <form className="onboarding-fields" onSubmit={submit} noValidate>
       <dl className="probation__facts">
-        <dt>Review date</dt>
-        <dd>{fullDay(endsOn)}</dd>
-        <dt>Manager recommends</dt>
-        <dd>{recommendationText(probation)}</dd>
-        {recommendation?.note && (
-          <>
-            <dt>Their note to you</dt>
-            <dd>{recommendation.note}</dd>
-          </>
-        )}
+        {[
+          ['Review date', fullDay(endsOn)],
+          ['Manager recommends', recommendationText(probation)],
+          ['Their note to you', recommendation?.note],
+        ]
+          .filter(([, value]) => value)
+          .map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
       </dl>
       <fieldset
         className="probation__outcomes"
@@ -151,16 +153,18 @@ export const DecideProbationForm = ({
             error={problems.extendTo}
             onChange={(e) => set({ extendTo: e.target.value })}
           />
-          <TextArea
-            label="Reason (the employee reads this)"
-            id="probation_reason"
-            labelFor="probation_reason"
-            rows={4}
-            maxLength={1000}
-            value={draft.reason}
-            error={problems.reason}
-            onChange={(e) => set({ reason: e.target.value })}
-          />
+          <div className="probation__reason">
+            <TextArea
+              label="Reason (the employee reads this)"
+              id="probation_reason"
+              labelFor="probation_reason"
+              rows={4}
+              maxLength={1000}
+              value={draft.reason}
+              error={problems.reason}
+              onChange={(e) => set({ reason: e.target.value })}
+            />
+          </div>
         </>
       )}
       {canWrite && draft.outcome && (

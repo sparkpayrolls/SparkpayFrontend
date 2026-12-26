@@ -17,8 +17,8 @@ const RECOMMENDED: Record<ProbationOutcome, string> = {
   end: 'End',
 };
 
-export const recommendationText = ({ recommendation }: Probation) => {
-  if (!recommendation) return 'Not yet';
+export const recommendationText = ({ recommendation, status }: Probation) => {
+  if (!recommendation) return status === 'active' ? 'Not yet' : 'None';
   const { outcome, extendTo } = recommendation;
 
   return extendTo

@@ -649,4 +649,10 @@
     line-height: 20px;
     color: var(--text);
   }
+
+  &__reason textarea {
+    height: 7rem;
+    padding: 0.75rem 0.875rem;
+    line-height: 24px;
+  }
 }

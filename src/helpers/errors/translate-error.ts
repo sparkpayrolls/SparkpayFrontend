@@ -36,7 +36,8 @@ export interface TranslatedError {
 }
 
 export const ERROR_TEXT = {
-  offline: 'We could not reach SparkPay. Check your connection and try again.',
+  offline:
+    'We could not reach SparkPay. Check your connection and try again.',
   timeout: 'This is taking longer than usual. Please try again.',
   session: 'Your session has ended.',
   sessionTitle: 'Please log in again',
@@ -51,7 +52,8 @@ export const ERROR_TEXT = {
     'We could not send the reset link. Check the email address and try again.',
   bankDetails:
     'We could not confirm these details. Check the BVN, the name on it and the account number.',
-  bvn: 'We could not confirm this BVN. Check the number and the name on it, then try again.',
+  bvn:
+    'We could not confirm this BVN. Check the number and the name on it, then try again.',
   ourSetup:
     'We could not check your details because of a problem on our side. Your details are safe. Try again later or contact support.',
   accountDetails:
@@ -110,9 +112,9 @@ export const isApprovalRefusal = (url = '', rawMessage = '') =>
 
 const BVN_ENDPOINTS = /^\/?payments\/generate-dva$/;
 /** Creates the account a company funds its wallet with. Checks the BVN. */
-const WALLET_ACCOUNT_ENDPOINT = /^\/?company-wallets\/transactions\/accounts$/;
-const ACCOUNT_ENDPOINTS =
-  /^\/?(payouts\/validate|payments\/resolve-account|employees\/onboard\/validate-payout)$/;
+const WALLET_ACCOUNT_ENDPOINT =
+  /^\/?company-wallets\/transactions\/accounts$/;
+const ACCOUNT_ENDPOINTS = /^\/?(payouts\/validate|payments\/resolve-account|employees\/onboard\/validate-payout)$/;
 
 /** API messages we know, matched whole and without regard to case. */
 const KNOWN_MESSAGES: [RegExp, string][] = [
@@ -126,10 +128,7 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^(invalid (bank|account) details( provided)?|error resolving bank.*)$/,
     ERROR_TEXT.accountDetails,
   ],
-  [
-    /^please use another bank$/,
-    'This bank is not available. Use another bank.',
-  ],
+  [/^please use another bank$/, 'This bank is not available. Use another bank.'],
   [
     /^account number must be at least 6 digits in length$/,
     'Enter the full account number.',
