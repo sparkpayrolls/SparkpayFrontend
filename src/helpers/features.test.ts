@@ -23,6 +23,11 @@ describe('isFeatureOn (F-03 stand-in for F-02 feature switches)', () => {
     config.setEnv({ NEXT_PUBLIC_FEATURE_ASK_HR: 'true' });
     expect(isFeatureOn('askHr')).toBe(true);
 
+    expect(isFeatureOn('speakUp')).toBe(false);
+    config.setEnv({ NEXT_PUBLIC_FEATURE_SPEAK_UP: 'true' });
+    expect(isFeatureOn('speakUp')).toBe(true);
+    expect(isFeatureOn('askHr')).toBe(false);
+
     expect(isFeatureOn('timeTracking')).toBe(false);
     config.setEnv({ NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true' });
     expect(isFeatureOn('timeTracking')).toBe(true);

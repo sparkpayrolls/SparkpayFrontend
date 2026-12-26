@@ -186,6 +186,11 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^only an approved week can be reopened$/,
     'This week is not approved any more. Refresh the page to see where it stands.',
   ],
+  // M06-09
+  [
+    /^this document has already been uploaded$/,
+    'This document has already been uploaded. Refresh the page to open it.',
+  ],
   [/^invalid country$/, 'Choose a country from the list.'],
   [/^invalid phonumber$/, 'Enter a valid phone number.'],
   [/^old password not correct$/, 'Your current password is not correct.'],
@@ -267,6 +272,14 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
   [
     /^choose administrators who can manage employees$/,
     'Choose people whose role lets them change employees.',
+  ],
+  [
+    /^the independent contact cannot be the account owner or handle grievances$/,
+    'Choose someone who does not handle grievances, so they can be independent.',
+  ],
+  [
+    /^this report cannot take more messages$/,
+    'This report has reached its limit.',
   ],
   [
     /^this request is full, please start a new one$/,

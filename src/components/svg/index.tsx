@@ -315,6 +315,24 @@ export const AskHrSvg = () => (
   </svg>
 );
 
+/** A megaphone. Drawn to match the menu's other icons. */
+export const SpeakUpSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M14.9 2.6C15.6 2.2 16.4 2.7 16.4 3.5V6.6A2.7 2.7 0 0 1 16.4 11.8V14.9C16.4 15.7 15.6 16.2 14.9 15.8L10.2 13H9.1L9.9 16.2C10.1 17 9.5 17.7 8.7 17.7H7.3C6.7 17.7 6.2 17.3 6.1 16.7L5.3 13H5.2A3.3 3.3 0 0 1 5.2 5.4H10.2L14.9 2.6Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** A clock. Drawn to match the menu's other icons. */
 export const TimeTrackingSvg = () => (
   <svg

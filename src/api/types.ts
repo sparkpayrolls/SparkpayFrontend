@@ -903,6 +903,29 @@ export type ShareHrDocumentInput = {
   data: string;
 };
 
+/** Documents HR has asked employees to upload (M06-09) */
+export type UploadRequestState = 'waiting' | 'overdue' | 'uploaded';
+
+export type UploadRequest = {
+  id: string;
+  title: string;
+  note: string | null;
+  /** YYYY-MM-DD */
+  dueDate: string;
+  state: UploadRequestState;
+  requestedAt: string;
+  uploadedAt: string | null;
+  employee: ProfilePerson | null;
+};
+
+export type CreateUploadRequestsInput = {
+  employeeIds: string[];
+  title: string;
+  note?: string;
+  /** YYYY-MM-DD */
+  dueDate: string;
+};
+
 /** Letter templates and letters (M06-05) */
 export type LetterBlock = {
   type: 'heading' | 'paragraph' | 'list';
@@ -1218,6 +1241,42 @@ export type TicketSettings = {
   responseDays: number;
   /** Administrator ids */
   grievanceHandlers: string[];
+};
+
+/** Anonymous reports (M12-02). Days only: there is never a time or a name. */
+export type SpeakUpConcern =
+  'conduct' | 'harassment' | 'fraud' | 'safety' | 'other';
+export type SpeakUpReplyStatus = 'in_progress' | 'waiting_for_you' | 'closed';
+export type SpeakUpStatus = 'new' | SpeakUpReplyStatus;
+
+export type SpeakUpReport = {
+  id: string;
+  concern: SpeakUpConcern;
+  status: SpeakUpStatus;
+  receivedOn: string;
+  lastMessageOn: string;
+  /** Sent to the independent contact, so nobody else sees it. */
+  toContact: boolean;
+};
+
+export type SpeakUpReportDetails = SpeakUpReport & {
+  messages: {
+    from: 'reporter' | 'hr';
+    author: string | null;
+    body: string;
+    note: boolean;
+    on: string;
+  }[];
+};
+
+export type SpeakUpReplyInput = {
+  message: string;
+  status: SpeakUpReplyStatus;
+};
+
+export type SpeakUpSettings = {
+  /** Administrator id */
+  contact: string | null;
 };
 
 export type TicketReplyInput = {

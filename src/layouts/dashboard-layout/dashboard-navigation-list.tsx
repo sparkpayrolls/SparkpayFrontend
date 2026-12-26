@@ -10,6 +10,7 @@ import {
   PayrollSvg,
   RemittancePaymentsSvg,
   // RemittancesSvg,
+  SpeakUpSvg,
   TimeTrackingSvg,
   TransactionsSvg,
 } from '@/components/svg';
@@ -140,6 +141,20 @@ export const navListItems = (
           match: '/leave',
           router,
           title: 'Leave policies',
+          permissions: [['Employee', 'read']] as IAllowedPermissions,
+        },
+      ]
+    : []),
+  // M12-02: hidden unless the Speak up switch is on
+  ...(isFeatureOn('speakUp')
+    ? [
+        {
+          Icon: SpeakUpSvg,
+          icon: 'speakerphone' as const,
+          href: '/speak-up',
+          match: '/speak-up',
+          router,
+          title: 'Speak up',
           permissions: [['Employee', 'read']] as IAllowedPermissions,
         },
       ]

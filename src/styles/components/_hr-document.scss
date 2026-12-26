@@ -31,4 +31,33 @@
   &__section {
     margin-top: 2rem;
   }
+
+  &__filter {
+    margin: 1rem 0;
+  }
+
+  &__note {
+    max-width: 24rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  &__row-actions {
+    display: flex;
+    gap: 1rem;
+
+    button {
+      padding: 0.5rem 0;
+      border: 0;
+      background: none;
+      color: var(--link);
+      font-weight: 600;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+    }
+  }
 }

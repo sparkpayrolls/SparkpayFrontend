@@ -34,7 +34,9 @@ import { DemoBookingModule } from './modules/demo-booking.module';
 import { EmploymentProfileModule } from './modules/employment-profile.module';
 import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
+import { UploadRequestModule } from './modules/upload-request.module';
 import { LetterModule } from './modules/letter.module';
+import { SpeakUpModule } from './modules/speak-up.module';
 import { TicketModule } from './modules/ticket.module';
 import { LeaveModule } from './modules/leave.module';
 import { TimeTrackingModule } from './modules/time-tracking.module';
@@ -185,11 +187,14 @@ export class $api {
   // M06-03
   static hrDocument = new HrDocumentModule(this.$axios);
 
+  static uploadRequest = new UploadRequestModule(this.$axios);
+
   // M06-05
   static letter = new LetterModule(this.$axios);
 
   // M12-01
   static ticket = new TicketModule(this.$axios);
+  static speakUp = new SpeakUpModule(this.$axios);
   static timeTracking = new TimeTrackingModule(this.$axios);
 
   // M04-01
