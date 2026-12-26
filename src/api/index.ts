@@ -33,6 +33,7 @@ import { DemoBookingModule } from './modules/demo-booking.module';
 import { EmploymentProfileModule } from './modules/employment-profile.module';
 import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
+import { LetterModule } from './modules/letter.module';
 
 let authToken: string;
 let authDetails: AuthDetails;
@@ -173,6 +174,9 @@ export class $api {
 
   // M06-03
   static hrDocument = new HrDocumentModule(this.$axios);
+
+  // M06-05
+  static letter = new LetterModule(this.$axios);
 
   static async joinWaitList(email: string, name: string) {
     await $api.$axios().post('/join-wait-list', { email, name });

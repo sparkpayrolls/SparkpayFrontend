@@ -69,11 +69,12 @@ const DocumentsPage: NextPage = () => {
         <div>
           <TableLayout
             title="Documents"
-            buttons={
-              canShare
+            buttons={[
+              { label: 'Letters to sign', href: '/employees/letters' },
+              ...(canShare
                 ? [{ label: 'Share a document', primary: true, action: share }]
-                : undefined
-            }
+                : []),
+            ]}
           >
             <TableV2 loading={status === 'loading'}>
               <thead>
