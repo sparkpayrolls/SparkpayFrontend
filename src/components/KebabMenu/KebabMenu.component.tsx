@@ -213,11 +213,12 @@ export const ProfileMenu = (props: IProfileMenu) => {
       </div>
 
       <ul className={dropDownClassNames}>
-        {props.actions.map((action, i) => {
+        {props.actions.map((action) => {
           return (
             <li
               className="profile-menu__dropdown__item"
-              key={`${id}-options-${i}`}
+              // by name, so a link never turns into another as items arrive
+              key={`${id}-${action.name}`}
             >
               <Link href={action.href || '#'}>
                 <a

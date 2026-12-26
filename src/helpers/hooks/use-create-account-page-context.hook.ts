@@ -8,6 +8,7 @@ import { failForm } from 'src/helpers/errors/fail-form';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import { getCountries } from 'src/redux/slices/countries/countries.slice';
 import { commitUser } from 'src/redux/slices/user/user.slice';
+import { EMPLOYER_HOME, safePath } from '../shared-login';
 import { Util } from '../util';
 import { stringifyUrl } from 'query-string';
 
@@ -26,7 +27,6 @@ export const useCreateAccountPageContext = () => {
   const dispatch = useAppDispatch();
   const { user, countries } = useAppSelector((state) => state);
   const inviteCode = router.query.inviteCode as string | undefined;
-  const goto = router.query.goto as string;
   const [emailChecking, setEmailChecking] = React.useState(false);
 
   React.useEffect(() => {
@@ -34,7 +34,7 @@ export const useCreateAccountPageContext = () => {
   }, [dispatch]);
 
   if (user && typeof window !== 'undefined') {
-    router.replace(goto ? goto : '/overview');
+    router.replace(safePath(router.query.goto) || EMPLOYER_HOME);
     return null;
   }
 

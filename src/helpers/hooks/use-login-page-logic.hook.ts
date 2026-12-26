@@ -4,6 +4,12 @@ import { useRouter } from 'next/router';
 import { stringifyUrl } from 'query-string';
 import { $api } from 'src/api';
 import { failForm } from 'src/helpers/errors/fail-form';
+import { isFeatureOn } from 'src/helpers/features';
+import {
+  EMPLOYER_HOME,
+  readChallenge,
+  safePath,
+} from 'src/helpers/shared-login';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import { getCurrentAdministrator } from 'src/redux/slices/administrator/administrator.slice';
 import { refreshCompanies } from 'src/redux/slices/companies/companies.slice';
@@ -19,10 +25,9 @@ export const useLoginPageLogic = () => {
   }
 
   const initialValues = { email: '', password: '' };
-  const goto = router.query.goto as string;
-  const isLoggedIn = !!user;
-  if (isLoggedIn) {
-    router.replace(goto ? goto : '/overview');
+  const sharedLogin = isFeatureOn('sharedLogin');
+  if (user && !sharedLogin) {
+    router.replace(safePath(router.query.goto) || EMPLOYER_HOME);
     return null;
   }
 
@@ -55,6 +60,9 @@ export const useLoginPageLogic = () => {
   };
 
   return {
+    /** Set once logged in, when the shared login decides where they go. */
+    user,
+    fromEmployeeApp: sharedLogin && !!readChallenge(router.query),
     initialValues,
     onSubmit,
     createAccountUrl: stringifyUrl({
