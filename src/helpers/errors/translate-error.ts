@@ -216,6 +216,37 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^a holiday already exists on that day$/,
     'There is already a holiday on that day.',
   ],
+  // M04-01 leave policies
+  [
+    /^a leave policy with this name exists$/,
+    'There is already a leave policy with this name.',
+  ],
+  [
+    /^restore this policy before changing it$/,
+    'Restore this policy before you change it.',
+  ],
+  [
+    /^this policy has been used, so archive it instead$/,
+    'This policy has been used, so archive it instead.',
+  ],
+  [/^unpaid leave cannot be paid$/, 'Unpaid leave cannot be paid.'],
+  [
+    /^choose at least one department, location or employment type$/,
+    'Choose at least one department, location or employment type.',
+  ],
+  [/^choose at least one employee$/, 'Choose at least one employee.'],
+  [
+    /^carryover\.maxdays cannot be more than daysperyear$/,
+    'Days carried over cannot be more than the days per year.',
+  ],
+  [
+    /^maxconsecutivedays cannot be more than daysperyear$/,
+    'The longest single request cannot be more than the days per year.',
+  ],
+  [
+    /^leave policy not found$/,
+    'We could not find this leave policy. It may have been removed.',
+  ],
 ];
 
 const pathOf = (url = '') =>

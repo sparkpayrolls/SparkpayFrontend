@@ -1050,3 +1050,64 @@ export type TicketReplyInput = {
   /** The file as a data URI */
   file?: { filename: string; data: string };
 };
+
+// M04-01 leave policies
+
+export type LeaveType =
+  | 'annual'
+  | 'sick'
+  | 'maternity'
+  | 'paternity'
+  | 'compassionate'
+  | 'study'
+  | 'unpaid'
+  | 'custom';
+
+export type LeavePolicyRules = {
+  name: string;
+  type: LeaveType;
+  paid: boolean;
+  /** Whole or half days */
+  daysPerYear: number;
+  /** How the days are earned; the sums are done by balances (M04-02) */
+  earning: 'upfront' | 'monthly';
+  newJoiners: 'prorate' | 'full';
+  carryOver: { maxDays: number; expiresAfterMonths: number | null };
+  countDays: 'working' | 'calendar';
+  minNoticeDays: number;
+  /** Null means no limit */
+  maxConsecutiveDays: number | null;
+  halfDays: boolean;
+  needsApproval: boolean;
+  minServiceMonths: number;
+  appliesTo: {
+    scope: 'all' | 'groups' | 'named';
+    departments: string[];
+    locations: string[];
+    employmentTypes: EmploymentType[];
+    employeeIds: string[];
+  };
+};
+
+export type LeavePolicy = LeavePolicyRules & {
+  id: string;
+  status: 'active' | 'archived';
+  /** Used by a balance: it can be archived but not deleted */
+  inUse: boolean;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type LeavePolicyStatusFilter = 'active' | 'archived' | 'all';
+
+export type LeavePolicyEmployee = {
+  id: string;
+  firstname: string;
+  lastname: string;
+  eligibility: {
+    minServiceMonths: number;
+    eligibleFrom: string | null;
+    startDateMissing: boolean;
+  };
+};

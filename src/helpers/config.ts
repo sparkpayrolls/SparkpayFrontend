@@ -15,6 +15,8 @@ export const config = () => ({
   featureDocuments: _env.NEXT_PUBLIC_FEATURE_DOCUMENTS === 'true',
   // M12-01: shows Ask HR; the server's switch still decides
   featureAskHr: _env.NEXT_PUBLIC_FEATURE_ASK_HR === 'true',
+  // M04-01: shows Leave policies; the server's switch still decides
+  featureLeave: _env.NEXT_PUBLIC_FEATURE_LEAVE === 'true',
   // V-10: the dashboard's new look, off until every page is done
   featureNewLook: _env.NEXT_PUBLIC_FEATURE_NEW_LOOK === 'true',
 });

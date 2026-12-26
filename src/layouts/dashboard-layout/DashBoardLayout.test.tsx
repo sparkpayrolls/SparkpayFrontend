@@ -98,4 +98,24 @@ describe('DashboardLayout', () => {
       config.setEnv({});
     }
   });
+
+  it('links to Leave policies only while its switch is on (M04-01)', () => {
+    const props = { user, administrator: administratorWith('Employee') };
+    const { unmount } = renderWithStore(
+      <DashboardLayout pageTitle="Employees" />,
+      props,
+    );
+    expect(screen.queryByRole('link', { name: 'Leave policies' })).toBeNull();
+    unmount();
+
+    config.setEnv({ NEXT_PUBLIC_FEATURE_LEAVE: 'true' });
+    try {
+      renderWithStore(<DashboardLayout pageTitle="Employees" />, props);
+      expect(
+        screen.getByRole('link', { name: 'Leave policies' }),
+      ).toHaveAttribute('href', '/leave/policies');
+    } finally {
+      config.setEnv({});
+    }
+  });
 });

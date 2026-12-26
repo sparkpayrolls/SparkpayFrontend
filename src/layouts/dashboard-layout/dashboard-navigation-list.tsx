@@ -125,6 +125,20 @@ export const navListItems = (
         },
       ]
     : []),
+  // M04-01: hidden unless the Leave switch is on
+  ...(isFeatureOn('leave')
+    ? [
+        {
+          Icon: EmployeeSvg,
+          icon: 'calendar-event' as const,
+          href: '/leave/policies',
+          match: '/leave',
+          router,
+          title: 'Leave policies',
+          permissions: [['Employee', 'read']] as IAllowedPermissions,
+        },
+      ]
+    : []),
   {
     Icon: PayrollSvg,
     icon: 'receipt-2',

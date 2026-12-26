@@ -25,6 +25,14 @@ describe('isFeatureOn (F-03 stand-in for F-02 feature switches)', () => {
     expect(isFeatureOn('approvals')).toBe(false);
   });
 
+  it('switches leave on its own', () => {
+    config.setEnv({});
+    expect(isFeatureOn('leave')).toBe(false);
+    config.setEnv({ NEXT_PUBLIC_FEATURE_LEAVE: 'true' });
+    expect(isFeatureOn('leave')).toBe(true);
+    expect(isFeatureOn('askHr')).toBe(false);
+  });
+
   it('is off for anything but "true"', () => {
     config.setEnv({ NEXT_PUBLIC_FEATURE_EMPLOYMENT_PROFILES: 'yes' });
     expect(isFeatureOn('employmentProfiles')).toBe(false);

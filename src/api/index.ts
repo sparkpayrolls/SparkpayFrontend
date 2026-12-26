@@ -35,6 +35,7 @@ import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
 import { LetterModule } from './modules/letter.module';
 import { TicketModule } from './modules/ticket.module';
+import { LeaveModule } from './modules/leave.module';
 
 let authToken: string;
 let authDetails: AuthDetails;
@@ -181,6 +182,9 @@ export class $api {
 
   // M12-01
   static ticket = new TicketModule(this.$axios);
+
+  // M04-01
+  static leave = new LeaveModule(this.$axios);
 
   static async joinWaitList(email: string, name: string) {
     await $api.$axios().post('/join-wait-list', { email, name });
