@@ -304,6 +304,17 @@ describe('Exit checklists (M07-03)', () => {
     expect(within(card).queryByText('Check loans')).toBeNull();
   });
 
+  it('says what the leaver can still open, and until when', async () => {
+    api.getExit.mockResolvedValue({ ...exit, lastDay: '2027-03-11' });
+    show(ExitPage, { id: 'exit-1' });
+
+    expect(
+      await screen.findByText(
+        'They can only read payslips and letters, until March 11, 2028',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('has no access box when there is none to close', async () => {
     show(ExitPage, { id: 'exit-1' });
     await screen.findByText('Check loans');
