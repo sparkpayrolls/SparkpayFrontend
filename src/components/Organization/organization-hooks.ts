@@ -161,7 +161,7 @@ export const useSalaryBreakdownContext = (props: RemittanceTabProps) => {
   const [breakdown, setBreakdown] = useState<SalaryBreakdown[]>([]);
   const [saving, setSaving] = useState(false);
   const [edit, setEdit] = useState(false);
-  const colors = chartColors.slices;
+  const colors = chartColors().slices;
   const chartValues: number[] = [];
   const chartLabels: string[] = [];
   const backgroundColors: string[] = [];

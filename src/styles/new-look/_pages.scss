@@ -1,0 +1,162 @@
+// Payroll summary
+.summary-table,
+.payroll-summary__form {
+  @include card;
+  padding: 1.25rem;
+}
+
+.payroll-summary__main {
+  grid-gap: 1rem;
+}
+
+// one line between rows, not two
+.summary-table__row:not(:first-child) {
+  border-top: 0;
+}
+
+.summary-table__row__item--large__title,
+.payroll-summary__form__header__title {
+  @include title(1rem, 1.5rem);
+}
+
+// Approvals, documents and letters
+.approvals label,
+.approval-details label {
+  gap: 6px;
+  font-weight: 600;
+}
+
+.hr-document__header h1,
+.hr-document__header h2 {
+  @include title(1.25rem, 1.75rem);
+}
+
+.hr-document__section {
+  @include card;
+  padding: 1.25rem;
+  overflow-x: auto;
+
+  // the table inside is already on a card
+  .table-layout__table-container {
+    box-shadow: none;
+  }
+}
+
+.ant-drawer-title {
+  @include title;
+}
+
+// The spreadsheets for adding and updating many employees
+.jexcel_container {
+  font-family: var(--app-font);
+}
+
+.jexcel {
+  color: var(--heading);
+  border-color: var(--line);
+
+  > thead > tr > td,
+  > tbody > tr > td:first-child {
+    font-weight: 600;
+    background-color: var(--hover);
+  }
+
+  > thead > tr > td,
+  > tbody > tr > td {
+    height: 36px;
+    border-color: var(--line);
+  }
+}
+
+.jexcel > thead > tr > td,
+.jexcel > tbody > tr > td {
+  vertical-align: middle;
+}
+
+// Importing employment details
+.employment-profiles-import {
+  @include card;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 720px;
+  padding: 1.25rem;
+
+  h1 {
+    @include title;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+}
+
+.approval-details {
+  dt {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0 0 0.75rem;
+    font-weight: 500;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0 1rem;
+    box-shadow: 0 0 0 1px var(--field) inset;
+  }
+
+  // Approve
+  form button[type='button'] {
+    color: var(--on-brand);
+    background: var(--brand);
+    box-shadow: none;
+  }
+}
+
+.hr-document__section h2,
+.letter-layout h2 {
+  @include title(1rem, 1.5rem);
+  margin-bottom: 0.75rem;
+}
+
+.letter-editor__block {
+  @include card;
+  padding: 1rem;
+
+  // a fieldset's legend sits on its edge, which a card does not have
+  > legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+
+    + * {
+      clear: both;
+    }
+  }
+}
+
+.letter-preview {
+  @include card;
+  padding: 2rem;
+}
+
+.ant-drawer-mask {
+  background: var(--overlay);
+}
+
+.ant-drawer-open .ant-drawer-mask {
+  opacity: 1;
+}
