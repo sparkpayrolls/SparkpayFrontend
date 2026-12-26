@@ -1,0 +1,372 @@
+/**
+ * Turns anything the API, axios or the browser throws into words a client can
+ * act on. Only wording listed here is ever shown: text we do not recognise is
+ * replaced, never passed through.
+ */
+
+export type ErrorKind =
+  | 'offline'
+  | 'timeout'
+  | 'cancelled'
+  | 'session'
+  | 'access'
+  | 'throttled'
+  | 'validation'
+  | 'server'
+  | 'request'
+  | 'pending-money';
+
+export interface ErrorDetails {
+  status: number;
+  rawMessage?: string;
+  /** axios error code, such as ERR_NETWORK or ECONNABORTED */
+  networkCode?: string;
+  /** stable code sent by the API, when there is one */
+  apiCode?: string;
+  requestId?: string;
+  url?: string;
+  method?: string;
+}
+
+export interface TranslatedError {
+  kind: ErrorKind;
+  message: string;
+  /** replaces the caller's title when the action no longer matters */
+  title?: string;
+}
+
+export const ERROR_TEXT = {
+  offline:
+    'We could not reach SparkPay. Check your connection and try again.',
+  timeout: 'This is taking longer than usual. Please try again.',
+  session: 'Your session has ended.',
+  sessionTitle: 'Please log in again',
+  access: 'You do not have access to do this. Ask your administrator.',
+  throttled: 'Please wait a minute and try again.',
+  validation: 'Some details need fixing. Check the form and try again.',
+  server: 'Something went wrong on our side. Try again in a few minutes.',
+  request: 'We could not complete this. Check the details and try again.',
+  notFound: 'We could not find this. It may have been removed.',
+  login: 'The email or password is not correct.',
+  forgotPassword:
+    'We could not send the reset link. Check the email address and try again.',
+  bankDetails:
+    'We could not confirm these details. Check the BVN, the name on it and the account number.',
+  accountDetails:
+    'We could not confirm these details. Check the bank and the account number.',
+  bankingPartnerDown:
+    'Our banking partner is not responding. Your details are safe. Try again in a few minutes.',
+  pendingMoney:
+    'We did not get a clear answer, so we are checking. Please do not do this again yet. Refresh the page in a few minutes to see the result.',
+  field: 'Check this and try again.',
+} as const;
+
+/** Requests that can start or release a payment. */
+const MONEY_ACTIONS: { method: string; path: RegExp }[] = [
+  { method: 'post', path: /^\/?payrolls\/?$/ },
+  { method: 'put', path: /^\/?payrolls\/[^/]+\/(resume|approve-or-reject)$/ },
+];
+
+const BVN_ENDPOINTS = /^\/?payments\/generate-dva$/;
+const ACCOUNT_ENDPOINTS = /^\/?(payouts\/validate|payments\/resolve-account|employees\/onboard\/validate-payout)$/;
+
+/** API messages we know, matched whole and without regard to case. */
+const KNOWN_MESSAGES: [RegExp, string][] = [
+  [/^invalid bank selected$/, 'Choose a bank from the list.'],
+  [/^invalid bvn$/, ERROR_TEXT.bankDetails],
+  [
+    /^account and bvn name do not match$/,
+    'The name on the BVN does not match the name on the account.',
+  ],
+  [
+    /^(invalid (bank|account) details( provided)?|error resolving bank.*)$/,
+    ERROR_TEXT.accountDetails,
+  ],
+  [/^please use another bank$/, 'This bank is not available. Use another bank.'],
+  [
+    /^account number must be at least 6 digits in length$/,
+    'Enter the full account number.',
+  ],
+  [
+    /^account number, bank and bvn are required$/,
+    'Enter the account number, bank and BVN.',
+  ],
+  [
+    /^bvn already in use by another organization$/,
+    'This BVN is already used by another organisation.',
+  ],
+  [
+    /^accountnumber already in use by another organization$/,
+    'This account number is already used by another organisation.',
+  ],
+  [
+    /^insufficient wallet balance$/,
+    'Your wallet balance is too low. Fund your wallet and try again.',
+  ],
+  [
+    /^invalid payout method$/,
+    'This payment method is not available. Choose another one.',
+  ],
+  [
+    /^(invalid (invite|onboarding) code|invite not found)$/,
+    'This invitation is no longer valid. Ask for a new one.',
+  ],
+  [
+    /^(reset token expired|invalid auth token)$/,
+    'This link has expired. Request a new one.',
+  ],
+  [
+    /^email already taken$/,
+    'This email already has an account. Log in or use another email.',
+  ],
+  [/^invalid country$/, 'Choose a country from the list.'],
+  [/^invalid phonumber$/, 'Enter a valid phone number.'],
+  [/^old password not correct$/, 'Your current password is not correct.'],
+  [
+    /^new password cannot be the same as old password$/,
+    'Choose a password you have not used before.',
+  ],
+  [
+    /^your previous request was received$/,
+    'We already have your request. We will be in touch soon.',
+  ],
+  [
+    /^user is already an administrator$/,
+    'This person is already an administrator.',
+  ],
+  [
+    /^invitation already sent to user$/,
+    'This person already has an invitation.',
+  ],
+  [
+    /^select a user or provide details to invite$/,
+    'Choose a person or enter their details.',
+  ],
+  [
+    /^role is required\. please create a role and select it\.$/,
+    'Create a role, then select it.',
+  ],
+  [
+    /^only owner can delete company$/,
+    'Only the owner can delete this organisation.',
+  ],
+  [
+    /^you are not an approver for this payroll$/,
+    'You are not an approver for this payroll.',
+  ],
+  [
+    /^pay date has to be at least today$/,
+    'Choose a pay date that is today or later.',
+  ],
+  [
+    /^there are no employees in payroll$/,
+    'Add at least one employee to this payroll.',
+  ],
+  [
+    /^cannot (delete|pause|resume) an? [a-z-]+ payroll$/,
+    'This payroll has changed since you opened it. Refresh the page and try again.',
+  ],
+  [/^select at ?least one .*payroll/, 'Select at least one payroll.'],
+  [
+    /^(select at ?least one employee|at least one employee)/,
+    'Select at least one employee.',
+  ],
+  [
+    /^(employee\(s\) not found|employee not found|employee with email does not exist)/,
+    'We could not find this employee. They may have been removed.',
+  ],
+  [
+    /^sum of salary breakdown has to be hundred percent$/,
+    'The salary breakdown must add up to 100%.',
+  ],
+  [
+    /^error uploading file$/,
+    'We could not upload the file. Try again, or use a different file.',
+  ],
+  [
+    /^that time slot (was just taken|is not available)$/,
+    'That time is no longer available. Choose another one.',
+  ],
+  [/^invalid start time$/, 'Choose a time from the list.'],
+  [/^booking is cancelled$/, 'This booking was cancelled.'],
+  [
+    /^a holiday already exists on that day$/,
+    'There is already a holiday on that day.',
+  ],
+];
+
+const pathOf = (url = '') =>
+  url
+    .replace(/^https?:\/\/[^/]+/, '')
+    .split(/[?#]/)[0]
+    .replace(/^(?!\/)/, '/');
+
+const isMoneyAction = (path: string, method: string) =>
+  MONEY_ACTIONS.some((a) => a.method === method && a.path.test(path));
+
+const TIMEOUT_CODES = ['ECONNABORTED', 'ETIMEDOUT'];
+const TIMEOUT_STATUSES = [408, 504];
+
+const knownMessage = (rawMessage = '') => {
+  const text = rawMessage.trim().toLowerCase();
+  const known = KNOWN_MESSAGES.find(([pattern]) => pattern.test(text));
+
+  return known && known[1];
+};
+
+const REFERENCE = /^[\w-]{4,64}$/;
+const withReference = (message: string, requestId?: string) =>
+  requestId && REFERENCE.test(requestId)
+    ? `${message} Reference ${requestId}.`
+    : message;
+
+export const translateError = (details: ErrorDetails): TranslatedError => {
+  const { status, rawMessage, networkCode, requestId } = details;
+  const path = pathOf(details.url);
+  const method = (details.method || 'get').toLowerCase();
+
+  if (networkCode === 'ERR_CANCELED') {
+    return { kind: 'cancelled', message: ERROR_TEXT.request };
+  }
+
+  const timedOut =
+    TIMEOUT_CODES.includes(networkCode || '') ||
+    TIMEOUT_STATUSES.includes(status);
+
+  // No answer, or an answer from a server that broke half way: the payment may
+  // have gone through, so never call it a failure or invite a second try.
+  if (
+    isMoneyAction(path, method) &&
+    (timedOut || status === 0 || status >= 500)
+  ) {
+    return {
+      kind: 'pending-money',
+      title: 'We are checking this',
+      message: withReference(ERROR_TEXT.pendingMoney, requestId),
+    };
+  }
+
+  if (timedOut) {
+    return { kind: 'timeout', message: ERROR_TEXT.timeout };
+  }
+
+  if (status === 0) {
+    return { kind: 'offline', message: ERROR_TEXT.offline };
+  }
+
+  // Log-in answers are the same whatever went wrong with the details, so they
+  // never reveal whether an email has an account.
+  if (path === '/auth/login' && status < 500 && status !== 429) {
+    return { kind: 'request', message: ERROR_TEXT.login };
+  }
+
+  if (path === '/auth/forgot-password' && status < 500 && status !== 429) {
+    return { kind: 'request', message: ERROR_TEXT.forgotPassword };
+  }
+
+  if (status === 401) {
+    return {
+      kind: 'session',
+      title: ERROR_TEXT.sessionTitle,
+      message: ERROR_TEXT.session,
+    };
+  }
+
+  if (status === 403) {
+    return { kind: 'access', message: ERROR_TEXT.access };
+  }
+
+  if (status === 429) {
+    return { kind: 'throttled', message: ERROR_TEXT.throttled };
+  }
+
+  const isBankCheck =
+    BVN_ENDPOINTS.test(path) || ACCOUNT_ENDPOINTS.test(path);
+
+  if (status >= 500) {
+    return {
+      kind: 'server',
+      message: withReference(
+        isBankCheck && [502, 503].includes(status)
+          ? ERROR_TEXT.bankingPartnerDown
+          : ERROR_TEXT.server,
+        requestId,
+      ),
+    };
+  }
+
+  const known = knownMessage(rawMessage);
+  if (known) {
+    return { kind: 'request', message: known };
+  }
+
+  if (status === 422) {
+    return { kind: 'validation', message: ERROR_TEXT.validation };
+  }
+
+  if (isBankCheck) {
+    return {
+      kind: 'request',
+      message: BVN_ENDPOINTS.test(path)
+        ? ERROR_TEXT.bankDetails
+        : ERROR_TEXT.accountDetails,
+    };
+  }
+
+  if (status === 404) {
+    return { kind: 'request', message: ERROR_TEXT.notFound };
+  }
+
+  return { kind: 'request', message: ERROR_TEXT.request };
+};
+
+/** Field checks written by the API's validator, matched anywhere in the text. */
+const FIELD_RULES: [RegExp, string][] = [
+  [/must be an email/, 'Enter a valid email address.'],
+  [/phone ?number/, 'Enter a valid phone number.'],
+  [/should not be (empty|null or undefined)/, 'This is required.'],
+  [/must be a (valid )?date|yyyy-mm-dd|iso 8601/, 'Enter a valid date.'],
+  [/must be a number|must be an integer/, 'Enter a number.'],
+  [
+    /must not be less than|must be a positive|must not be greater than/,
+    'Enter an amount in the allowed range.',
+  ],
+  [/must be longer than/, 'This is too short.'],
+  [/must be shorter than/, 'This is too long.'],
+  [
+    /must be one of|must be a mongodb id|must be a valid enum/,
+    'Choose an option from the list.',
+  ],
+];
+
+type FieldErrors = { [field: string]: string | FieldErrors };
+
+const translateField = (raw: string) => {
+  const known = knownMessage(raw);
+  if (known) {
+    return known;
+  }
+
+  const text = raw.toLowerCase();
+  const rule = FIELD_RULES.find(([pattern]) => pattern.test(text));
+
+  return rule ? rule[1] : ERROR_TEXT.field;
+};
+
+/** Keeps the shape of the errors, which can be nested, and rewords each one. */
+export const translateFieldErrors = (errors: unknown): FieldErrors => {
+  if (!errors || typeof errors !== 'object') {
+    return {};
+  }
+
+  return Object.entries(errors as Record<string, unknown>).reduce(
+    (translated, [field, value]) => ({
+      ...translated,
+      [field]:
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? translateFieldErrors(value)
+          : translateField(String(value ?? '')),
+    }),
+    {} as FieldErrors,
+  );
+};
