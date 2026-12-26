@@ -32,13 +32,7 @@ export const DocumentsFrame = ({
   tab: 'shared' | 'letters' | 'requests' | 'templates' | 'progress';
   action?: ReactNode;
 }>) => (
-  <PageFrame
-    back={{ href: '/employees', label: 'Employees' }}
-    title="Documents"
-    tabs={DOCUMENT_TABS}
-    tab={tab}
-    action={action}
-  >
+  <PageFrame title="Documents" tabs={DOCUMENT_TABS} tab={tab} action={action}>
     {children}
   </PageFrame>
 );
@@ -55,6 +49,46 @@ export const AskHrFrame = ({
   children,
 }: PropsWithChildren<{ tab: 'requests' | 'settings'; isOwner: boolean }>) => (
   <PageFrame title="Ask HR" tabs={isOwner ? ASK_HR_TABS : undefined} tab={tab}>
+    {children}
+  </PageFrame>
+);
+
+const SPEAK_UP_TABS: PageTab[] = [
+  { key: 'reports', label: 'Reports', href: '/speak-up' },
+  { key: 'settings', label: 'Settings', href: '/speak-up/settings' },
+];
+
+/** Settings are for the account owner, so nobody else sees tabs. */
+export const SpeakUpFrame = ({
+  tab,
+  isOwner,
+  children,
+}: PropsWithChildren<{ tab: 'reports' | 'settings'; isOwner: boolean }>) => (
+  <PageFrame
+    title="Speak Up"
+    tabs={isOwner ? SPEAK_UP_TABS : undefined}
+    tab={tab}
+  >
+    {children}
+  </PageFrame>
+);
+
+const TIME_TABS: PageTab[] = [
+  { key: 'projects', label: 'Projects', href: '/time-tracking' },
+  { key: 'timesheets', label: 'Timesheets', href: '/time-tracking/timesheets' },
+  { key: 'reports', label: 'Reports', href: '/time-tracking/reports' },
+  { key: 'settings', label: 'Settings', href: '/time-tracking/settings' },
+];
+
+export const TimeTrackingFrame = ({
+  tab,
+  action,
+  children,
+}: PropsWithChildren<{
+  tab: 'projects' | 'timesheets' | 'reports' | 'settings';
+  action?: ReactNode;
+}>) => (
+  <PageFrame title="Time Tracking" tabs={TIME_TABS} tab={tab} action={action}>
     {children}
   </PageFrame>
 );

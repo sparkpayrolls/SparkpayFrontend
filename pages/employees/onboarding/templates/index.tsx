@@ -56,7 +56,6 @@ const OnboardingTemplatesPage: NextPage = () => {
         <FeatureOff />
       ) : (
         <OnboardingFrame
-          back={{ href: '/employees', label: 'Employees' }}
           title="Onboarding"
           tab="templates"
           action={

@@ -110,6 +110,10 @@
   }
 }
 
+.hr-figures + .hr-notice {
+  margin-top: 1.5rem;
+}
+
 .hr-figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
@@ -400,6 +404,82 @@
 
   .onboarding-link {
     margin-top: 0.5rem;
+  }
+}
+
+.hr-hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+
+  .onboarding & {
+    margin-top: 0;
+  }
+}
+
+.hr-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  margin-bottom: 1rem;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+
+  input {
+    accent-color: var(--brand);
+  }
+}
+
+// which days a report is for: a quick choice, or two dates
+.hr-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+
+  &__quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    button {
+      min-height: 40px;
+      padding: 0 0.875rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+
+      &[aria-pressed='true'] {
+        border-color: var(--link);
+        background: var(--brand-wash);
+        color: var(--link);
+      }
+    }
+  }
+
+  &__days {
+    flex: 0 1 28rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    // one above the other, or a phone cuts the dates short
+    @media screen and (max-width: 599px) {
+      flex-basis: 100%;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.hr-row-actions.is-beside {
+  @media screen and (max-width: 599px) {
+    flex-direction: row;
+    gap: 1rem;
   }
 }
 

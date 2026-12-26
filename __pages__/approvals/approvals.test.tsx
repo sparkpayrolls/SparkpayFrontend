@@ -34,7 +34,7 @@ const administratorWith = (level: 'read' | 'write') =>
     id: 'admin-1',
     isRoot: false,
     role: { name: 'HR', permissions: [{ group: 'Employee', level }] },
-  } as unknown as Administrator);
+  }) as unknown as Administrator;
 
 const leaveRequest: ApprovalRequest = {
   id: 'request-1',
@@ -143,7 +143,7 @@ describe('Approvals page (F-04)', () => {
     renderPage();
 
     expect(
-      await screen.findByText('Nothing is waiting for a decision.'),
+      await screen.findByText('Nothing is waiting for a decision'),
     ).toBeInTheDocument();
   });
 

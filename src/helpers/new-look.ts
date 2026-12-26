@@ -11,7 +11,7 @@ const FONTS = [
 // The dashboard, plus logging in and signing up. The public website keeps its
 // own design.
 export const DASHBOARD_PAGES =
-  /^\/(administrators|approvals|ask-hr|audit|check-inbox|create-account|employees|forgot-password|login|logout|organisations|overview|payroll|profile|remittance-payments|reset-password|speak-up|time-tracking|transactions|verify-email)(\/|$)/;
+  /^\/(administrators|approvals|ask-hr|audit|check-inbox|create-account|employees|forgot-password|hr-suite|login|logout|organisations|overview|payroll|profile|remittance-payments|reset-password|speak-up|time-tracking|transactions|verify-email)(\/|$)/;
 
 export const hasNewLook = (pathname: string) =>
   isFeatureOn('newLook') && DASHBOARD_PAGES.test(pathname);

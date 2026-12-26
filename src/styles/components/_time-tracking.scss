@@ -1,9 +1,9 @@
-// the pages share the Ask HR layout; only the tag list is their own
+// the pages share the HR layout; only the tag list is their own
 .time-tracking__tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 0.5rem 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 
@@ -12,14 +12,35 @@
     align-items: center;
     gap: 0.5rem;
     padding-left: 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--heading);
     overflow-wrap: anywhere;
   }
 
   button {
-    min-height: 44px;
-    padding: 0 0.75rem;
-    text-decoration: underline;
+    min-height: 40px;
+    padding-right: 0.75rem;
   }
+}
+
+.time-tracking__add {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+
+  .ask-hr__field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .button {
+    min-height: 48px;
+  }
+}
+
+.time-tracking__waiting {
+  display: inline-block;
+  margin-top: 1rem;
 }

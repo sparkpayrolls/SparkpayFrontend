@@ -16,26 +16,6 @@
     overflow-wrap: anywhere;
   }
 
-  &__figures {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 1rem;
-    margin: 0;
-
-    dd {
-      margin: 0.25rem 0 0;
-      font-size: 1.125rem;
-      font-weight: 600;
-    }
-  }
-
-  &__filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 1rem;
-  }
-
   &__field {
     display: flex;
     flex-direction: column;
@@ -57,59 +37,12 @@
     }
   }
 
-  &__form {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-    max-width: 720px;
-
-    .ask-hr__field,
-    fieldset {
-      width: 100%;
-    }
-
-    .ask-hr__filters .ask-hr__field {
-      flex: 1 1 200px;
-      width: auto;
-    }
-  }
-
   &__choice {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 44px;
     cursor: pointer;
-  }
-
-  &__messages {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    max-width: 720px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__message {
-    padding: 1rem;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-
-    p {
-      margin: 0;
-    }
-
-    strong {
-      font-weight: 600;
-    }
-
-    // private notes must not look like something the employee was sent
-    &--note {
-      border-style: dashed;
-    }
   }
 
   .ask-hr__body {

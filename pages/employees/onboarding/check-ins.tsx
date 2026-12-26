@@ -91,11 +91,7 @@ const CheckInSettingsPage: NextPage = () => {
         </>
       )}
       {enabled && draft && (
-        <OnboardingFrame
-          back={{ href: '/employees', label: 'Employees' }}
-          title="Onboarding"
-          tab="check-ins"
-        >
+        <OnboardingFrame title="Onboarding" tab="check-ins">
           <form className="onboarding__stack" onSubmit={save} noValidate>
             <fieldset disabled={!canWrite} className="onboarding__stack">
               <OnboardingCard

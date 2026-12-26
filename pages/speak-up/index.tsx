@@ -10,17 +10,23 @@ import { PaginationMeta, SpeakUpReport } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { isFeatureOn } from 'src/helpers/features';
 import { useAppSelector } from 'src/redux/hooks';
-import { Options } from '@/components/AskHr/options.component';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
+import {
+  HrFilter,
+  HrNotice,
+  SpeakUpFrame,
+} from '@/components/HrPage/hr-page.component';
 import { Pagination } from '@/components/Pagination/pagination.component';
 import {
   concernLabel,
   formatDay,
+  REPORT_CHIPS,
   STATUS_OPTIONS,
   statusLabel,
 } from '@/components/SpeakUp/speak-up.helpers';
+import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 
@@ -72,47 +78,35 @@ const SpeakUpPage: NextPage = () => {
   }, [enabled, params, attempt]);
 
   return (
-    <DashboardLayout pageTitle="Speak up">
+    <DashboardLayout pageTitle="Speak Up">
       <Head>
-        <title>Speak up</title>
+        <title>Speak Up</title>
       </Head>
       {!enabled || switchedOff ? (
         <FeatureOff />
       ) : (
-        <div className="ask-hr">
-          <p>
-            Concerns your employees reported without their name. We do not store
-            who sent them. Please do not try to find out.
-          </p>
-          <div className="ask-hr__filters">
-            <label className="ask-hr__field">
-              Status
-              <select
-                value={params.status || ''}
-                onChange={(e) => {
-                  const { value } = e.target;
-                  setParams((now) => ({
-                    ...now,
-                    page: 1,
-                    status: value || undefined,
-                  }));
-                }}
-              >
-                <option value="">All statuses</option>
-                <Options options={STATUS_OPTIONS} />
-              </select>
-            </label>
-            {administrator?.isRoot && (
-              <Button label="Settings" element="a" href="/speak-up/settings" />
-            )}
+        <SpeakUpFrame tab="reports" isOwner={!!administrator?.isRoot}>
+          <HrNotice>
+            Reports carry no name. Please do not try to find out who sent one.
+          </HrNotice>
+          <div className="hr-filters">
+            <HrFilter
+              label="Status"
+              all="All statuses"
+              value={params.status}
+              options={STATUS_OPTIONS}
+              onChange={(status) =>
+                setParams((now) => ({ ...now, page: 1, status }))
+              }
+            />
           </div>
-          <TableLayout title="Reports">
+          <TableLayout>
             <TableV2 loading={loading}>
               <thead>
                 <tr>
                   <th>About</th>
                   <th>Status</th>
-                  <th>Received</th>
+                  <th className="hr-table__wide">Received</th>
                   <th>Last message</th>
                 </tr>
               </thead>
@@ -121,14 +115,23 @@ const SpeakUpPage: NextPage = () => {
                   <tr key={report.id}>
                     <td>
                       <Link href={`/speak-up/${report.id}`}>
-                        <a className="ask-hr__link">
-                          {concernLabel(report.concern)}
-                        </a>
+                        <a>{concernLabel(report.concern)}</a>
                       </Link>
-                      {report.toContact && ' (only you can see this)'}
+                      {report.toContact && (
+                        <span className="onboarding-table__note">
+                          Only you can see this
+                        </span>
+                      )}
                     </td>
-                    <td>{statusLabel(report.status)}</td>
-                    <td>{formatDay(report.receivedOn)}</td>
+                    <td>
+                      <StatusChip
+                        status={REPORT_CHIPS[report.status]}
+                        label={statusLabel(report.status)}
+                      />
+                    </td>
+                    <td className="hr-table__wide">
+                      {formatDay(report.receivedOn)}
+                    </td>
                     <td>{formatDay(report.lastMessageOn)}</td>
                   </tr>
                 ))}
@@ -148,8 +151,8 @@ const SpeakUpPage: NextPage = () => {
             <TableEmptyState
               text={
                 params.status
-                  ? 'No reports match this status.'
-                  : 'There are no reports that you can see.'
+                  ? 'No reports match this status'
+                  : 'No reports yet'
               }
             />
           )}
@@ -164,7 +167,7 @@ const SpeakUpPage: NextPage = () => {
               }))
             }
           />
-        </div>
+        </SpeakUpFrame>
       )}
     </DashboardLayout>
   );

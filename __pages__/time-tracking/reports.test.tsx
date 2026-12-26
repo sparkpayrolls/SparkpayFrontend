@@ -184,7 +184,7 @@ describe('Live view and reports (M05-10)', () => {
     }));
     show();
     expect(
-      await screen.findByText('Nobody tracked time on these days.'),
+      await screen.findByText('Nobody tracked time on these days'),
     ).toBeInTheDocument();
     expect(screen.getByText(/^Download/).closest('button')).toBeDisabled();
 
@@ -215,7 +215,7 @@ describe('Live view and reports (M05-10)', () => {
         jest.advanceTimersByTime(LIVE_REFRESH_MS);
       });
       expect(
-        screen.getByText('Nobody has a timer on right now.'),
+        screen.getByText('Nobody has a timer on right now'),
       ).toBeInTheDocument();
       expect(screen.queryByText(/keep trying/)).not.toBeInTheDocument();
     } finally {

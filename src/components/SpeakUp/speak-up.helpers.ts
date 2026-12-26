@@ -1,4 +1,5 @@
 import moment from 'moment';
+import { IStatusChip } from '../types';
 import {
   SpeakUpConcern,
   SpeakUpReplyStatus,
@@ -22,6 +23,13 @@ export const STATUS_OPTIONS: Option<SpeakUpStatus>[] = [
   { value: 'closed', label: 'Closed' },
 ];
 
+export const REPORT_CHIPS: Record<SpeakUpStatus, IStatusChip['status']> = {
+  new: 'processing',
+  in_progress: 'pending',
+  waiting_for_you: 'pending',
+  closed: 'completed',
+};
+
 export const REPLY_OPTIONS: Option<SpeakUpReplyStatus>[] = [
   { value: 'waiting_for_you', label: 'I need something from them' },
   { value: 'in_progress', label: 'We are still looking into it' },
@@ -38,4 +46,4 @@ export const statusLabel = (status: SpeakUpStatus) =>
 
 /** Reports carry a day such as `2026-12-26`, never a time. */
 export const formatDay = (day: string) =>
-  moment(day, 'YYYY-MM-DD').format('D MMM YYYY');
+  moment(day, 'YYYY-MM-DD').format('MMMM D, YYYY');

@@ -74,7 +74,6 @@ export const ChecklistOverview = <Waiting,>({
         <FeatureOff />
       ) : (
         <OnboardingFrame
-          back={{ href: '/employees', label: 'Employees' }}
           title={title}
           tab="overview"
           tabs={tabs}

@@ -28,12 +28,9 @@
       margin: 0;
       list-style: none;
       height: 100%;
-      overflow-y: hidden;
+      overflow-y: auto;
       padding-top: 6.25rem;
       padding-bottom: 5.875rem;
-    }
-    &__list:hover {
-      overflow-y: auto;
     }
     &__list-item {
       margin: 0 1rem;
@@ -154,12 +151,9 @@
       margin: 0;
       list-style: none;
       height: 100%;
-      overflow-y: hidden;
+      overflow-y: auto;
       padding-top: 4.25rem;
       padding-bottom: 5.875rem;
-    }
-    &__list:hover {
-      overflow-y: auto;
     }
     &__list-item {
       margin: 0 1rem;

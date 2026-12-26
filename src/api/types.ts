@@ -1517,3 +1517,6 @@ export type HrModuleKey =
 
 /** True for the modules this company can open. */
 export type HrModules = Partial<Record<HrModuleKey, boolean>>;
+
+/** When the company asked for the HR Suite, while that waits for an answer. */
+export type HrSuiteRequest = { requestedAt: string | null };

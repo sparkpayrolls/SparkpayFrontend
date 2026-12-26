@@ -57,6 +57,28 @@ export const sparkIcons = {
     soft: 'M5.4 2.8h12.8l-.9 6.4a6.3 6.3 0 0 0-6.6 10.4l-.2 1.6H3z',
     line: 'M14.6 11.6a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2zM17.4 17.8l3.4 3.4M8.4 6.8h6',
   },
+  briefcase: {
+    solid:
+      'M8.8 6.6l.7-3.8h7.4l-.7 3.8h5.4l-.9 5H2.6l.9-5zm2.4 0h2.7l.3-1.7h-2.7z',
+    soft: 'M2.4 13.4h7.8l-.3 1.9h3.4l.3-1.9h7.2L19.6 20.6H1.8z',
+  },
+  folder: {
+    soft: 'M4.4 3.8h6l1.6 2.6h8.4l-.4 2.4H3.6z',
+    solid: 'M3.4 10.4h18.4l-2 10H1.8zM8 14.2l-.3 1.8h7.2l.3-1.8z',
+  },
+  'user-plus': {
+    solid:
+      'M9.4 3.2a3.9 3.9 0 1 1 0 7.8 3.9 3.9 0 0 1 0-7.8zM5 12.8h8.4l1.6 8H1.4z',
+    soft: 'M18.2 6.4h2.2l-.4 2.7h2.7l-.4 2.2h-2.7l-.4 2.7H17l.4-2.7h-2.7l.4-2.2h2.7z',
+  },
+  'door-exit': {
+    solid: 'M4.6 3h9.2l-2.6 18H2zM9.4 11l-.3 2.2h1.6L11 11z',
+    line: 'M14.4 12h6.4M18 8.6l3.2 3.4-4 3.4',
+  },
+  'circle-plus': {
+    soft: 'M5.6 3.4h15l-2.4 17.2h-15z',
+    line: 'M12.6 7.8l-1.2 8.4M7.8 12h8.4',
+  },
 } as const;
 
 export type SparkIconName = keyof typeof sparkIcons;

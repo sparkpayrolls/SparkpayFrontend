@@ -1,6 +1,10 @@
 import { useRouter } from 'next/router';
 import { PropsWithChildren } from 'react';
-import { hrModuleFor } from 'src/helpers/hr-modules';
+import {
+  hrModuleFor,
+  OpenModules,
+  releasedHrModules,
+} from 'src/helpers/hr-modules';
 import { useOpenModules } from 'src/helpers/hooks/use-open-modules.hook';
 import { Util } from 'src/helpers/util';
 import DashboardLayout from 'src/layouts/dashboard-layout/DashBoardLayout';
@@ -24,21 +28,25 @@ export const ModuleGate = ({ children }: PropsWithChildren<unknown>) => {
   const hrModule = allowed ? hrModuleFor(pathname) : undefined;
   const open = useOpenModules(
     administrator?.company?.id,
-    hrModule && pathname,
+    allowed && releasedHrModules().length ? pathname : undefined,
   );
-
-  if (!hrModule || open === null || open?.[hrModule.key]) {
-    return <>{children}</>;
-  }
+  const isOpen = !hrModule || open === null || open?.[hrModule.key];
 
   return (
-    <DashboardLayout pageTitle={hrModule.title} loading={!open}>
-      {open && (
-        <NotInPlan
-          title={hrModule.title}
-          description={hrModule.description}
-        />
+    // the menu reads it too, so it is asked for once
+    <OpenModules.Provider value={open}>
+      {isOpen ? (
+        children
+      ) : (
+        <DashboardLayout pageTitle={hrModule.title} loading={!open}>
+          {open && (
+            <NotInPlan
+              title={hrModule.title}
+              description={hrModule.description}
+            />
+          )}
+        </DashboardLayout>
       )}
-    </DashboardLayout>
+    </OpenModules.Provider>
   );
 };

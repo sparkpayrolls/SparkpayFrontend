@@ -9,7 +9,11 @@ import { ModuleGate } from './module-gate.component';
 jest.mock('src/api', () => ({
   $api: {
     session: { getWorkspaces: jest.fn() },
-    hrModules: { getOpenModules: jest.fn() },
+    hrModules: {
+      getOpenModules: jest.fn(),
+      getSuiteRequest: jest.fn(),
+      requestSuite: jest.fn(),
+    },
   },
 }));
 jest.mock('next/router', () => ({ useRouter: jest.fn() }));
@@ -30,7 +34,7 @@ const adminWith = (group: string) =>
     isRoot: false,
     company: { id: `company-${company}`, name: 'Acme' },
     role: { name: 'Viewer', permissions: [{ group, level: 'read' }] },
-  } as unknown as Administrator);
+  }) as unknown as Administrator;
 const open = (
   pathname: string,
   administrator: Administrator | null = adminWith('Employee'),
@@ -53,6 +57,9 @@ describe('ModuleGate (B-04)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     company += 1;
+    ($api.hrModules.getSuiteRequest as jest.Mock).mockResolvedValue({
+      requestedAt: null,
+    });
     config.setEnv({
       NEXT_PUBLIC_FEATURE_APPROVALS: 'true',
       NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
@@ -69,12 +76,12 @@ describe('ModuleGate (B-04)', () => {
     ['/approvals', 'Approvals'],
     ['/ask-hr', 'Ask HR'],
     ['/ask-hr/[id]', 'Ask HR'],
-    ['/speak-up/settings', 'Speak up'],
-    ['/time-tracking/reports', 'Time tracking'],
+    ['/speak-up/settings', 'Speak Up'],
+    ['/time-tracking/reports', 'Time Tracking'],
     ['/employees/documents', 'Documents'],
     ['/employees/letters/templates/[id]', 'Documents'],
     ['/employees/onboarding/[id]', 'Onboarding'],
-    ['/employees/exits/[id]', 'Exit checklist'],
+    ['/employees/exits/[id]', 'Leaving'],
   ])('explains %s when it is not in the plan', async (pathname, title) => {
     getOpenModules.mockResolvedValue({});
     open(pathname);
@@ -83,14 +90,13 @@ describe('ModuleGate (B-04)', () => {
       await screen.findByRole('heading', { name: title }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(`${title} is not in your plan. Contact us to add it.`),
+      screen.getByText(
+        `${title} is part of the HR Suite, which is not switched on for you yet.`,
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute(
-      'href',
-      `mailto:support@sparkpayhq.com?subject=${encodeURIComponent(
-        `Add ${title} to our plan`,
-      )}`,
-    );
+    expect(
+      await screen.findByRole('button', { name: 'Request access' }),
+    ).toBeInTheDocument();
     // the closed page never ran, so it asked the server for nothing
     expect(pageLoaded).not.toHaveBeenCalled();
   });
@@ -106,7 +112,7 @@ describe('ModuleGate (B-04)', () => {
   it('opens a module bought since the last page', async () => {
     getOpenModules.mockResolvedValueOnce({}).mockResolvedValue({ askHr: true });
     const { unmount } = open('/ask-hr');
-    await screen.findByRole('link', { name: 'Contact us' });
+    await screen.findByRole('button', { name: 'Request access' });
     unmount();
     open('/ask-hr');
 
@@ -123,7 +129,7 @@ describe('ModuleGate (B-04)', () => {
     getOpenModules.mockResolvedValue({});
     open('/ask-hr');
 
-    await screen.findByRole('link', { name: 'Contact us' });
+    await screen.findByRole('button', { name: 'Request access' });
     expect(pageLoaded).not.toHaveBeenCalled();
   });
 
@@ -135,12 +141,13 @@ describe('ModuleGate (B-04)', () => {
   });
 
   it.each(['/payroll', '/employees', '/employees/profiles', '/overview'])(
-    'never asks about %s, which is not an HR module',
+    'never holds up %s, which is not an HR module',
     (pathname) => {
+      // still asked, for the menu
+      getOpenModules.mockReturnValue(new Promise(() => undefined));
       open(pathname);
 
       expect(screen.getByText('The page')).toBeInTheDocument();
-      expect(getOpenModules).not.toHaveBeenCalled();
     },
   );
 
