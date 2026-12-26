@@ -1,8 +1,10 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
   EmployeeTimesheet,
+  LiveTimers,
   TimeProject,
   TimeProjectInput,
+  TimeReport,
   TimeSettings,
   TimeSettingsInput,
   TimesheetWeek,
@@ -53,6 +55,29 @@ export class TimeTrackingModule extends HttpRepository {
     const { data } = await this.post<EmployeeTimesheet>(
       `/hr/timesheets/${timesheetId}/reopen`,
       { reason },
+    );
+
+    return data;
+  }
+
+  /** Everyone with a timer that is on (M05-10). */
+  async getLive() {
+    return (await this.get<LiveTimers>('/hr/time-report/live')).data;
+  }
+
+  /** Both days are included. */
+  async getReport(from: string, to: string) {
+    const { data } = await this.get<TimeReport>('/hr/time-report', {
+      params: { from, to },
+    });
+
+    return data;
+  }
+
+  async exportReport(from: string, to: string) {
+    const { data } = await this.get<{ filename: string; csv: string }>(
+      '/hr/time-report/export',
+      { params: { from, to } },
     );
 
     return data;
