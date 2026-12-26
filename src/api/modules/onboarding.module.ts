@@ -72,6 +72,15 @@ export class OnboardingModule extends HttpRepository {
     return (await this.patch<Onboarding>(`/hr/onboarding/${id}`, change)).data;
   }
 
+  /** Null takes the buddy away. */
+  async chooseBuddy(id: string, employeeId: string | null) {
+    const { data } = await this.put<Onboarding>(`/hr/onboarding/${id}/buddy`, {
+      employeeId,
+    });
+
+    return data;
+  }
+
   async mark(id: string, taskId: string, done: boolean) {
     const { data } = await this.post<Onboarding>(
       `/hr/onboarding/${id}/tasks/${taskId}/done`,

@@ -308,6 +308,14 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^the policy for .* was not found, choose another one$/,
     'One of the policies was removed. Choose another one in the onboarding template.',
   ],
+  [
+    /^a new hire cannot be their own buddy$/,
+    'Choose someone other than the new hire.',
+  ],
+  [
+    /^their first 30 days are already over$/,
+    'Their first 30 days are over, so they no longer need a buddy.',
+  ],
   // exits
   [
     /^this employee already has an exit checklist$/,

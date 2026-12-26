@@ -1347,6 +1347,8 @@ export type Onboarding = {
   /** YYYY-MM-DD */
   startDate: string;
   firstDay: OnboardingFirstDay;
+  /** the colleague who helps them settle in (M07-02) */
+  buddy: (ProfilePerson & { active: boolean }) | null;
   tasks: OnboardingTask[];
   progress: { done: number; total: number; overdue: number };
 };
