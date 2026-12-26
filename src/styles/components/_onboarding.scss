@@ -596,3 +596,63 @@
     grid-column: 1 / -1;
   }
 }
+
+.probation {
+  &__views {
+    margin: 1.5rem 0 1rem;
+  }
+
+  // in the narrow side panel, so always one column
+  &__facts {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+
+    dt {
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text);
+    }
+
+    dd {
+      margin: 0;
+      line-height: 24px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      color: var(--heading);
+    }
+  }
+
+  &__outcomes {
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      font-weight: 400;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    // the shared box styles are for text, not for these
+    input[type='radio'] {
+      width: 20px;
+      height: 20px;
+      min-height: 0;
+    }
+  }
+
+  &__note {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text);
+  }
+
+  &__reason textarea {
+    height: 7rem;
+    padding: 0.75rem 0.875rem;
+    line-height: 24px;
+  }
+}

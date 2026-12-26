@@ -277,6 +277,20 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^the independent contact cannot be the account owner or handle grievances$/,
     'Choose someone who does not handle grievances, so they can be independent.',
   ],
+  // probation
+  [
+    /^this probation was already decided$/,
+    'Someone has already decided this. Close this form to see the list again.',
+  ],
+  [
+    /^someone else must decide your probation$/,
+    'Someone else must decide your own probation.',
+  ],
+  [/^letters are not switched on$/, 'Letters are not switched on for you yet.'],
+  [
+    /^extend by up to 12 months at a time$/,
+    'Choose a review date within 12 months of the current one.',
+  ],
   // onboarding
   [
     /^this employee already has an onboarding checklist$/,

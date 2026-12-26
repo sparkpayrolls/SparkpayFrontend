@@ -15,6 +15,11 @@ const TABS: Tab[] = [
     label: 'Check-ins',
     href: '/employees/onboarding/check-ins',
   },
+  {
+    key: 'probation',
+    label: 'Probation',
+    href: '/employees/onboarding/probation',
+  },
 ];
 
 const GLYPHS = {
@@ -61,7 +66,7 @@ type IOnboardingFrame = {
   note?: string;
   /** the one main button, or a quiet one */
   action?: ReactNode;
-  /** set on the three pages people move between */
+  /** set on the pages people move between */
   tab?: string;
   /** the onboarding ones, unless another section brings its own */
   tabs?: Tab[];
