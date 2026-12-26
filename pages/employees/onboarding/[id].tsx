@@ -136,7 +136,9 @@ const OnboardingChecklistPage: NextPage = () => {
         </Link>
       );
     }
-    if (task.kind !== 'todo' || !canWrite) return null;
+    const canTick =
+      task.kind === 'todo' || (task.kind === 'ids' && task.state !== 'done');
+    if (!canTick || !canWrite) return null;
     const label = task.state === 'done' ? 'Not done yet' : 'Mark as done';
 
     return (

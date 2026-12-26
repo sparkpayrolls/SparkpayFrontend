@@ -276,6 +276,23 @@ describe('Onboarding (M07-01)', () => {
     expect(api.mark).toHaveBeenCalledWith('onboarding-1', 'a', true);
   });
 
+  it('lets HR settle tax and pension numbers, until they are done', async () => {
+    const ids = { ...checklist.tasks[0], kind: 'ids', title: 'Numbers' };
+    api.mark.mockResolvedValue({
+      ...checklist,
+      tasks: [{ ...ids, state: 'done' }],
+    });
+    api.getChecklist.mockResolvedValue({ ...checklist, tasks: [ids] });
+    show(ChecklistPage, { id: 'onboarding-1' });
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Mark as done: Numbers' }),
+    );
+    // the numbers may be there now, so it cannot simply be undone
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Numbers/ })).toBeNull(),
+    );
+  });
+
   it('changes the first day, and removes only after asking', async () => {
     api.change.mockResolvedValue({ ...checklist, startDate: '2027-04-01' });
     show(ChecklistPage, { id: 'onboarding-1' });
@@ -366,7 +383,11 @@ describe('Onboarding (M07-01)', () => {
       within(type)
         .getAllByRole('option')
         .map(({ textContent }) => textContent),
-    ).toEqual(['To-do', 'Add bank details']);
+    ).toEqual([
+      'To-do',
+      'Add bank details',
+      'Add tax and pension numbers (optional)',
+    ]);
     expect($api.letter.getTemplates).not.toHaveBeenCalled();
   });
 
@@ -386,6 +407,10 @@ describe('Onboarding (M07-01)', () => {
     expect(bad({ kind: 'sign' })).toBe('Choose the letter to sign.');
     expect(bad({ kind: 'read' })).toBe('Choose the policy to read.');
     expect(bad({})).toBeUndefined();
+    const ids = () => newStep({ kind: 'ids', title: 'x' });
+    expect(checkDraft({ ...named, steps: [ids(), ids()] }).steps).toMatch(
+      /only once/,
+    );
 
     const zero = toInput({
       ...named,

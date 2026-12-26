@@ -1287,7 +1287,8 @@ export type TicketReplyInput = {
 };
 
 /** Onboarding (M07-01) */
-export type OnboardingTaskKind = 'bank' | 'upload' | 'sign' | 'read' | 'todo';
+export type OnboardingTaskKind =
+  'bank' | 'ids' | 'upload' | 'sign' | 'read' | 'todo';
 export type OnboardingOwner = 'employee' | 'company';
 export type OnboardingFirstDay = {
   place: string | null;
