@@ -1,12 +1,15 @@
 import {
   AdminManagementSvg,
+  ApprovalsSvg,
+  AskHrSvg,
   AuditTrailSvg,
   DashboardSvg,
   EmployeeSvg,
   OrganizationSettingsSvg,
   PayrollSvg,
+  RemittancePaymentsSvg,
   // RemittancesSvg,
-  WalletBillingsSvg,
+  TransactionsSvg,
 } from '@/components/svg';
 import {
   IAllowedPermissions,
@@ -101,7 +104,7 @@ export const navListItems = (
   ...(isFeatureOn('approvals')
     ? [
         {
-          Icon: EmployeeSvg,
+          Icon: ApprovalsSvg,
           icon: 'circle-check' as const,
           href: '/approvals',
           match: '/approvals',
@@ -115,7 +118,7 @@ export const navListItems = (
   ...(isFeatureOn('askHr')
     ? [
         {
-          Icon: EmployeeSvg,
+          Icon: AskHrSvg,
           icon: 'message-circle' as const,
           href: '/ask-hr',
           match: '/ask-hr',
@@ -149,7 +152,7 @@ export const navListItems = (
     permissions: [['Payroll', 'read']],
   },
   {
-    Icon: PayrollSvg,
+    Icon: RemittancePaymentsSvg,
     icon: 'building-bank',
     href: '/remittance-payments',
     match: '/remittance-payment',
@@ -162,7 +165,7 @@ export const navListItems = (
     },
   },
   {
-    Icon: WalletBillingsSvg,
+    Icon: TransactionsSvg,
     icon: 'arrows-exchange',
     href: '/transactions',
     match: '/transactions',
