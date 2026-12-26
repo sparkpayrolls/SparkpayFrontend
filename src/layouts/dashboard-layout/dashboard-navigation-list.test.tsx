@@ -9,13 +9,14 @@ it('gives every menu item its own icon', () => {
   config.setEnv({
     NEXT_PUBLIC_FEATURE_APPROVALS: 'true',
     NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
+    NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
   });
   const items = navListItems({} as NextRouter, null);
   const drawings = items.map(
     ({ Icon }) => render(<Icon />).container.innerHTML,
   );
 
-  expect(items.length).toBeGreaterThanOrEqual(10);
+  expect(items.length).toBeGreaterThanOrEqual(11);
   expect(new Set(drawings).size).toBe(items.length);
   config.setEnv({});
 });

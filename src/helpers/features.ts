@@ -11,6 +11,7 @@ export type WebsiteFeature =
   | 'approvals'
   | 'documents'
   | 'askHr'
+  | 'timeTracking'
   | 'newLook'
   | 'lookTabs';
 
@@ -24,6 +25,8 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureDocuments;
     case 'askHr':
       return config().featureAskHr;
+    case 'timeTracking':
+      return config().featureTimeTracking;
     case 'newLook': {
       // the tabs win over the switch once someone has picked a look
       const picked = config().featureLookTabs ? savedLook() : null;

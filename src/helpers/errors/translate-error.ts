@@ -165,6 +165,18 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^email already taken$/,
     'This email already has an account. Log in or use another email.',
   ],
+  [
+    /^you already have a project with this name for this client$/,
+    'You already have a project with this name for this client. It may be archived.',
+  ],
+  [
+    /^the reminder must come before the timer stops$/,
+    'The reminder must come before the timer is stopped.',
+  ],
+  [
+    /^choose groups from the list$/,
+    'A group has changed since you opened this page. Refresh the page and try again.',
+  ],
   [/^invalid country$/, 'Choose a country from the list.'],
   [/^invalid phonumber$/, 'Enter a valid phone number.'],
   [/^old password not correct$/, 'Your current password is not correct.'],

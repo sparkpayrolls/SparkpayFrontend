@@ -9,6 +9,7 @@ import {
   PayrollSvg,
   RemittancePaymentsSvg,
   // RemittancesSvg,
+  TimeTrackingSvg,
   TransactionsSvg,
 } from '@/components/svg';
 import {
@@ -124,6 +125,20 @@ export const navListItems = (
           match: '/ask-hr',
           router,
           title: 'Ask HR',
+          permissions: [['Employee', 'read']] as IAllowedPermissions,
+        },
+      ]
+    : []),
+  // M05-07: hidden unless the Time tracking switch is on
+  ...(isFeatureOn('timeTracking')
+    ? [
+        {
+          Icon: TimeTrackingSvg,
+          icon: 'clock' as const,
+          href: '/time-tracking',
+          match: '/time-tracking',
+          router,
+          title: 'Time tracking',
           permissions: [['Employee', 'read']] as IAllowedPermissions,
         },
       ]

@@ -42,11 +42,18 @@
     gap: 0.375rem;
     font-weight: 600;
 
+    input,
     select,
     textarea {
       min-height: 44px;
       padding: 0.5rem 0.75rem;
       font-weight: 400;
+    }
+
+    input,
+    textarea {
+      border: 1px solid var(--field, var(--line));
+      border-radius: 8px;
     }
   }
 
@@ -57,8 +64,14 @@
     gap: 1.25rem;
     max-width: 720px;
 
-    .ask-hr__field {
+    .ask-hr__field,
+    fieldset {
       width: 100%;
+    }
+
+    .ask-hr__filters .ask-hr__field {
+      flex: 1 1 200px;
+      width: auto;
     }
   }
 
