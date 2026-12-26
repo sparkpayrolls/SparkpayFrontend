@@ -252,6 +252,7 @@ td a,
 }
 
 .sparkpay-payroll-ag-grid {
+  --ag-font-family: var(--app-font);
   --ag-checkbox-checked-color: var(--brand);
 
   .ag-root-wrapper {
