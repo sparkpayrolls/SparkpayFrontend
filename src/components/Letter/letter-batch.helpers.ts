@@ -21,9 +21,10 @@ export const allActiveIds = async (page = 1): Promise<string[]> => {
   return meta?.hasNextPage ? [...ids, ...(await allActiveIds(page + 1))] : ids;
 };
 
-/** "12 of 40 signed". Drafts and cancelled letters ask nobody to sign. */
-export const signedLabel = ({ total, byStatus }: LetterCounts) => {
-  const asked = total - byStatus.draft - byStatus.cancelled;
+/** Drafts and cancelled letters ask nobody to sign. */
+export const askedToSign = ({ total, byStatus }: LetterCounts) =>
+  total - byStatus.draft - byStatus.cancelled;
 
-  return `${byStatus.signed} of ${asked} signed`;
-};
+/** "12 of 40 signed" */
+export const signedLabel = (counts: LetterCounts) =>
+  `${counts.byStatus.signed} of ${askedToSign(counts)} signed`;

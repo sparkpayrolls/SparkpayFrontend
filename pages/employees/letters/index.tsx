@@ -1,10 +1,14 @@
 import NiceModal from '@ebay/nice-modal-react';
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import DashboardLayout from '../../../src/layouts/dashboard-layout/DashBoardLayout';
+import {
+  DocumentsFrame,
+  HrFilter,
+} from '@/components/HrPage/hr-page.component';
+import { Button } from '@/components/Button/Button.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import {
@@ -18,7 +22,6 @@ import { notifyError } from 'src/helpers/errors/notify-error';
 import { isFeatureOn } from 'src/helpers/features';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
-import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { Pagination } from '@/components/Pagination/pagination.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
@@ -85,82 +88,62 @@ const LettersPage: NextPage = () => {
     );
 
   return (
-    <DashboardLayout pageTitle="Letters">
+    <DashboardLayout pageTitle="Documents">
       <Head>
         <title>Letters</title>
       </Head>
       {!enabled ? (
         <FeatureOff />
       ) : (
-        <div className="ask-hr">
-          <div className="ask-hr__filters">
-            <div>
-              <label className="text__label" htmlFor="letter_status">
-                Show
-              </label>
-              <select
-                id="letter_status"
-                value={params.status || ''}
-                onChange={(e) =>
-                  setParams({
-                    page: 1,
-                    limit: params.limit,
-                    status: (e.target.value || undefined) as LetterStatus,
-                  })
-                }
-              >
-                <option value="">All letters</option>
-                {Object.entries(LETTER_STATUSES).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <Link href="/employees/letters/progress">
-              <a className="ask-hr__link">See progress</a>
-            </Link>
+        <DocumentsFrame
+          tab="letters"
+          action={
+            canWrite && (
+              <div className="hr-actions">
+                <Button label="Send to many" onClick={sendMany} />
+                <Button label="New letter" primary onClick={add} />
+              </div>
+            )
+          }
+        >
+          <div className="hr-filters">
+            <HrFilter
+              label="Show"
+              all="All letters"
+              value={params.status}
+              options={Object.entries(LETTER_STATUSES).map(
+                ([value, label]) => ({ value, label }),
+              )}
+              onChange={(next) =>
+                setParams({
+                  page: 1,
+                  limit: params.limit,
+                  status: next as LetterStatus | undefined,
+                })
+              }
+            />
           </div>
-          <TableLayout
-            title="Letters"
-            buttons={[
-              { label: 'Templates', href: '/employees/letters/templates' },
-              ...(canWrite
-                ? [
-                    { label: 'Send to many', action: sendMany },
-                    { label: 'New letter', primary: true, action: add },
-                  ]
-                : []),
-            ]}
-          >
-            <LetterTable letters={letters} loading={status === 'loading'} />
-          </TableLayout>
+          <LetterTable letters={letters} loading={status === 'loading'} />
           {status === 'ready' && letters.length === 0 && (
             <TableEmptyState
               text={
-                params.status
-                  ? 'No letters with this status.'
-                  : 'Write a letter from a template, or upload a finished PDF.'
+                params.status ? 'No letters with this status' : 'No letters yet'
               }
             />
           )}
-          {status === 'failed' && (
-            <button type="button" onClick={load}>
-              Try again
-            </button>
-          )}
+          {status === 'failed' && <Button label="Try again" onClick={load} />}
           <Pagination
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>
-              setParams({
-                ...params,
+              setParams((now) => ({
+                ...now,
                 page: Number(page) || 1,
                 limit: Number(perPage),
-              })
+              }))
             }
           />
-        </div>
+        </DocumentsFrame>
       )}
     </DashboardLayout>
   );

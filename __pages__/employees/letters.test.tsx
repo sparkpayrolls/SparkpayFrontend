@@ -78,7 +78,7 @@ const administratorWith = (level: 'read' | 'write') =>
     id: 'admin-1',
     isRoot: false,
     role: { name: 'HR', permissions: [{ group: 'Employee', level }] },
-  } as unknown as Administrator);
+  }) as unknown as Administrator;
 
 const blocks = [{ type: 'paragraph', text: 'Dear {{first_name}}' }];
 const template = {
@@ -224,16 +224,16 @@ describe('lists', () => {
       ];
 
     expect(cellUnder(sentRow, 'Status')).toHaveTextContent(
-      'Sent, not opened yet (email not sent)',
+      /Sent, not opened yet\s*Email not sent$/,
     );
     expect(sentRow.querySelector('.status-chip--processing')).toBeTruthy();
-    expect(cellUnder(sentRow, 'Sign by')).toHaveTextContent('30 Apr 2026');
-    expect(cellUnder(sentRow, 'Started')).toHaveTextContent('1 Mar 2026');
+    expect(cellUnder(sentRow, 'Sign by')).toHaveTextContent('April 30, 2026');
+    expect(cellUnder(sentRow, 'Started')).toHaveTextContent('March 1, 2026');
 
     expect(cellUnder(draftRow, 'Status')).toHaveTextContent(/^Draft$/);
     expect(draftRow.querySelector('.status-chip--draft')).toBeTruthy();
     expect(cellUnder(draftRow, 'Sign by')).toHaveTextContent(/^$/);
-    expect(cellUnder(draftRow, 'Started')).toHaveTextContent('1 Mar 2026');
+    expect(cellUnder(draftRow, 'Started')).toHaveTextContent('March 1, 2026');
   });
 
   it('hides writing from someone who can only read', async () => {
@@ -421,7 +421,9 @@ describe('a letter that was sent (M06-06)', () => {
   it('shows where it is, its history, and no editor', async () => {
     show(<LetterPage />);
 
-    expect(await screen.findByText(/Sent, not opened yet\. For/)).toBeVisible();
+    expect(
+      await screen.findByText('Bola Example · Sent, not opened yet'),
+    ).toBeVisible();
     expect(
       await screen.findByText(/Replaced with a new version/),
     ).toBeVisible();
@@ -481,7 +483,7 @@ describe('a letter that was sent (M06-06)', () => {
     api.getLetter.mockResolvedValue({ ...sent, status: 'signed', actions: [] });
     fireEvent.click(remind);
 
-    expect(await screen.findByText(/^Signed\. For/)).toBeVisible();
+    expect(await screen.findByText('Bola Example · Signed')).toBeVisible();
   });
 
   it('replaces a written letter and opens the new version', async () => {

@@ -1,9 +1,7 @@
 import Link from 'next/link';
 import { PropsWithChildren, ReactNode } from 'react';
 
-type Tab = { key: string; label: string; href: string };
-
-const TABS: Tab[] = [
+const TABS: PageTab[] = [
   { key: 'hires', label: 'New hires', href: '/employees/onboarding' },
   {
     key: 'overview',
@@ -65,37 +63,41 @@ export const GlyphButton = ({
   </button>
 );
 
-type IOnboardingFrame = {
-  back: { href: string; label: string };
+export type PageTab = { key: string; label: string; href: string };
+
+type IPageFrame = {
+  /** left out on a page that opens from the menu */
+  back?: { href: string; label: string };
   title: string;
-  note?: string;
-  /** the one main button, or a quiet one */
+  note?: ReactNode;
+  /** the one main button, with a quiet one or two beside it */
   action?: ReactNode;
-  /** set on the pages people move between */
+  /** the pages people move between, and the one they are on */
+  tabs?: PageTab[];
   tab?: string;
-  /** the onboarding ones, unless another section brings its own */
-  tabs?: Tab[];
   tabsLabel?: string;
 };
 
 /** Where you are, what you can do, and the way back: the same on each page. */
-export const OnboardingFrame = ({
+export const PageFrame = ({
   back,
   title,
   note,
   action,
+  tabs,
   tab,
-  tabs = TABS,
-  tabsLabel = 'Onboarding',
+  tabsLabel = title,
   children,
-}: PropsWithChildren<IOnboardingFrame>) => (
+}: PropsWithChildren<IPageFrame>) => (
   <div className="onboarding">
-    <Link href={back.href}>
-      <a className="onboarding__back">
-        <Glyph name="back" />
-        {back.label}
-      </a>
-    </Link>
+    {back && (
+      <Link href={back.href}>
+        <a className="onboarding__back">
+          <Glyph name="back" />
+          {back.label}
+        </a>
+      </Link>
+    )}
     <header className="onboarding__head">
       <div>
         <h1>{title}</h1>
@@ -103,7 +105,7 @@ export const OnboardingFrame = ({
       </div>
       {action}
     </header>
-    {tab && (
+    {tab && tabs && (
       <nav className="onboarding__tabs" aria-label={tabsLabel}>
         {tabs.map(({ key, label, href }) => (
           <Link key={key} href={href}>
@@ -114,6 +116,11 @@ export const OnboardingFrame = ({
     )}
     {children}
   </div>
+);
+
+/** The onboarding tabs, unless another section brings its own. */
+export const OnboardingFrame = (props: PropsWithChildren<IPageFrame>) => (
+  <PageFrame tabs={TABS} tabsLabel="Onboarding" {...props} />
 );
 
 /** A titled box. */

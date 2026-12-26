@@ -1,11 +1,22 @@
 import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import DashboardLayout from '../../../src/layouts/dashboard-layout/DashBoardLayout';
+import {
+  Confirmed,
+  HrFacts,
+  HrFilter,
+  HrSection,
+} from '@/components/HrPage/hr-page.component';
+import {
+  OnboardingCard,
+  PageFrame,
+  StepsDone,
+} from '@/components/Onboarding/onboarding-frame.component';
+import { TableLayout } from '@/components/Table/table-layout.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import {
@@ -26,7 +37,6 @@ import { confirmation } from '@/components/Modals/ConfirmationModal.component';
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import {
   audienceLabel,
-  completionLabel,
   formatDay,
   kindLabel,
   openInNewTab,
@@ -139,28 +149,24 @@ const DocumentPage: NextPage = () => {
       {enabled && failed && (
         <>
           <TableEmptyState text="We could not show this document." />
-          <button type="button" onClick={load}>
-            Try again
-          </button>
+          <Button label="Try again" onClick={load} />
         </>
       )}
       {enabled && document && (
-        <div className="hr-document">
-          <Link href="/employees/documents">
-            <a>Back to documents</a>
-          </Link>
-          <div className="hr-document__header">
-            <div>
-              <h1>{document.title}</h1>
-              <p>
-                {kindLabel(document.kind)} for {audienceLabel(document)}, shared
-                on {formatDay(document.sharedAt)}
-                {document.dueDate &&
-                  `, to confirm by ${formatDay(document.dueDate)}`}
-              </p>
-              <p>Confirmed: {completionLabel(document)}</p>
-            </div>
-            <div className="hr-document__actions">
+        <PageFrame
+          back={{ href: '/employees/documents', label: 'Documents' }}
+          title={document.title}
+          note={`${kindLabel(document.kind)} · ${audienceLabel(document)}`}
+          action={
+            <div className="hr-actions">
+              {canChange && (
+                <Button
+                  label="Remove"
+                  danger
+                  onClick={remove}
+                  disabled={busy}
+                />
+              )}
               <Button label="Open file" onClick={open} disabled={busy} />
               {canChange && document.mustAcknowledge && outstanding > 0 && (
                 <Button
@@ -170,108 +176,109 @@ const DocumentPage: NextPage = () => {
                   disabled={busy}
                 />
               )}
-              {canChange && (
-                <Button
-                  label="Remove"
-                  danger
-                  onClick={remove}
-                  disabled={busy}
-                />
-              )}
             </div>
-          </div>
-
-          {document.mustAcknowledge && document.kind === 'policy' && (
-            <section className="hr-document__section">
-              <h2>By department</h2>
-              <TableV2>
-                <thead>
-                  <tr>
-                    <th>Department</th>
-                    <th>Confirmed</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {document.teams.map((team) => (
-                    <tr key={team.department ?? ''}>
-                      <td>{team.department ?? 'No department'}</td>
-                      <td>
-                        {team.confirmed} of {team.total}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </TableV2>
-            </section>
-          )}
-
-          <section className="hr-document__section">
-            <h2>People</h2>
-            {document.mustAcknowledge && (
-              <p>
-                <label htmlFor="people_state">Show </label>
-                <select
-                  id="people_state"
-                  value={params.state || ''}
-                  onChange={(e) =>
-                    setParams(({ limit }) => ({
-                      page: 1,
-                      limit,
-                      state: e.target.value || undefined,
-                    }))
-                  }
-                >
-                  <option value="">Everyone</option>
-                  <option value="outstanding">Not confirmed</option>
-                  <option value="confirmed">Confirmed</option>
-                </select>
-              </p>
-            )}
-            <TableV2 loading={loadingPeople}>
-              <thead>
-                <tr>
-                  <th>Employee</th>
-                  <th>Department</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {people.map((person) => (
-                  <tr key={person.id}>
-                    <td>{personName(person)}</td>
-                    <td>{person.department}</td>
-                    <td>
-                      {document.mustAcknowledge ? (
-                        <StatusChip
-                          status={
-                            person.acknowledgedAt ? 'completed' : 'pending'
-                          }
-                          label={personStatus(person)}
-                        />
-                      ) : (
-                        openedLabel(person)
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </TableV2>
-            {!loadingPeople && people.length === 0 && (
-              <TableEmptyState text="Nobody to show here." />
-            )}
-            <Pagination
-              meta={meta}
-              perPageItems={['20', '50', '100']}
-              refresh={({ page, perPage }) =>
-                setParams((current) => ({
-                  ...current,
-                  page: Number(page) || 1,
-                  limit: Number(perPage),
-                }))
+          }
+        >
+          <div className="onboarding__columns">
+            <aside className="onboarding__stack is-side">
+              <OnboardingCard title="Details">
+                <HrFacts
+                  items={[
+                    { label: 'Shared', value: formatDay(document.sharedAt) },
+                    {
+                      label: 'Confirm by',
+                      value: formatDay(document.dueDate),
+                    },
+                    {
+                      label: 'Confirmed',
+                      value: <Confirmed document={document} />,
+                    },
+                  ]}
+                />
+              </OnboardingCard>
+              {document.mustAcknowledge && document.kind === 'policy' && (
+                <OnboardingCard title="By department">
+                  <HrFacts
+                    items={document.teams.map((team) => ({
+                      label: team.department ?? 'No department',
+                      value: (
+                        <StepsDone done={team.confirmed} total={team.total} />
+                      ),
+                    }))}
+                  />
+                </OnboardingCard>
+              )}
+            </aside>
+            <HrSection
+              title="People"
+              aside={
+                document.mustAcknowledge && (
+                  <HrFilter
+                    label="Show"
+                    all="Everyone"
+                    value={params.state}
+                    options={[
+                      { value: 'outstanding', label: 'Not confirmed' },
+                      { value: 'confirmed', label: 'Confirmed' },
+                    ]}
+                    onChange={(state) =>
+                      setParams(({ limit }) => ({ page: 1, limit, state }))
+                    }
+                  />
+                )
               }
-            />
-          </section>
-        </div>
+            >
+              <TableLayout>
+                <TableV2 loading={loadingPeople}>
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {people.map((person) => (
+                      <tr key={person.id}>
+                        <td>
+                          {personName(person)}
+                          <span className="onboarding-table__note">
+                            {person.department}
+                          </span>
+                        </td>
+                        <td>
+                          {document.mustAcknowledge ? (
+                            <StatusChip
+                              status={
+                                person.acknowledgedAt ? 'completed' : 'pending'
+                              }
+                              label={personStatus(person)}
+                            />
+                          ) : (
+                            openedLabel(person)
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </TableV2>
+              </TableLayout>
+              {!loadingPeople && people.length === 0 && (
+                <TableEmptyState text="Nobody to show here" />
+              )}
+              <Pagination
+                meta={meta}
+                perPageItems={['20', '50', '100']}
+                refresh={({ page, perPage }) =>
+                  setParams((now) => ({
+                    ...now,
+                    page: Number(page) || 1,
+                    limit: Number(perPage),
+                  }))
+                }
+              />
+            </HrSection>
+          </div>
+        </PageFrame>
       )}
     </DashboardLayout>
   );

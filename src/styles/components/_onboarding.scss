@@ -398,8 +398,8 @@
     color: var(--text);
   }
 
-  input,
-  .ask-hr__field input,
+  input:where(:not([type='radio'], [type='checkbox'])),
+  .ask-hr__field input:where(:not([type='radio'], [type='checkbox'])),
   select,
   textarea {
     width: 100%;

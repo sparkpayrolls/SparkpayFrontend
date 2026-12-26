@@ -4,6 +4,11 @@ import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useCallback, useEffect, useState } from 'react';
 import DashboardLayout from '../../../src/layouts/dashboard-layout/DashBoardLayout';
+import {
+  Confirmed,
+  DocumentsFrame,
+} from '@/components/HrPage/hr-page.component';
+import { Button } from '@/components/Button/Button.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import { HrDocument, PaginationMeta } from 'src/api/types';
@@ -19,7 +24,6 @@ import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component
 import { ShareDocumentModal } from '@/components/HrDocument/share-document-modal.component';
 import {
   audienceLabel,
-  completionLabel,
   formatDay,
   kindLabel,
 } from '@/components/HrDocument/hr-document.helpers';
@@ -66,28 +70,21 @@ const DocumentsPage: NextPage = () => {
       {!enabled ? (
         <FeatureOff />
       ) : (
-        <div>
-          <TableLayout
-            title="Documents"
-            buttons={[
-              { label: 'Letters to sign', href: '/employees/letters' },
-              {
-                label: 'Upload requests',
-                href: '/employees/documents/requests',
-              },
-              ...(canShare
-                ? [{ label: 'Share a document', primary: true, action: share }]
-                : []),
-            ]}
-          >
+        <DocumentsFrame
+          tab="shared"
+          action={
+            canShare && (
+              <Button label="Share a document" primary onClick={share} />
+            )
+          }
+        >
+          <TableLayout>
             <TableV2 loading={status === 'loading'}>
               <thead>
                 <tr>
                   <th>Title</th>
-                  <th>Type</th>
                   <th>For</th>
-                  <th>Shared</th>
-                  <th>Confirm by</th>
+                  <th className="hr-table__wide">Confirm by</th>
                   <th>Confirmed</th>
                 </tr>
               </thead>
@@ -98,33 +95,38 @@ const DocumentsPage: NextPage = () => {
                       <Link href={`/employees/documents/${document.id}`}>
                         <a>{document.title}</a>
                       </Link>
+                      <span className="onboarding-table__note">
+                        {kindLabel(document.kind)}
+                      </span>
                     </td>
-                    <td>{kindLabel(document.kind)}</td>
                     <td>{audienceLabel(document)}</td>
-                    <td>{formatDay(document.sharedAt)}</td>
-                    <td>{formatDay(document.dueDate)}</td>
-                    <td>{completionLabel(document)}</td>
+                    <td className="hr-table__wide">
+                      {formatDay(document.dueDate)}
+                    </td>
+                    <td>
+                      <Confirmed document={document} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </TableV2>
           </TableLayout>
           {status === 'ready' && documents.length === 0 && (
-            <TableEmptyState text="Share a policy with everyone, or a letter with one employee." />
+            <TableEmptyState text="Nothing shared yet" />
           )}
-          {status === 'failed' && (
-            <button type="button" onClick={load}>
-              Try again
-            </button>
-          )}
+          {status === 'failed' && <Button label="Try again" onClick={load} />}
           <Pagination
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>
-              setParams({ page: Number(page) || 1, limit: Number(perPage) })
+              setParams((now) => ({
+                ...now,
+                page: Number(page) || 1,
+                limit: Number(perPage),
+              }))
             }
           />
-        </div>
+        </DocumentsFrame>
       )}
     </DashboardLayout>
   );

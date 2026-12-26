@@ -11,9 +11,11 @@ const due = (time: Date, rest: Partial<Ticket> = {}) =>
 
 it('shows a midnight target as the day that is ending', () => {
   // local time, so this holds in any time zone
-  expect(due(new Date(2026, 11, 29, 0, 0))).toBe('Due 28 Dec 2026, 11:59 pm');
+  expect(due(new Date(2026, 11, 29, 0, 0))).toBe(
+    'Due December 28, 2026, 11:59 pm',
+  );
   expect(due(new Date(2026, 11, 29, 0, 0), { overdue: true })).toBe(
-    'Late, was due 28 Dec 2026, 11:59 pm',
+    'Late, was due December 28, 2026, 11:59 pm',
   );
 });
 

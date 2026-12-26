@@ -1,10 +1,14 @@
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import DashboardLayout from '../../../../src/layouts/dashboard-layout/DashBoardLayout';
+import {
+  OnboardingCard,
+  PageFrame,
+} from '@/components/Onboarding/onboarding-frame.component';
+import { Options } from '@/components/AskHr/options.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import {
@@ -20,7 +24,10 @@ import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { InputV2 } from '@/components/Input/Input.component';
-import { LetterEditor } from '@/components/Letter/letter-editor.component';
+import {
+  LetterEditor,
+  WORDING_HELP,
+} from '@/components/Letter/letter-editor.component';
 import { hasWording, TEMPLATE_KINDS } from '@/components/Letter/letter.helpers';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
 import { FormError } from '@/components/Shared/form-error.component';
@@ -115,92 +122,90 @@ const LetterTemplatePage: NextPage = () => {
       {enabled && failed && (
         <>
           <TableEmptyState text="We could not show this template." />
-          <button type="button" onClick={load}>
-            Try again
-          </button>
+          <Button label="Try again" onClick={load} />
         </>
       )}
       {enabled && template && options && (
-        <div className="hr-document-form">
-          <Link href="/employees/letters/templates">
-            <a>Back to templates</a>
-          </Link>
-          {isNew && (
-            <div>
-              <p>
-                Start from our wording and change it to suit you, or write your
-                own. Have a lawyer check wording you rely on.
-              </p>
-              <div className="hr-document__actions">
-                {options.starters.map((starter) => (
-                  <Button
-                    key={starter.name}
-                    label={`Use: ${starter.name}`}
-                    onClick={() => setTemplate(starter)}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-          <InputV2
-            label="Name"
-            id="template_name"
-            labelFor="template_name"
-            maxLength={120}
-            value={template.name}
-            disabled={!canWrite}
-            onChange={(e) => set({ name: e.target.value })}
-          />
-          <div>
-            <label className="text__label" htmlFor="template_kind">
-              Type
-            </label>
-            <select
-              id="template_kind"
-              value={template.kind}
-              disabled={!canWrite}
-              onChange={(e) =>
-                set({ kind: e.target.value as LetterTemplateKind })
-              }
-            >
-              {TEMPLATE_KINDS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <fieldset disabled={!canWrite}>
-            <legend className="text__label">Wording</legend>
-            <LetterEditor
-              blocks={template.blocks}
-              fields={options.fields}
-              onChange={(blocks) => set({ blocks })}
-            />
-          </fieldset>
-          <FormError error={failure} title="Template not saved" />
-          {canWrite && (
-            <div className="hr-document__actions">
-              <Button
-                label="Save template"
-                primary
-                onClick={save}
-                showSpinner={busy}
-                disabled={
-                  busy || !template.name.trim() || !hasWording(template.blocks)
-                }
-              />
-              {!isNew && (
-                <Button
-                  label="Remove"
-                  danger
-                  onClick={remove}
-                  disabled={busy}
+        <PageFrame
+          back={{ href: '/employees/letters/templates', label: 'Templates' }}
+          title={isNew ? 'New template' : template.name || 'Template'}
+          action={
+            canWrite &&
+            !isNew && (
+              <Button label="Remove" danger onClick={remove} disabled={busy} />
+            )
+          }
+        >
+          <div className="onboarding__stack">
+            {isNew && options.starters.length > 0 && (
+              <OnboardingCard
+                title="Start from our wording"
+                note="Have a lawyer check wording you rely on."
+              >
+                <div className="hr-actions">
+                  {options.starters.map((starter) => (
+                    <Button
+                      key={starter.name}
+                      label={starter.name}
+                      aria-label={`Use: ${starter.name}`}
+                      onClick={() => setTemplate(starter)}
+                    />
+                  ))}
+                </div>
+              </OnboardingCard>
+            )}
+            <OnboardingCard title="Details">
+              <div className="onboarding-fields is-two">
+                <InputV2
+                  label="Name"
+                  id="template_name"
+                  labelFor="template_name"
+                  maxLength={120}
+                  value={template.name}
+                  disabled={!canWrite}
+                  onChange={(e) => set({ name: e.target.value })}
                 />
-              )}
-            </div>
-          )}
-        </div>
+                <label className="ask-hr__field">
+                  Type
+                  <select
+                    value={template.kind}
+                    disabled={!canWrite}
+                    onChange={(e) =>
+                      set({ kind: e.target.value as LetterTemplateKind })
+                    }
+                  >
+                    <Options options={TEMPLATE_KINDS} />
+                  </select>
+                </label>
+              </div>
+            </OnboardingCard>
+            <OnboardingCard title="Wording" note={WORDING_HELP}>
+              <fieldset disabled={!canWrite}>
+                <LetterEditor
+                  blocks={template.blocks}
+                  fields={options.fields}
+                  onChange={(blocks) => set({ blocks })}
+                />
+              </fieldset>
+            </OnboardingCard>
+            <FormError error={failure} title="Template not saved" />
+            {canWrite && (
+              <div className="onboarding__actions">
+                <Button
+                  label="Save template"
+                  primary
+                  onClick={save}
+                  showSpinner={busy}
+                  disabled={
+                    busy ||
+                    !template.name.trim() ||
+                    !hasWording(template.blocks)
+                  }
+                />
+              </div>
+            )}
+          </div>
+        </PageFrame>
       )}
     </DashboardLayout>
   );

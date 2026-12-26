@@ -59,10 +59,10 @@ export const SendLetterForm = ({ letterId, onDone }: ISendLetterForm) => {
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit} noValidate>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
       <p>
-        The wording is fixed when you send it. To change it later, you replace
-        it with a new version.
+        Once sent, the wording cannot change. You can replace the letter with a
+        new version.
       </p>
       <SigningFields
         value={signing}

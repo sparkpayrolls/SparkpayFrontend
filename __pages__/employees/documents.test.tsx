@@ -117,6 +117,16 @@ describe('documents list', () => {
     ).toBeVisible();
   });
 
+  it('says when nobody has to confirm', async () => {
+    api.getDocuments.mockResolvedValue({
+      data: [{ ...policy, mustAcknowledge: false }],
+    });
+    show(<DocumentsPage />);
+
+    expect(await screen.findByText('Not needed')).toBeInTheDocument();
+    expect(screen.queryByText('1 of 3')).toBeNull();
+  });
+
   it('hides sharing from someone who can only read', async () => {
     show(<DocumentsPage />, 'read');
     await screen.findByText('Code of Conduct');
@@ -130,7 +140,7 @@ describe('documents list', () => {
     api.getDocuments.mockRejectedValueOnce(new HttpError('x', 500, {}));
     show(<DocumentsPage />);
     const again = await screen.findByRole('button', { name: 'Try again' });
-    expect(screen.queryByText(/Share a policy with everyone/)).toBeNull();
+    expect(screen.queryByText('Nothing shared yet')).toBeNull();
 
     fireEvent.click(again);
     expect(await screen.findByText('Code of Conduct')).toBeInTheDocument();

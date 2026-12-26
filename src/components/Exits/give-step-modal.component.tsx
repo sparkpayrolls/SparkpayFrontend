@@ -59,19 +59,17 @@ export const GiveStepForm = ({
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit}>
+    <form className="onboarding-fields" onSubmit={onSubmit}>
       <p>
         {task.title}. {task.owner.name || 'Nobody'} confirms this now. After you
         change it, only the new person can.
       </p>
-      <div className="onboarding-fields">
       <OwnerSelect
-          value={owner}
-          people={people}
-          withoutLeaver={task.kind === 'access'}
-          onChange={setOwner}
-        />
-      </div>
+        value={owner}
+        people={people}
+        withoutLeaver={task.kind === 'access'}
+        onChange={setOwner}
+      />
       <FormError error={failure?.error} title={failure?.title || ''} />
       <Button
         label="Save"

@@ -1,3 +1,4 @@
+import { HrChoice } from '../HrPage/hr-page.component';
 import NiceModal from '@ebay/nice-modal-react';
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
@@ -113,13 +114,13 @@ export const SendManyForm = ({
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit} noValidate>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
       <p>
-        Each person gets their own letter, filled in from their record. A letter
-        with something missing is not sent, and the others still go out.
+        Each person gets their own letter, filled in from their record. If
+        something is missing for one person, only their letter is held back.
       </p>
       <div>
-        <label className="text__label" htmlFor="many_template">
+        <label className="input-v2__label" htmlFor="many_template">
           Template
         </label>
         <select
@@ -151,30 +152,25 @@ export const SendManyForm = ({
           </p>
         )}
       </div>
-      <fieldset>
-        <legend className="text__label">Who gets it?</legend>
-        <label className="hr-document-form__choice">
-          <input
-            type="radio"
-            name="many_people"
-            checked={!toEveryone}
-            onChange={() => {
+      <HrChoice
+        name="many_people"
+        legend="Who gets it?"
+        options={[
+          {
+            label: 'People I choose',
+            checked: !toEveryone,
+            onChoose: () => {
               setToEveryone(false);
               setErrors({ ...errors, people: undefined });
-            }}
-          />
-          People I choose
-        </label>
-        <label className="hr-document-form__choice">
-          <input
-            type="radio"
-            name="many_people"
-            checked={toEveryone}
-            onChange={chooseEveryone}
-          />
-          Every active employee
-        </label>
-      </fieldset>
+            },
+          },
+          {
+            label: 'Every active employee',
+            checked: toEveryone,
+            onChoose: chooseEveryone,
+          },
+        ]}
+      />
       {!toEveryone && (
         <PeoplePicker
           label="Employees"

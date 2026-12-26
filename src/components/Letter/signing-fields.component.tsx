@@ -1,3 +1,4 @@
+import { HrChoice } from '../HrPage/hr-page.component';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { $api } from 'src/api';
@@ -7,8 +8,8 @@ import { InputV2 } from '../Input/Input.component';
 
 const DAYS_TO_SIGN = 14;
 const ORDERS: { value: LetterOrder; label: string }[] = [
-  { value: 'company_first', label: 'The company, then the employee' },
-  { value: 'employee_first', label: 'The employee, then the company' },
+  { value: 'company_first', label: 'The company' },
+  { value: 'employee_first', label: 'The employee' },
 ];
 
 export type SigningErrors = { signatory?: string; date?: string };
@@ -66,7 +67,7 @@ export const SigningFields = ({
   return (
     <>
       <div>
-        <label className="text__label" htmlFor="letter_signatory">
+        <label className="input-v2__label" htmlFor="letter_signatory">
           Who signs for the company?
         </label>
         <select
@@ -87,20 +88,15 @@ export const SigningFields = ({
           {errors.signatory}
         </p>
       </div>
-      <fieldset>
-        <legend className="text__label">Who signs first?</legend>
-        {ORDERS.map((order) => (
-          <label key={order.value} className="hr-document-form__choice">
-            <input
-              type="radio"
-              name="letter_order"
-              checked={value.order === order.value}
-              onChange={() => onChange({ ...value, order: order.value })}
-            />
-            {order.label}
-          </label>
-        ))}
-      </fieldset>
+      <HrChoice
+        name="letter_order"
+        legend="Who signs first?"
+        options={ORDERS.map(({ value: order, label }) => ({
+          label,
+          checked: value.order === order,
+          onChoose: () => onChange({ ...value, order }),
+        }))}
+      />
       <InputV2
         label="Sign by"
         id="letter_sign_by"
