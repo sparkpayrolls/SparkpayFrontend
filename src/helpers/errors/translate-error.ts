@@ -177,6 +177,10 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^choose groups from the list$/,
     'A group has changed since you opened this page. Refresh the page and try again.',
   ],
+  [
+    /^only an approved week can be reopened$/,
+    'This week is not approved any more. Refresh the page to see where it stands.',
+  ],
   [/^invalid country$/, 'Choose a country from the list.'],
   [/^invalid phonumber$/, 'Enter a valid phone number.'],
   [/^old password not correct$/, 'Your current password is not correct.'],

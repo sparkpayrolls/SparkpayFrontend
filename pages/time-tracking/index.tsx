@@ -104,6 +104,11 @@ const TimeTrackingPage: NextPage = () => {
               />
             )}
             <Button
+              label="Weekly timesheets"
+              element="a"
+              href="/time-tracking/timesheets"
+            />
+            <Button
               label="Settings"
               element="a"
               href="/time-tracking/settings"

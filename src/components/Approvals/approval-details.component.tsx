@@ -3,6 +3,7 @@ import { Dispatch, FormEvent, useState } from 'react';
 import { $api } from 'src/api';
 import { ApprovalRequest } from 'src/api/types';
 import { FormError } from '../Shared/form-error.component';
+import { TimesheetDetails } from '../TimeTracking/timesheet-details.component';
 import {
   approvalStatusLabel,
   approvalTypeLabel,
@@ -81,6 +82,11 @@ export const ApprovalDetails = ({
         <dt>Requested</dt>
         <dd>{formatDate(request.createdAt)}</dd>
       </dl>
+      {request.type === 'timesheet' &&
+        // sent back or taken back: the employee may be changing it
+        ['pending', 'approved'].includes(request.status) && (
+          <TimesheetDetails timesheetId={request.subjectId} />
+        )}
       <ol aria-label="Steps">
         {request.steps.map((step, index) => (
           <li key={index}>
