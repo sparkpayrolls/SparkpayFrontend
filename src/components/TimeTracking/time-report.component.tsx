@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ReactNode } from 'react';
 import { TimeReport as Report } from 'src/api/types';
 import { personName } from '../Approvals/approvals.helpers';
+import { HrFigures, HrNotice, HrSection } from '../HrPage/hr-page.component';
 import { StatusChip } from '../StatusChip/status-chip.component';
 import { TableLayout } from '../Table/table-layout.component';
 import { TableV2 } from '../Table/Table.component';
@@ -21,41 +22,39 @@ const Hours = ({
   heads: string[];
   children: ReactNode;
 }) => (
-  <TableLayout title={title}>
-    <TableV2>
-      <thead>
-        <tr>
-          {heads.map((head) => (
-            <th key={head}>{head}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>{children}</tbody>
-    </TableV2>
-  </TableLayout>
+  <HrSection title={title}>
+    <TableLayout>
+      <TableV2>
+        <thead>
+          <tr>
+            {heads.map((head) => (
+              <th key={head}>{head}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </TableV2>
+    </TableLayout>
+  </HrSection>
 );
 
 /** Where the time went, and who has not handed in their week (M05-10). */
 export const TimeReport = ({ report }: { report: Report }) => (
   <>
-    <dl className="ask-hr__figures">
-      <div>
-        <dt>Total time</dt>
-        <dd>{duration(report.totalSeconds)}</dd>
-      </div>
-      <div>
-        <dt>Billable</dt>
-        <dd>{duration(report.billableSeconds)}</dd>
-      </div>
-      <div>
-        <dt>Not billable</dt>
-        <dd>{duration(report.totalSeconds - report.billableSeconds)}</dd>
-      </div>
-    </dl>
+    <HrFigures
+      items={[
+        { label: 'Total time', value: duration(report.totalSeconds) },
+        { label: 'Billable', value: duration(report.billableSeconds) },
+        {
+          label: 'Not billable',
+          value: duration(report.totalSeconds - report.billableSeconds),
+        },
+      ]}
+    />
     {report.unconfirmedSeconds > 0 && (
-      <p>
+      <HrNotice>
         {`${duration(report.unconfirmedSeconds)} of this comes from timers that were left on. It may change when the employee says when they finished.`}
-      </p>
+      </HrNotice>
     )}
     <Hours title="By person" heads={['Employee', 'Time', 'Billable']}>
       {report.byEmployee.map(({ employee, seconds, billableSeconds }) => (
@@ -101,13 +100,11 @@ export const TimeReport = ({ report }: { report: Report }) => (
             </tr>
           ))}
         </Hours>
-        <p>
-          These people tracked time in a week that has ended and have not handed
-          it in. See every week in{' '}
+        <p className="hr-hint">
+          Their week has ended and they have not handed it in.{' '}
           <Link href="/time-tracking/timesheets">
-            <a className="ask-hr__link">Weekly timesheets</a>
+            <a className="onboarding-link">See every week</a>
           </Link>
-          .
         </p>
       </>
     )}

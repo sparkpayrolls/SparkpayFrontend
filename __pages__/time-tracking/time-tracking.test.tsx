@@ -201,7 +201,7 @@ describe('Time tracking (M05-07)', () => {
       api.saveSettings.mockResolvedValue(settings);
       show(SettingsPage);
       await screen.findByText('Drivers');
-      write('Stop a timer that has run for', '12');
+      write('Stop the timer after', '12');
       fireEvent.click(screen.getByLabelText('A project'));
       write('New tag', 'Travel');
       fireEvent.keyDown(screen.getByLabelText('New tag'), { key: 'Enter' });

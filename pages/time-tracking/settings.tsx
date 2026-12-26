@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -15,6 +14,11 @@ import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
+import {
+  HrNotice,
+  TimeTrackingFrame,
+} from '@/components/HrPage/hr-page.component';
+import { OnboardingCard } from '@/components/Onboarding/onboarding-frame.component';
 import { FormError } from '@/components/Shared/form-error.component';
 import { TagEditor } from '@/components/TimeTracking/tag-editor.component';
 
@@ -95,113 +99,130 @@ const TimeTrackingSettingsPage: NextPage = () => {
     );
 
   return (
-    <DashboardLayout pageTitle="Time tracking settings">
+    <DashboardLayout pageTitle="Time Tracking settings">
       <Head>
-        <title>Time tracking settings</title>
+        <title>Time Tracking settings</title>
       </Head>
       {(!enabled || switchedOff) && <FeatureOff />}
-      {enabled && failed && (
-        <>
-          <TableEmptyState text="We could not load the settings." />
-          <Button label="Try again" onClick={load} />
-        </>
-      )}
-      {enabled && settings && (
-        <div className="ask-hr">
-          <Link href="/time-tracking">
-            <a className="ask-hr__link">Back to projects</a>
-          </Link>
-          <form className="ask-hr__card ask-hr__form" onSubmit={onSubmit}>
-            {!canEdit && <p>You can see these settings but not change them.</p>}
-            <fieldset disabled={!canEdit} className="ask-hr__form">
-              <legend className="sr-only">Time tracking settings</legend>
-              {hours('reminderHours', 'Remind someone whose timer has run for')}
-              {hours('stopHours', 'Stop a timer that has run for')}
-              <p>
-                When a timer is stopped this way, the employee is asked when
-                they really finished.
-              </p>
-              <fieldset>
-                <legend className="text__label">
-                  What must each piece of time have?
-                </legend>
-                <label className="ask-hr__choice">
-                  <input
-                    type="checkbox"
-                    checked={settings.requireName}
-                    onChange={() =>
-                      change({ requireName: !settings.requireName })
-                    }
-                  />
-                  A name
-                </label>
-                <label className="ask-hr__choice">
-                  <input
-                    type="checkbox"
-                    checked={settings.requireProject}
-                    onChange={() =>
-                      change({ requireProject: !settings.requireProject })
-                    }
-                  />
-                  A project
-                </label>
-                <p>Employees can still start first and add these later.</p>
-              </fieldset>
-              <TagEditor
-                tags={settings.tags}
-                onChange={(tags) => change({ tags })}
-              />
-              <fieldset className="ask-hr__form">
-                <legend className="text__label">
-                  What does each group use?
-                </legend>
-                <p>
-                  Someone in more than one group can use the time tracker if any
-                  of their groups does.
-                </p>
-                {settings.groups.map((group) => (
-                  <label key={group.id} className="ask-hr__field">
-                    {group.name}
-                    <select
-                      value={group.mode}
-                      onChange={(e) =>
-                        change({
-                          groups: settings.groups.map((other) =>
-                            other.id === group.id
-                              ? { ...other, mode: e.target.value as TimeMode }
-                              : other,
-                          ),
-                        })
-                      }
-                    >
-                      {MODES.map(({ value, label }) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
+      {enabled && !switchedOff && (
+        <TimeTrackingFrame tab="settings">
+          {failed && (
+            <>
+              <TableEmptyState text="We could not load the settings." />
+              <Button label="Try again" onClick={load} />
+            </>
+          )}
+          {settings && (
+            <form onSubmit={onSubmit}>
+              {!canEdit && (
+                <HrNotice>
+                  You can see these settings but not change them.
+                </HrNotice>
+              )}
+              <fieldset disabled={!canEdit} className="onboarding__stack">
+                <legend className="sr-only">Time tracking settings</legend>
+                <div className="onboarding__halves">
+                  <OnboardingCard
+                    title="Forgotten timers"
+                    note="When we stop a timer, the employee is asked when they really finished."
+                  >
+                    <div className="onboarding-fields">
+                      {hours('reminderHours', 'Remind someone after')}
+                      {hours('stopHours', 'Stop the timer after')}
+                    </div>
+                  </OnboardingCard>
+                  <OnboardingCard
+                    title="What each piece of time needs"
+                    note="Employees can start first and add these later."
+                  >
+                    <div className="hr-choices">
+                      <label className="hr-choice">
+                        <input
+                          type="checkbox"
+                          checked={settings.requireName}
+                          onChange={() =>
+                            change({ requireName: !settings.requireName })
+                          }
+                        />
+                        A name
+                      </label>
+                      <label className="hr-choice">
+                        <input
+                          type="checkbox"
+                          checked={settings.requireProject}
+                          onChange={() =>
+                            change({ requireProject: !settings.requireProject })
+                          }
+                        />
+                        A project
+                      </label>
+                    </div>
+                  </OnboardingCard>
+                  <OnboardingCard
+                    title="Tags"
+                    note="Employees can add these to their time. Saved time keeps a tag you remove."
+                  >
+                    <TagEditor
+                      tags={settings.tags}
+                      onChange={(tags) => change({ tags })}
+                    />
+                  </OnboardingCard>
+                  <OnboardingCard
+                    title="What each group uses"
+                    note="Someone in two groups can use the time tracker if either can."
+                  >
+                    <div className="onboarding-fields">
+                      {settings.groups.map((group) => (
+                        <label key={group.id} className="ask-hr__field">
+                          {group.name}
+                          <select
+                            value={group.mode}
+                            onChange={(e) =>
+                              change({
+                                groups: settings.groups.map((other) =>
+                                  other.id === group.id
+                                    ? {
+                                        ...other,
+                                        mode: e.target.value as TimeMode,
+                                      }
+                                    : other,
+                                ),
+                              })
+                            }
+                          >
+                            {MODES.map(({ value, label }) => (
+                              <option key={value} value={value}>
+                                {label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                       ))}
-                    </select>
-                  </label>
-                ))}
-                {settings.groups.length === 0 && (
-                  <p>
-                    You have no employee groups yet, so everyone can use the
-                    time tracker.
-                  </p>
+                      {settings.groups.length === 0 && (
+                        <p className="hr-hint">
+                          You have no employee groups yet, so everyone can use
+                          the time tracker.
+                        </p>
+                      )}
+                    </div>
+                  </OnboardingCard>
+                </div>
+                <FormError error={failure} title="Settings not saved" />
+                {canEdit && (
+                  <div className="onboarding__actions">
+                    <Button
+                      label="Save"
+                      type="submit"
+                      primary
+                      showSpinner={saving}
+                      disabled={saving}
+                    />
+                  </div>
                 )}
               </fieldset>
-            </fieldset>
-            <FormError error={failure} title="Settings not saved" />
-            {canEdit && (
-              <Button
-                label="Save"
-                type="submit"
-                primary
-                showSpinner={saving}
-                disabled={saving}
-              />
-            )}
-          </form>
-        </div>
+            </form>
+          )}
+        </TimeTrackingFrame>
       )}
     </DashboardLayout>
   );

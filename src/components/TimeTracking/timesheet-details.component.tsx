@@ -77,7 +77,7 @@ export const TimesheetDetails = ({
   }
 
   return (
-    <section aria-label="Timesheet" className="ask-hr timesheet">
+    <section aria-label="Timesheet" className="timesheet">
       <h3 className="timesheet__line">
         <span>{weekLabel(sheet.week)}</span>
         <span>{duration(sheet.totalSeconds)}</span>
@@ -105,10 +105,11 @@ export const TimesheetDetails = ({
           </div>
         ))}
       {onReopened && sheet.status === 'approved' && (
-        <form onSubmit={reopen} className="ask-hr__form">
+        <form onSubmit={reopen} className="onboarding-fields">
           <label className="ask-hr__field">
             Why does this week need to change?
             <textarea
+              className="hr-text"
               rows={3}
               maxLength={500}
               value={reason}
@@ -116,7 +117,9 @@ export const TimesheetDetails = ({
             />
           </label>
           {missingReason && (
-            <p role="alert">Say why, so the employee knows what to change.</p>
+            <p role="alert" className="text__danger">
+              Say why, so the employee knows what to change.
+            </p>
           )}
           <FormError error={error} title="Week not reopened" />
           <Button label="Reopen this week" type="submit" disabled={saving} />

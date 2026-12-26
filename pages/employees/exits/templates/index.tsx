@@ -57,7 +57,6 @@ const ExitTemplatesPage: NextPage = () => {
         <FeatureOff />
       ) : (
         <OnboardingFrame
-          back={{ href: '/employees', label: 'Employees' }}
           title="Leaving"
           tab="templates"
           tabs={EXIT_TABS}

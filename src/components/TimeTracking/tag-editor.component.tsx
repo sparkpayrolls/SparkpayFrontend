@@ -18,27 +18,25 @@ export const TagEditor = ({ tags, onChange }: TagEditorProps) => {
   };
 
   return (
-    <fieldset>
-      <legend className="text__label">Tags</legend>
-      <p>
-        Employees can add these to their time. Time already saved keeps a tag
-        you remove.
-      </p>
-      <ul className="time-tracking__tags">
-        {tags.map((known) => (
-          <li key={known}>
-            {known}
-            <button
-              type="button"
-              aria-label={`Remove ${known}`}
-              onClick={() => onChange(tags.filter((t) => t !== known))}
-            >
-              Remove
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div className="ask-hr__filters">
+    <div className="onboarding-fields">
+      {tags.length > 0 && (
+        <ul className="time-tracking__tags">
+          {tags.map((known) => (
+            <li key={known}>
+              {known}
+              <button
+                type="button"
+                className="onboarding-link"
+                aria-label={`Remove ${known}`}
+                onClick={() => onChange(tags.filter((t) => t !== known))}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="time-tracking__add">
         <label className="ask-hr__field">
           New tag
           <input
@@ -59,6 +57,6 @@ export const TagEditor = ({ tags, onChange }: TagEditorProps) => {
           disabled={!tag.trim() || tags.length >= 50}
         />
       </div>
-    </fieldset>
+    </div>
   );
 };

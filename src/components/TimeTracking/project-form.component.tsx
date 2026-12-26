@@ -9,15 +9,9 @@ interface ProjectFormProps {
   /** clients already in use, offered while typing */
   clients: string[];
   onSave: (_project: TimeProjectInput) => Promise<void>;
-  onCancel: () => void;
 }
 
-export const ProjectForm = ({
-  project,
-  clients,
-  onSave,
-  onCancel,
-}: ProjectFormProps) => {
+export const ProjectForm = ({ project, clients, onSave }: ProjectFormProps) => {
   const [name, setName] = useState(project?.name ?? '');
   const [client, setClient] = useState(project?.client ?? '');
   const [billable, setBillable] = useState(project?.billable ?? false);
@@ -38,10 +32,7 @@ export const ProjectForm = ({
   };
 
   return (
-    <form className="ask-hr__card ask-hr__form" onSubmit={onSubmit}>
-      <h2 className="ask-hr__title">
-        {project ? `Change ${project.name}` : 'Add a project'}
-      </h2>
+    <form className="onboarding-fields" onSubmit={onSubmit}>
       <label className="ask-hr__field">
         Project name
         <input
@@ -65,7 +56,7 @@ export const ProjectForm = ({
           <option key={known} value={known} />
         ))}
       </datalist>
-      <label className="ask-hr__choice">
+      <label className="hr-choice">
         <input
           type="checkbox"
           checked={billable}
@@ -74,16 +65,13 @@ export const ProjectForm = ({
         This work is billable
       </label>
       <FormError error={failure} title="Project not saved" />
-      <div className="flex gap-2">
-        <Button
-          label="Save"
-          type="submit"
-          primary
-          showSpinner={saving}
-          disabled={saving || !name.trim()}
-        />
-        <Button label="Cancel" onClick={onCancel} disabled={saving} />
-      </div>
+      <Button
+        label="Save"
+        type="submit"
+        primary
+        showSpinner={saving}
+        disabled={saving || !name.trim()}
+      />
     </form>
   );
 };

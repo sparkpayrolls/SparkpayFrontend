@@ -1,7 +1,7 @@
 import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import Head from 'next/head';
 import type { NextPage } from 'next';
-import { ChangeEvent, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Drawer } from 'antd';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
@@ -15,7 +15,11 @@ import { useAppSelector } from 'src/redux/hooks';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
+import { formatDay } from '@/components/HrDocument/hr-document.helpers';
+import { HrFilter } from '@/components/HrPage/hr-page.component';
+import { PageFrame } from '@/components/Onboarding/onboarding-frame.component';
 import { Pagination } from '@/components/Pagination/pagination.component';
+import { Button } from '@/components/Button/Button.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { ApprovalDetails } from '@/components/Approvals/approval-details.component';
 import {
@@ -23,7 +27,6 @@ import {
   APPROVAL_TYPE_OPTIONS,
   approvalStatusLabel,
   approvalTypeLabel,
-  formatDate,
   personName,
   stepKindLabel,
 } from '@/components/Approvals/approvals.helpers';
@@ -74,8 +77,8 @@ const ApprovalsPage: NextPage = () => {
   }, [enabled, load]);
 
   const setFilter =
-    (field: keyof Filters) => (event: ChangeEvent<HTMLSelectElement>) => {
-      const { value } = event.target;
+    (field: keyof Filters) =>
+    (value = '') => {
       setFilters((current) => ({ ...current, [field]: value }));
       setPage({ page: 1 });
     };
@@ -87,8 +90,8 @@ const ApprovalsPage: NextPage = () => {
 
   const emptyText =
     filters.status === 'pending' && !filters.type
-      ? 'Nothing is waiting for a decision.'
-      : 'No requests match these filters.';
+      ? 'Nothing is waiting for a decision'
+      : 'No requests match these filters';
 
   return (
     <DashboardLayout pageTitle="Approvals">
@@ -98,57 +101,44 @@ const ApprovalsPage: NextPage = () => {
       {!enabled || switchedOff ? (
         <FeatureOff />
       ) : (
-        <div className="approvals">
-          <div className="flex flex-wrap gap-4 mb-4">
-            <label className="flex flex-col text-sm">
-              Type
-              <select
-                aria-label="Type"
-                value={filters.type}
-                onChange={setFilter('type')}
-              >
-                <option value="">All types</option>
-                {APPROVAL_TYPE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col text-sm">
-              Status
-              <select
-                aria-label="Status"
-                value={filters.status}
-                onChange={setFilter('status')}
-              >
-                <option value="">All statuses</option>
-                {APPROVAL_STATUS_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+        <PageFrame title="Approvals">
+          <div className="hr-filters">
+            <HrFilter
+              label="Type"
+              all="All types"
+              value={filters.type}
+              options={APPROVAL_TYPE_OPTIONS}
+              onChange={setFilter('type')}
+            />
+            <HrFilter
+              label="Status"
+              all="All statuses"
+              value={filters.status}
+              options={APPROVAL_STATUS_OPTIONS}
+              onChange={setFilter('status')}
+            />
           </div>
-          <TableLayout title="Approvals">
+          <TableLayout>
             <TableV2 loading={loading}>
               <thead>
                 <tr>
                   <th>Employee</th>
-                  <th>Type</th>
-                  <th>Waiting on</th>
+                  <th className="hr-table__wide">Waiting on</th>
                   <th>Status</th>
-                  <th>Requested</th>
-                  <th />
+                  <th className="hr-table__wide">Requested</th>
+                  <th className="onboarding-table__action">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {requests.map((request) => (
                   <tr key={request.id}>
-                    <td>{personName(request.employee)}</td>
-                    <td>{approvalTypeLabel(request.type)}</td>
                     <td>
+                      {personName(request.employee)}
+                      <span className="onboarding-table__note">
+                        {approvalTypeLabel(request.type)}
+                      </span>
+                    </td>
+                    <td className="hr-table__wide">
                       {request.waitingOn
                         ? stepKindLabel(request.waitingOn)
                         : '-'}
@@ -159,9 +149,15 @@ const ApprovalsPage: NextPage = () => {
                         label={approvalStatusLabel(request.status)}
                       />
                     </td>
-                    <td>{formatDate(request.createdAt)}</td>
-                    <td>
-                      <button type="button" onClick={() => setOpen(request)}>
+                    <td className="hr-table__wide">
+                      {formatDay(request.createdAt)}
+                    </td>
+                    <td className="onboarding-table__action">
+                      <button
+                        type="button"
+                        className="onboarding-link"
+                        onClick={() => setOpen(request)}
+                      >
                         View
                       </button>
                     </td>
@@ -173,9 +169,7 @@ const ApprovalsPage: NextPage = () => {
           {!loading && loadError && (
             <div className="flex flex-col items-center gap-2">
               <TableEmptyState text="We could not load the requests." />
-              <button type="button" onClick={load}>
-                Try again
-              </button>
+              <Button label="Try again" onClick={load} />
             </div>
           )}
           {!loading && !loadError && requests.length === 0 && (
@@ -197,7 +191,7 @@ const ApprovalsPage: NextPage = () => {
               />
             )}
           </Drawer>
-        </div>
+        </PageFrame>
       )}
     </DashboardLayout>
   );

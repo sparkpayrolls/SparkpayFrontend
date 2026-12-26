@@ -40,13 +40,7 @@
   color: var(--muted);
 }
 
-.ask-hr__message--note {
-  border: 1px dashed var(--field);
-  box-shadow: none;
-}
-
 // Approvals, documents and letters
-.approvals label,
 .approval-details label {
   gap: 6px;
   font-weight: 600;
@@ -212,7 +206,10 @@ tbody th {
 
 // Onboarding: white boxes need their edge here, and labels are one weight
 .list-editor textarea:not([aria-invalid='true']):not(:focus),
-.onboarding-step .ask-hr__field input:not(:focus) {
+.onboarding-step .ask-hr__field input:not(:focus),
+.onboarding-fields
+  .ask-hr__field
+  input:not(:focus):not([type='radio'], [type='checkbox']) {
   border-color: var(--field);
 }
 

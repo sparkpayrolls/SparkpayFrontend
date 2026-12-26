@@ -351,6 +351,96 @@ export const TimeTrackingSvg = () => (
   </svg>
 );
 
+/** A briefcase. Drawn to match the menu's other icons. */
+export const HrSuiteSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M8.4 2.4h3.2c1.1 0 1.9.8 1.9 1.9v1.2h2.1c1.2 0 2.1.9 2.1 2.1v2.1H11.6V9.2a.6.6 0 0 0-.6-.6H9a.6.6 0 0 0-.6.6v.5H2.3V7.6c0-1.2.9-2.1 2.1-2.1h2.1V4.3c0-1.1.8-1.9 1.9-1.9ZM8 5.5h4V4.3a.4.4 0 0 0-.4-.4H8.4a.4.4 0 0 0-.4.4ZM2.3 11.2H8.4v.6c0 .3.3.6.6.6h2c.3 0 .6-.3.6-.6v-.6h6.1v4c0 1.2-.9 2.1-2.1 2.1H4.4c-1.2 0-2.1-.9-2.1-2.1Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+/** A folder. Drawn to match the menu's other icons. */
+export const DocumentsSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M4.2 3.1h3.3c.5 0 1 .2 1.4.6l1.2 1.2h5.7c1.1 0 1.9.8 1.9 1.9v.7H2.3V5c0-1.1.8-1.9 1.9-1.9ZM2.3 9.1h15.4v5.9c0 1.1-.8 1.9-1.9 1.9H4.2c-1.1 0-1.9-.8-1.9-1.9Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+/** Someone joining. Drawn to match the menu's other icons. */
+export const OnboardingSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M8 2.6a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0 -7ZM8 11.1c3.4 0 5.9 1.9 5.9 4.6c0 1-.7 1.7-1.7 1.7H3.8c-1 0-1.7-.7-1.7-1.7C2.1 13 4.6 11.1 8 11.1ZM15.2 5.2c.4 0 .8.3.8.8v1.2h1.2a.8.8 0 0 1 0 1.6H16v1.2a.8.8 0 0 1-1.6 0V8.8h-1.2a.8.8 0 0 1 0-1.6h1.2V6c0-.5.4-.8.8-.8Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+/** A door, and the way out. Drawn to match the menu's other icons. */
+export const LeavingSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M4.4 2.4h5.4c1.2 0 2.1.9 2.1 2.1v3.1H8.6a2.4 2.4 0 0 0 0 4.8h3.3v3.1c0 1.2-.9 2.1-2.1 2.1H4.4c-1.2 0-2.1-.9-2.1-2.1v-11c0-1.2.9-2.1 2.1-2.1ZM14.1 6.7c.3-.3.8-.3 1.1 0l2.5 2.7c.3.3.3.8 0 1.1l-2.5 2.7a.8.8 0 0 1-1.1-1.1l1.2-1.3H8.6a.8.8 0 0 1 0-1.6h6.7l-1.2-1.3c-.3-.3-.3-.9 0-1.2Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+/** A plus in a circle. Drawn to match the menu's other icons. */
+export const MoreHrSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M10 2.3a7.7 7.7 0 1 0 0 15.4a7.7 7.7 0 1 0 0 -15.4ZM10 6c.4 0 .8.3.8.8v2.4h2.4a.8.8 0 0 1 0 1.6h-2.4v2.4a.8.8 0 0 1-1.6 0v-2.4H6.8a.8.8 0 0 1 0-1.6h2.4V6.8c0-.5.4-.8.8-.8Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** A public office: tax and pension payments go there. Drawn to match the menu's other icons. */
 export const RemittancePaymentsSvg = () => (
   <svg

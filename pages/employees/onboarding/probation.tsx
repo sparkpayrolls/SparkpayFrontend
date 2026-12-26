@@ -116,11 +116,7 @@ const ProbationPage: NextPage = () => {
       {!enabled || state === 'off' ? (
         <FeatureOff />
       ) : (
-        <OnboardingFrame
-          back={{ href: '/employees', label: 'Employees' }}
-          title="Onboarding"
-          tab="probation"
-        >
+        <OnboardingFrame title="Onboarding" tab="probation">
           <ProbationLength canWrite={canWrite} />
           <div className="onboarding__actions probation__views">
             {choice('open', 'On probation')}

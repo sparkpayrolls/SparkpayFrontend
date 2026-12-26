@@ -1,6 +1,7 @@
 /* eslint-disable no-unused-vars */
 
-import { IconName } from '@/components/Icon/icon-paths';
+import { IconName } from './Icon/icon-paths';
+import { SparkIconName } from './Icon/spark-icon.component';
 import { NiceModalHandler } from '@ebay/nice-modal-react';
 import { AutoCompleteProps, SelectProps } from 'antd';
 import { RefSelectProps } from 'antd/lib/select';
@@ -284,7 +285,7 @@ export type IDashboardNavigationListItem = {
   // eslint-disable-next-line no-undef
   Icon(): JSX.Element;
   /** the menu icon in the new look */
-  icon: IconName;
+  icon: SparkIconName;
   title: string;
   badge?: {
     text: string;
