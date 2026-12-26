@@ -403,7 +403,7 @@ export type IMenuTableColumn = {
 };
 
 export type IPagination = {
-  perPageItems?: { value: string }[];
+  perPageItems?: string[];
   refresh?(query: Record<string, any>): any;
   meta?: Partial<
     Pick<

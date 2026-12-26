@@ -9,6 +9,14 @@ describe('isFeatureOn (F-03 stand-in for F-02 feature switches)', () => {
     expect(isFeatureOn('employmentProfiles')).toBe(false);
   });
 
+  it('switches documents on its own', () => {
+    config.setEnv({});
+    expect(isFeatureOn('documents')).toBe(false);
+    config.setEnv({ NEXT_PUBLIC_FEATURE_DOCUMENTS: 'true' });
+    expect(isFeatureOn('documents')).toBe(true);
+    expect(isFeatureOn('employmentProfiles')).toBe(false);
+  });
+
   it('is off for anything but "true"', () => {
     config.setEnv({ NEXT_PUBLIC_FEATURE_EMPLOYMENT_PROFILES: 'yes' });
     expect(isFeatureOn('employmentProfiles')).toBe(false);
