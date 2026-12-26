@@ -94,12 +94,15 @@ it('leaves the public website to its own theme', () => {
   expect(theme()).toBeNull();
 });
 
-it('waits for the settings to load', () => {
+it('keeps the theme the page opened with while the settings load', () => {
   switchOn();
   localStorage.setItem(THEME_KEY, 'dark');
-  render(<Page path="/overview" ready={false} />);
+  document.documentElement.setAttribute('data-theme', 'dark');
+  const { rerender } = render(<Page path="/overview" ready={false} />);
+  expect(theme()).toBe('dark');
 
-  expect(theme()).toBeNull();
+  rerender(<Page path="/overview" />);
+  expect(theme()).toBe('dark');
 });
 
 describe('the script that runs before the page is drawn', () => {

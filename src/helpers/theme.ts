@@ -78,6 +78,9 @@ export const useTheme = (pathname: string, configReady: boolean) => {
   useBrowserLayoutEffect(() => {
     const html = document.documentElement;
 
+    // until the settings load, keep what the script in _document set
+    if (!configReady) return;
+
     if (!on) {
       html.removeAttribute('data-theme');
       return;
@@ -103,7 +106,7 @@ export const useTheme = (pathname: string, configReady: boolean) => {
       window.removeEventListener(CHANGED, apply);
       window.removeEventListener('storage', onStorage);
     };
-  }, [on]);
+  }, [on, configReady]);
 };
 
 const currentTheme = (): Theme =>
