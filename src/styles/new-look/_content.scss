@@ -16,6 +16,7 @@
 .disbursement__title,
 .text__section-title,
 .table-component__table-title,
+.table-layout__top-bar__title,
 .info__hero-text,
 .info__remittance__form__header > p,
 .user-profile__password-update-text {
@@ -68,6 +69,7 @@
   td {
     height: 60px;
     padding: 0.5rem 1rem;
+    vertical-align: middle;
     letter-spacing: 0;
     color: var(--text);
     border-bottom-color: var(--line);
@@ -118,7 +120,8 @@
 
 // Links Ant Design would color itself
 td a,
-.ant-tabs a {
+.ant-tabs a,
+:where(.dashboardLayout) a:not([class]) {
   font-weight: 500;
   color: var(--brand);
 

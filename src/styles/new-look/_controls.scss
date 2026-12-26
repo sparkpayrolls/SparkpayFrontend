@@ -325,3 +325,46 @@
     min-width: 12rem;
   }
 }
+
+// Plain browser fields, used by the newer HR pages
+select:not([class*='ant-']),
+textarea:not([class]) {
+  @include control;
+  padding: 10px 14px;
+
+  &:focus {
+    outline: 0;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand);
+  }
+}
+
+.ant-checkbox-checked .ant-checkbox-inner,
+.ant-checkbox-indeterminate .ant-checkbox-inner::after {
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+
+.ant-checkbox-wrapper:hover .ant-checkbox-inner,
+.ant-checkbox:hover .ant-checkbox-inner,
+.ant-checkbox-input:focus + .ant-checkbox-inner {
+  border-color: var(--brand);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--brand);
+}
+
+input[type='file']::file-selector-button {
+  min-height: 44px;
+  margin-right: 12px;
+  padding: 0 1rem;
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--heading);
+  background: var(--surface);
+  cursor: pointer;
+}
