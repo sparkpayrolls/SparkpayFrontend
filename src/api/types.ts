@@ -903,6 +903,29 @@ export type ShareHrDocumentInput = {
   data: string;
 };
 
+/** Documents HR has asked employees to upload (M06-09) */
+export type UploadRequestState = 'waiting' | 'overdue' | 'uploaded';
+
+export type UploadRequest = {
+  id: string;
+  title: string;
+  note: string | null;
+  /** YYYY-MM-DD */
+  dueDate: string;
+  state: UploadRequestState;
+  requestedAt: string;
+  uploadedAt: string | null;
+  employee: ProfilePerson | null;
+};
+
+export type CreateUploadRequestsInput = {
+  employeeIds: string[];
+  title: string;
+  note?: string;
+  /** YYYY-MM-DD */
+  dueDate: string;
+};
+
 /** Letter templates and letters (M06-05) */
 export type LetterBlock = {
   type: 'heading' | 'paragraph' | 'list';
