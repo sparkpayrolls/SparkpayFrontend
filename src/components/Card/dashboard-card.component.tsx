@@ -1,6 +1,5 @@
 import Skeleton from 'react-loading-skeleton';
 import { isFeatureOn } from 'src/helpers/features';
-import { Icon as NewIcon } from '../Icon/icon.component';
 import { IDashboardCard } from '../types';
 
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -16,13 +15,7 @@ export const DashboardCard = (props: IDashboardCard) => {
         ) : (
           <span className="stats__number">{props.value}</span>
         )}
-        {isFeatureOn('newLook') ? (
-          <span className="stats__icon">
-            <NewIcon name={props.icon} />
-          </span>
-        ) : (
-          <Icon />
-        )}
+        {!isFeatureOn('newLook') && <Icon />}
       </div>
 
       {props.loading ? (

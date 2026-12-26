@@ -1,0 +1,360 @@
+// V-16: figures first, like a well-kept payroll ledger. Blue marks the one
+// main action on a page; everything else is ink on white.
+
+// Menu
+.dashboardLayout,
+.drawer-menu {
+  .dashboard-navigation {
+    background: var(--panel);
+    border-right: 0;
+
+    &__link {
+      border-radius: 4px;
+      color: var(--text);
+
+      &:hover {
+        color: var(--heading);
+        background: transparent;
+        border-radius: 4px;
+      }
+
+      &.active {
+        color: var(--heading);
+        background: var(--surface);
+        border-radius: 4px;
+        font-weight: 700;
+
+        > div > svg {
+          color: var(--brand);
+        }
+      }
+    }
+
+    &__badge {
+      position: static;
+      margin-left: 5px;
+      padding: 0;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--error-text);
+      background: transparent;
+      box-shadow: none;
+      animation: none;
+    }
+  }
+}
+
+.drawer-menu .ant-drawer-body,
+.profile-menu {
+  background: var(--panel);
+}
+
+.dashboard__title,
+.employee-section__title,
+.payroll-section__title,
+.audit-trail__title,
+.user-profile__profile-header,
+.wallet-balance-chip__title,
+.wallet-billing-page__wallet-header-title,
+.text__page-title,
+.organisation-details__organisation-header,
+.employee-details__employee-header,
+.dashboard-page-layout__title {
+  @include title(1.75rem, 2.125rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+// Overview: one line of figures, the money first and largest
+.dashboard {
+  &__stats-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    align-items: end;
+    gap: 1.5rem 2.5rem;
+
+    @media screen and (max-width: 767px) {
+      grid-template-columns: 1fr 1fr;
+      margin-inline: 0;
+      padding: 4px 0 24px;
+
+      > :first-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  .stats {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 4px;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    background: transparent;
+
+    &__summary {
+      margin: 0;
+    }
+
+    &__info {
+      font-size: 0.9375rem;
+      color: var(--text);
+    }
+
+    &__number {
+      font-size: 1.75rem;
+      line-height: 2.25rem;
+      letter-spacing: -0.01em;
+    }
+
+    &:first-child .stats__number {
+      font-size: 2.75rem;
+      line-height: 3rem;
+      letter-spacing: -0.02em;
+
+      @media screen and (max-width: 767px) {
+        font-size: 2.25rem;
+        line-height: 2.625rem;
+      }
+    }
+  }
+
+  &__transactions-section {
+    background: transparent;
+    padding-inline: 0;
+  }
+}
+
+// Tables sit on the page. The one strong line is under the headings.
+.table-component__table-container,
+.table-layout__table-container {
+  background: transparent;
+  border-radius: 0;
+}
+
+.table,
+.table-component__table-container table {
+  thead,
+  thead tr {
+    background: transparent;
+  }
+
+  thead tr {
+    border-bottom: 2px solid var(--heading);
+  }
+
+  th {
+    padding-block: 0.625rem;
+    font-size: 0.8125rem;
+    color: var(--text);
+  }
+
+  td {
+    height: 52px;
+  }
+
+  tbody tr:hover {
+    background: var(--panel);
+  }
+}
+
+// A name you can open is ink with a line under it, not another blue word
+td a[href],
+td a[href][class] {
+  font-weight: 600;
+  color: var(
+    --heading
+  ) !important; // some tables color their links in utility classes
+  text-decoration: underline;
+  text-decoration-color: var(--underline);
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+// A dot and a word. Only what needs a person gets a color on the word.
+.status-chip[class] {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+
+  .status-chip__text {
+    font-weight: 500;
+  }
+}
+
+.status-chip--active,
+.status-chip--completed,
+.status-chip--successful,
+.status-chip--approved,
+.status-chip--Enabled {
+  .status-chip__text {
+    color: var(--heading);
+  }
+}
+
+.button,
+.info__edit-button,
+.employee-details__employee-button,
+.info__breakdown-button {
+  border-radius: 6px;
+}
+
+.button--secondary,
+.info__edit-button,
+.employee-details__employee-button,
+.info__breakdown-button {
+  color: var(--heading);
+}
+
+.button--secondary:not(:hover) {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--field) inset;
+}
+
+// Login
+.login__side-info {
+  @media screen and (min-width: 1250px) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 4rem;
+  }
+
+  background: var(--brand-dark);
+
+  &--graphics,
+  &--gradient,
+  &--ellipse {
+    display: none;
+  }
+
+  &--txt-area {
+    margin-top: auto;
+  }
+
+  &--text {
+    max-width: 12ch;
+    font-size: 2.75rem;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  &--subtext {
+    max-width: 36ch;
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+
+// On HR pages the table's own title is the page title
+.table-layout__top-bar__title {
+  @include title(1.375rem, 1.875rem);
+}
+
+.ask-hr__figures > div {
+  padding: 0;
+  background: transparent;
+
+  dd {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 2rem;
+
+    a {
+      color: var(--heading);
+      text-decoration: underline;
+      text-decoration-color: var(--underline);
+      text-underline-offset: 5px;
+    }
+  }
+}
+
+// Wallet: the balance needs no decorations
+.wallet-billing-page {
+  &__wallet-purple-image,
+  &__wallet-yellow-image,
+  &__payroll-update > span,
+  &__payroll-update-text > p:first-child {
+    display: none !important;
+  }
+
+  &__wallet-amount {
+    border-radius: 6px;
+  }
+
+  &__payroll-update {
+    justify-content: flex-end;
+  }
+}
+
+// Running payroll: everyone starts ticked, so a tint on every row says nothing.
+// The boxes you can type in keep theirs.
+.sparkpay-payroll-ag-grid {
+  .ag-root-wrapper {
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .ag-header {
+    border-bottom: 2px solid var(--heading);
+  }
+
+  .ag-row-selected,
+  .ag-row {
+    background-color: transparent;
+  }
+
+  .ag-row-hover,
+  .ag-row-selected:hover,
+  .ag-row-hover.ag-row-selected {
+    background-color: var(--panel);
+  }
+
+  .create-payroll-page__employee-name {
+    font-weight: 600;
+    color: var(--heading);
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+    text-underline-offset: 4px;
+  }
+}
+
+.total-card {
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+
+  .total-card__content {
+    border-radius: 6px;
+  }
+
+  .total-card__title {
+    padding-bottom: 0;
+    font-weight: 500;
+  }
+
+  .total-card__value {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
+  &--secondary {
+    .total-card__content {
+      background: var(--panel);
+    }
+
+    .total-card__title {
+      color: var(--text);
+    }
+  }
+
+  &--primary .total-card__content {
+    background: var(--heading);
+  }
+}

@@ -1,10 +1,11 @@
 // V-10: the new look. Everything here is inside .new-look, so nothing changes
 // while the switch is off. Colors come from core/_colors.scss.
 @mixin card {
-  background: var(--surface);
+  // a flat tint instead of a floating white box
+  background: var(--panel);
   border: 0;
-  border-radius: 12px;
-  box-shadow: var(--shadow-card);
+  border-radius: 6px;
+  box-shadow: none;
 }
 
 @mixin control {
@@ -37,4 +38,5 @@
   @import './content';
   @import './sign-in';
   @import './pages';
+  @import './ledger';
 }
