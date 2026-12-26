@@ -87,7 +87,7 @@
     box-sizing: border-box;
     border-radius: 0.5rem;
     font-size: 1rem;
-    color: var(--brand);
+    color: var(--link);
     border: 1px solid var(--brand);
     padding: 0 1.5rem;
   }
@@ -190,7 +190,7 @@
   }
 
   &__active {
-    color: var(--brand);
+    color: var(--link);
   }
 
   &__employee-tab {

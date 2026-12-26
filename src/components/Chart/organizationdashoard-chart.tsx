@@ -1,4 +1,5 @@
 import { chartColors, chartTheme, sliceColors } from 'src/helpers/chart-colors';
+import { useIsDark } from 'src/helpers/theme';
 import { ChartDataset } from 'chart.js';
 import React from 'react';
 import { Area, AreaConfig, Pie, PieConfig } from '@ant-design/plots';
@@ -14,6 +15,7 @@ export const OrganizationDashboardBarChart = (
   props: IOrganizationDashboardBarChart,
 ) => {
   const { labels, datasets, currency } = props;
+  const theme = useIsDark() ? 'dark' : 'light';
 
   const data = [] as Record<string, unknown>[];
 
@@ -60,7 +62,7 @@ export const OrganizationDashboardBarChart = (
     },
   };
 
-  return <Area {...config} />;
+  return <Area key={theme} {...config} />;
 };
 
 interface IOrganizationDashboardPieChart {
@@ -74,6 +76,7 @@ export const OrganizationDashboardPieChart = (
   props: IOrganizationDashboardPieChart,
 ) => {
   const { labels, datasets, currency } = props;
+  const theme = useIsDark() ? 'dark' : 'light';
 
   const data = datasets[0].data.map((elem, idx) => {
     return { type: labels[idx], value: elem };
@@ -129,5 +132,5 @@ export const OrganizationDashboardPieChart = (
     },
   };
 
-  return <Pie {...config} />;
+  return <Pie key={theme} {...config} />;
 };

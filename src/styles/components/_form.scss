@@ -61,7 +61,7 @@
 
     &--highlight {
       font-weight: 600;
-      color: var(--brand-dark);
+      color: var(--link-strong);
     }
   }
 
@@ -84,12 +84,12 @@
     font-size: 16px;
     line-height: 24px;
     text-decoration: underline;
-    color: var(--brand);
+    color: var(--link);
     margin-top: 1.5rem;
     cursor: pointer;
 
     &:hover {
-      color: var(--brand);
+      color: var(--link);
       text-decoration: none;
     }
   }
@@ -161,11 +161,11 @@
     padding: 0.5rem 1rem 0 0;
     background-color: transparent;
     cursor: pointer;
-    color: var(--brand);
+    color: var(--link);
     transition: 0.2s ease-in;
 
     &:hover {
-      color: var(--brand-dark);
+      color: var(--link-strong);
     }
   }
 
