@@ -1351,6 +1351,32 @@ export type Onboarding = {
   progress: { done: number; total: number; overdue: number };
 };
 
+/** Check-ins at 30, 60 and 90 days (M07-07) */
+export type CheckInSettings = {
+  days: number[];
+  employeeQuestions: string[];
+  managerQuestions: string[];
+};
+export type CheckInSide = {
+  questions: string[];
+  /** in the order of the questions; null until they are sent */
+  answers: string[] | null;
+  answeredAt: string | null;
+};
+export type OnboardingCheckIns = {
+  hasManager: boolean;
+  sent: {
+    id: string;
+    day: number;
+    /** YYYY-MM-DD */
+    dueOn: string;
+    employee: CheckInSide;
+    manager: CheckInSide & { by: ProfilePerson | null };
+    nextSteps: string | null;
+  }[];
+  upcoming: { day: number; dueOn: string }[];
+};
+
 /** What a person can open after logging in. */
 export type Workspaces = {
   employer: {

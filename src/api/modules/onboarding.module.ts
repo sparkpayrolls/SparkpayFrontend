@@ -1,6 +1,8 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
+  CheckInSettings,
   Onboarding,
+  OnboardingCheckIns,
   OnboardingFirstDay,
   OnboardingTemplate,
   OnboardingTemplateInput,
@@ -76,5 +78,26 @@ export class OnboardingModule extends HttpRepository {
 
   async remove(id: string) {
     await this.delete(`/hr/onboarding/${id}`);
+  }
+
+  async getCheckIns(id: string) {
+    const { data } = await this.get<OnboardingCheckIns>(
+      `/hr/onboarding/${id}/check-ins`,
+    );
+
+    return data;
+  }
+
+  async getCheckInSettings() {
+    return (await this.get<CheckInSettings>('/hr/check-in-settings')).data;
+  }
+
+  async saveCheckInSettings(settings: CheckInSettings) {
+    const { data } = await this.put<CheckInSettings>(
+      '/hr/check-in-settings',
+      settings,
+    );
+
+    return data;
   }
 }

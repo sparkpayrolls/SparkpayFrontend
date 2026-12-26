@@ -19,6 +19,7 @@ import {
   toInput,
 } from '@/components/Onboarding/onboarding.helpers';
 import { StartOnboardingForm } from '@/components/Onboarding/start-onboarding-modal.component';
+import CheckInsPage from '../../pages/employees/onboarding/check-ins';
 import ListPage from '../../pages/employees/onboarding';
 import ChecklistPage from '../../pages/employees/onboarding/[id]';
 import TemplatesPage from '../../pages/employees/onboarding/templates';
@@ -38,6 +39,9 @@ jest.mock('src/api', () => ({
       change: jest.fn(),
       mark: jest.fn(),
       remove: jest.fn(),
+      getCheckIns: jest.fn(),
+      getCheckInSettings: jest.fn(),
+      saveCheckInSettings: jest.fn(),
     },
     letter: { getTemplates: jest.fn() },
     hrDocument: { getDocuments: jest.fn() },
@@ -158,6 +162,22 @@ const checklist: Onboarding = {
   progress: { done: 1, total: 3, overdue: 1 },
 };
 
+const side = { questions: ['Going well?'], answers: null, answeredAt: null };
+const checkIns = {
+  hasManager: true,
+  sent: [
+    {
+      id: 'check-in-1',
+      day: 30,
+      dueOn: '2027-04-14',
+      employee: { ...side, answers: ['The team'], answeredAt: 'x' },
+      manager: { ...side, by: null },
+      nextSteps: null,
+    },
+  ],
+  upcoming: [{ day: 60, dueOn: '2027-05-14' }],
+};
+
 const show = (
   Page: typeof ListPage,
   query: Record<string, string> = {},
@@ -184,6 +204,7 @@ describe('Onboarding (M07-01)', () => {
     });
     api.getChecklists.mockResolvedValue({ data: [checklist] });
     api.getChecklist.mockResolvedValue(checklist);
+    api.getCheckIns.mockResolvedValue(checkIns);
     api.getTemplates.mockResolvedValue({ data: [template] });
     api.getTemplate.mockResolvedValue(template);
     ($api.letter.getTemplates as jest.Mock).mockResolvedValue({
@@ -389,6 +410,61 @@ describe('Onboarding (M07-01)', () => {
       'Add tax and pension numbers (optional)',
     ]);
     expect($api.letter.getTemplates).not.toHaveBeenCalled();
+  });
+
+  it('shows what was said at each check-in, and what is to come', async () => {
+    const { unmount } = show(ChecklistPage, { id: 'onboarding-1' });
+    expect(await screen.findByText(/1 of 2 answered/)).toBeInTheDocument();
+    expect(screen.getByText('The team')).toBeInTheDocument();
+    expect(screen.getByText('Not answered yet.')).toBeInTheDocument();
+    expect(
+      screen.getByText('To come: day 60 on May 14, 2027.'),
+    ).toBeInTheDocument();
+    unmount();
+
+    api.getCheckIns.mockResolvedValue({
+      hasManager: false,
+      sent: [],
+      upcoming: [],
+    });
+    show(ChecklistPage, { id: 'onboarding-1' });
+    expect(await screen.findByText(/no line manager/)).toBeInTheDocument();
+  });
+
+  it('changes the days and questions of check-ins', async () => {
+    const settings = {
+      days: [30, 60, 90],
+      employeeQuestions: ['Going well?'],
+      managerQuestions: ['Any worries?'],
+    };
+    api.getCheckInSettings.mockResolvedValue(settings);
+    api.saveCheckInSettings.mockImplementation(async (saved) => saved);
+    show(CheckInsPage);
+    const days = await screen.findByLabelText('Days after the start date');
+    expect(days).toHaveValue('30, 60, 90');
+    const save = screen.getByRole('button', { name: 'Save check-ins' });
+    const questions = screen.getByLabelText('Questions for the new hire');
+
+    fireEvent.change(days, { target: { value: '14, soon' } });
+    fireEvent.change(questions, { target: { value: ' ' } });
+    fireEvent.click(save);
+    expect(screen.getByText(/whole numbers from 1 to 365/)).toBeInTheDocument();
+    expect(
+      screen.getByText('Write at least one question.'),
+    ).toBeInTheDocument();
+    expect(api.saveCheckInSettings).not.toHaveBeenCalled();
+
+    fireEvent.change(days, { target: { value: '14, 45' } });
+    fireEvent.change(questions, { target: { value: 'One?\n\n Two? ' } });
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(api.saveCheckInSettings).toHaveBeenCalledWith({
+        days: [14, 45],
+        employeeQuestions: ['One?', 'Two?'],
+        managerQuestions: ['Any worries?'],
+      }),
+    );
+    expect(await screen.findByDisplayValue('14, 45')).toBeInTheDocument();
   });
 
   it('checks a template before it is sent', () => {

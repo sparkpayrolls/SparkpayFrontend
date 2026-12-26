@@ -18,6 +18,7 @@ import { personName } from '@/components/EmploymentProfile/employment-profile.he
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { InputV2 } from '@/components/Input/Input.component';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
+import { CheckIns } from '@/components/Onboarding/check-ins.component';
 import { FirstDayFields } from '@/components/Onboarding/first-day-fields.component';
 import {
   FirstDayDraft,
@@ -213,6 +214,7 @@ const OnboardingChecklistPage: NextPage = () => {
               </tbody>
             </TableV2>
           </TableLayout>
+          <CheckIns onboardingId={checklist.id} />
           {canWrite && (
             <form
               className="hr-document-form hr-document__section"
