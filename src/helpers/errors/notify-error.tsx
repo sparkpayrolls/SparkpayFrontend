@@ -34,3 +34,13 @@ export const notifyError = (error: unknown, title: string) => {
     },
   );
 };
+
+/**
+ * For data a screen loads by itself. A page someone may not see hides that part
+ * already, and an ended session goes to log in, so those two need no pop-up.
+ */
+export const notifyLoadError = (error: unknown, title: string) => {
+  if (!['access', 'session'].includes(describeError(error, title).kind)) {
+    notifyError(error, title);
+  }
+};

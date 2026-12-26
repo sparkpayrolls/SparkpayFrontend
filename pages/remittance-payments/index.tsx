@@ -12,8 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import debounce from 'lodash.debounce';
 import { $api } from 'src/api';
 import { PaginationMeta } from 'src/api/types';
-import { toast } from 'react-toastify';
-import { HttpError } from 'src/api/repo/http.error';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { ITable } from '@/components/types';
 
 type Payment = {
@@ -164,10 +163,8 @@ const RemittancePayments = () => {
             setMeta(meta);
             setTitle(`${meta?.total || 0} Remittance Payments`);
           })
-          .catch((error: HttpError) => {
-            toast.error(
-              `Error fetching remittance payments - ${error.message}`,
-            );
+          .catch((error) => {
+            notifyLoadError(error, 'Remittance payments not loaded');
           })
           .finally(() => setLoading(false));
       },

@@ -6,20 +6,27 @@ export interface FormFailure {
   title: string;
 }
 
+type FormHelpers = Pick<
+  // the helpers of any form fit, whatever its fields are
+  FormikHelpers<any>,
+  'setErrors' | 'setStatus'
+>;
+
 /**
  * Shows why a form was not saved. Problems with a field the form has go under
  * that field. Anything else goes in the form's `FormikError`, which stays until
- * the next try. Call `helpers.setStatus(undefined)` when a submit starts.
+ * the next try. `fields` holds the fields people can see, usually the form's
+ * values. Call `helpers.setStatus(undefined)` when a submit starts.
  */
-export const failForm = <T extends object>(
+export const failForm = (
   error: unknown,
   title: string,
-  values: T,
-  helpers: Pick<FormikHelpers<T>, 'setErrors' | 'setStatus'>,
+  fields: object,
+  helpers: FormHelpers,
 ) => {
   const { errors } = HttpError.parse(error);
-  const fields = Object.keys(errors || {});
-  const known = fields.filter((field) => field in values);
+  const failed = Object.keys(errors || {});
+  const known = failed.filter((field) => field in fields);
 
   if (known.length) {
     helpers.setErrors(
@@ -28,7 +35,7 @@ export const failForm = <T extends object>(
   }
 
   // a problem with something that is not on the form must not go unseen
-  if (!known.length || known.length < fields.length) {
+  if (!known.length || known.length < failed.length) {
     helpers.setStatus({ error, title } as FormFailure);
   }
 };
