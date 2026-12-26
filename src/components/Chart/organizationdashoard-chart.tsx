@@ -1,4 +1,10 @@
-import { chartColors, chartTheme, sliceColors } from 'src/helpers/chart-colors';
+import {
+  chartColors,
+  chartTheme,
+  darkChartParts,
+  sliceColors,
+} from 'src/helpers/chart-colors';
+import { usePageTheme } from 'src/helpers/theme';
 import { ChartDataset } from 'chart.js';
 import React from 'react';
 import { Area, AreaConfig, Pie, PieConfig } from '@ant-design/plots';
@@ -14,6 +20,8 @@ export const OrganizationDashboardBarChart = (
   props: IOrganizationDashboardBarChart,
 ) => {
   const { labels, datasets, currency } = props;
+  const theme = usePageTheme();
+  const dark = darkChartParts(theme);
 
   const data = [] as Record<string, unknown>[];
 
@@ -29,10 +37,11 @@ export const OrganizationDashboardBarChart = (
     yField: 'value',
     xAxis: {
       range: [0, 1],
+      ...(dark && { label: dark.label, line: dark.line, tickLine: dark.line }),
     },
     theme: chartTheme(),
     yAxis: {
-      grid: {
+      grid: dark?.grid || {
         line: {
           style: {
             lineDash: [6, 8],
@@ -41,15 +50,16 @@ export const OrganizationDashboardBarChart = (
         },
       },
       label: {
+        ...dark?.label,
         formatter(text) {
           return Util.shortenNumber(+text);
         },
       },
     },
     line: {
-      color: chartColors().line,
+      color: chartColors(theme).line,
     },
-    color: chartColors().bar,
+    color: chartColors(theme).bar,
     tooltip: {
       formatter: (data) => {
         return {
@@ -74,6 +84,8 @@ export const OrganizationDashboardPieChart = (
   props: IOrganizationDashboardPieChart,
 ) => {
   const { labels, datasets, currency } = props;
+  const theme = usePageTheme();
+  const dark = darkChartParts(theme);
 
   const data = datasets[0].data.map((elem, idx) => {
     return { type: labels[idx], value: elem };
@@ -84,7 +96,8 @@ export const OrganizationDashboardPieChart = (
     data,
     angleField: 'value',
     colorField: 'type', // or seriesField in some cases
-    color: sliceColors(datasets[0].backgroundColor as string[]),
+    color: sliceColors(datasets[0].backgroundColor as string[], theme),
+    ...(dark && { pieStyle: dark.sliceEdge }),
     theme: chartTheme(),
     radius: 1,
     innerRadius: props.innerRadius || 0.7,

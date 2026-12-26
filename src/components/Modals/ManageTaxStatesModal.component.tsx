@@ -166,7 +166,7 @@ export const ManageTaxStatesModal = NiceModal.create(
                         >
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
                             <button
-                              style={{ color: 'var(--brand)' }}
+                              style={{ color: 'var(--link)' }}
                               onClick={handleEdit(index)}
                             >
                               Edit
@@ -238,8 +238,8 @@ export const ManageTaxStatesModal = NiceModal.create(
                   <Button
                     style={{
                       width: '100%',
-                      border: '1px solid var(--brand)',
-                      color: 'var(--brand)',
+                      border: '1px solid var(--link)',
+                      color: 'var(--link)',
                     }}
                     type="submit"
                     disabled={!formik.isValid || !formik.dirty}

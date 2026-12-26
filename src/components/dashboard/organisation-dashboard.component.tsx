@@ -1,4 +1,5 @@
 import { sliceColors } from 'src/helpers/chart-colors';
+import { usePageTheme } from 'src/helpers/theme';
 import Link from 'next/link';
 import { EmployeeCardSvg, PayrollBurdenCardSvg, PayrollCardSvg } from '../svg';
 import { DashboardCard } from '../Card/dashboard-card.component';
@@ -47,6 +48,7 @@ export const OrganisationDashboard = (props: IOrganisationDashboard) => {
     filterFormat: 'MMM',
   });
   const [chartData, setChartData] = useState<CompanyChartData>();
+  const theme = usePageTheme();
 
   const company = props.administrator.company as Company;
   const country = company?.country as Country;
@@ -173,6 +175,7 @@ export const OrganisationDashboard = (props: IOrganisationDashboard) => {
                 chartData?.pieChart?.labels?.map((label, i) => {
                   const colors = sliceColors(
                     chartData.pieChart.datasets[0].backgroundColor,
+                    theme,
                   );
 
                   return (

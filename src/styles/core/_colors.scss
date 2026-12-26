@@ -185,3 +185,125 @@
     0 16px 32px -4px rgba(80, 96, 120, 0.24);
   --shadow-raised: var(--shadow-popup);
 }
+
+// T-02: the dark theme, from the dark section of design-system/tokens.css in
+// sparkpay-planning. It is on only while NEXT_PUBLIC_FEATURE_DARK_THEME is true
+// and the person picks Dark, or picks Same as device on a dark device: see
+// helpers/theme. The names above that the design system does not have follow
+// the nearest design-system name, so screens need no change. Emails, payslips,
+// letters and certificates stay light: see styles/core/_dark.scss.
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #101522;
+  --canvas: #1a2033;
+  --surface-raised: #212941;
+  --hover: #232b44;
+  --brand: #2a5cec;
+  --brand-dark: #2450d3;
+  --on-brand: #ffffff;
+  --link: #8fb1ff;
+  --brand-wash: #1b2a55;
+  --title: #dbe5ff;
+  --heading: #eef2fb;
+  --text: #a9b4cc;
+  --muted: #8f9bb5;
+  --icon-idle: #6b7898;
+  --line: #262e47;
+  --line-strong: #2e3753;
+  --field: #66718f;
+  --success-text: #4ade80;
+  --success-bright: #4ade80;
+  --success-icon: #1aa551;
+  --success-background: #12301f;
+  --warning-text: #fbb65c;
+  --warning-background: #38260f;
+  --error-text: #ff9490;
+  --error-background: #3d1a1f;
+  --error-solid: #c92a2a;
+  --neutral-text: #b4bdd2;
+  --neutral-background: #2a3350;
+  --wallet: #0a0817;
+  --focus: #8fb1ff;
+  --overlay: #00000099;
+  --chart-line: #8fb1ff;
+  --chart-1: #67dde4;
+  --chart-2: #ffd04d;
+  --chart-3: #9a8cf0;
+  --chart-4: #f3a358;
+  --shadow-raised: 0px 8px 24px rgba(0, 0, 0, 0.45);
+
+  // names the design system does not have
+  --text-black: var(--heading);
+  --text-dark: var(--heading);
+  --text-charcoal: var(--heading);
+  --text-teal: var(--heading);
+  --navy: var(--heading);
+  --ink: var(--heading);
+  --icon-ink: var(--heading);
+  --text-soft: var(--text);
+  --text-slate: var(--text);
+  --text-steel: var(--text);
+  --navy-soft: var(--text);
+  --icon: var(--text);
+  --text-pale: var(--heading);
+  --icon-disabled: var(--line-strong);
+  --icon-line: var(--icon-idle);
+  --brand-bright: var(--link);
+  --brand-vivid: var(--link);
+  --brand-alt: var(--link);
+  --brand-antd: var(--link);
+  --brand-light: var(--link);
+  --brand-tint: var(--brand-wash);
+  --brand-tint-soft: var(--brand-wash);
+  --brand-veil: var(--brand-wash);
+  --brand-veil-soft: var(--brand-wash);
+  --brand-veil-hover: var(--hover);
+  --brand-veil-active: var(--brand-wash);
+  --brand-veil-faint: var(--canvas);
+  --canvas-soft: var(--canvas);
+  --canvas-cool: var(--canvas);
+  --canvas-neutral: var(--canvas);
+  --fill-soft: var(--hover);
+  --fill-neutral: var(--neutral-background);
+  --skeleton: var(--line-strong);
+  --scrollbar: var(--field);
+  --scrollbar-track: var(--canvas);
+  --line-gray: var(--line);
+  --line-faint: var(--line);
+  --line-neutral: var(--line);
+  --line-blue: var(--line-strong);
+  --line-muted: var(--field);
+  --error-dark: var(--error-text);
+  --error-deep: var(--error-text);
+  --error-bright: var(--error-text);
+  --error-light: var(--error-text);
+  --error-icon: var(--error-text);
+  --error-soft: var(--error-text);
+  --error-pure: var(--error-text);
+  --error-crimson: var(--error-text);
+  --error-wash: var(--error-background);
+  --error-tint: var(--error-background);
+  --success-pure: var(--success-text);
+  --success-soft: var(--success-text);
+  --success-line: var(--success-background);
+  --success-mint: var(--success-background);
+  --warning-icon: var(--warning-text);
+  --warning-bright: var(--warning-text);
+  --warning-soft: var(--warning-text);
+  --warning-wash: var(--warning-background);
+  --warning-tint: var(--warning-background);
+  --accent-blue: var(--link);
+  --accent-teal-tint: var(--canvas);
+  --accent-cyan-tint: var(--canvas);
+  --accent-purple-tint: var(--canvas);
+  --art-blue: var(--line-strong);
+  --art-pale: var(--canvas);
+  --overlay-strong: var(--overlay);
+  --shadow: rgba(0, 0, 0, 0.35);
+  --shadow-strong: rgba(0, 0, 0, 0.45);
+  --shadow-heading-soft: rgba(0, 0, 0, 0.25);
+  --shadow-heading: rgba(0, 0, 0, 0.4);
+  --shadow-heading-strong: rgba(0, 0, 0, 0.45);
+  --shadow-brand: rgba(0, 0, 0, 0.35);
+  --shadow-cool: rgba(0, 0, 0, 0.45);
+}

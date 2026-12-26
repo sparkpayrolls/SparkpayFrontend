@@ -1,5 +1,9 @@
 // eslint-disable-next-line @next/next/no-document-import-in-page
 import Document, { Html, Head, Main, NextScript } from 'next/document';
+import { themeScript } from '../src/helpers/theme';
+
+// T-02: read on the server, so the theme is on the page before it is drawn
+const darkTheme = process.env.NEXT_PUBLIC_FEATURE_DARK_THEME === 'true';
 
 class MyDocument extends Document {
   render() {
@@ -32,6 +36,11 @@ class MyDocument extends Document {
               __html: `(function(){try{var t=localStorage.getItem('mkt-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-mkt-theme',t);}catch(e){}})();`,
             }}
           />
+          {darkTheme && (
+            // set the dashboard theme before paint, so a dark page never opens white
+            <script dangerouslySetInnerHTML={{ __html: themeScript() }}
+            />
+          )}
           <Main />
           <NextScript />
         </body>

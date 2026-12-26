@@ -1,4 +1,5 @@
 import { chartColors } from 'src/helpers/chart-colors';
+import { usePageTheme } from 'src/helpers/theme';
 import { FormikHelpers, FormikProps } from 'formik';
 import { omit } from 'lodash';
 import { $api } from 'src/api';
@@ -159,7 +160,7 @@ export const useSalaryBreakdownContext = (props: RemittanceTabProps) => {
   const [breakdown, setBreakdown] = useState<SalaryBreakdown[]>([]);
   const [saving, setSaving] = useState(false);
   const [edit, setEdit] = useState(false);
-  const colors = chartColors().slices;
+  const colors = chartColors(usePageTheme()).slices;
   const chartValues: number[] = [];
   const chartLabels: string[] = [];
   const backgroundColors: string[] = [];

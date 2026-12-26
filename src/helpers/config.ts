@@ -27,6 +27,8 @@ export const config = () => ({
   employeeAppUrl: _env.NEXT_PUBLIC_EMPLOYEE_APP_URL,
   // V-10: the dashboard's new look, off until every page is done
   featureNewLook: _env.NEXT_PUBLIC_FEATURE_NEW_LOOK === 'true',
+  // T-02: the dark theme and its choice on Profile, off until every page is done
+  featureDarkTheme: _env.NEXT_PUBLIC_FEATURE_DARK_THEME === 'true',
 });
 
 config.setEnv = (env: typeof _env) => (_env = env);

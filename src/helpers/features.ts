@@ -15,7 +15,8 @@ export type WebsiteFeature =
   | 'onboarding'
   | 'timeTracking'
   | 'sharedLogin'
-  | 'newLook';
+  | 'newLook'
+  | 'darkTheme';
 
 export const isFeatureOn = (feature: WebsiteFeature): boolean => {
   switch (feature) {
@@ -37,6 +38,8 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureSharedLogin && !!employeeAppUrl();
     case 'newLook':
       return config().featureNewLook;
+    case 'darkTheme':
+      return config().featureDarkTheme;
     default:
       return false;
   }

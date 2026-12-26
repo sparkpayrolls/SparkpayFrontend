@@ -126,7 +126,7 @@ button.create-administrator-form__no-roles-link {
   font-weight: 500;
   font-size: inherit;
   line-height: inherit;
-  color: var(--brand);
+  color: var(--link);
   transition: color 0.2s ease-in;
 
   &:hover {
@@ -159,7 +159,7 @@ button.create-administrator-form__no-roles-link {
 
   .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
     .role-dropdown__name {
-      color: var(--brand);
+      color: var(--link);
     }
   }
 
@@ -200,7 +200,7 @@ button.create-administrator-form__no-roles-link {
     border: none;
     border-top: 1px solid var(--line);
     background-color: transparent;
-    color: var(--brand);
+    color: var(--link);
     font-weight: 500;
     font-size: 0.875rem;
     line-height: 1.25rem;
@@ -384,7 +384,7 @@ button.create-administrator-form__no-roles-link {
 
     &--active {
       background-color: var(--surface);
-      color: var(--brand);
+      color: var(--link);
       box-shadow: 0 1px 3px var(--shadow-heading-strong);
     }
 
