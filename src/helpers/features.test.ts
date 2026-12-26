@@ -18,4 +18,12 @@ describe('isFeatureOn (F-03 stand-in for F-02 feature switches)', () => {
     config.setEnv({ NEXT_PUBLIC_FEATURE_EMPLOYMENT_PROFILES: 'true' });
     expect(isFeatureOn('employmentProfiles')).toBe(true);
   });
+
+  it('keeps approvals off unless set to "true"', () => {
+    config.setEnv({ NEXT_PUBLIC_FEATURE_APPROVALS: 'yes' });
+    expect(isFeatureOn('approvals')).toBe(false);
+    config.setEnv({ NEXT_PUBLIC_FEATURE_APPROVALS: 'true' });
+    expect(isFeatureOn('approvals')).toBe(true);
+    expect(isFeatureOn('employmentProfiles')).toBe(false);
+  });
 });

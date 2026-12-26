@@ -5,12 +5,14 @@ import { config } from './config';
  * feature switches (F-02) are merged: then read the company's switches here
  * instead, and every caller keeps working.
  */
-export type WebsiteFeature = 'employmentProfiles';
+export type WebsiteFeature = 'employmentProfiles' | 'approvals';
 
 export const isFeatureOn = (feature: WebsiteFeature): boolean => {
   switch (feature) {
     case 'employmentProfiles':
       return config().featureEmploymentProfiles;
+    case 'approvals':
+      return config().featureApprovals;
     default:
       return false;
   }

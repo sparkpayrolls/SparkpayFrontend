@@ -18,6 +18,7 @@ import { NextRouter, useRouter } from 'next/router';
 import { Administrator } from 'src/api/types';
 import withPermission from 'src/helpers/HOC/withPermission';
 import { useAppSelector } from 'src/redux/hooks';
+import { isFeatureOn } from 'src/helpers/features';
 
 export const DashboardNavigationListItem = (
   props: IDashboardNavigationListItem,
@@ -88,6 +89,19 @@ export const navListItems = (
     title: 'Employees',
     permissions: [['Employee', 'read']],
   },
+  // F-04: hidden unless the Approvals switch is on
+  ...(isFeatureOn('approvals')
+    ? [
+        {
+          Icon: EmployeeSvg,
+          href: '/approvals',
+          match: '/approvals',
+          router,
+          title: 'Approvals',
+          permissions: [['Employee', 'read']] as IAllowedPermissions,
+        },
+      ]
+    : []),
   {
     Icon: PayrollSvg,
     href: '/payroll',

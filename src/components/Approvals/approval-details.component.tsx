@@ -1,0 +1,130 @@
+import { Dispatch, FormEvent, useState } from 'react';
+import { $api } from 'src/api';
+import { ApprovalRequest } from 'src/api/types';
+import { FormError } from '../Shared/form-error.component';
+import {
+  approvalStatusLabel,
+  approvalTypeLabel,
+  formatDate,
+  personName,
+  stepKindLabel,
+  stepNoteLabel,
+  stepStatusLabel,
+  stepWho,
+} from './approvals.helpers';
+
+/**
+ * One request in the Approvals drawer: its steps, and approve or decline
+ * (with a required reason) for an admin who can change staff records.
+ */
+export const ApprovalDetails = ({
+  request,
+  canDecide,
+  onDecided,
+}: {
+  request: ApprovalRequest;
+  canDecide: boolean;
+  onDecided: Dispatch<ApprovalRequest>;
+}) => {
+  const [comment, setComment] = useState('');
+  const [declining, setDeclining] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [missingReason, setMissingReason] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const pending = request.status === 'pending';
+
+  const decide = async (decision: 'approve' | 'reject') => {
+    setError(null);
+    setSaving(true);
+    try {
+      const saved =
+        decision === 'approve'
+          ? await $api.approvals.approve(request.id, comment.trim())
+          : await $api.approvals.reject(request.id, comment.trim());
+      setComment('');
+      setDeclining(false);
+      onDecided(saved);
+    } catch (failure) {
+      setError(failure);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const onDecline = (event: FormEvent) => {
+    event.preventDefault();
+    if (!comment.trim()) {
+      setMissingReason(true);
+      return;
+    }
+    setMissingReason(false);
+    decide('reject');
+  };
+
+  return (
+    <div className="approval-details flex flex-col gap-4">
+      <dl>
+        <dt>Employee</dt>
+        <dd>{personName(request.employee)}</dd>
+        <dt>Type</dt>
+        <dd>{approvalTypeLabel(request.type)}</dd>
+        <dt>Status</dt>
+        <dd>{approvalStatusLabel(request.status)}</dd>
+        <dt>Requested</dt>
+        <dd>{formatDate(request.createdAt)}</dd>
+      </dl>
+      <ol aria-label="Steps">
+        {request.steps.map((step, index) => (
+          <li key={index}>
+            <p>
+              <strong>{stepKindLabel(step.kind)}</strong>:{' '}
+              {stepStatusLabel(step.status)} ({stepWho(step)})
+            </p>
+            {step.decidedAt && <p>{formatDate(step.decidedAt)}</p>}
+            {step.comment && <p>&ldquo;{step.comment}&rdquo;</p>}
+            {stepNoteLabel(step.note) && <p>{stepNoteLabel(step.note)}</p>}
+          </li>
+        ))}
+      </ol>
+      {pending && canDecide && (
+        <form onSubmit={onDecline} className="flex flex-col gap-2">
+          <label className="flex flex-col text-sm">
+            {declining ? 'Reason for declining' : 'Comment (optional)'}
+            <textarea
+              value={comment}
+              maxLength={500}
+              onChange={(event) => setComment(event.target.value)}
+            />
+          </label>
+          {missingReason && (
+            <p role="alert">Say why you are declining this request.</p>
+          )}
+          <FormError
+            error={error}
+            title={declining ? 'Request not declined' : 'Request not approved'}
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                setDeclining(false);
+                decide('approve');
+              }}
+            >
+              Approve
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              onClick={() => setDeclining(true)}
+            >
+              Decline
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+};
+

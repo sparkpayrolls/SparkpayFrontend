@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { useRouter } from 'next/router';
 import { Administrator, User } from 'src/api/types';
+import { config } from 'src/helpers/config';
 import { renderWithStore } from '../../../test/render-with-store';
 import DashboardLayout from './DashBoardLayout';
 
@@ -54,5 +55,26 @@ describe('DashboardLayout', () => {
       '/employees',
     );
     expect(screen.queryByRole('link', { name: 'Payroll' })).toBeNull();
+  });
+
+  it('links to Approvals only while its switch is on (F-04)', () => {
+    const props = { user, administrator: administratorWith('Employee') };
+    const { unmount } = renderWithStore(
+      <DashboardLayout pageTitle="Employees" />,
+      props,
+    );
+    expect(screen.queryByRole('link', { name: 'Approvals' })).toBeNull();
+    unmount();
+
+    config.setEnv({ NEXT_PUBLIC_FEATURE_APPROVALS: 'true' });
+    try {
+      renderWithStore(<DashboardLayout pageTitle="Employees" />, props);
+      expect(screen.getByRole('link', { name: 'Approvals' })).toHaveAttribute(
+        'href',
+        '/approvals',
+      );
+    } finally {
+      config.setEnv({});
+    }
   });
 });
