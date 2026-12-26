@@ -1,4 +1,4 @@
-import { renderToStaticMarkup } from 'react-dom/server';
+import { render } from '@testing-library/react';
 import { NextRouter } from 'next/router';
 import { config } from 'src/helpers/config';
 import { navListItems } from './dashboard-navigation-list';
@@ -11,7 +11,9 @@ it('gives every menu item its own icon', () => {
     NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
   });
   const items = navListItems({} as NextRouter, null);
-  const drawings = items.map(({ Icon }) => renderToStaticMarkup(<Icon />));
+  const drawings = items.map(
+    ({ Icon }) => render(<Icon />).container.innerHTML,
+  );
 
   expect(items.length).toBeGreaterThanOrEqual(10);
   expect(new Set(drawings).size).toBe(items.length);
