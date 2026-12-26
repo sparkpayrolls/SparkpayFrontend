@@ -8,10 +8,7 @@ import { NextRouter, useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { toast } from 'react-toastify';
 import { notifyError } from 'src/helpers/errors/notify-error';
-import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
-import { AppDispatch } from 'src/redux/store';
-import Cookies from 'js-cookie';
-import { commitUser } from 'src/redux/slices/user/user.slice';
+import { useAppSelector } from 'src/redux/hooks';
 import { useTawkto } from 'src/helpers/hooks/use-tawkto';
 import { Title, useUrl } from 'src/layouts/default-layout/DefaultLayout';
 
@@ -19,13 +16,10 @@ type CheckInboxAction = 'verify-email';
 
 const processMessageAndFineprint = (
   action: CheckInboxAction,
-  dispatch: AppDispatch,
   router: NextRouter,
 ) => {
   const logout = () => {
-    Cookies.remove('auth_token');
-    dispatch(commitUser(null));
-    router.replace('/login');
+    router.push('/logout');
   };
 
   const resendVerificationLink = async () => {
@@ -65,13 +59,11 @@ const processMessageAndFineprint = (
 };
 
 const CheckInbox: NextPage = () => {
-  const dispatch = useAppDispatch();
   const router = useRouter();
   const { user } = useAppSelector((state) => state);
   const action = router.query.action as CheckInboxAction;
   const { message, fineprint } = processMessageAndFineprint(
     action,
-    dispatch,
     router,
   );
   const { url } = useUrl();

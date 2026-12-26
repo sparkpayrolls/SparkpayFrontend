@@ -21,6 +21,10 @@ export const config = () => ({
   featureOnboarding: _env.NEXT_PUBLIC_FEATURE_ONBOARDING === 'true',
   // M05-07: shows Time tracking; the server's switch still decides
   featureTimeTracking: _env.NEXT_PUBLIC_FEATURE_TIME_TRACKING === 'true',
+  // L-03: one login page for employers and employees. Needs the address below
+  // and the employee app's side (L-04); the server's switches still decide
+  featureSharedLogin: _env.NEXT_PUBLIC_FEATURE_SHARED_LOGIN === 'true',
+  employeeAppUrl: _env.NEXT_PUBLIC_EMPLOYEE_APP_URL,
   // V-10: the dashboard's new look, off until every page is done
   featureNewLook: _env.NEXT_PUBLIC_FEATURE_NEW_LOOK === 'true',
 });

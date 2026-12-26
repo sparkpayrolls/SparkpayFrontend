@@ -20,6 +20,8 @@ export const { commitUser } = UserSlice.actions;
 
 export const logOut = (dispatch: AppDispatch) => {
   Cookies.remove('auth_token');
+  // holds the refresh token, which could start the session again
+  Cookies.remove('auth_details');
   dispatch(commitUser(null));
   dispatch(commitCompanies([]));
   dispatch(commitAministrator(null));

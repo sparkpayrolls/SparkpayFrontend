@@ -108,8 +108,7 @@ export enum PayoutMethodNameEnum {
 }
 
 export type PayoutMethodName =
-  | PayoutMethodNameEnum
-  | keyof typeof PayoutMethodNameEnum;
+  PayoutMethodNameEnum | keyof typeof PayoutMethodNameEnum;
 
 export type PayoutMethod = Document & {
   name: PayoutMethodName;
@@ -123,12 +122,10 @@ export enum EmployeeStatusEnum {
 }
 
 export type EmployeeStatus =
-  | EmployeeStatusEnum
-  | keyof typeof EmployeeStatusEnum;
+  EmployeeStatusEnum | keyof typeof EmployeeStatusEnum;
 
-export const EmployeeStatuses: EmployeeStatus[] = Object.values(
-  EmployeeStatusEnum,
-);
+export const EmployeeStatuses: EmployeeStatus[] =
+  Object.values(EmployeeStatusEnum);
 
 export type Employee = Document & {
   company: string;
@@ -231,11 +228,9 @@ export enum PermissionLevelEnum {
 }
 
 export type PermissionGroup =
-  | PermissionGroupEnum
-  | keyof typeof PermissionGroupEnum;
+  PermissionGroupEnum | keyof typeof PermissionGroupEnum;
 export type PermissionLevel =
-  | PermissionLevelEnum
-  | keyof typeof PermissionLevelEnum;
+  PermissionLevelEnum | keyof typeof PermissionLevelEnum;
 
 export type Permission = Document & {
   group: PermissionGroup;
@@ -440,16 +435,13 @@ export enum SalaryAddOnFrequencyEnum {
 }
 
 export type SalaryAddOnFrequency =
-  | SalaryAddOnFrequencyEnum
-  | keyof typeof SalaryAddOnFrequencyEnum;
+  SalaryAddOnFrequencyEnum | keyof typeof SalaryAddOnFrequencyEnum;
 
 export type SalaryAddOnStatus =
-  | SalaryAddOnStatusEnum
-  | keyof typeof SalaryAddOnStatusEnum;
+  SalaryAddOnStatusEnum | keyof typeof SalaryAddOnStatusEnum;
 
 export type SalaryAddOnType =
-  | SalaryAddOnTypeEnum
-  | keyof typeof SalaryAddOnTypeEnum;
+  SalaryAddOnTypeEnum | keyof typeof SalaryAddOnTypeEnum;
 
 export type PayrollEmployeePayoutStatus =
   | PayrollEmployeePayoutStatusEnum
@@ -772,11 +764,7 @@ export type RemittancePayment = {
 
 // F-03: employment profiles
 export type EmploymentType =
-  | 'full_time'
-  | 'part_time'
-  | 'contract'
-  | 'intern'
-  | 'temporary';
+  'full_time' | 'part_time' | 'contract' | 'intern' | 'temporary';
 
 export type ProfilePerson = {
   id: string;
@@ -936,11 +924,7 @@ export type LetterBlock = {
 };
 
 export type LetterTemplateKind =
-  | 'offer'
-  | 'contract'
-  | 'confirmation'
-  | 'promotion'
-  | 'other';
+  'offer' | 'contract' | 'confirmation' | 'promotion' | 'other';
 
 export type LetterTemplateInput = {
   kind: LetterTemplateKind;
@@ -1057,16 +1041,10 @@ export type UploadLetterInput = {
 // M12-01: Ask HR
 export type TicketTopic = 'pay' | 'leave' | 'documents' | 'grievance' | 'other';
 export type TicketStatus =
-  | 'new'
-  | 'in_progress'
-  | 'waiting_for_you'
-  | 'answered';
+  'new' | 'in_progress' | 'waiting_for_you' | 'answered';
 export type TicketReplyStatus = Exclude<TicketStatus, 'new'>;
 export type GrievanceStage =
-  | 'received'
-  | 'under_review'
-  | 'hearing'
-  | 'decision';
+  'received' | 'under_review' | 'hearing' | 'decision';
 
 export type Ticket = {
   id: string;
@@ -1149,11 +1127,7 @@ export type TimeSettingsInput = TimeSettingsBase & {
 };
 
 export type TimesheetStatus =
-  | 'open'
-  | 'submitted'
-  | 'approved'
-  | 'returned'
-  | 'reopened';
+  'open' | 'submitted' | 'approved' | 'returned' | 'reopened';
 
 export type TimesheetWeek = {
   /** Its Monday, YYYY-MM-DD */
@@ -1348,4 +1322,18 @@ export type Onboarding = {
   firstDay: OnboardingFirstDay;
   tasks: OnboardingTask[];
   progress: { done: number; total: number; overdue: number };
+};
+
+/** What a person can open after logging in. */
+export type Workspaces = {
+  employer: {
+    id: string;
+    selected: boolean;
+    company: { id: string; name: string };
+  }[];
+  employee: {
+    id: string;
+    status: string;
+    company: { id: string; name: string };
+  }[];
 };

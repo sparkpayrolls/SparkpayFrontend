@@ -1,4 +1,5 @@
 import { config } from './config';
+import { employeeAppUrl } from './shared-login';
 
 /**
  * Website features that ship switched off. A stand-in until per-company
@@ -13,6 +14,7 @@ export type WebsiteFeature =
   | 'speakUp'
   | 'onboarding'
   | 'timeTracking'
+  | 'sharedLogin'
   | 'newLook';
 
 export const isFeatureOn = (feature: WebsiteFeature): boolean => {
@@ -31,6 +33,8 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureOnboarding;
     case 'timeTracking':
       return config().featureTimeTracking;
+    case 'sharedLogin':
+      return config().featureSharedLogin && !!employeeAppUrl();
     case 'newLook':
       return config().featureNewLook;
     default:

@@ -12,10 +12,8 @@ import { IImageLoader } from '@/components/types';
 import { Administrator, Company, Role } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { $api } from 'src/api';
-import { logOut } from 'src/redux/slices/user/user.slice';
 import { NavList } from './dashboard-navigation-list';
-import { useRouter } from 'next/router';
-import { Util } from 'src/helpers/util';
+import { useMyJobs } from 'src/helpers/hooks/use-my-jobs.hook';
 import { MenuOutlined } from '@ant-design/icons';
 import { Drawer } from 'antd';
 import Logo from '../../../public/svgs/logo.svg';
@@ -82,7 +80,6 @@ const DashboardLayout: React.FC<Props> = ({
 }: Props) => {
   const { user, companies, administrator } = useAppSelector((state) => state);
   const dispatch = useAppDispatch();
-  const router = useRouter();
   const [loadingCompanySelect, setLoadingCompanySelect] = useState('');
   const [visibleDrawer, setVisibleDrawer] = useState<boolean>(false);
   const topBarClassName = classNames('dashboardLayout__top-bar', {
@@ -93,15 +90,14 @@ const DashboardLayout: React.FC<Props> = ({
   const userRole = selectedCompany?.isRoot
     ? 'Owner'
     : (selectedCompany?.role as Role)?.name;
+  const jobs = useMyJobs(user?.id);
   const profileMenuActions = [
+    // first, so that nothing else moves when it arrives
+    ...(jobs.length
+      ? [{ name: 'My pay and leave', href: '/login?to=pay' }]
+      : []),
     { name: 'Profile', href: '/profile' },
-    {
-      name: 'Logout',
-      action() {
-        logOut(dispatch);
-        Util.redirectToLogin(router);
-      },
-    },
+    { name: 'Logout', href: '/logout' },
   ];
 
   const handleSelect = async (_administrator: Administrator) => {
