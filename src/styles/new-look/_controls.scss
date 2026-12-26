@@ -368,3 +368,34 @@ input[type='file']::file-selector-button {
   background: var(--surface);
   cursor: pointer;
 }
+
+.look-icon {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.search-component .look-icon {
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.info__right-cont .look-icon,
+.date-picker__calendar .look-icon {
+  color: var(--text);
+}
+
+.look-icon.look-icon--danger {
+  color: var(--error-text);
+}
+
+.dashboard-layout-v2__back-button .look-icon,
+.employee-details__back-icon,
+.group-details__prev-icon {
+  color: var(--heading);
+}
+
+// Updating employees: the row around the search box shrinks to fit
+.employee-list__actions .search-component {
+  min-width: 16rem;
+}

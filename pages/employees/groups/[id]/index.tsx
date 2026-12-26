@@ -1,3 +1,4 @@
+import { LookIcon } from '@/components/Icon/look-icon.component';
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -24,10 +25,17 @@ const GroupDetailsPage = () => {
             <div className="group-details__group-detail-title-section">
               <Link href="/employees?tab=groups">
                 <a>
-                  <Image
-                    src={backicon}
-                    alt="group-details-image"
+                  <LookIcon
+                    name="chevron-left"
+                    size={22}
                     className="group-details__prev-icon"
+                    old={
+                      <Image
+                        src={backicon}
+                        alt="group-details-image"
+                        className="group-details__prev-icon"
+                      />
+                    }
                   />
                 </a>
               </Link>

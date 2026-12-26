@@ -1,3 +1,4 @@
+import { LookIcon } from '@/components/Icon/look-icon.component';
 import { DatePicker as ADP, DatePickerProps } from 'antd';
 import Multi, {
   CalendarProps,
@@ -45,7 +46,13 @@ export const DatePicker = (props: IDatePicker & DatePickerProps) => {
       <div className="date-picker__container">
         <span className="date-picker__calendar">
           {loading && <Spinner color="--green" />}
-          {!loading && <Image src={calendar} alt="calendar-icon" />}
+          {!loading && (
+            <LookIcon
+              name="calendar-event"
+              size={20}
+              old={<Image src={calendar} alt="calendar-icon" />}
+            />
+          )}
         </span>
 
         <ADP
@@ -104,7 +111,13 @@ const Multiple = (props: IMultiple & CalendarProps & DatePickerPropsMulti) => {
       <div className="date-picker__container">
         <span className="date-picker__calendar">
           {loading && <Spinner color="--green" />}
-          {!loading && <Image src={calendar} alt="calendar-icon" />}
+          {!loading && (
+            <LookIcon
+              name="calendar-event"
+              size={20}
+              old={<Image src={calendar} alt="calendar-icon" />}
+            />
+          )}
         </span>
 
         <Multi
@@ -161,7 +174,13 @@ const RangePicker = (props: IDatePicker & RangePickerProps) => {
       <div className="date-picker__container">
         <span className="date-picker__calendar">
           {loading && <Spinner color="--green" />}
-          {!loading && <Image src={calendar} alt="calendar-icon" />}
+          {!loading && (
+            <LookIcon
+              name="calendar-event"
+              size={20}
+              old={<Image src={calendar} alt="calendar-icon" />}
+            />
+          )}
         </span>
 
         <ADP.RangePicker

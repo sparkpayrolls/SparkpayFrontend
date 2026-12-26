@@ -1,3 +1,4 @@
+import { LookIcon } from '@/components/Icon/look-icon.component';
 import type { NextPage } from 'next';
 import Image from 'next/image';
 import Head from 'next/head';
@@ -22,7 +23,11 @@ const PayrollDetails: NextPage = () => {
               <Button
                 label={
                   <>
-                    <Image src={Plus} alt="plus icon"></Image>{' '}
+                    <LookIcon
+                      name="plus"
+                      size={18}
+                      old={<Image src={Plus} alt="plus icon"></Image>}
+                    />{' '}
                     {'Create Payroll'}
                   </>
                 }

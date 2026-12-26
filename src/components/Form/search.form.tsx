@@ -1,3 +1,4 @@
+import { LookIcon } from '@/components/Icon/look-icon.component';
 import Image from 'next/image';
 import { ChangeEventHandler, FormEventHandler } from 'react';
 import search_icon from '../../../public/svgs/search-icon.svg';
@@ -27,7 +28,14 @@ export const SearchForm = (props: ISearchForm) => {
         placeholder={placeholder}
         onChange={onChange}
       />
-      <Image src={search_icon} alt="search icon" className="search-icon" />
+      <LookIcon
+        name="search"
+        size={18}
+        className="search-icon"
+        old={
+          <Image src={search_icon} alt="search icon" className="search-icon" />
+        }
+      />
     </form>
   );
 };
