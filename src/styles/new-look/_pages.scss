@@ -20,6 +20,10 @@
 }
 
 // Ask HR
+.ask-hr__link {
+  color: var(--brand);
+}
+
 .ask-hr__title {
   @include title(1.25rem, 1.75rem);
 }

@@ -18,7 +18,7 @@
 
   &__figures {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 1rem;
     margin: 0;
 
@@ -87,6 +87,10 @@
 
     p {
       margin: 0;
+    }
+
+    strong {
+      font-weight: 600;
     }
 
     // private notes must not look like something the employee was sent

@@ -50,11 +50,18 @@ export const statusLabel = (status: TicketStatus) =>
 export const formatTime = (value: string) =>
   moment(value).format('D MMM YYYY, h:mm a');
 
+/**
+ * A target can end at midnight. That is shown as 11:59 pm, because 12:00 am
+ * carries the next day's date.
+ */
+const formatDeadline = (value: string) =>
+  formatTime(moment(value).subtract(1, 'ms').toISOString());
+
 /** What the "First reply" column says. */
 export const firstReplyLabel = (ticket: Ticket) => {
   if (ticket.firstRespondedAt) return formatTime(ticket.firstRespondedAt);
 
-  return `${ticket.overdue ? 'Late, was due' : 'Due'} ${formatTime(
+  return `${ticket.overdue ? 'Late, was due' : 'Due'} ${formatDeadline(
     ticket.dueAt,
   )}`;
 };
