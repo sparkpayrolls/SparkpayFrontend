@@ -39,6 +39,7 @@ jest.mock('src/api', () => ({
       change: jest.fn(),
       mark: jest.fn(),
       remove: jest.fn(),
+      chooseBuddy: jest.fn(),
       getCheckIns: jest.fn(),
       getCheckInSettings: jest.fn(),
       saveCheckInSettings: jest.fn(),
@@ -129,6 +130,7 @@ const checklist: Onboarding = {
   templateName: 'Sales, Lagos',
   startDate: '2027-03-15',
   firstDay: template.firstDay,
+  buddy: null,
   tasks: [
     {
       ...step,
@@ -312,6 +314,66 @@ describe('Onboarding (M07-01)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: /Numbers/ })).toBeNull(),
     );
+  });
+
+  it('chooses a buddy, and takes them away', async () => {
+    const buddy = {
+      id: 'employee-9',
+      firstname: 'Grace',
+      lastname: 'Eze',
+      active: true,
+    };
+    api.chooseBuddy
+      .mockRejectedValueOnce(
+        refused(400, 'a new hire cannot be their own buddy'),
+      )
+      .mockResolvedValueOnce({ ...checklist, buddy })
+      .mockResolvedValueOnce(checklist);
+    show(ChecklistPage, { id: 'onboarding-1' });
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Choose a buddy' }),
+    );
+    const save = () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Save buddy' }));
+    fireEvent.click(screen.getByText(/Pick Tobi/));
+    save();
+    expect(
+      await screen.findByText(/Choose someone other than the new hire/),
+    ).toBeInTheDocument();
+    save();
+    expect(await screen.findByText('Grace Eze')).toBeInTheDocument();
+    expect(api.chooseBuddy).toHaveBeenLastCalledWith(
+      'onboarding-1',
+      'employee-1',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Change buddy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove buddy' }));
+    expect(
+      await screen.findByRole('button', { name: 'Choose a buddy' }),
+    ).toBeInTheDocument();
+    expect(api.chooseBuddy).toHaveBeenLastCalledWith('onboarding-1', null);
+  });
+
+  it('says when the buddy has left, and stops asking after 30 days', async () => {
+    const buddy = {
+      id: 'employee-9',
+      firstname: 'Grace',
+      lastname: 'Eze',
+      active: false,
+    };
+    api.getChecklist.mockResolvedValue({ ...checklist, buddy });
+    const { unmount } = show(ChecklistPage, { id: 'onboarding-1' });
+    expect(await screen.findByText(/no longer work here/)).toBeInTheDocument();
+    unmount();
+
+    api.getChecklist.mockResolvedValue({
+      ...checklist,
+      startDate: '2026-01-05',
+    });
+    show(ChecklistPage, { id: 'onboarding-1' });
+    expect(await screen.findByText('Nobody was chosen.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /buddy/i })).toBeNull();
   });
 
   it('changes the first day, and removes only after asking', async () => {
