@@ -793,3 +793,8 @@
     right: 0;
   }
 }
+
+// plain links in a table, which Ant Design paints its own blue
+td > a:not([class]) {
+  color: var(--link);
+}
