@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
@@ -27,6 +26,10 @@ import {
   toDraft,
   toInput,
 } from '@/components/Onboarding/onboarding.helpers';
+import {
+  OnboardingCard,
+  OnboardingFrame,
+} from '@/components/Onboarding/onboarding-frame.component';
 import { StepEditor } from '@/components/Onboarding/step-editor.component';
 import { FormError } from '@/components/Shared/form-error.component';
 
@@ -157,11 +160,22 @@ const OnboardingTemplatePage: NextPage = () => {
         </>
       )}
       {enabled && draft && (
-        <div className="hr-document-form">
-          <Link href={LIST}>
-            <a>Back to templates</a>
-          </Link>
-          <fieldset disabled={!canWrite} className="hr-document-form">
+        <OnboardingFrame
+          back={{ href: LIST, label: 'Templates' }}
+          title={isNew ? 'New template' : 'Template'}
+          action={
+            canWrite &&
+            !isNew && (
+              <Button
+                label="Remove template"
+                danger
+                onClick={remove}
+                disabled={busy}
+              />
+            )
+          }
+        >
+          <fieldset disabled={!canWrite} className="onboarding__stack">
             <InputV2
               label="Name"
               id="template_name"
@@ -204,22 +218,26 @@ const OnboardingTemplatePage: NextPage = () => {
               </p>
             )}
             {draft.steps.length < 40 && (
-              <div className="hr-document__actions">
-                <Button
-                  label="Add step"
-                  onClick={() => setSteps((steps) => [...steps, newStep()])}
+              <button
+                type="button"
+                className="onboarding-link"
+                onClick={() => setSteps((steps) => [...steps, newStep()])}
+              >
+                Add step
+              </button>
+            )}
+            <OnboardingCard title="First day" note="Optional">
+              <div className="onboarding-fields is-two">
+                <FirstDayFields
+                  firstDay={draft.firstDay}
+                  onChange={(firstDay) => set({ firstDay })}
                 />
               </div>
-            )}
-            <h2>First day</h2>
-            <FirstDayFields
-              firstDay={draft.firstDay}
-              onChange={(firstDay) => set({ firstDay })}
-            />
+            </OnboardingCard>
           </fieldset>
           <FormError error={failure} title="Template not saved" />
           {canWrite && (
-            <div className="hr-document__actions">
+            <div className="onboarding__actions">
               <Button
                 label="Save template"
                 primary
@@ -227,17 +245,9 @@ const OnboardingTemplatePage: NextPage = () => {
                 showSpinner={busy}
                 disabled={busy}
               />
-              {!isNew && (
-                <Button
-                  label="Remove"
-                  danger
-                  onClick={remove}
-                  disabled={busy}
-                />
-              )}
             </div>
           )}
-        </div>
+        </OnboardingFrame>
       )}
     </DashboardLayout>
   );

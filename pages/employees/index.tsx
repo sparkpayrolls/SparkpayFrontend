@@ -124,6 +124,14 @@ const EmployeePage: NextPage = () => {
                       className="employee-section__employee-button1"
                     />
                   )}
+                  {isFeatureOn('exits') && (
+                    <Button
+                      element="a"
+                      href="/employees/exits"
+                      label="Leaving"
+                      className="employee-section__employee-button1"
+                    />
+                  )}
                   {isFeatureOn('employmentProfiles') && (
                     <Button
                       element="a"

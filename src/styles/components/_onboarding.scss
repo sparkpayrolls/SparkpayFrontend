@@ -1,0 +1,598 @@
+// The onboarding pages: one frame, and everything in it on the same edges.
+.onboarding {
+  padding-bottom: 3rem;
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    min-height: 44px;
+    margin-left: -0.25rem;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text);
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover {
+      color: var(--link);
+    }
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 40px;
+    margin-bottom: 1.5rem;
+
+    > div {
+      min-width: 0;
+    }
+
+    h1 {
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 32px;
+      letter-spacing: -0.01em;
+      color: var(--title);
+      overflow-wrap: anywhere;
+    }
+
+    p {
+      margin-top: 0.25rem;
+      color: var(--text);
+    }
+  }
+
+  &__tabs {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line-strong);
+
+    a {
+      margin-bottom: -1px;
+      padding: 0.625rem 0.125rem;
+      border-bottom: 2px solid transparent;
+      font-weight: 500;
+      line-height: 24px;
+      color: var(--text);
+
+      &:hover {
+        color: var(--heading);
+      }
+
+      &[aria-current] {
+        border-color: var(--link);
+        color: var(--link);
+      }
+    }
+  }
+
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+
+    > h2 {
+      margin-top: 0.5rem;
+    }
+
+    > .onboarding-link {
+      align-self: flex-start;
+    }
+  }
+
+  &__columns,
+  &__halves {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media screen and (min-width: 1200px) {
+    &__columns {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+    }
+  }
+
+  @media screen and (min-width: 768px) {
+    &__halves {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+
+    p {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text);
+    }
+  }
+
+  > .onboarding__actions {
+    margin-top: 1.5rem;
+  }
+
+  h2,
+  h3 {
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 24px;
+    color: var(--title);
+  }
+
+  h3 {
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .button {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  // headings start where their column does
+  .table {
+    th,
+    td {
+      padding: 1rem 1.25rem;
+      vertical-align: middle;
+    }
+
+    td {
+      line-height: 20px;
+    }
+  }
+
+  .onboarding-table__action {
+    text-align: right;
+  }
+
+  .onboarding-table__note {
+    display: block;
+    color: var(--text);
+  }
+
+  // the whole table fits a phone
+  @media screen and (max-width: 599px) {
+    .table th,
+    .table td {
+      padding: 0.75rem 0.5rem;
+      font-size: 13px;
+    }
+
+    // the new hire's own page shows this
+    .onboarding-table__progress {
+      display: none;
+    }
+  }
+}
+
+.onboarding-card {
+  min-width: 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+
+    p {
+      margin-top: 0.25rem;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text);
+    }
+  }
+
+  &__empty {
+    color: var(--text);
+  }
+
+  // rows run to the bottom edge of the card
+  .onboarding-rows {
+    margin-bottom: -1.25rem;
+  }
+}
+
+.onboarding-link {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--link);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.onboarding-glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--hover);
+    color: var(--heading);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.onboarding-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 14px;
+  line-height: 24px;
+  white-space: nowrap;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+
+  &__bar {
+    width: 5rem;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--neutral-background);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--brand);
+    }
+  }
+}
+
+.onboarding-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    border-top: 1px solid var(--line-strong);
+  }
+}
+
+// what it is, how it stands, what to do: the same three columns in each card
+.onboarding-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1rem 0;
+
+  @media screen and (min-width: 600px) {
+    grid-template-columns: minmax(0, 1fr) 8.5rem 6.5rem;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    strong {
+      font-weight: 500;
+      line-height: 24px;
+      color: var(--heading);
+    }
+
+    @media screen and (max-width: 599px) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__meta {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text);
+  }
+
+  &__action {
+    text-align: right;
+  }
+}
+
+.onboarding-facts {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+
+  dt {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text);
+  }
+
+  dd {
+    margin: 0;
+    line-height: 24px;
+    color: var(--heading);
+    overflow-wrap: anywhere;
+
+    &.is-empty {
+      color: var(--muted);
+    }
+  }
+
+  @media screen and (min-width: 600px) and (max-width: 1199px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// one height and one look for every box, whichever part it comes from
+.onboarding-fields,
+.onboarding-step,
+.list-editor,
+.onboarding__stack > .input-v2 {
+  .ask-hr__field,
+  .input-v2__label,
+  &.input-v2 .input-v2__label {
+    gap: 0.5rem;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 16px;
+    color: var(--text);
+  }
+
+  input,
+  .ask-hr__field input,
+  select,
+  textarea {
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
+    padding: 0 0.875rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background-color: var(--canvas);
+    font-size: 16px;
+    color: var(--heading);
+
+    &:focus {
+      border-color: var(--focus);
+      outline: 0;
+    }
+
+    &[aria-invalid='true'],
+    &.input-v2--error__input {
+      border-color: var(--error-text);
+    }
+  }
+}
+
+.onboarding-fields {
+  display: grid;
+  gap: 1.25rem;
+
+  @media screen and (min-width: 768px) {
+    &.is-two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+.onboarding-problem {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--error-text);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.onboarding-step {
+  display: grid;
+  gap: 1rem;
+
+  > .onboarding-card__head {
+    grid-column: 1 / -1;
+    align-items: center;
+    margin: 0 -0.5rem 0 0;
+  }
+
+  &__tools {
+    display: flex;
+  }
+
+  &__due {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  @media screen and (min-width: 900px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    // what needs to be done
+    > .onboarding-card__head + .input-v2 {
+      grid-column: span 2;
+    }
+
+    // the note fills what is left of the second line
+    > .input-v2:last-child {
+      grid-column: span 2;
+    }
+
+    &.has-choice > .input-v2:last-child {
+      grid-column: auto;
+    }
+  }
+}
+
+.list-editor {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+
+  textarea {
+    height: auto;
+    padding: 0.6875rem 0.875rem;
+    line-height: 24px;
+    resize: none;
+    field-sizing: content;
+  }
+
+  ol {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    > span {
+      flex: none;
+      min-width: 1rem;
+      font-size: 14px;
+      color: var(--text);
+    }
+  }
+
+  &.is-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+
+    ol {
+      display: contents;
+    }
+
+    textarea {
+      width: 4rem;
+      text-align: center;
+    }
+
+    li > .onboarding-glyph {
+      margin-left: -0.375rem;
+    }
+
+    .onboarding-problem {
+      flex-basis: 100%;
+    }
+  }
+}
+
+.check-in {
+  summary {
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &__arrow {
+    justify-self: end;
+    line-height: 0;
+    color: var(--text);
+  }
+
+  &[open] &__arrow {
+    transform: rotate(180deg);
+  }
+
+  &__answers {
+    display: grid;
+    gap: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    padding: 1.25rem;
+    border-radius: 8px;
+    background: var(--canvas);
+
+    @media screen and (min-width: 768px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    h3 {
+      margin-bottom: 0.75rem;
+    }
+
+    dl {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0;
+    }
+
+    dt {
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text);
+    }
+
+    dd,
+    p {
+      margin: 0;
+      line-height: 24px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      color: var(--heading);
+    }
+  }
+
+  &__next {
+    grid-column: 1 / -1;
+  }
+}

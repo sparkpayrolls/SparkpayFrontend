@@ -18,6 +18,10 @@ import { TableEmptyState } from '@/components/EmptyState/table-emptystate.compon
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { fullDay } from '@/components/Onboarding/onboarding.helpers';
+import {
+  OnboardingFrame,
+  StepsDone,
+} from '@/components/Onboarding/onboarding-frame.component';
 import { StartOnboardingModal } from '@/components/Onboarding/start-onboarding-modal.component';
 import { Pagination } from '@/components/Pagination/pagination.component';
 import { StatusChip } from '@/components/StatusChip/status-chip.component';
@@ -91,30 +95,23 @@ const OnboardingPage: NextPage = () => {
       {!enabled || status === 'off' ? (
         <FeatureOff />
       ) : (
-        <div className="hr-document">
-          <div className="hr-document__header">
-            <Link href="/employees">
-              <a>Back to employees</a>
-            </Link>
-            <Link href="/employees/onboarding/templates">
-              <a>Templates</a>
-            </Link>
-          </div>
-          <TableLayout
-            title="New hires"
-            buttons={
-              canWrite
-                ? [{ label: 'Start onboarding', primary: true, action: start }]
-                : []
-            }
-          >
+        <OnboardingFrame
+          back={{ href: '/employees', label: 'Employees' }}
+          title="Onboarding"
+          tab="hires"
+          action={
+            canWrite && (
+              <Button label="Start onboarding" primary onClick={start} />
+            )
+          }
+        >
+          <TableLayout>
             <TableV2 loading={status === 'loading'}>
               <thead>
                 <tr>
                   <th>Name</th>
                   <th>Start date</th>
-                  <th>Template</th>
-                  <th>Steps done</th>
+                  <th className="onboarding-table__progress">Progress</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -125,11 +122,13 @@ const OnboardingPage: NextPage = () => {
                       <Link href={`/employees/onboarding/${checklist.id}`}>
                         <a>{personName(checklist.employee)}</a>
                       </Link>
+                      <span className="onboarding-table__note">
+                        {checklist.templateName}
+                      </span>
                     </td>
                     <td>{fullDay(checklist.startDate)}</td>
-                    <td>{checklist.templateName}</td>
-                    <td>
-                      {checklist.progress.done} of {checklist.progress.total}
+                    <td className="onboarding-table__progress">
+                      <StepsDone {...checklist.progress} />
                     </td>
                     <td>
                       <Progress progress={checklist.progress} />
@@ -140,7 +139,7 @@ const OnboardingPage: NextPage = () => {
             </TableV2>
           </TableLayout>
           {status === 'ready' && checklists.length === 0 && (
-            <TableEmptyState text="Nobody is being onboarded. Start with a new hire and a template." />
+            <TableEmptyState text="No new hires yet" />
           )}
           {status === 'failed' && (
             <Button
@@ -158,7 +157,7 @@ const OnboardingPage: NextPage = () => {
               }))
             }
           />
-        </div>
+        </OnboardingFrame>
       )}
     </DashboardLayout>
   );

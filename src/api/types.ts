@@ -1351,6 +1351,86 @@ export type Onboarding = {
   progress: { done: number; total: number; overdue: number };
 };
 
+/** Check-ins at 30, 60 and 90 days (M07-07) */
+export type CheckInSettings = {
+  days: number[];
+  employeeQuestions: string[];
+  managerQuestions: string[];
+};
+export type CheckInSide = {
+  questions: string[];
+  /** in the order of the questions; null until they are sent */
+  answers: string[] | null;
+  answeredAt: string | null;
+};
+export type OnboardingCheckIns = {
+  hasManager: boolean;
+  sent: {
+    id: string;
+    day: number;
+    /** YYYY-MM-DD */
+    dueOn: string;
+    employee: CheckInSide;
+    manager: CheckInSide & { by: ProfilePerson | null };
+    nextSteps: string | null;
+  }[];
+  upcoming: { day: number; dueOn: string }[];
+};
+
+/** Exit checklists (M07-03) */
+export type ExitReason =
+  'resignation' | 'termination' | 'end_of_contract' | 'other';
+export type ExitOwnerKind = 'leaver' | 'manager' | 'administrator';
+export type ExitTemplate = {
+  id: string;
+  name: string;
+  tasks: {
+    id: string;
+    title: string;
+    note: string | null;
+    /** days from the last day; before it is negative */
+    dueDays: number;
+    owner: ExitOwnerKind;
+    administrator: string | null;
+  }[];
+  updatedAt: string;
+};
+export type ExitOwnerInput = {
+  owner: ExitOwnerKind;
+  administratorId?: string;
+};
+export type ExitTemplateInput = {
+  name: string;
+  tasks: (ExitOwnerInput & {
+    title: string;
+    note?: string;
+    dueDays: number;
+  })[];
+};
+export type ExitTask = {
+  id: string;
+  title: string;
+  note: string | null;
+  /** YYYY-MM-DD */
+  dueDate: string;
+  owner: { kind: ExitOwnerKind; name: string };
+  /** the signed-in administrator confirms it */
+  mine: boolean;
+  state: 'waiting' | 'overdue' | 'done';
+  doneAt: string | null;
+};
+export type Exit = {
+  id: string;
+  employee: { id: string; name: string };
+  reason: ExitReason;
+  templateName: string;
+  /** YYYY-MM-DD */
+  lastDay: string;
+  tasks: ExitTask[];
+  progress: { done: number; total: number; overdue: number };
+};
+export type ExitPerson = { id: string; name: string };
+
 /** What a person can open after logging in. */
 export type Workspaces = {
   employer: {

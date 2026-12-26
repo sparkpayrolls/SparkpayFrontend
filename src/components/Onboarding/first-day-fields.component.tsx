@@ -27,10 +27,10 @@ export const FirstDayFields = ({ firstDay, onChange }: IFirstDayFields) => {
 
   return (
     <>
-      {box('place', 'Where to go (optional)', 200)}
-      {box('time', 'What time (optional)')}
-      {box('askFor', 'Who to ask for (optional)', 120)}
-      {box('bring', 'What to bring (optional)', 300)}
+      {box('time', 'Time')}
+      {box('place', 'Where to go', 200)}
+      {box('askFor', 'Who to ask for', 120)}
+      {box('bring', 'What to bring', 300)}
     </>
   );
 };
