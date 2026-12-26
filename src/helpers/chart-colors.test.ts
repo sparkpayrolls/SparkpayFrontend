@@ -14,5 +14,5 @@ it('uses one set of colors for every chart in the new look', () => {
 
   expect(sliceColors(['#123456'])).toEqual(chartColors().slices);
   expect(new Set(chartColors().slices).size).toBe(6);
-  expect(chartTheme()?.styleSheet.fontFamily).toContain('Plus Jakarta Sans');
+  expect(chartTheme()?.styleSheet.fontFamily).toMatch(/^Karla/);
 });
