@@ -16,8 +16,8 @@ import { Util } from 'src/helpers/util';
 const actionButtonStyle = {
   padding: '.5rem 1.5rem',
   borderRadius: '8px',
-  backgroundColor: '#EDF1FD',
-  color: '#1D4ED8',
+  backgroundColor: 'var(--brand-tint)',
+  color: 'var(--brand)',
   lineHeight: '1.5rem',
   fontSize: '1rem',
   fontWeight: 700,

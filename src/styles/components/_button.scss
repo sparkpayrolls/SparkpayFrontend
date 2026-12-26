@@ -13,21 +13,21 @@
   }
 
   &--primary {
-    color: #ffffff;
-    background: $primary;
+    color: var(--on-brand);
+    background: var(--brand);
 
     &:hover:not(:disabled) {
-      background: $primary-hover;
+      background: var(--brand-dark);
     }
   }
 
   &--secondary {
-    color: #333;
+    color: var(--text-charcoal);
     background-color: transparent;
-    box-shadow: rgba(0, 0, 0, 0.15) 0px 0px 0px 1px inset;
+    box-shadow: var(--shadow-strong) 0px 0px 0px 1px inset;
 
     &:hover:not(:disabled) {
-      background: darken($color: #ffffff, $amount: 5);
+      background: var(--surface-hover);
     }
   }
 
@@ -49,15 +49,15 @@
   }
 
   &--danger {
-    color: #ca1b1b;
-    border-color: #ca1b1b;
+    color: var(--error-text);
+    border-color: var(--error-text);
   }
 }
 
 .filter-button {
   display: inline-flex;
   padding: 0.75rem 1rem;
-  border: 1px solid #d7dce0;
+  border: 1px solid var(--field);
   border-radius: 4px;
   background: none;
   align-items: center;

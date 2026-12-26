@@ -24,8 +24,8 @@
   position: absolute;
   top: 100%;
   left: 0;
-  background-color: #fff;
-  border: 1px solid #ddd;
+  background-color: var(--surface);
+  border: 1px solid var(--line-neutral);
   padding: 10px;
   z-index: 1;
 }
@@ -45,13 +45,13 @@
 
 .select-input {
   white-space: nowrap;
-  background: white;
-  border-bottom: 1px solid #f5f6fa;
+  background: var(--surface);
+  border-bottom: 1px solid var(--canvas-soft);
 }
 .country-dropdown-input {
   .select-input__selector {
-    background: #ffffff !important;
-    border-bottom: 1px solid #f5f6fa;
+    background: var(--surface) !important;
+    border-bottom: 1px solid var(--canvas-soft);
     border: none;
     gap: 0.5rem;
   }

@@ -3,7 +3,7 @@
   align-items: flex-end;
   justify-content: flex-start;
   font-family: $font-family-Karla;
-  color: #0e347e;
+  color: var(--title);
   line-height: 28px;
   flex-wrap: wrap;
 
@@ -16,7 +16,7 @@
   }
 
   &__balance {
-    color: $gray;
+    color: var(--text);
 
     &__amount {
       font-weight: 600;

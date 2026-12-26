@@ -30,7 +30,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    border: 2px dashed #bac2c9;
+    border: 2px dashed var(--line-muted);
     box-sizing: border-box;
     border-radius: 6px;
     padding: 26px;
@@ -38,7 +38,7 @@
     position: relative;
 
     &.active {
-      border: 2px solid #bac2c9;
+      border: 2px solid var(--line-muted);
     }
 
     input {
@@ -56,12 +56,12 @@
     font-size: 16px;
     line-height: 20px;
     letter-spacing: -0.002em;
-    color: #3a434b;
+    color: var(--icon);
     margin-top: 4px;
 
     &--highlight {
       font-weight: 600;
-      color: #1e40af;
+      color: var(--brand-dark);
     }
   }
 
@@ -70,7 +70,7 @@
     font-size: 12px;
     line-height: 16px;
     text-align: center;
-    color: #9da9b3;
+    color: var(--muted);
     margin-top: 4px;
   }
 
@@ -84,12 +84,12 @@
     font-size: 16px;
     line-height: 24px;
     text-decoration: underline;
-    color: #1d4ed8;
+    color: var(--brand);
     margin-top: 1.5rem;
     cursor: pointer;
 
     &:hover {
-      color: #1d4ed8;
+      color: var(--brand);
       text-decoration: none;
     }
   }
@@ -161,11 +161,11 @@
     padding: 0.5rem 1rem 0 0;
     background-color: transparent;
     cursor: pointer;
-    color: #1d4ed8;
+    color: var(--brand);
     transition: 0.2s ease-in;
 
     &:hover {
-      color: #1e40af;
+      color: var(--brand-dark);
     }
   }
 

@@ -22,7 +22,7 @@
   }
 
   &__toast--error {
-    @include toast($error, #fce9e9);
+    @include toast(var(--error-text), var(--error-background));
 
     &::before {
       content: url('../../../public/svgs/toast-error-icon.svg');
@@ -33,7 +33,7 @@
     &::after {
       content: url('../../../public/svgs/close-line-error.svg');
       position: absolute;
-      color: $error;
+      color: var(--error-text);
       font-size: 15px;
       font-weight: 700;
       right: 8px;
@@ -41,7 +41,7 @@
   }
 
   &__toast--success {
-    @include toast($success, #eafbf1);
+    @include toast(var(--success-text), var(--success-background));
 
     &::before {
       content: url('../../../public/svgs/toast-success-icon.svg');
@@ -52,7 +52,7 @@
     &::after {
       content: url('../../../public/svgs/close-line-success.svg');
       position: absolute;
-      color: $success !important;
+      color: var(--success-text) !important;
       font-size: 15px;
       font-weight: 700;
       right: 8px;
@@ -60,7 +60,7 @@
   }
 
   &__toast--warning {
-    @include toast($warning, #fdf2e7);
+    @include toast(var(--warning-text), var(--warning-background));
 
     &__toast--warning::before {
       content: url('../../../public/svgs/toast-warning-icon.svg');
@@ -71,7 +71,7 @@
     &::after {
       content: url('../../../public/svgs/close-line-warning.svg');
       position: absolute;
-      color: $warning;
+      color: var(--warning-text);
       font-size: 15px;
       font-weight: 700;
       right: 8px;

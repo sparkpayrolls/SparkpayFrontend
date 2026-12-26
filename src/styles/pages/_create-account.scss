@@ -10,7 +10,7 @@
     left: 0;
     width: 523px;
     height: 100vh;
-    background: #1d4ed8;
+    background: var(--brand);
 
     @media screen and (min-width: 1250px) {
       display: block;
@@ -34,14 +34,14 @@
       font-weight: 800;
       font-size: 26px;
       line-height: 28px;
-      color: #ffffff;
+      color: var(--on-brand);
     }
 
     &--subtext {
       font-weight: normal;
       font-size: 16px;
       line-height: 19px;
-      color: #ffffff;
+      color: var(--on-brand);
       margin-top: 8px;
     }
 
@@ -109,7 +109,7 @@
     font-weight: 600;
     font-size: 2rem;
     line-height: 2rem;
-    color: #0b2253;
+    color: var(--heading);
     margin: 0 0 0.5rem;
   }
 
@@ -117,7 +117,7 @@
     font-weight: normal;
     font-size: 14px;
     line-height: 24px;
-    color: #6d7a98;
+    color: var(--text);
     margin: 0 0 2rem;
   }
 
@@ -142,7 +142,7 @@
     font-size: 16px;
     line-height: 24px;
     text-align: center;
-    color: #6d7a98;
+    color: var(--text);
     margin-top: 14px;
     margin-bottom: 1.5rem;
   }
@@ -151,7 +151,7 @@
     font-size: 16px;
     line-height: 24px;
     text-align: center;
-    color: $primary;
+    color: var(--brand);
     cursor: pointer;
   }
 
@@ -159,9 +159,9 @@
     font-size: 16px;
     line-height: 24px;
     text-align: center;
-    color: #6d7a98;
+    color: var(--text);
     .underline-text {
-      border-bottom: 1px solid #6d7a98;
+      border-bottom: 1px solid var(--text);
       display: inline-block;
       line-height: 0.85;
     }

@@ -60,7 +60,7 @@ export const ConcealedSelect = (props: IConcealedSelect) => {
             top: `${position.y}px`,
             left: `${position.x}px`,
             width: `${position.width}px`,
-            background: 'rgb(247 249 251)',
+            background: 'var(--canvas)',
             height: '64px',
             borderRadius: '8px',
             display: 'flex',

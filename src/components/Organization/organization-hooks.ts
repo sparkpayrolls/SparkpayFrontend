@@ -1,3 +1,4 @@
+import { chartColors } from 'src/helpers/chart-colors';
 import { FormikHelpers, FormikProps } from 'formik';
 import { omit } from 'lodash';
 import { $api } from 'src/api';
@@ -160,7 +161,7 @@ export const useSalaryBreakdownContext = (props: RemittanceTabProps) => {
   const [breakdown, setBreakdown] = useState<SalaryBreakdown[]>([]);
   const [saving, setSaving] = useState(false);
   const [edit, setEdit] = useState(false);
-  const colors = ['#0B2253', '#6D7A98', '#42D0C8'];
+  const colors = chartColors.slices;
   const chartValues: number[] = [];
   const chartLabels: string[] = [];
   const backgroundColors: string[] = [];

@@ -9,11 +9,11 @@
     font-size: 28px;
     line-height: 32px;
     letter-spacing: -0.01em;
-    color: #0e347e;
+    color: var(--title);
   }
 
   &__wallet-amount-skeleton {
-    --base-color: #d1cece !important;
+    --base-color: var(--skeleton) !important;
     margin-top: 0.5rem;
   }
 
@@ -23,7 +23,7 @@
     font-weight: 600;
     font-size: 24px;
     line-height: 24px;
-    color: #ffffff;
+    color: var(--on-brand);
     margin-top: 0.5rem;
   }
 
@@ -51,7 +51,7 @@
     flex-direction: column;
     justify-content: space-between;
     width: 100%;
-    background: #130f26;
+    background: var(--icon-ink);
     border-radius: 8px;
     overflow: hidden;
 
@@ -74,11 +74,11 @@
   }
 
   &__wallet-text {
-    color: #d7dce0;
+    color: var(--field);
   }
 
   &__payroll-update-text {
-    color: #d7dce0;
+    color: var(--field);
     width: 100%;
   }
 
@@ -89,7 +89,7 @@
     align-items: flex-start;
     row-gap: 1rem;
     width: 100%;
-    background: #f7f9fb;
+    background: var(--canvas);
     border-radius: 8px;
 
     @media screen and (min-width: 1440px) {
@@ -105,7 +105,7 @@
   &__payroll-date-text {
     font-size: 1rem;
     line-height: 1.25rem;
-    color: #0b2253;
+    color: var(--heading);
     margin-top: 0.5rem;
     max-width: 100%;
   }
@@ -127,12 +127,12 @@
     font-weight: 600;
     font-size: 20px;
     line-height: 24px;
-    color: #0e347e;
+    color: var(--title);
     padding-top: 3rem;
   }
 
   &__status-text {
-    color: #27be63 !important;
+    color: var(--success-bright) !important;
   }
 
   &__wallet-image {
@@ -150,11 +150,11 @@
     padding: 0;
     font-size: 1rem;
     box-shadow: unset;
-    color: #1d4ed8;
+    color: var(--brand);
 
     &:hover {
       background: unset !important;
-      color: #0e347e;
+      color: var(--title);
     }
   }
 }

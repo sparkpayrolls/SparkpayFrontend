@@ -29,7 +29,7 @@
     font-weight: 600;
     font-size: 1.75rem;
     line-height: 2rem;
-    color: #0e347e;
+    color: var(--title);
     padding-top: 1.5rem;
   }
 
@@ -37,7 +37,7 @@
     font-size: 1.1rem;
     font-weight: normal;
     margin-left: 1px;
-    color: #6d7a98;
+    color: var(--text);
   }
 
   &__payroll-cost {
@@ -46,7 +46,7 @@
     font-weight: 400;
     font-size: 1.1rem;
     line-height: 32px;
-    color: #6d7a98;
+    color: var(--text);
     margin-top: 2rem;
   }
 
@@ -56,14 +56,14 @@
     font-weight: 600;
     font-size: 1.1rem;
     line-height: 32px;
-    color: #0e347e;
+    color: var(--title);
   }
 
   &__payroll-settings-details {
-    background: #ffffff;
+    background: var(--surface);
     box-sizing: border-box;
     border-radius: 8px;
-    border: 1px solid #eaedf4;
+    border: 1px solid var(--line);
     margin-top: 1rem;
     padding: 0.5rem;
 
@@ -90,10 +90,10 @@
     }
   }
   hr {
-    border: 1px solid #f4f5f6;
+    border: 1px solid var(--line-faint);
   }
   th {
-    // border: 1px solid #dddddd;
+    // border: 1px solid var(--line-neutral);
     text-align: left;
     padding: 17px;
     font-weight: 500;
@@ -102,7 +102,7 @@
   td {
     text-align: left;
     padding: 17px;
-    border-bottom: 1px solid #f7f9fb;
+    border-bottom: 1px solid var(--canvas);
     padding-top: 30px;
   }
   &__payroll-breakdown-text {
@@ -111,7 +111,7 @@
     font-weight: 600;
     font-size: 1.25rem;
     line-height: 32px;
-    color: #0e347e;
+    color: var(--title);
   }
 
   &__payroll-sum-total {
@@ -120,11 +120,11 @@
     font-weight: 600;
     font-size: 1rem;
     line-height: 16px;
-    color: #0b2253;
-    background: #ffffff;
+    color: var(--heading);
+    background: var(--surface);
     position: relative;
     top: 40px;
-    // box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    // box-shadow: 0px 0px 10px var(--shadow);
   }
   &__payroll cost-total {
     font-family: Karla;
@@ -132,7 +132,7 @@
     font-weight: 600;
     font-size: 1.1rem;
     line-height: 32px;
-    color: #6d7a98;
+    color: var(--text);
   }
 
   &__payroll-cost-total {
@@ -141,7 +141,7 @@
     font-weight: 400;
     font-size: 1.1rem;
     line-height: 32px;
-    color: #6d7a98;
+    color: var(--text);
     margin-top: 4rem;
     padding-left: 0.5rem;
   }
@@ -151,7 +151,7 @@
     font-weight: 600;
     font-size: 1.1rem;
     line-height: 32px;
-    color: #0e347e;
+    color: var(--title);
     padding-bottom: 2rem;
   }
 
@@ -171,11 +171,11 @@
   &__add-employee-total-text {
     font-weight: 600;
     height: 80px;
-    background: #ffffff;
-    box-shadow: 6px 0px 10px 2px rgba(0, 0, 0, 0.1);
+    background: var(--surface);
+    box-shadow: 6px 0px 10px 2px var(--shadow);
     padding: 1rem 0rem 0rem 3rem;
     font-size: 1rem;
-    color: #0b2253;
+    color: var(--heading);
   }
   &__successful-image {
     margin-top: 13px;
@@ -188,13 +188,13 @@
 
   &__successful-text {
     margin-top: 13px;
-    color: #27be63;
+    color: var(--success-bright);
     font-size: 14px;
   }
 
   &__status-text {
     font-size: 1rem;
-    color: #9da9b3;
+    color: var(--muted);
     margin-top: 2.3rem;
   }
   &__month-text {

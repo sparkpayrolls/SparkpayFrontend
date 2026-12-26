@@ -84,7 +84,7 @@ export const TableLayout = (props: PropsWithChildren<ITableLayout>) => {
           className="table-layout__top-bar"
           style={
             props.fixedTitle
-              ? { position: 'sticky', top: 0, zIndex: 1, background: 'white' }
+              ? { position: 'sticky', top: 0, zIndex: 1, background: 'var(--surface)' }
               : {}
           }
         >

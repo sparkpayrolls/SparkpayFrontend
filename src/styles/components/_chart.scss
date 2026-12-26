@@ -4,10 +4,10 @@
  .bar-chart-card {
   width: 100%;
   margin: auto;
-  background-color: white;
+  background-color: var(--surface);
   text-align: center;
   border-radius: 10px;
-  color: #1c3d46;
-  box-shadow: 0 0 5px 5px #f9f8fe;
+  color: var(--text-teal);
+  box-shadow: 0 0 5px 5px var(--shadow-pale);
   border: 0px;
 } 

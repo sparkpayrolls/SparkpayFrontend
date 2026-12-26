@@ -167,7 +167,7 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
                       values.channel === 'Bank Transfer' && (
                         <>
                           <div hidden>
-                            <p style={{ color: '#6D7A98', fontSize: '14px' }}>
+                            <p style={{ color: 'var(--text)', fontSize: '14px' }}>
                               Transfer this exact amount into this account
                               number via your Internet/Mobile Banking platform.
                             </p>
@@ -177,7 +177,7 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
                             style={{
                               padding: '20px',
                               borderRadius: '4px',
-                              background: '#F7F9FB',
+                              background: 'var(--canvas)',
                               display: 'flex',
                               justifyContent: 'space-between',
                               alignItems: 'center',
@@ -188,12 +188,12 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
                                 display: 'flex',
                                 flexDirection: 'column',
                                 gap: '8px',
-                                color: '#162A56',
+                                color: 'var(--navy)',
                               }}
                             >
                               <p
                                 style={{
-                                  color: 'rgba(22,42,86,.6)',
+                                  color: 'var(--navy-soft)',
                                   fontWeight: 'bold',
                                 }}
                               >
@@ -215,7 +215,7 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
                               style={{
                                 display: 'flex',
                                 gap: '4px',
-                                background: '#ECF2FD',
+                                background: 'var(--brand-tint-soft)',
                                 border: 'none',
                                 alignItems: 'center',
                                 lineHeight: '16px',
@@ -223,7 +223,7 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
                                 cursor: 'pointer',
                                 padding: '4px 8px',
                                 borderRadius: '4px',
-                                color: '#0F42A4',
+                                color: 'var(--link)',
                               }}
                               onClick={Util.copyToClipboard(
                                 dva?.accountNumber ||
@@ -243,7 +243,7 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
                   <div className="single-employee-upload-form__section">
                     <p
                       className="text-center"
-                      style={{ color: '#6D7A98', fontSize: '14px' }}
+                      style={{ color: 'var(--text)', fontSize: '14px' }}
                     >
                       Expires in {expiry.minute.toString().padStart(2, '0')}:
                       {expiry.seconds.toString().padStart(2, '0')}

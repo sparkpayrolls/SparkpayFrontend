@@ -2,12 +2,12 @@
   width: 100vw !important;
   height: 100vh !important;
   max-width: unset !important;
-  background: #f4f7fc;
+  background: var(--canvas-cool);
 
   &__body {
     width: 100%;
     height: 100%;
-    background: #ffffff;
+    background: var(--surface);
     padding: 0 1.25rem;
     display: flex;
     flex-direction: column;
@@ -19,7 +19,7 @@
     @media screen and (min-width: 1440px) {
       width: 95%;
       margin-left: auto;
-      box-shadow: 2px 2px 22px rgba(40, 63, 185, 0.1);
+      box-shadow: 2px 2px 22px var(--shadow-brand);
     }
   }
 

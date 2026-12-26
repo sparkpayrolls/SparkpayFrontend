@@ -4,10 +4,10 @@
   gap: 10px;
   margin: 16px 0;
   padding: 12px 14px;
-  border: 1px solid #ca1b1b;
+  border: 1px solid var(--error-text);
   border-radius: 0.5rem;
-  background: #fce9e9;
-  color: #8f1313;
+  background: var(--error-background);
+  color: var(--error-deep);
   font-family: $font-family-Karla;
   font-size: 0.875rem;
   line-height: 1.25rem;

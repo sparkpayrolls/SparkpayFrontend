@@ -158,7 +158,7 @@ const UploadEmployeesForm = ({ modal }: { modal: NiceModalHandler }) => {
 
   return (
     <div className="add-employee-modal">
-      <p style={{ fontSize: '14px', color: '#6D7A98', marginBottom: '1.5rem' }}>
+      <p style={{ fontSize: '14px', color: 'var(--text)', marginBottom: '1.5rem' }}>
         Download the sample sheet, fill in employee records, then upload the
         completed file to populate the table.
       </p>

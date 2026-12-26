@@ -162,13 +162,13 @@
 }
 
 .error-cell {
-  background-color: #fce9e9;
-  color: #ca1b1b;
+  background-color: var(--error-background);
+  color: var(--error-text);
 }
 
 .jexcel_dropdown .jdropdown-container,
 .jexcel_dropdown .jdropdown-content {
-  background-color: #ffffff;
+  background-color: var(--surface);
 }
 
 .jexcel_dropdown .jdropdown-close {
@@ -183,7 +183,7 @@
 .jexcel_dropdown .jdropdown-item:hover,
 .jexcel_dropdown .jdropdown-selected,
 .jexcel_dropdown .jdropdown-cursor {
-  background-color: #dcdcdc;
+  background-color: var(--fill-neutral);
 }
 
 .jdropdown-item {

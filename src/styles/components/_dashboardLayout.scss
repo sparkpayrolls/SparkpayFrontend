@@ -4,7 +4,7 @@
     position: fixed;
     width: 16rem;
     height: 100vh;
-    background: #f8fafc;
+    background: var(--hover);
     transition: all 500ms;
     overflow-y: auto;
 
@@ -45,21 +45,21 @@
       grid-column-gap: 1.125rem;
       font-size: 1rem;
       line-height: 1.5rem;
-      color: #0b2253;
+      color: var(--heading);
       padding: 0.75rem 1rem;
       transition: all 500ms;
       > div > svg {
-        color: #b9c8d4;
+        color: var(--icon-idle);
         transition: all 500ms;
       }
 
       &:hover,
       &.active {
-        color: $primary;
-        background: #eff6ff;
+        color: var(--brand);
+        background: var(--brand-wash);
         border-radius: 0.25rem;
         > div > svg {
-          color: $primary;
+          color: var(--brand);
         }
       }
     }
@@ -77,7 +77,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: $white;
+    background: var(--surface);
     padding: 1.25rem;
 
     @media screen and(min-width: 992px) {
@@ -105,7 +105,7 @@
       font-size: 0.875rem;
       line-height: 1rem;
       letter-spacing: -0.01em;
-      color: #0b2253;
+      color: var(--heading);
     }
 
     &--avatar {
@@ -171,21 +171,21 @@
       grid-column-gap: 1.125rem;
       font-size: 1rem;
       line-height: 1.5rem;
-      color: #0b2253;
+      color: var(--heading);
       padding: 0.75rem 1rem;
       transition: all 500ms;
       > div > svg {
-        color: #b9c8d4;
+        color: var(--icon-idle);
         transition: all 500ms;
       }
 
       &:hover,
       &.active {
-        color: $primary;
-        background: #eff6ff;
+        color: var(--brand);
+        background: var(--brand-wash);
         border-radius: 0.25rem;
         > div > svg {
-          color: $primary;
+          color: var(--brand);
         }
       }
     }
@@ -193,7 +193,7 @@
 
   .ant-drawer-body {
     padding: unset;
-    background: #f8fafc;
+    background: var(--hover);
   }
 
   .ant-drawer-header-close-only {

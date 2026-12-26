@@ -16,7 +16,7 @@
     font-size: 1.75rem;
     line-height: 2rem;
     letter-spacing: -0.01em;
-    color: #0e347e;
+    color: var(--title);
   }
 
   &__stats-section {
@@ -32,7 +32,7 @@
 
   .stats {
     padding: 1.25rem 1.25rem 1rem;
-    background: #f7f9fb;
+    background: var(--canvas);
     border-radius: 12px;
     min-width: 16.5rem;
     width: 100%;
@@ -52,14 +52,14 @@
       font-weight: 500;
       font-size: 1.5rem;
       line-height: 1.5rem;
-      color: #0b2253;
+      color: var(--heading);
     }
 
     &__info {
       font-weight: 1;
       font-size: 16px;
       line-height: 24px;
-      color: #6d7a98;
+      color: var(--text);
     }
   }
 
@@ -77,7 +77,7 @@
 
     .disbursement,
     .payroll {
-      border: 1px solid #dde5ee;
+      border: 1px solid var(--line-strong);
       box-sizing: border-box;
       border-radius: 8px;
       padding: 1.5rem 1.25rem;
@@ -116,7 +116,7 @@
         font-weight: 500;
         font-size: 20px;
         line-height: 32px;
-        color: #0b2253;
+        color: var(--heading);
         margin: 0;
       }
 
@@ -124,7 +124,7 @@
         font-weight: 500;
         font-size: 16px;
         line-height: 16px;
-        color: #6d7a98;
+        color: var(--text);
         margin-top: 0.5rem;
       }
 
@@ -133,7 +133,7 @@
         display: flex;
         align-items: center;
         grid-column-gap: 1rem;
-        background: #f5f6fa;
+        background: var(--canvas-soft);
         border-radius: 4px;
 
         .app-select {
@@ -177,21 +177,21 @@
         grid-column-gap: 0.75rem;
         font-size: 1rem;
         line-height: 1.5rem;
-        color: #6d7a98;
+        color: var(--text);
       }
 
       &__legend-value {
         font-weight: 500;
         font-size: 1rem;
         line-height: 1.5rem;
-        color: #0b2253;
+        color: var(--heading);
       }
     }
   }
 
   &__transactions-section {
     padding: 1.25rem 1.5rem;
-    border: 1px solid #dde5ee;
+    border: 1px solid var(--line-strong);
     box-sizing: border-box;
     border-radius: 8px;
 
@@ -200,7 +200,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1px solid #f7f9fb;
+        border-bottom: 1px solid var(--canvas);
         padding-bottom: 0.75rem;
 
         @media screen and (min-width: 992px) {
@@ -215,7 +215,7 @@
         font-size: 1.25rem;
         line-height: 1.5rem;
         letter-spacing: -0.01em;
-        color: #0e347e;
+        color: var(--title);
         margin: 0;
       }
 
@@ -225,7 +225,7 @@
         line-height: 1.5rem;
         text-align: right;
         letter-spacing: -0.01em;
-        color: #1d4ed8;
+        color: var(--brand);
         text-decoration: none;
       }
 
@@ -240,7 +240,7 @@
         flex-direction: column;
         grid-row-gap: 0.5rem;
         padding: 1.25rem 0;
-        border-bottom: 1px solid #f7f9fb;
+        border-bottom: 1px solid var(--canvas);
 
         > div {
           display: flex;
@@ -249,7 +249,7 @@
           font-weight: 1;
           font-size: 14px;
           line-height: 1rem;
-          color: #0b2253;
+          color: var(--heading);
         }
       }
     }
@@ -265,7 +265,7 @@
       }
 
       &__thead {
-        background: #f7f9fb;
+        background: var(--canvas);
         border: none;
       }
 
@@ -273,14 +273,14 @@
         font-weight: 1;
         font-size: 0.875rem;
         line-height: 1rem;
-        color: #6d7a98;
+        color: var(--text);
         text-align: left;
         padding: 1rem;
       }
 
       &__tr {
         &:not(:first-child) {
-          border-top: 1px solid #f7f9fb;
+          border-top: 1px solid var(--canvas);
         }
       }
 
@@ -288,7 +288,7 @@
         font-weight: 1;
         font-size: 0.875rem;
         line-height: 1rem;
-        color: #0b2253;
+        color: var(--heading);
         padding: 1.5rem 1rem;
 
         &--method {
@@ -300,7 +300,7 @@
     }
 
     .date-time {
-      color: #9da9b3;
+      color: var(--muted);
     }
 
     .status {
@@ -309,11 +309,11 @@
       grid-column-gap: 0.25rem;
 
       &--success {
-        color: #27be63;
+        color: var(--success-bright);
       }
 
       &--failed {
-        color: #ca1b1b;
+        color: var(--error-text);
       }
     }
   }
