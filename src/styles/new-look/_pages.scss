@@ -19,6 +19,32 @@
   @include title(1rem, 1.5rem);
 }
 
+// Ask HR
+.ask-hr__link {
+  color: var(--brand);
+}
+
+.ask-hr__title {
+  @include title(1.25rem, 1.75rem);
+}
+
+.ask-hr__figures > div,
+.ask-hr__card,
+.ask-hr__message {
+  @include card;
+  padding: 1rem 1.25rem;
+}
+
+.ask-hr__figures dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.ask-hr__message--note {
+  border: 1px dashed var(--field);
+  box-shadow: none;
+}
+
 // Approvals, documents and letters
 .approvals label,
 .approval-details label {

@@ -77,4 +77,25 @@ describe('DashboardLayout', () => {
       config.setEnv({});
     }
   });
+
+  it('links to Ask HR only while its switch is on (M12-01)', () => {
+    const props = { user, administrator: administratorWith('Employee') };
+    const { unmount } = renderWithStore(
+      <DashboardLayout pageTitle="Employees" />,
+      props,
+    );
+    expect(screen.queryByRole('link', { name: 'Ask HR' })).toBeNull();
+    unmount();
+
+    config.setEnv({ NEXT_PUBLIC_FEATURE_ASK_HR: 'true' });
+    try {
+      renderWithStore(<DashboardLayout pageTitle="Employees" />, props);
+      expect(screen.getByRole('link', { name: 'Ask HR' })).toHaveAttribute(
+        'href',
+        '/ask-hr',
+      );
+    } finally {
+      config.setEnv({});
+    }
+  });
 });

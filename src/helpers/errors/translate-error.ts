@@ -197,6 +197,18 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
   [/^invalid start time$/, 'Choose a time from the list.'],
   [/^booking is cancelled$/, 'This booking was cancelled.'],
   [
+    /^this person cannot answer this request$/,
+    'This person cannot see or answer this request. Choose someone else.',
+  ],
+  [
+    /^choose administrators who can manage employees$/,
+    'Choose people whose role lets them change employees.',
+  ],
+  [
+    /^this request is full, please start a new one$/,
+    'This request has reached its limit. Ask the employee to start a new one.',
+  ],
+  [
     /^a holiday already exists on that day$/,
     'There is already a holiday on that day.',
   ],
