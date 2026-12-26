@@ -1,6 +1,6 @@
 .dashboard-page-layout {
   &__title {
-    font-family: $font-family-Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: 600;
     font-size: 1.75rem;

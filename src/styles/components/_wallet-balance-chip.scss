@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: flex-end;
   justify-content: flex-start;
-  font-family: $font-family-Karla;
+  font-family: var(--app-font);
   color: var(--title);
   line-height: 28px;
   flex-wrap: wrap;

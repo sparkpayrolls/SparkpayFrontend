@@ -8,7 +8,7 @@
   padding: 24px;
   background: var(--surface);
   color: var(--heading);
-  font-family: $font-family-Karla;
+  font-family: var(--app-font);
   text-align: center;
 
   &__title {

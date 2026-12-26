@@ -444,7 +444,7 @@
       flex-grow: 0.2;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-family: $font-family-Karla;
+      font-family: var(--app-font);
       font-style: normal;
       font-weight: 600;
       font-size: 1.125rem;

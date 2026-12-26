@@ -2,6 +2,8 @@
 // (src/helpers/tokens.ts there). To restyle or add a dark theme, change values
 // here, not in the screens. The public website has its own in marketing/.
 :root {
+  --app-font: 'Karla', 'Helvetica Neue', 'Helvetica', 'Arial', system-ui,
+    sans-serif;
   --surface: #ffffff;
   --on-brand: #ffffff;
   --text-black: #000000;
@@ -18,18 +20,18 @@
   --brand-tint-soft: #ecf2fd;
   --brand-clear: #1d4fd800;
   --brand-veil: #1d4fd80d;
-  --brand-veil-soft: rgba(29,79,216,0.05);
-  --brand-veil-hover: rgba(37,99,235,0.06);
-  --brand-veil-active: rgba(37,99,235,0.09);
-  --brand-veil-faint: rgba(59,130,246,0.04);
+  --brand-veil-soft: rgba(29, 79, 216, 0.05);
+  --brand-veil-hover: rgba(37, 99, 235, 0.06);
+  --brand-veil-active: rgba(37, 99, 235, 0.09);
+  --brand-veil-faint: rgba(59, 130, 246, 0.04);
   --link: #0f42a4;
   --heading: #0b2253;
   --title: #0e347e;
   --navy: #162a56;
-  --navy-soft: rgba(22,42,86,0.6);
+  --navy-soft: rgba(22, 42, 86, 0.6);
   --ink: #0d0f11;
   --overlay: #0d0f114d;
-  --overlay-strong: rgba(0,0,0,0.4);
+  --overlay-strong: rgba(0, 0, 0, 0.4);
   --icon: #3a434b;
   --icon-ink: #130f26;
   --icon-idle: #b9c8d4;
@@ -107,17 +109,74 @@
   --art-amber: #f6c863;
   --social-twitter: #00acee;
   --social-linkedin: #0077b5;
-  --shadow: rgba(0,0,0,0.1);
-  --shadow-strong: rgba(0,0,0,0.15);
-  --shadow-heading-soft: rgba(11,34,83,0.06);
-  --shadow-heading: rgba(11,34,83,0.14);
-  --shadow-heading-strong: rgba(11,34,83,0.16);
-  --shadow-blue: rgba(205,217,229,0.52);
-  --shadow-gray: rgba(171,180,189,0.23);
-  --shadow-brand: rgba(40,63,185,0.1);
-  --shadow-plum: rgba(22,1,32,0.06);
+  --shadow: rgba(0, 0, 0, 0.1);
+  --shadow-strong: rgba(0, 0, 0, 0.15);
+  --shadow-heading-soft: rgba(11, 34, 83, 0.06);
+  --shadow-heading: rgba(11, 34, 83, 0.14);
+  --shadow-heading-strong: rgba(11, 34, 83, 0.16);
+  --shadow-blue: rgba(205, 217, 229, 0.52);
+  --shadow-gray: rgba(171, 180, 189, 0.23);
+  --shadow-brand: rgba(40, 63, 185, 0.1);
+  --shadow-plum: rgba(22, 1, 32, 0.06);
   --shadow-cool: #d7dce8;
   --shadow-pale: #f9f8fe;
   --fill-gray: #eef0f3;
   --text-gray: #525c74;
+}
+
+// V-10: the new look, from prd/v-design-refresh.md in sparkpay-planning. On only
+// while NEXT_PUBLIC_FEATURE_NEW_LOOK is true; see helpers/new-look.
+.new-look {
+  --app-font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --text: #526079;
+  --text-soft: #64718a;
+  --text-slate: #64718a;
+  --muted: #64718a;
+  --title: #0b2253;
+  --ink: #0b2253;
+  --navy: #0b2253;
+  --text-charcoal: #0b2253;
+  --text-dark: #0b2253;
+  --icon: #0b2253;
+  --icon-ink: #0b2253;
+  --icon-idle: #0b2253;
+  --link: #1d4ed8;
+  --brand-alt: #1d4ed8;
+  --brand-antd: #1d4ed8;
+  --brand-bright: #1d4ed8;
+  --brand-vivid: #1d4ed8;
+  --brand-tint: #edf2ff;
+  --brand-tint-soft: #edf2ff;
+  --brand-wash: #edf2ff;
+  --canvas: #f5f7fb;
+  --canvas-soft: #f5f7fb;
+  --canvas-cool: #f5f7fb;
+  --canvas-neutral: #f5f7fb;
+  --hover: #f7f9fd;
+  --surface-hover: #f7f9fd;
+  --line: #e3e9f1;
+  --line-strong: #e3e9f1;
+  --line-gray: #e3e9f1;
+  --line-faint: #e3e9f1;
+  --line-neutral: #e3e9f1;
+  --line-blue: #e3e9f1;
+  --field: #c5cfdd;
+  --overlay: rgba(11, 34, 83, 0.38);
+  --error-text: #b42a22;
+  --error-pure: #b42a22;
+  --error-crimson: #b42a22;
+  --error-background: #fdecea;
+  --error-wash: #fdecea;
+  --success-text: #0a7050;
+  --success-bright: #0a7050;
+  --success-icon: #0a7050;
+  --success-background: #e3f8f0;
+  --warning-text: #8a5200;
+  --warning-dark: #8a5200;
+  --warning-background: #fef3df;
+  --warning-wash: #fef3df;
+  --shadow-card: 0 0 2px rgba(145, 158, 171, 0.24),
+    0 12px 24px -4px rgba(145, 158, 171, 0.14);
+  --shadow-popup: 0 0 2px rgba(145, 158, 171, 0.3),
+    0 16px 32px -4px rgba(80, 96, 120, 0.24);
 }

@@ -1,0 +1,38 @@
+// V-10: the new look. Everything here is inside .new-look, so nothing changes
+// while the switch is off. Colors come from core/_colors.scss.
+@mixin card {
+  background: var(--surface);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+@mixin control {
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  font-family: var(--app-font);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  color: var(--heading);
+
+  // phones zoom in on a field with smaller text
+  @media screen and (max-width: 600px) {
+    font-size: 1rem;
+  }
+}
+
+@mixin title($size: 1.125rem, $line: 1.625rem) {
+  font-size: $size;
+  line-height: $line;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--heading);
+}
+
+.new-look {
+  @import './frame';
+  @import './controls';
+  @import './content';
+}

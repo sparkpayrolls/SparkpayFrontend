@@ -23,7 +23,7 @@
   }
 
   &__text {
-    font-family: $font-family-Karla;
+    font-family: var(--app-font);
     font-size: 14px;
     line-height: 16px;
     text-transform: capitalize;

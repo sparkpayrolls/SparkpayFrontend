@@ -17,6 +17,7 @@ import { $api } from 'src/api';
 import { useAppDispatch } from 'src/redux/hooks';
 import { useAppLogic } from 'src/helpers/hooks/use-app-logic.hook';
 import { config } from 'src/helpers/config';
+import { useNewLook } from 'src/helpers/new-look';
 import { ErrorBoundary } from '@/components/CrashPage/error-boundary.component';
 
 let persistor = persistStore(store);
@@ -115,6 +116,8 @@ function MyApp({ Component, pageProps }: AppProps) {
         setConfigReady(true);
       });
   }, []);
+
+  useNewLook(pathname, configReady);
 
   // land at the top of every new page (footer, nav, any link); animated unless
   // reduced motion is preferred. In-page anchor links (#…) keep their jump.
