@@ -2,10 +2,10 @@ import NiceModal from '@ebay/nice-modal-react';
 import Head from 'next/head';
 import type { NextPage } from 'next';
 import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
 import DashboardLayout from '../../../src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { EmploymentProfile, PaginationMeta } from 'src/api/types';
 import { isFeatureOn } from 'src/helpers/features';
 import { TableLayout } from '@/components/Table/table-layout.component';
@@ -32,8 +32,8 @@ const EmploymentProfilesPage: NextPage = () => {
       const res = await $api.employmentProfile.getProfiles(params);
       setProfiles(res.data);
       setMeta(res.meta);
-    } catch {
-      toast.error('We could not load employment details. Please try again.');
+    } catch (error) {
+      notifyLoadError(error, 'Employment details not loaded');
     } finally {
       setLoading(false);
     }

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { EmployeeGroup, PaginationMeta } from 'src/api/types';
 import { useSelectItems } from 'src/helpers/hooks/use-select-items.hook';
-import { Util } from 'src/helpers/util';
 import { IGroupEmployees } from './group-employees.component';
 
 export const useGroupEmployeeContext = (props: IGroupEmployees) => {
@@ -45,9 +45,7 @@ export const useGroupEmployeeContext = (props: IGroupEmployees) => {
         setPaginationMeta((p) => ({ ...p, ...meta }));
       })
       .catch((error) => {
-        Util.onNonAuthError(error, (error) => {
-          toast.error(`error loading employees - ${error.message}`);
-        });
+        notifyLoadError(error, 'Employees not loaded');
       })
       .finally(() => {
         setLoading(false);
@@ -78,9 +76,12 @@ export const useGroupEmployeeContext = (props: IGroupEmployees) => {
           clearSelection();
         })
         .catch((error) => {
-          Util.onNonAuthError(error, (error) => {
-            toast.error(`error removing ${employee} ${error.message}`);
-          });
+          notifyError(
+            error,
+            id.length > 1
+              ? 'Employees not removed from group'
+              : 'Employee not removed from group',
+          );
         })
         .finally(() => {
           setLoading(false);

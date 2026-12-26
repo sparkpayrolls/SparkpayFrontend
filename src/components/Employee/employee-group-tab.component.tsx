@@ -10,8 +10,8 @@ import { TableEmptyState } from '../EmptyState/table-emptystate.component';
 import { useCallback, useState, useEffect, ChangeEvent } from 'react';
 import { Group, PaginationMeta } from 'src/api/types';
 import { toast } from 'react-toastify';
-import { HttpError } from 'src/api/repo/http.error';
 import { $api } from 'src/api';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
 import { confirmation } from '../Modals/ConfirmationModal.component';
@@ -34,8 +34,7 @@ export const EmployeeGroup = (props: IEmployeeGroup) => {
       setGroups(data);
       setMeta(meta);
     } catch (error) {
-      const httpError = error as HttpError;
-      toast.error(httpError.message);
+      notifyLoadError(error, 'Groups not loaded');
     } finally {
       setLoading(false);
     }
@@ -77,8 +76,7 @@ export const EmployeeGroup = (props: IEmployeeGroup) => {
         );
         toast.success('group status successfully updated');
       } catch (error) {
-        const httpError = error as HttpError;
-        toast.error(httpError.message);
+        notifyError(error, 'Group status not changed');
       } finally {
         setLoading(false);
       }
@@ -98,8 +96,7 @@ export const EmployeeGroup = (props: IEmployeeGroup) => {
           setGroups(groups.filter((group) => group.id !== id));
           toast.success('group deleted successfully.');
         } catch (error) {
-          const httpError = error as HttpError;
-          toast.error(httpError.message);
+          notifyError(error, 'Group not deleted');
         } finally {
           setLoading(false);
         }

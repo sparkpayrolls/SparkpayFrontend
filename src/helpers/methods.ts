@@ -7,6 +7,8 @@ import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
 import { Employee } from 'src/api/types';
+import { failForm } from './errors/fail-form';
+import { notifyLoadError } from './errors/notify-error';
 import { IgetEmployeeMethod } from './types';
 import { Util } from './util';
 
@@ -16,6 +18,7 @@ export const getEmployeeAddSubmitHandler = (
   return async (values: AddEmployee, helpers: FormikHelpers<AddEmployee>) => {
     try {
       helpers.setSubmitting(true);
+      helpers.setStatus(undefined);
       const employee = await $api.employee.addSingleEmployee({
         ...values,
         salary: +values.salary,
@@ -25,12 +28,7 @@ export const getEmployeeAddSubmitHandler = (
         onDone(employee);
       }
     } catch (error) {
-      const err = error as HttpError;
-      if (err.errors && Object.keys(err.errors).length) {
-        helpers.setErrors(err.errors);
-      } else {
-        toast.error(err.message);
-      }
+      failForm(error, 'Employee not added', values, helpers);
     } finally {
       helpers.setSubmitting(false);
     }
@@ -48,6 +46,7 @@ export const getEmployeeEditSubmitHandler = (
   ) => {
     try {
       helpers.setSubmitting(true);
+      helpers.setStatus(undefined);
       await $api.employee.updateSingleEmployee(id, {
         ...pick(values, [
           'firstname',
@@ -64,12 +63,7 @@ export const getEmployeeEditSubmitHandler = (
       toast.success('Employee details updated');
       modal.hide();
     } catch (error) {
-      const err = error as HttpError;
-      if (err.errors && Object.keys(err.errors).length) {
-        helpers.setErrors(err.errors);
-      } else {
-        toast.error(err.message);
-      }
+      failForm(error, 'Employee not saved', values, helpers);
     } finally {
       helpers.setSubmitting(false);
     }
@@ -98,7 +92,9 @@ export const getEmployeeMethod = (params: IgetEmployeeMethod) => {
       const err = error as HttpError;
       if (err.status === 404) {
         setNotFound(true);
+        return;
       }
+      notifyLoadError(error, 'Employee not loaded');
     } finally {
       apiCallDone();
     }

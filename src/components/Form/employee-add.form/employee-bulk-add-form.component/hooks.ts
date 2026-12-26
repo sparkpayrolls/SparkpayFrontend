@@ -8,8 +8,8 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { usePayoutMethods } from 'src/helpers/hooks/use-payout-methods.hook';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
@@ -39,10 +39,12 @@ export const useEmployeeBulAddFormContext = (
     payoutMethod: '',
   });
   const handleFormikSubmit = (
-    { file, fileName }: Values,
+    values: Values,
     helpers: FormikHelpers<Values>,
   ) => {
+    const { file, fileName } = values;
     helpers.setSubmitting(true);
+    helpers.setStatus(undefined);
     $api.file
       .uploadTemporaryFile({ filename: fileName, data: file })
       .then((file) => {
@@ -55,7 +57,7 @@ export const useEmployeeBulAddFormContext = (
         router.replace(url);
       })
       .catch((error) => {
-        toast.error(error.message);
+        failForm(error, 'File not uploaded', values, helpers);
       })
       .finally(() => {
         helpers.setSubmitting(false);

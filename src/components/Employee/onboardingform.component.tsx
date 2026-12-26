@@ -1,3 +1,4 @@
+import { FormikError } from '@/components/Shared/formik-error.component';
 import { Formik, FormikProps } from 'formik';
 import { useEffect } from 'react';
 import { EmployeeOnboardingValidationSchema } from 'src/helpers/validation';
@@ -79,6 +80,7 @@ export const EmployeeOnboardingForm = (props: IEmployeeOnboardingForm) => {
                 country={values.country}
               />
             </div>
+            <FormikError />
             <Button
               label="Submit"
               type="submit"

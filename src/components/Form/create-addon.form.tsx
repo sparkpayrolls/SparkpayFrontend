@@ -2,13 +2,14 @@ import { Formik, FormikProps } from 'formik';
 import moment from 'moment';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { SalaryAddOn } from 'src/api/types';
 import { SalaryAddonValidation } from 'src/helpers/validation';
 import { Button } from '../Button/Button.component';
 import { DatePicker } from '../Input/date-picker.component';
 import { InputV2, TextArea } from '../Input/Input.component';
 import { Select } from '../Input/select.component';
+import { FormikError } from '../Shared/formik-error.component';
 
 type Addon = Pick<
   SalaryAddOn,
@@ -49,6 +50,7 @@ export const CreateAddonForm = (props: ICreateAddonForm) => {
       onSubmit={async (values, helpers) => {
         try {
           helpers.setSubmitting(true);
+          helpers.setStatus(undefined);
           const payload = {
             name: values.name,
             description: values.description,
@@ -78,13 +80,12 @@ export const CreateAddonForm = (props: ICreateAddonForm) => {
             onCreate(addon);
           }
         } catch (error) {
-          const httpError = error as HttpError;
-          if (httpError.status === 422) {
-            helpers.setErrors(httpError.errors);
-            return;
-          }
-
-          toast.error(httpError.message);
+          failForm(
+            error,
+            id ? 'Add-on not saved' : 'Add-on not created',
+            values,
+            helpers,
+          );
         } finally {
           helpers.setSubmitting(false);
         }
@@ -293,6 +294,7 @@ export const CreateAddonForm = (props: ICreateAddonForm) => {
               />
             )}
 
+            <FormikError />
             <Button
               type="submit"
               label={id ? 'Save Addon' : 'Create Addon'}

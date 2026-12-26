@@ -9,6 +9,8 @@ import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { HttpError } from 'src/api/repo/http.error';
 import { Employee } from 'src/api/types';
 import { OnboardingTokenContext } from 'src/helpers/onboarding-token.context';
@@ -34,7 +36,9 @@ const EmployeeOnboard: NextPage = () => {
       const err = error as HttpError;
       if (err.status === 400) {
         setNotFound(true);
+        return;
       }
+      notifyLoadError(error, 'Your details not loaded');
     } finally {
       apiCallDone();
     }
@@ -46,6 +50,7 @@ const EmployeeOnboard: NextPage = () => {
   ) => {
     try {
       helpers.setSubmitting(true);
+      helpers.setStatus(undefined);
       await $api.employee.completeEmployeeOnboarding({
         token,
         ...values,
@@ -53,8 +58,7 @@ const EmployeeOnboard: NextPage = () => {
       toast.success('onboarding successful');
       setTimeout(router.push, 1500, '/');
     } catch (error) {
-      const err = error as HttpError;
-      toast.error(err.message);
+      failForm(error, 'Details not saved', values, helpers);
     } finally {
       helpers.setSubmitting(false);
     }
