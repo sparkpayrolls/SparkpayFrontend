@@ -17,6 +17,7 @@ import { $api } from 'src/api';
 import { useAppDispatch } from 'src/redux/hooks';
 import { useAppLogic } from 'src/helpers/hooks/use-app-logic.hook';
 import { config } from 'src/helpers/config';
+import { ErrorBoundary } from '@/components/CrashPage/error-boundary.component';
 
 let persistor = persistStore(store);
 
@@ -43,6 +44,7 @@ const MARKETING_ROUTES = new Set([
   '/request-access',
   '/request-received',
   '/404',
+  '/500',
 ]);
 const MARKETING_PREFIXES = ['/features/', '/legal/'];
 
@@ -90,7 +92,7 @@ const PersistGateWrapper = (props: PersistGateProps) => {
 
 function MyApp({ Component, pageProps }: AppProps) {
   const [configReady, setConfigReady] = useState(false);
-  const { pathname } = useRouter();
+  const { pathname, asPath } = useRouter();
   // `pathname` is the route pattern (e.g. /legal/[slug]), not the resolved URL,
   // so it is stable between server render and hydration.
   const marketing = isMarketingRoute(pathname);
@@ -146,35 +148,37 @@ function MyApp({ Component, pageProps }: AppProps) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </Head>
-      <Provider store={store}>
-        <PersistGateWrapper loading={null} persistor={persistor}>
-          <NiceModal.Provider>
-            {marketing ? (
-              // Render immediately. These pages are statically generated and
-              // read nothing from the session.
-              <Component {...pageProps} />
-            ) : marketingNeedingConfig ? (
-              // Config and interceptors only — no session lookup.
-              configReady ? (
-                <ApiInterceptors>
-                  <Component {...pageProps} />
-                </ApiInterceptors>
-              ) : (
-                <AppLoader />
-              )
-            ) : !configReady ? (
-              <AppLoader />
-            ) : (
-              <AuthManager>
+      <ErrorBoundary resetKey={asPath}>
+        <Provider store={store}>
+          <PersistGateWrapper loading={null} persistor={persistor}>
+            <NiceModal.Provider>
+              {marketing ? (
+                // Render immediately. These pages are statically generated and
+                // read nothing from the session.
                 <Component {...pageProps} />
-              </AuthManager>
-            )}
-            {typeof window !== 'undefined' && (
-              <ToastContainer hideProgressBar={true} autoClose={3000} />
-            )}
-          </NiceModal.Provider>
-        </PersistGateWrapper>
-      </Provider>
+              ) : marketingNeedingConfig ? (
+                // Config and interceptors only — no session lookup.
+                configReady ? (
+                  <ApiInterceptors>
+                    <Component {...pageProps} />
+                  </ApiInterceptors>
+                ) : (
+                  <AppLoader />
+                )
+              ) : !configReady ? (
+                <AppLoader />
+              ) : (
+                <AuthManager>
+                  <Component {...pageProps} />
+                </AuthManager>
+              )}
+              {typeof window !== 'undefined' && (
+                <ToastContainer hideProgressBar={true} autoClose={3000} />
+              )}
+            </NiceModal.Provider>
+          </PersistGateWrapper>
+        </Provider>
+      </ErrorBoundary>
     </>
   );
 }
