@@ -37,9 +37,10 @@ const user = {
 } as User;
 const administrator = {
   id: 'admin-1',
-  isRoot: false,
+  // sees the whole menu
+  isRoot: true,
   user,
-  role: { name: 'HR', permissions: [{ group: 'Employee', level: 'read' }] },
+  role: { name: 'Owner', permissions: [] },
 } as unknown as Administrator;
 
 const nothing = { people: 0, soon: 0, latePeople: 0, lateSteps: 0, late: [] };
@@ -51,8 +52,8 @@ const step = {
 };
 const show = (Page: NextPage) => {
   (useRouter as jest.Mock).mockReturnValue({
-    pathname: '/employees',
-    asPath: '/employees',
+    pathname: '/employees/exits/overview',
+    asPath: '/employees/exits/overview',
     query: {},
     push: jest.fn(),
     replace: jest.fn(),
@@ -101,10 +102,16 @@ describe('Onboarding and exit overviews (M07-12)', () => {
     expect(figure('Leaving in 30 days')).toBe('3');
     expect(figure('People with late steps')).toBe('1');
     expect(figure('Late steps')).toBe('2');
-    expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(
+      within(screen.getByRole('navigation', { name: 'Leaving' })).getByRole(
+        'link',
+        { name: 'Overview' },
+      ),
+    ).toHaveAttribute('aria-current', 'page');
+    // only the main Overview page lights up Overview in the menu
+    expect(
+      document.querySelectorAll('.dashboard-navigation__link.active'),
+    ).toHaveLength(1);
   });
 
   it('shows new hires, and says when the list is cut short', async () => {
@@ -148,7 +155,7 @@ describe('Onboarding and exit overviews (M07-12)', () => {
     exits.mockRejectedValue(refused(404));
     const { unmount } = show(ExitOverview);
     await waitFor(() =>
-      expect(screen.queryByText('Overview')).not.toBeInTheDocument(),
+      expect(screen.queryByText('People leaving')).not.toBeInTheDocument(),
     );
     expect(notifyError).not.toHaveBeenCalled();
     unmount();

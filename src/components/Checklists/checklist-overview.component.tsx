@@ -110,31 +110,34 @@ export const ChecklistOverview = <Waiting,>({
                 {overview.late.length === 0 ? (
                   <p className="onboarding-card__empty">Nothing is late.</p>
                 ) : (
-                  <TableV2>
-                    <thead>
-                      <tr>
-                        <th>Name</th>
-                        <th>Step</th>
-                        <th>Due</th>
-                        <th>Waiting for</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {overview.late.map((step, index) => (
-                        // one checklist can hold two steps with the same words
-                        <tr key={`${step.checklistId}-${index}`}>
-                          <td>
-                            <Link href={`${path}/${step.checklistId}`}>
-                              <a>{step.name}</a>
-                            </Link>
-                          </td>
-                          <td>{step.title}</td>
-                          <td>{fullDay(step.dueDate)}</td>
-                          <td>{waitingWords(step.waitingFor)}</td>
+                  <div className="checklist-late">
+                    <TableV2>
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Due</th>
+                          <th>Waiting for</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </TableV2>
+                      </thead>
+                      <tbody>
+                        {overview.late.map((step, index) => (
+                          // one checklist can hold two steps with the same words
+                          <tr key={`${step.checklistId}-${index}`}>
+                            <td>
+                              <Link href={`${path}/${step.checklistId}`}>
+                                <a>{step.name}</a>
+                              </Link>
+                              <span className="onboarding-table__note">
+                                {step.title}
+                              </span>
+                            </td>
+                            <td>{fullDay(step.dueDate)}</td>
+                            <td>{waitingWords(step.waitingFor)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </TableV2>
+                  </div>
                 )}
               </OnboardingCard>
             </div>

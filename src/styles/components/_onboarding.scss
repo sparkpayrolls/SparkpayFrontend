@@ -694,3 +694,25 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+// step names are as long as HR made them, so the words wrap
+.onboarding .checklist-late {
+  th,
+  td {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  td:first-child {
+    overflow-wrap: anywhere;
+  }
+
+  td {
+    vertical-align: top;
+  }
+
+  // on a phone the names and steps get the most room
+  th:first-child {
+    width: 45%;
+  }
+}
