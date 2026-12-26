@@ -1,0 +1,17 @@
+import { config } from './config';
+
+/**
+ * Website features that ship switched off. A stand-in until per-company
+ * feature switches (F-02) are merged: then read the company's switches here
+ * instead, and every caller keeps working.
+ */
+export type WebsiteFeature = 'employmentProfiles';
+
+export const isFeatureOn = (feature: WebsiteFeature): boolean => {
+  switch (feature) {
+    case 'employmentProfiles':
+      return config().featureEmploymentProfiles;
+    default:
+      return false;
+  }
+};
