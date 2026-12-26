@@ -160,3 +160,32 @@
 .ant-drawer-open .ant-drawer-mask {
   opacity: 1;
 }
+
+.group-details {
+  &__group-detail-title {
+    @include title;
+  }
+
+  &__edit-details-btn,
+  &__edit-details-btn-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    max-width: none;
+    padding: 0 1rem;
+    border: 1px solid var(--field);
+    font-size: 0.875rem;
+    background: var(--surface);
+  }
+}
+
+.checkbox-table-column__checkbox {
+  display: inline-flex;
+  align-items: center;
+}
+
+// a row's checkbox sits in a heading cell
+tbody th {
+  vertical-align: middle;
+}
