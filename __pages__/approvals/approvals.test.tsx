@@ -171,6 +171,42 @@ describe('Approvals page (F-04)', () => {
     expect(within(steps).getByText(/Any HR admin/)).toBeInTheDocument();
   });
 
+  it('shows the manager step, then HR, and warns HR before deciding a manager step', async () => {
+    getRequests.mockResolvedValue(
+      page([
+        {
+          ...leaveRequest,
+          waitingOn: 'manager',
+          steps: [
+            {
+              ...leaveRequest.steps[0],
+              status: 'pending',
+              note: null,
+              approver: {
+                id: 'manager-1',
+                firstname: 'Mia',
+                lastname: 'Manager',
+                kind: 'employee',
+              },
+            },
+            leaveRequest.steps[1],
+          ],
+        },
+      ]),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'View' }));
+
+    const steps = await screen.findByRole('list', { name: 'Steps' });
+    const items = within(steps).getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('Line manager: Waiting (Mia Manager)');
+    expect(items[1]).toHaveTextContent('HR: Waiting (Any HR admin)');
+    expect(
+      screen.getByText(/another HR admin will need to take the HR step/),
+    ).toBeInTheDocument();
+  });
+
   it('approves a request', async () => {
     approve.mockResolvedValue({ ...leaveRequest, status: 'approved' });
     renderPage();
