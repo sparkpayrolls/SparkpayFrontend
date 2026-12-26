@@ -769,3 +769,55 @@ export type RemittancePayment = {
   receipts: string[];
   payrolls: { year: string; proRateMonth: string }[];
 };
+
+// F-03: employment profiles
+export type EmploymentType =
+  | 'full_time'
+  | 'part_time'
+  | 'contract'
+  | 'intern'
+  | 'temporary';
+
+export type ProfilePerson = {
+  id: string;
+  firstname: string;
+  lastname: string;
+};
+
+export type EmploymentProfile = {
+  id: string;
+  employee: ProfilePerson & { email: string | null };
+  jobTitle: string | null;
+  department: string | null;
+  manager: ProfilePerson | null;
+  location: string | null;
+  /** YYYY-MM-DD */
+  startDate: string | null;
+  employmentType: EmploymentType | null;
+};
+
+export type EmploymentProfileInput = {
+  jobTitle?: string;
+  department?: string;
+  /** null removes the line manager */
+  managerEmployeeId?: string | null;
+  location?: string;
+  startDate?: string;
+  employmentType?: EmploymentType;
+};
+
+export type EmploymentProfileImportError = {
+  /** Row 1 is the header row */
+  row: number;
+  column?: string;
+  message: string;
+};
+
+export type EmploymentProfileImportReport = {
+  applied: boolean;
+  dryRun: boolean;
+  total: number;
+  created: number;
+  updated: number;
+  errors: EmploymentProfileImportError[];
+};

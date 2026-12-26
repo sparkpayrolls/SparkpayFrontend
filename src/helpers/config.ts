@@ -6,6 +6,9 @@ export const config = () => ({
   collectKey: _env.NEXT_PUBLIC_COLLECT_KEY,
   isDev: _env.NODE_ENV !== 'production',
   jwtSecretKey: _env.NEXT_PUBLIC_JWT_KEY || 'temp-key',
+  // F-03: off unless set to true (stand-in until F-02 feature switches)
+  featureEmploymentProfiles:
+    _env.NEXT_PUBLIC_FEATURE_EMPLOYMENT_PROFILES === 'true',
 });
 
 config.setEnv = (env: typeof _env) => (_env = env);

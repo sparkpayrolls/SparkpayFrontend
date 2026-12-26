@@ -1,0 +1,21 @@
+import { config } from './config';
+import { isFeatureOn } from './features';
+
+describe('isFeatureOn (F-03 stand-in for F-02 feature switches)', () => {
+  afterEach(() => config.setEnv({}));
+
+  it('is off when nothing is set', () => {
+    config.setEnv({});
+    expect(isFeatureOn('employmentProfiles')).toBe(false);
+  });
+
+  it('is off for anything but "true"', () => {
+    config.setEnv({ NEXT_PUBLIC_FEATURE_EMPLOYMENT_PROFILES: 'yes' });
+    expect(isFeatureOn('employmentProfiles')).toBe(false);
+  });
+
+  it('is on when set to "true"', () => {
+    config.setEnv({ NEXT_PUBLIC_FEATURE_EMPLOYMENT_PROFILES: 'true' });
+    expect(isFeatureOn('employmentProfiles')).toBe(true);
+  });
+});

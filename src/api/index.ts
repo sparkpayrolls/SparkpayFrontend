@@ -30,6 +30,7 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import { RemittanceModule } from './modules/remittance.module';
 import { DemoBookingModule } from './modules/demo-booking.module';
+import { EmploymentProfileModule } from './modules/employment-profile.module';
 
 let authToken: string;
 let authDetails: AuthDetails;
@@ -161,6 +162,9 @@ export class $api {
   static remittance = new RemittanceModule(this.$axios);
 
   static demoBooking = new DemoBookingModule(this.$axios);
+
+  // F-03
+  static employmentProfile = new EmploymentProfileModule(this.$axios);
 
   static async joinWaitList(email: string, name: string) {
     await $api.$axios().post('/join-wait-list', { email, name });

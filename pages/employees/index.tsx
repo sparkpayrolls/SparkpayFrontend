@@ -22,6 +22,7 @@ import {
 import { Dropdown, Menu } from 'antd';
 import Link from 'next/link';
 import { useSelectedTab } from 'src/helpers/hooks/use-selected-tab';
+import { isFeatureOn } from 'src/helpers/features';
 
 const EmployeePage: NextPage = () => {
   const administrator = useAppSelector((state) => state.administrator);
@@ -106,6 +107,14 @@ const EmployeePage: NextPage = () => {
               )}
               {selectedTab === 'employees' && (
                 <>
+                  {isFeatureOn('employmentProfiles') && (
+                    <Button
+                      element="a"
+                      href="/employees/profiles"
+                      label="Employment Details"
+                      className="employee-section__employee-button1"
+                    />
+                  )}
                   <Button
                     element="a"
                     href="/employees/bulk-update"
