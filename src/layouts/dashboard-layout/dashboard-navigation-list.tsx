@@ -17,7 +17,10 @@ import {
   IAllowedPermissions,
   IDashboardNavigationListItem,
 } from '@/components/types';
-import { Icon } from '@/components/Icon/icon.component';
+import {
+  SparkIcon,
+  SparkIconName,
+} from '@/components/Icon/spark-icon.component';
 import classNames from 'classnames';
 import Link from 'next/link';
 import { NextRouter, useRouter } from 'next/router';
@@ -39,7 +42,7 @@ export const DashboardNavigationListItem = (
         <a className={className}>
           <div className="flex items-center">
             {isFeatureOn('newLook') ? (
-              <Icon name={props.icon} />
+              <SparkIcon name={props.icon as SparkIconName} />
             ) : (
               <props.Icon />
             )}
@@ -50,7 +53,7 @@ export const DashboardNavigationListItem = (
             {props.badge && (
               <span
                 className={classNames(
-                  'absolute -top-[50%] -right-2 p-0.5 text-[10px] font-bold text-white rounded-[2px] shadow-sm animate-pulse leading-none',
+                  'dashboard-navigation__badge absolute -top-[50%] -right-2 p-0.5 text-[10px] font-bold text-white rounded-[2px] shadow-sm animate-pulse leading-none',
                   {
                     'bg-red-500':
                       props.badge.color === 'red' || !props.badge.color,
