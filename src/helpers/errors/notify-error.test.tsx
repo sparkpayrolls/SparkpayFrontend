@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { toast, ToastContainer } from 'react-toastify';
 import { HttpError } from 'src/api/repo/http.error';
 import { FormError } from 'src/components/Shared/form-error.component';
-import { ERROR_TOAST_MS, notifyError } from './notify-error';
+import { ERROR_TOAST_MS, notifyError, notifyLoadError } from './notify-error';
 import { ERROR_TEXT } from './translate-error';
 
 const offline = {
@@ -42,6 +42,30 @@ describe('notifyError', () => {
   it('says nothing about a request we cancelled', () => {
     const spy = jest.spyOn(toast, 'error').mockReturnValue('id');
     notifyError({ ...offline, code: 'ERR_CANCELED' }, 'Role not saved');
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe('notifyLoadError', () => {
+  const answered = (status: number) => ({
+    isAxiosError: true,
+    message: `Request failed with status code ${status}`,
+    response: { status, data: {} },
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('says when data did not load', () => {
+    const spy = jest.spyOn(toast, 'error').mockReturnValue('id');
+    notifyLoadError(answered(500), 'Payroll not loaded');
+    notifyLoadError(offline, 'Payroll not loaded');
+
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([401, 403])('stays quiet for %s, which the app handles', (status) => {
+    const spy = jest.spyOn(toast, 'error').mockReturnValue('id');
+    notifyLoadError(answered(status), 'Payroll not loaded');
 
     expect(spy).not.toHaveBeenCalled();
   });

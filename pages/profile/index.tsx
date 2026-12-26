@@ -12,13 +12,14 @@ import { Input } from '../../src/components/Input/Input.component';
 import { Formik, FormikProps } from 'formik';
 import { UserProfileValidationSchema } from 'src/helpers/validation';
 import { IUserProfile } from '../../src/components/types';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { toast } from 'react-toastify';
 import { UpdateUserPayload } from 'src/api/types';
 import { $api } from 'src/api';
 import { Util } from 'src/helpers/util';
 import { commitUser } from 'src/redux/slices/user/user.slice';
 import { ChangePasswordModal } from '@/components/Modals/UserProfileModal.component';
+import { FormikError } from '@/components/Shared/formik-error.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 
 const UserProfile: NextPage = () => {
@@ -99,6 +100,7 @@ const UserProfile: NextPage = () => {
                 onSubmit={async (values, helpers) => {
                   try {
                     helpers.setSubmitting(true);
+                    helpers.setStatus(undefined);
                     const payload: UpdateUserPayload = { ...values };
                     if (file.filename && file.data) {
                       payload.avatarFile = file;
@@ -108,8 +110,7 @@ const UserProfile: NextPage = () => {
                     setFile({ filename: '', data: '' });
                     toast.success('Changes saved successfully.');
                   } catch (error) {
-                    const err = error as HttpError;
-                    toast.error(err.message);
+                    failForm(error, 'Changes not saved', values, helpers);
                   } finally {
                     helpers.setSubmitting(false);
                   }
@@ -182,6 +183,7 @@ const UserProfile: NextPage = () => {
                           />
                         </div>
                       </div>
+                      <FormikError />
                       <div className="user-profile__button-container">
                         <Button
                           type="submit"

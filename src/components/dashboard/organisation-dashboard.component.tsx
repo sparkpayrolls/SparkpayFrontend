@@ -14,6 +14,7 @@ import {
 import { Select } from '../Input/select.component';
 import moment from 'moment';
 import { $api } from 'src/api';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import Skeleton from 'react-loading-skeleton';
 
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -60,8 +61,8 @@ export const OrganisationDashboard = (props: IOrganisationDashboard) => {
       .then((data) => {
         setChartData(data);
       })
-      .catch((_e) => {
-        // ...
+      .catch((error) => {
+        notifyLoadError(error, 'Payroll chart not loaded');
       })
       .finally(() => setLoadingData(false));
   }, [filter]);

@@ -29,6 +29,7 @@ import { useWalletBalance } from 'src/helpers/hooks/use-wallet-balance.hook';
 import { SearchForm } from '@/components/Form/search.form';
 import { KebabMenu } from '@/components/KebabMenu/KebabMenu.component';
 import { toast } from 'react-toastify';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Identity } from '@/components/Identity/identity.component';
 import { Button } from '@/components/Button/Button.component';
 import type { PayrollAgGridRow } from '@/components/Payroll/payroll-employees-ag-grid.types';
@@ -76,7 +77,9 @@ const PayDetails: NextPage = () => {
       const err = error as HttpError;
       if (err.status === 404) {
         setPayrollNotFound(true);
+        return;
       }
+      notifyLoadError(error, 'Payroll not loaded');
     } finally {
       setApiCalls((c) => c - 1);
     }
@@ -92,7 +95,7 @@ const PayDetails: NextPage = () => {
         setEmployees(employees);
       }
     } catch (error) {
-      // ...
+      notifyLoadError(error, 'Payroll employees not loaded');
     } finally {
       setApiCalls((c) => c - 1);
     }
@@ -140,9 +143,12 @@ const PayDetails: NextPage = () => {
       }
       toast.success('payslip fetched successfully');
     } catch (error) {
-      Util.onNonAuthError(error, (httpError) => {
-        toast.error(`error fetching payslip - ${httpError.message}`);
-      });
+      notifyError(
+        error,
+        params.shouldDownloadOnly
+          ? 'Payslips not downloaded'
+          : 'Payslips not sent',
+      );
     } finally {
       setApiCalls(Math.max(apiCalls - 1, 0));
     }
@@ -162,9 +168,7 @@ const PayDetails: NextPage = () => {
 
       toast.success('payroll report downloaded successfully');
     } catch (error) {
-      Util.onNonAuthError(error, (err) => {
-        toast.error(err.message);
-      });
+      notifyError(error, 'Report not downloaded');
     } finally {
       setApiCalls(Math.max(apiCalls - 1, 0));
     }
@@ -212,7 +216,12 @@ const PayDetails: NextPage = () => {
           toast.success(`Payroll ${action} action successful.`);
         })
         .catch((error) => {
-          toast.error(`Payroll ${action} action failed - ${error.message}`);
+          notifyError(
+            error,
+            action === PayrollApprovalAction.Approve
+              ? 'Payroll not approved'
+              : 'Payroll not rejected',
+          );
         })
         .finally(() => {
           setApiCalls((c) => c - 1);

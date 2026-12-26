@@ -6,7 +6,8 @@ import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { Addon, Remittance, EnabledRemittance } from 'src/api/types';
-import { Util } from '../util';
+import { failForm } from '../errors/fail-form';
+import { notifyError } from '../errors/notify-error';
 
 export type IEditPayrollEmployeeModalParams = {
   currency: string;
@@ -213,9 +214,7 @@ export const useEditPayrollEmployeeModalLogic = (
             })
             .then(hook)
             .catch((error) => {
-              Util.onNonAuthError(error, (httpError) =>
-                toast.error(httpError.message),
-              );
+              notifyError(error, 'Add-on not deleted');
             });
         }
       }
@@ -228,6 +227,7 @@ export const useEditPayrollEmployeeModalLogic = (
     return async (values: Addon, helpers: FormikHelpers<Addon>) => {
       try {
         helpers.setSubmitting(true);
+        helpers.setStatus(undefined);
         const customAddon = (pick(
           {
             ...values,
@@ -255,13 +255,7 @@ export const useEditPayrollEmployeeModalLogic = (
         helpers.resetForm();
         setAddon(null);
       } catch (error) {
-        Util.onNonAuthError(error, (httpError) => {
-          if (httpError.status === 422) {
-            helpers.setErrors(httpError.errors);
-            return;
-          }
-          toast.error(httpError.message);
-        });
+        failForm(error, 'Add-on not saved', values, helpers);
       } finally {
         helpers.setSubmitting(false);
       }
@@ -277,17 +271,12 @@ export const useEditPayrollEmployeeModalLogic = (
     ) => {
       try {
         helpers.setSubmitting(true);
+        helpers.setStatus(undefined);
         await $api.payroll.updateEmployeeSalary(employee, values.salary);
         toast.success('Salary updated successfully');
         hook();
       } catch (error) {
-        Util.onNonAuthError(error, (httpError) => {
-          if (httpError.status === 422) {
-            helpers.setErrors(httpError.errors);
-            return;
-          }
-          toast.error(httpError.message);
-        });
+        failForm(error, 'Salary not updated', values, helpers);
       } finally {
         helpers.setSubmitting(false);
       }
@@ -310,9 +299,7 @@ export const useEditPayrollEmployeeModalLogic = (
         }
         hook();
       } catch (error) {
-        Util.onNonAuthError(error, (httpError) => {
-          toast.error(httpError.message);
-        });
+        notifyError(error, 'Remittance not changed');
       }
     };
   };
@@ -329,9 +316,7 @@ export const useEditPayrollEmployeeModalLogic = (
         });
         hook();
       } catch (error) {
-        Util.onNonAuthError(error, (httpError) => {
-          toast.error(httpError.message);
-        });
+        notifyError(error, 'Group not changed');
       }
     };
   };
@@ -348,9 +333,7 @@ export const useEditPayrollEmployeeModalLogic = (
         });
         hook();
       } catch (error) {
-        Util.onNonAuthError(error, (httpError) => {
-          toast.error(httpError.message);
-        });
+        notifyError(error, 'Group not removed');
       }
     };
   };

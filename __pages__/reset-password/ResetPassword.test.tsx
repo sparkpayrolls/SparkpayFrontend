@@ -1,6 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useRouter } from 'next/router';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { User } from 'src/api/types';
 import ResetPassword from '../../pages/reset-password';
@@ -44,13 +43,22 @@ describe('Reset password page', () => {
     expect(resetPassword).toHaveBeenCalledWith('reset-code', 'new-secret');
   });
 
-  it('shows the error and stays on the page when the code is refused', async () => {
-    resetPassword.mockRejectedValue(new Error('invalid code'));
+  it('says why on the form and stays on the page when the link is refused', async () => {
+    resetPassword.mockRejectedValue({
+      isAxiosError: true,
+      message: 'Request failed with status code 400',
+      response: { status: 400, data: { message: 'reset token expired' } },
+      config: { url: '/auth/reset-password', method: 'put' },
+    });
     const { container } = renderWithStore(<ResetPassword />);
 
     fillAndSubmit(container);
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('invalid code'));
+    expect(
+      await screen.findByText('This link has expired. Request a new one.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Password not changed');
+    expect(screen.queryByText(/status code|token/)).not.toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
   });
 

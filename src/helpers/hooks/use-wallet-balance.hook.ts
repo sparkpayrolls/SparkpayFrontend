@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { $api } from 'src/api';
 import { CompanyWallet } from 'src/api/types';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { useAppSelector } from 'src/redux/hooks';
 import { useSocket } from './use-socket.hook';
 
@@ -17,7 +18,7 @@ export const useWallet = (companyWallet?: CompanyWallet) => {
 
       setWallet(wallet);
     } catch (error) {
-      // ...
+      notifyLoadError(error, 'Wallet balance not loaded');
     } finally {
       setLoading(false);
     }

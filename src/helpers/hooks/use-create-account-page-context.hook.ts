@@ -2,9 +2,9 @@ import { FormikErrors, FormikHelpers } from 'formik';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/router';
 import React from 'react';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import { getCountries } from 'src/redux/slices/countries/countries.slice';
 import { commitUser } from 'src/redux/slices/user/user.slice';
@@ -48,7 +48,10 @@ export const useCreateAccountPageContext = () => {
       if (email) {
         const isTaken = await $api.auth.emailTaken(email);
         if (isTaken) {
-          setErrors({ email: 'email already taken' });
+          setErrors({
+            email:
+              'This email already has an account. Log in or use another email.',
+          });
         }
       }
     } catch (error: any) {
@@ -64,6 +67,7 @@ export const useCreateAccountPageContext = () => {
   ) => {
     try {
       actions.setSubmitting(true);
+      actions.setStatus(undefined);
       const { inviteCode: code, ...rest } = values;
       const payload = code ? { ...rest, inviteCode: code } : rest;
       const { user, ...authDetails } = await $api.auth.signup(payload);
@@ -73,15 +77,11 @@ export const useCreateAccountPageContext = () => {
       dispatch(commitUser(user));
     } catch (error) {
       const err = error as HttpError;
-      if (err.status === 422) {
-        actions.setErrors(err.errors);
-        return;
-      }
       if (err.status === 409) {
         actions.setErrors({ email: err.message });
         return;
       }
-      toast.error(err.message || 'Unable to create account');
+      failForm(error, 'Account not created', values, actions);
     } finally {
       actions.setSubmitting(false);
     }

@@ -11,6 +11,7 @@ import { Spinner } from '@/components/Spinner/Spinner.component';
 import { savePayrollValidationSchema } from 'src/helpers/validation';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { useCreatePayrollFormContext } from 'src/helpers/hooks/use-payroll-create-form-context';
+import { FormikError } from '@/components/Shared/formik-error.component';
 import { usePayrollSummaryPageLogic } from 'src/helpers/hooks/use-payroll-summary-page-logic.hook';
 import { Checkbox } from 'antd';
 
@@ -187,6 +188,8 @@ const PayrollSummaryPage: NextPage = () => {
                       error={(touched.payDate && errors.payDate) || ''}
                     />
                   </div>
+
+                  <FormikError />
 
                   <input
                     type="submit"

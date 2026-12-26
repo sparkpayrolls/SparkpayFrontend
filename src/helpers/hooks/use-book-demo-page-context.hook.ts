@@ -2,7 +2,7 @@ import { FormikHelpers } from 'formik';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
 
 export const useBookDemoPageContext = () => {
   const router = useRouter();
@@ -25,16 +25,12 @@ export const useBookDemoPageContext = () => {
   ) => {
     try {
       helpers.setSubmitting(true);
+      helpers.setStatus(undefined);
       await $api.auth.bookDemo(values);
       toast.success('Successful');
       router.replace('/');
     } catch (error) {
-      const err = error as HttpError;
-      if (err.status === 422) {
-        helpers.setErrors(err.errors);
-        return;
-      }
-      toast.error(`${err.message}`);
+      failForm(error, 'Demo not booked', values, helpers);
     } finally {
       helpers.setSubmitting(false);
     }

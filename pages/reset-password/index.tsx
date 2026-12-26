@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 import React from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { useTawkto } from 'src/helpers/hooks/use-tawkto';
 import { Util } from 'src/helpers/util';
 import { resetPasswordValidationSchema } from 'src/helpers/validation';
@@ -12,6 +13,7 @@ import { Title, useUrl } from 'src/layouts/default-layout/DefaultLayout';
 import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '../../src/components/Button/Button.component';
 import { Input } from '../../src/components/Input/Input.component';
+import { FormikError } from '../../src/components/Shared/formik-error.component';
 
 type IResetPassword = {
   password: string;
@@ -51,13 +53,14 @@ const ResetPassword: NextPage = () => {
   ) => {
     try {
       actions.setSubmitting(true);
+      actions.setStatus(undefined);
       const code = router.query.code as string;
 
       await $api.auth.resetPassword(code, values.password);
       router.replace('/login');
       toast.success('Password reset successful');
-    } catch (error: any) {
-      toast.error(`${error.message}`);
+    } catch (error) {
+      failForm(error, 'Password not changed', values, actions);
     } finally {
       actions.setSubmitting(false);
     }
@@ -173,6 +176,7 @@ const ResetPassword: NextPage = () => {
                     error={errors.confirmPassword}
                   />
                 </div>
+                <FormikError />
                 <Button
                   label="Reset Password"
                   className="reset-password__reset-password-btn"

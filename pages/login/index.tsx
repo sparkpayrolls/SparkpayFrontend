@@ -1,5 +1,6 @@
 import { Button } from '@/components/Button/Button.component';
 import { InputV2 } from '@/components/Input/Input.component';
+import { FormikError } from '@/components/Shared/formik-error.component';
 import { Formik } from 'formik';
 import { NextPage } from 'next';
 import Link from 'next/link';
@@ -71,6 +72,7 @@ const Login: NextPage = () => {
                 </Link>
               </div>
 
+              <FormikError />
               <Button
                 label="Log In"
                 type="submit"

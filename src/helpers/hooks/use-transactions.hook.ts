@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { PaginateParams, Response, WalletTransaction } from 'src/api/types';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { useAppSelector } from 'src/redux/hooks';
 import { Util } from '../util';
 import { useSocket } from './use-socket.hook';
@@ -23,9 +23,7 @@ export const useTransactions = () => {
       .exportTransactions(params)
       .then(Util.downloadFile)
       .catch((error) => {
-        Util.onNonAuthError(error, () => {
-          toast.error('error exporting transactions');
-        });
+        notifyError(error, 'Transactions not exported');
       })
       .finally(() => setLoadingExport(false));
   };
@@ -38,7 +36,7 @@ export const useTransactions = () => {
       );
       setTransactions(response);
     } catch (error) {
-      //....
+      notifyLoadError(error, 'Transactions not loaded');
     } finally {
       setLoading(false);
     }

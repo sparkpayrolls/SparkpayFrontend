@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { Payroll, Response } from 'src/api/types';
 import { useSocket } from 'src/helpers/hooks/use-socket.hook';
+import { notifyError, notifyLoadError } from 'src/helpers/errors/notify-error';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
 
@@ -29,7 +30,7 @@ export const usePayrollTableContext = () => {
       const payroll = await $api.payroll.getPayrolls(params);
       setPayroll(payroll);
     } catch (error) {
-      //...
+      notifyLoadError(error, 'Payrolls not loaded');
     } finally {
       setLoading(false);
     }
@@ -54,9 +55,7 @@ export const usePayrollTableContext = () => {
 
       toast.success('payroll report downloaded successfully');
     } catch (error) {
-      Util.onNonAuthError(error, (err) => {
-        toast.error(err.message);
-      });
+      notifyError(error, 'Report not downloaded');
     } finally {
       setLoading(false);
     }
@@ -68,9 +67,7 @@ export const usePayrollTableContext = () => {
       toast.success('payroll paused successfully');
       getPayrolls();
     } catch (error) {
-      Util.onNonAuthError(error, (err) => {
-        toast.error(err.message);
-      });
+      notifyError(error, 'Payroll not paused');
     } finally {
       setLoading(false);
     }
@@ -82,9 +79,7 @@ export const usePayrollTableContext = () => {
       toast.success('payroll resumed successfully');
       getPayrolls();
     } catch (error) {
-      Util.onNonAuthError(error, (err) => {
-        toast.error(err.message);
-      });
+      notifyError(error, 'Payroll not resumed');
     } finally {
       setLoading(false);
     }
@@ -102,9 +97,7 @@ export const usePayrollTableContext = () => {
           toast.success('payroll deleted successfully');
           getPayrolls();
         } catch (error) {
-          Util.onNonAuthError(error, (err) => {
-            toast.error(err.message);
-          });
+          notifyError(error, 'Payroll not deleted');
         } finally {
           setLoading(false);
         }

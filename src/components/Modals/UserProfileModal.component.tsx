@@ -4,11 +4,12 @@ import { ModalLayout } from './ModalLayout.component';
 import { Formik, FormikProps } from 'formik';
 import { Input } from '../Input/Input.component';
 import { Button } from '../Button/Button.component';
+import { FormikError } from '../Shared/formik-error.component';
 import { userChangePasswordValidationSchema } from 'src/helpers/validation';
 import { ChangePasswordUserProfile } from '../types';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
-import { HttpError } from 'src/api/repo/http.error';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { $api } from 'src/api';
 import { useAppDispatch } from 'src/redux/hooks';
 import { commitUser } from 'src/redux/slices/user/user.slice';
@@ -37,6 +38,7 @@ const ChangePasswordForm = ({ modal }: { modal: NiceModalHandler }) => {
       onSubmit={async (values, helpers) => {
         try {
           helpers.setSubmitting(true);
+          helpers.setStatus(undefined);
           const { user, ...authDetails } = await $api.auth.changePassword(
             values.oldPassword,
             values.newPassword,
@@ -48,8 +50,7 @@ const ChangePasswordForm = ({ modal }: { modal: NiceModalHandler }) => {
           modal.hide();
           toast.success('Password changed successfully.');
         } catch (error) {
-          const err = error as HttpError;
-          toast.error(err.message);
+          failForm(error, 'Password not changed', values, helpers);
         } finally {
           helpers.setSubmitting(false);
         }
@@ -136,6 +137,7 @@ const ChangePasswordForm = ({ modal }: { modal: NiceModalHandler }) => {
               />
             </div>
 
+            <FormikError />
             <div className="form__submit-button">
               <Button
                 type="submit"

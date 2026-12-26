@@ -2,6 +2,7 @@ import { Button } from '@/components/Button/Button.component';
 import { InputV2 } from '@/components/Input/Input.component';
 import { Select } from '@/components/Input/select.component';
 import { IF } from '@/components/Misc/if.component';
+import { FormikError } from '@/components/Shared/formik-error.component';
 import { Formik } from 'formik';
 import { NextPage } from 'next';
 import Link from 'next/link';
@@ -149,6 +150,7 @@ const CreateAccount: NextPage = () => {
                 />
               </div>
 
+              <FormikError />
               <Button
                 type="submit"
                 label="Create Account"

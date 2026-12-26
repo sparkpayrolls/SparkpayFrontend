@@ -1,8 +1,7 @@
 import { FormikHelpers } from 'formik';
 import { useRouter } from 'next/router';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { Util } from '../util';
+import { failForm } from '../errors/fail-form';
 
 export const useRequestAccessPageLogic = () => {
   const router = useRouter();
@@ -13,17 +12,11 @@ export const useRequestAccessPageLogic = () => {
   ) => {
     try {
       helpers.setSubmitting(true);
+      helpers.setStatus(undefined);
       await $api.auth.requestAccess(values);
       router.replace('/request-received');
     } catch (error) {
-      Util.onNonAuthError(error, (err) => {
-        if (err.status === 422) {
-          helpers.setErrors(err.errors);
-          return;
-        }
-
-        toast.error(err.message);
-      });
+      failForm(error, 'Request not sent', values, helpers);
     } finally {
       helpers.setSubmitting(false);
     }

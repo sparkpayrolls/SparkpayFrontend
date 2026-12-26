@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { useAppSelector } from 'src/redux/hooks';
 import { Util } from '../util';
 import { useWalletBalance } from './use-wallet-balance.hook';
@@ -195,6 +196,7 @@ export const usePayrollSummaryPageLogic = () => {
     ) => {
       try {
         helpers.setSubmitting(true);
+        helpers.setStatus(undefined);
         const _updates: any[] = [];
 
         Object.entries(updates).forEach(([employee, update]) => {
@@ -267,14 +269,13 @@ export const usePayrollSummaryPageLogic = () => {
         }
         router.push(`/payroll/${payroll.id}`);
       } catch (error) {
-        Util.onNonAuthError(error, (err) => {
-          if (err.status === 422) {
-            helpers.setErrors(err.errors);
-            return;
-          }
-          toast.error(err.message);
-          helpers.setSubmitting(false);
-        });
+        failForm(
+          error,
+          'Payroll not created',
+          pick(values, ['proRateMonth', 'year', 'payDate']),
+          helpers,
+        );
+        helpers.setSubmitting(false);
       }
     };
   };

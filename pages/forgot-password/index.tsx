@@ -5,14 +5,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { stringifyUrl } from 'query-string';
 import React from 'react';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { useTawkto } from 'src/helpers/hooks/use-tawkto';
 import { forgotPasswordValidationSchema } from 'src/helpers/validation';
 import { Title, useUrl } from 'src/layouts/default-layout/DefaultLayout';
 import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '../../src/components/Button/Button.component';
 import { Input } from '../../src/components/Input/Input.component';
+import { FormikError } from '../../src/components/Shared/formik-error.component';
 
 type IForgotPassword = {
   email: string;
@@ -35,14 +36,15 @@ const ForgetPassword: NextPage = () => {
   ) => {
     try {
       actions.setSubmitting(true);
+      actions.setStatus(undefined);
       await $api.auth.forgotPassword(values.email);
       const url = stringifyUrl({
         url: '/check-inbox',
         query: { action: 'forgot-password' },
       });
       router.replace(url);
-    } catch (error: any) {
-      toast.error(`${error.message}`);
+    } catch (error) {
+      failForm(error, 'Reset link not sent', values, actions);
     } finally {
       actions.setSubmitting(false);
     }
@@ -118,6 +120,7 @@ const ForgetPassword: NextPage = () => {
                     error={errors.email}
                   />
                 </div>
+                <FormikError />
                 <Button
                   label="Recover Password"
                   onClick={() => {}}

@@ -2,8 +2,8 @@ import { FormikHelpers } from 'formik';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/router';
 import { stringifyUrl } from 'query-string';
-import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { failForm } from 'src/helpers/errors/fail-form';
 import { useAppDispatch, useAppSelector } from 'src/redux/hooks';
 import { getCurrentAdministrator } from 'src/redux/slices/administrator/administrator.slice';
 import { refreshCompanies } from 'src/redux/slices/companies/companies.slice';
@@ -32,6 +32,7 @@ export const useLoginPageLogic = () => {
   ) => {
     try {
       actions.setSubmitting(true);
+      actions.setStatus(undefined);
 
       const { email: username, password } = values;
       const { user, ...authDetails } = await $api.auth.login(
@@ -46,8 +47,8 @@ export const useLoginPageLogic = () => {
         getCurrentAdministrator(dispatch),
       ]);
       dispatch(commitUser(user));
-    } catch (error: any) {
-      toast.error(error.message, { delay: 1000 });
+    } catch (error) {
+      failForm(error, 'Not logged in', values, actions);
     } finally {
       actions.setSubmitting(false);
     }

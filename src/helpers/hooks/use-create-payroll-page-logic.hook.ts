@@ -5,6 +5,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { $api } from 'src/api';
 import { PayrollProcessor } from '../payroll-processor/payroll-processor';
 import { useWalletBalance } from './use-wallet-balance.hook';
+import { notifyLoadError } from 'src/helpers/errors/notify-error';
 import { useAppSelector } from 'src/redux/hooks';
 import { Util } from '../util';
 import omit from 'lodash/omit';
@@ -97,8 +98,8 @@ export const useProcessorData = (payload: {
         .then((res) => {
           setData(res);
         })
-        .catch(() => {
-          // ...
+        .catch((error) => {
+          notifyLoadError(error, 'Payroll details not loaded');
         })
         .finally(() => {
           setLoading(false);
