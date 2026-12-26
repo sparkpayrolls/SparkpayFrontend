@@ -1,8 +1,58 @@
-import React from 'react';
-import renderer from 'react-test-renderer';
-import DashboardLayout from './DashboardLayout';
+import { screen, within } from '@testing-library/react';
+import { useRouter } from 'next/router';
+import { Administrator, User } from 'src/api/types';
+import { renderWithStore } from '../../../test/render-with-store';
+import DashboardLayout from './DashBoardLayout';
 
-it('renders correctly', () => {
-  const layout = renderer.create(<DashboardLayout />).toJSON();
-  expect(layout).toMatchSnapshot();
+jest.mock('src/api', () => ({ $api: {} }));
+jest.mock('next/router', () => ({ useRouter: jest.fn() }));
+
+const user = {
+  id: 'user-1',
+  firstname: 'Ada',
+  lastname: 'Test',
+  emailVerified: true,
+} as User;
+
+const administratorWith = (group: string) =>
+  ({
+    id: 'admin-1',
+    isRoot: false,
+    role: { name: 'Viewer', permissions: [{ group, level: 'read' }] },
+  } as unknown as Administrator);
+
+describe('DashboardLayout', () => {
+  beforeEach(() => {
+    (useRouter as jest.Mock).mockReturnValue({
+      pathname: '/employees',
+      asPath: '/employees',
+      query: {},
+      replace: jest.fn(),
+    });
+  });
+
+  it('shows the page content and who is signed in', () => {
+    renderWithStore(
+      <DashboardLayout pageTitle="Employees">
+        <p>Page content</p>
+      </DashboardLayout>,
+      { user },
+    );
+
+    expect(within(screen.getByRole('main')).getByText('Page content')).toBeVisible();
+    expect(screen.getByText('Ada Test')).toBeInTheDocument();
+  });
+
+  it('only links to the pages the role can read', () => {
+    renderWithStore(<DashboardLayout pageTitle="Employees" />, {
+      user,
+      administrator: administratorWith('Employee'),
+    });
+
+    expect(screen.getByRole('link', { name: 'Employees' })).toHaveAttribute(
+      'href',
+      '/employees',
+    );
+    expect(screen.queryByRole('link', { name: 'Payroll' })).toBeNull();
+  });
 });

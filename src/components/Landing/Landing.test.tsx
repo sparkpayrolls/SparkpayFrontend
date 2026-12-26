@@ -1,11 +1,15 @@
-import React from 'react';
-import Adapter from 'enzyme-adapter-react-16';
-import { shallow, configure } from 'enzyme';
+import { render, screen } from '@testing-library/react';
 import { Landing } from './Landing.component';
 
-configure({ adapter: new Adapter() });
-const app = shallow(<Landing />);
+describe('Landing', () => {
+  it('shows the main heading', () => {
+    render(<Landing />);
 
-it('renders correctly', () => {
-  expect(app).toMatchSnapshot();
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Payroll for the modern workforce.',
+      }),
+    ).toBeInTheDocument();
+  });
 });
