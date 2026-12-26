@@ -13,7 +13,7 @@
     max-width: 520px;
     line-height: 1.4;
     text-align: center;
-    font-family: $font-family-Karla;
+    font-family: var(--app-font);
 
     &__message {
       font-size: 20px;

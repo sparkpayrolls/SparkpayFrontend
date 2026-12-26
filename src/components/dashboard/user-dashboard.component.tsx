@@ -17,6 +17,7 @@ export const UserDashboard = (props: IUserDashboard) => {
       <section className="dashboard__stats-section">
         <DashboardCard
           Icon={OrganisationCardSvg}
+          icon="building"
           value={Util.formatNumber(data.totalNumberOfCompanies)}
           title="Organisations"
           loading={loading}
@@ -24,6 +25,7 @@ export const UserDashboard = (props: IUserDashboard) => {
 
         <DashboardCard
           Icon={PayrollCardSvg}
+          icon="receipt-2"
           value={Util.formatNumber(data.totalNumberOfPayrolls)}
           loading={loading}
           title="Payrolls"
@@ -31,6 +33,7 @@ export const UserDashboard = (props: IUserDashboard) => {
 
         <DashboardCard
           Icon={EmployeeCardSvg}
+          icon="users"
           value={Util.formatNumber(data.totalNumberOfEmployees)}
           loading={loading}
           title="Employees"

@@ -1,0 +1,269 @@
+.dashboard__title,
+.text__page-title,
+.organisation-details__organisation-header,
+.employee-details__employee-header,
+.employee-section__title,
+.audit-trail__title,
+.payroll-section__title,
+.user-profile__profile-header,
+.dashboard-page-layout__title,
+.wallet-balance-chip__title,
+.wallet-billing-page__wallet-header-title {
+  @include title(1.25rem, 1.75rem);
+}
+
+.transactions__title,
+.disbursement__title,
+.text__section-title,
+.table-component__table-title,
+.info__hero-text,
+.info__remittance__form__header > p,
+.user-profile__password-update-text {
+  @include title(1rem, 1.5rem);
+}
+
+.dashboard {
+  .stats {
+    @include card;
+    padding: 1.25rem;
+
+    &__number {
+      font-size: 1.375rem;
+      line-height: 1.875rem;
+      font-weight: 700;
+    }
+
+    &__info {
+      font-size: 0.875rem;
+      line-height: 1.3125rem;
+      font-weight: 400;
+    }
+  }
+
+  &__stats-section {
+    grid-column-gap: 1rem;
+
+    @media screen and (max-width: 1023px) {
+      margin-inline: -4px;
+      padding: 4px 4px 24px;
+    }
+  }
+
+  &__chart-section .disbursement,
+  &__chart-section .payroll,
+  &__transactions-section {
+    @include card;
+  }
+}
+
+.table,
+.table-component__table-container table {
+  th {
+    padding: 0.875rem 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--heading);
+  }
+
+  td {
+    height: 60px;
+    padding: 0.5rem 1rem;
+    letter-spacing: 0;
+    color: var(--text);
+    border-bottom-color: var(--line);
+  }
+
+  thead,
+  thead tr {
+    background: var(--hover);
+  }
+
+  tbody tr:hover {
+    background: var(--hover);
+  }
+}
+
+.modal-layout {
+  .ant-drawer-content-wrapper {
+    box-shadow: var(--shadow-popup);
+  }
+
+  &__title-section {
+    height: 70px;
+    padding: 0 0.875rem 0 1.5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+
+  &__title-text {
+    @include title;
+    font-family: var(--app-font);
+  }
+
+  &__close-btn {
+    position: static;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+
+    &:hover {
+      background: var(--hover);
+    }
+  }
+
+  &__body-section {
+    padding: calc(70px + 1.5rem) 1.5rem 1.5rem;
+  }
+}
+
+// Links Ant Design would color itself
+td a,
+.ant-tabs a {
+  font-weight: 500;
+  color: var(--brand);
+
+  &:hover {
+    color: var(--brand-dark);
+    text-decoration: underline;
+  }
+}
+
+.table-component__table-container,
+.table-layout__table-container {
+  @include card;
+  overflow-x: auto;
+}
+
+.table-component__table-container,
+.table-layout__table-container,
+.dashboard__transactions-section {
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.info__left-cont,
+.info__right-cont,
+.employee-details__employee-settings-details {
+  @include card;
+}
+
+.employee-details__employee-settings-details {
+  padding: 1.25rem;
+}
+
+.status-chip {
+  display: inline-flex;
+  min-height: 26px;
+  padding: 0 0.625rem 0 0.375rem;
+  border-radius: 13px;
+
+  &__text {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  // the kinds of status set the text color; the label takes a matching tint
+  &--completed,
+  &--successful,
+  &--active,
+  &--CREATE,
+  &--approve,
+  &--Accepted,
+  &--Enabled {
+    background: var(--success-background);
+  }
+
+  &--failed,
+  &--deactivated,
+  &--DELETE,
+  &--reject,
+  &--rejected,
+  &--Rejected,
+  &--Disabled {
+    background: var(--error-background);
+  }
+
+  &--pending,
+  &--pending-approval,
+  &--EDIT,
+  &--Pending {
+    background: var(--warning-background);
+  }
+
+  &--processing,
+  &--LOGIN {
+    color: var(--brand);
+    background: var(--brand-tint);
+
+    .status-chip__indicator::after {
+      background: var(--brand);
+    }
+  }
+
+  &--paused,
+  &--Withdrawn,
+  &--disabled {
+    background: var(--fill-gray);
+  }
+}
+
+.wallet-balance-chip,
+.create-payroll-page {
+  background: transparent;
+}
+
+.info__edit-button,
+.employee-details__employee-button,
+.info__breakdown-button {
+  min-height: 44px;
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  &:hover {
+    border-color: var(--brand);
+  }
+}
+
+.table-component__option-btn > button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+@media screen and (max-width: 1023px) {
+  .dashboard__stats-section {
+    margin-bottom: 0;
+  }
+}
+
+// The payroll grid page. Its sticky bar gets a white background in the page's
+// own style attribute, which only !important can answer.
+.create-payroll-page .table-layout__top-bar {
+  background: var(--canvas) !important;
+}
+
+.sparkpay-payroll-ag-grid {
+  --ag-checkbox-checked-color: var(--brand);
+
+  .ag-root-wrapper {
+    @include card;
+  }
+}
+
+.dashboard .stats__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--brand);
+  background: var(--brand-tint);
+}

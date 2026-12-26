@@ -1,0 +1,23 @@
+.login,
+.create-account,
+.forget-password,
+.check-inbox,
+.reset-password,
+.verify-email {
+  &__title {
+    @include title(1.5rem, 2rem);
+    font-family: var(--app-font);
+  }
+
+  &__subtext {
+    font-size: 0.875rem;
+    line-height: 1.3125rem;
+    color: var(--text);
+  }
+}
+
+.login__submit-btn,
+.create-account__submit-btn,
+.forget-password__recover-password-btn {
+  height: 48px;
+}

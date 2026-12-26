@@ -7,7 +7,7 @@
     padding: 0.625rem;
 
     .ant-tabs-tab-btn {
-      font-family: $font-family-Karla !important;
+      font-family: var(--app-font) !important;
       font-style: normal;
       font-weight: 600;
       font-size: 14px;

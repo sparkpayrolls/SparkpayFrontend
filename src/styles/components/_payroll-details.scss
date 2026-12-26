@@ -41,7 +41,7 @@
   }
 
   &__payroll-cost {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: 400;
     font-size: 1.1rem;
@@ -51,7 +51,7 @@
   }
 
   &__payroll-amount {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: 600;
     font-size: 1.1rem;
@@ -106,7 +106,7 @@
     padding-top: 30px;
   }
   &__payroll-breakdown-text {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: 600;
     font-size: 1.25rem;
@@ -115,7 +115,7 @@
   }
 
   &__payroll-sum-total {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: 600;
     font-size: 1rem;
@@ -127,7 +127,7 @@
     // box-shadow: 0px 0px 10px var(--shadow);
   }
   &__payroll cost-total {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: 600;
     font-size: 1.1rem;
@@ -136,7 +136,7 @@
   }
 
   &__payroll-cost-total {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: 400;
     font-size: 1.1rem;
@@ -146,7 +146,7 @@
     padding-left: 0.5rem;
   }
   &__payroll-cost-amount {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: 600;
     font-size: 1.1rem;

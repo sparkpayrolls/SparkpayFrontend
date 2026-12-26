@@ -226,7 +226,7 @@
       flex-grow: 0.2;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-family: $font-family-Karla;
+      font-family: var(--app-font);
       font-style: normal;
       font-weight: 600;
       font-size: 1.125rem;
@@ -282,7 +282,7 @@
     align-items: center;
 
     p {
-      font-family: $font-family-Karla;
+      font-family: var(--app-font);
       font-style: normal;
       font-weight: 600;
       font-size: 1.25rem;
@@ -306,7 +306,7 @@
     border-bottom: 1px solid var(--line-strong);
 
     span {
-      font-family: $font-family-Karla;
+      font-family: var(--app-font);
       font-style: normal;
       font-weight: normal;
       font-size: 1rem;
@@ -338,7 +338,7 @@
 
     &__title,
     &__amount {
-      font-family: $font-family-Karla;
+      font-family: var(--app-font);
       font-style: normal;
       font-weight: normal;
       font-size: 0.625rem;

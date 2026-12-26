@@ -183,7 +183,7 @@
   }
 
   &__title-text {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: bold;
     font-size: 24px;
@@ -241,7 +241,7 @@
     margin-bottom: 32px;
 
     > label {
-      font-family: $font-family-Karla;
+      font-family: var(--app-font);
       font-style: normal;
       font-weight: normal;
       font-size: 16px;
@@ -254,7 +254,7 @@
     &__radio-group {
       label {
         color: var(--heading) !important;
-        font-family: $font-family-Karla;
+        font-family: var(--app-font);
         font-style: normal;
         font-weight: normal;
         font-size: $font-size-16;
@@ -291,7 +291,7 @@
   }
 
   &__fund-transfer-text {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: normal;
     font-size: 0.8rem;
@@ -333,7 +333,7 @@
   }
 
   &__fund-bank-transfer {
-    font-family: Karla;
+    font-family: var(--app-font);
     font-style: normal;
     font-weight: normal;
     font-size: 14px;

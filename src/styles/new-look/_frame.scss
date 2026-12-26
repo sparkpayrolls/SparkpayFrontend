@@ -1,0 +1,125 @@
+body {
+  font-family: var(--app-font);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--heading);
+  background: var(--canvas);
+}
+
+.dashboardLayout,
+.drawer-menu {
+  .dashboard-navigation {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+
+    // leaves the menu's edge line visible beside the logo
+    &__brand {
+      width: calc(16rem - 1px);
+    }
+
+    &__list {
+      grid-row-gap: 4px;
+      padding-top: 5.25rem;
+    }
+
+    &__link {
+      min-height: 44px;
+      padding: 0 0.75rem;
+      grid-column-gap: 0.875rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      line-height: 1.3125rem;
+      font-weight: 500;
+      transition: color 0.2s, background 0.2s;
+
+      > div > svg {
+        transition: none;
+      }
+
+      &:hover {
+        border-radius: 8px;
+      }
+
+      &.active {
+        color: var(--on-brand);
+        background: var(--brand);
+        border-radius: 8px;
+        font-weight: 600;
+
+        > div > svg {
+          color: var(--on-brand);
+        }
+      }
+    }
+  }
+}
+
+.drawer-menu .ant-drawer-body {
+  background: var(--surface);
+}
+
+.dashboardLayout__top-bar {
+  min-height: 70px;
+  padding-block: 0;
+  background: var(--canvas);
+
+  &--menu-btn {
+    width: 44px;
+    height: 44px;
+    margin-left: -10px;
+    font-size: 1.25rem;
+    color: var(--heading);
+  }
+}
+
+.profile-menu {
+  background: var(--surface);
+}
+
+.organization-menu__dropdown,
+.profile-menu__dropdown,
+.kebabmenu__dropdown {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--shadow-popup);
+}
+
+.kebabmenu__dropdown li {
+  border-radius: 8px;
+
+  a {
+    padding: 11px 12px;
+  }
+
+  &:hover {
+    background: var(--brand-tint);
+  }
+}
+
+.dashboard-layout-v2 {
+  background: var(--canvas);
+
+  &__body {
+    width: 100%;
+    background: var(--canvas);
+    box-shadow: none;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -77,6 +77,7 @@ export const OrganisationDashboard = (props: IOrganisationDashboard) => {
       <section className="dashboard__stats-section">
         <DashboardCard
           Icon={PayrollBurdenCardSvg}
+          icon="cash"
           value={`${currency} ${Util.formatMoneyNumber(
             data.totalPayrollBurden,
           )}`}
@@ -86,6 +87,7 @@ export const OrganisationDashboard = (props: IOrganisationDashboard) => {
 
         <DashboardCard
           Icon={PayrollCardSvg}
+          icon="receipt-2"
           value={Util.formatNumber(data.totalNumberOfPayrolls)}
           title="Payrolls"
           loading={loading}
@@ -93,6 +95,7 @@ export const OrganisationDashboard = (props: IOrganisationDashboard) => {
 
         <DashboardCard
           Icon={EmployeeCardSvg}
+          icon="users"
           value={Util.formatNumber(data.totalNumberOfEmployees)}
           title="Employees"
           loading={loading}

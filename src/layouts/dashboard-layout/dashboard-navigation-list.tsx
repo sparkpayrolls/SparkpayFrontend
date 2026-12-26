@@ -12,6 +12,7 @@ import {
   IAllowedPermissions,
   IDashboardNavigationListItem,
 } from '@/components/types';
+import { Icon } from '@/components/Icon/icon.component';
 import classNames from 'classnames';
 import Link from 'next/link';
 import { NextRouter, useRouter } from 'next/router';
@@ -32,7 +33,11 @@ export const DashboardNavigationListItem = (
       <Link href={props.href}>
         <a className={className}>
           <div className="flex items-center">
-            <props.Icon />
+            {isFeatureOn('newLook') ? (
+              <Icon name={props.icon} />
+            ) : (
+              <props.Icon />
+            )}
           </div>
 
           <div className="relative w-full">
@@ -67,6 +72,7 @@ export const navListItems = (
 ): (IDashboardNavigationListItem & { permissions: IAllowedPermissions })[] => [
   {
     Icon: DashboardSvg,
+    icon: 'layout-dashboard',
     href: '/overview',
     match: '(\\/overview|^\\/$)',
     router,
@@ -75,6 +81,7 @@ export const navListItems = (
   },
   {
     Icon: OrganizationSettingsSvg,
+    icon: 'building',
     href: '/organisations',
     match: '/organisations',
     router,
@@ -83,6 +90,7 @@ export const navListItems = (
   },
   {
     Icon: EmployeeSvg,
+    icon: 'users',
     href: '/employees',
     match: '/employees',
     router,
@@ -94,6 +102,7 @@ export const navListItems = (
     ? [
         {
           Icon: EmployeeSvg,
+          icon: 'circle-check' as const,
           href: '/approvals',
           match: '/approvals',
           router,
@@ -104,6 +113,7 @@ export const navListItems = (
     : []),
   {
     Icon: PayrollSvg,
+    icon: 'receipt-2',
     href: '/payroll',
     match: '/payroll',
     router,
@@ -112,6 +122,7 @@ export const navListItems = (
   },
   {
     Icon: PayrollSvg,
+    icon: 'building-bank',
     href: '/remittance-payments',
     match: '/remittance-payment',
     router,
@@ -124,6 +135,7 @@ export const navListItems = (
   },
   {
     Icon: WalletBillingsSvg,
+    icon: 'arrows-exchange',
     href: '/transactions',
     match: '/transactions',
     router,
@@ -132,6 +144,7 @@ export const navListItems = (
   },
   {
     Icon: AdminManagementSvg,
+    icon: 'user-cog',
     href: '/administrators',
     match: '/administrators',
     router,
@@ -148,6 +161,7 @@ export const navListItems = (
   // },
   {
     Icon: AuditTrailSvg,
+    icon: 'shield-check',
     href: '/audit',
     match: '/audit',
     router,

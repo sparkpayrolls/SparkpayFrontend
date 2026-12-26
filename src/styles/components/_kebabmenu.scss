@@ -99,7 +99,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
       &__subtitle {
         display: block;
         font-style: normal;
-        font-family: $font-family-Karla;
+        font-family: var(--app-font);
       }
 
       &__title {
@@ -160,7 +160,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
         background: var(--brand);
         color: var(--on-brand);
         text-transform: uppercase;
-        font-family: $font-family-Karla;
+        font-family: var(--app-font);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -177,7 +177,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
         overflow-x: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
-        font-family: $font-family-Karla;
+        font-family: var(--app-font);
         font-style: normal;
         font-weight: normal;
         font-size: 14px;
@@ -212,7 +212,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
     &__identity {
       &__name {
         color: var(--ink);
-        font-family: $font-family-Karla;
+        font-family: var(--app-font);
         font-style: normal;
         font-weight: 500;
         font-size: 14px;
@@ -220,7 +220,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
       }
 
       &__role {
-        font-family: $font-family-Karla;
+        font-family: var(--app-font);
         font-style: normal;
         font-weight: normal;
         font-size: 12px;
@@ -242,7 +242,7 @@ $cubic-in: cubic-bezier(0.72, 1.2, 0.71, 0.72);
       background: var(--brand);
       color: var(--on-brand);
       text-transform: uppercase;
-      font-family: $font-family-Karla;
+      font-family: var(--app-font);
       display: flex;
       align-items: center;
       justify-content: center;

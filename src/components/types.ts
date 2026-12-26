@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars */
 
+import { IconName } from '@/components/Icon/icon-paths';
 import { NiceModalHandler } from '@ebay/nice-modal-react';
 import { AutoCompleteProps, SelectProps } from 'antd';
 import { RefSelectProps } from 'antd/lib/select';
@@ -281,6 +282,8 @@ export type IDashboardNavigationListItem = {
   match: string;
   // eslint-disable-next-line no-undef
   Icon(): JSX.Element;
+  /** the menu icon in the new look */
+  icon: IconName;
   title: string;
   badge?: {
     text: string;
@@ -302,6 +305,8 @@ export type IDashboardCard = {
   title: string;
   // eslint-disable-next-line no-undef
   Icon(): JSX.Element;
+  /** the card's icon in the new look */
+  icon: IconName;
   loading?: boolean;
 };
 
