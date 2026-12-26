@@ -1172,6 +1172,47 @@ export type EmployeeTimesheet = {
   entries: TimesheetEntry[];
 };
 
+export type LiveTimers = {
+  timers: {
+    employee: ApprovalPerson;
+    name: string;
+    project: { name: string; client: string } | null;
+    status: 'running' | 'paused';
+    startedAt: string;
+    workedSeconds: number;
+  }[];
+};
+
+export type TimeReport = {
+  from: string;
+  to: string;
+  totalSeconds: number;
+  billableSeconds: number;
+  /** From timers left on, until the employee says when they finished */
+  unconfirmedSeconds: number;
+  byEmployee: {
+    employee: ApprovalPerson;
+    seconds: number;
+    billableSeconds: number;
+  }[];
+  byProject: { project: TimeReportProject | null; seconds: number }[];
+  /** null is time for no client */
+  byClient: {
+    client: string | null;
+    seconds: number;
+    billableSeconds: number;
+  }[];
+  /** Weeks that have ended and were not handed in */
+  missing: {
+    employee: ApprovalPerson;
+    week: string;
+    status: TimesheetStatus;
+    seconds: number;
+  }[];
+};
+
+type TimeReportProject = Omit<TimeProject, 'archived'>;
+
 export type TicketSettings = {
   /** Working days */
   responseDays: number;

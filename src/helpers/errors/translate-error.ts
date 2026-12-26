@@ -178,6 +178,11 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'A group has changed since you opened this page. Refresh the page and try again.',
   ],
   [
+    /^the last day is before the first day$/,
+    'The last day must not be before the first day.',
+  ],
+  [/^choose up to 3 months at a time$/, 'Choose up to 3 months at a time.'],
+  [
     /^only an approved week can be reopened$/,
     'This week is not approved any more. Refresh the page to see where it stands.',
   ],

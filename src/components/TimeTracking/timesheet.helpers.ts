@@ -19,7 +19,7 @@ export const TIMESHEET_STATUSES: Record<
 export const dayOf = (value: string | Date) =>
   new Date(value).toLocaleDateString('en-CA', { timeZone: TIME_ZONE });
 
-const clockTime = (value: string) =>
+export const clockTime = (value: string) =>
   new Date(value).toLocaleTimeString('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
@@ -32,6 +32,10 @@ export const addDays = (day: string, count: number) => {
 
   return date.toISOString().slice(0, 10);
 };
+
+/** The Monday of the week a day is in. */
+export const mondayOf = (day: string) =>
+  addDays(day, -((new Date(day).getUTCDay() + 6) % 7));
 
 /** Mon 21 Dec */
 export const dayLabel = (day: string) =>
@@ -76,6 +80,11 @@ export const isOnDay = (
   return dayOf(startedAt) <= date && date <= dayOf(last);
 };
 
+/** Website (Acme) */
+export const projectName = (project: { name: string; client: string } | null) =>
+  project &&
+  (project.client ? `${project.name} (${project.client})` : project.name);
+
 /** 09:00 to 11:30 · Website (Acme) · Calls */
 export const summaryOf = ({
   startedAt,
@@ -85,8 +94,7 @@ export const summaryOf = ({
 }: TimesheetEntry) =>
   [
     `${clockTime(startedAt)} to ${endedAt ? clockTime(endedAt) : 'now'}`,
-    project &&
-      (project.client ? `${project.name} (${project.client})` : project.name),
+    projectName(project),
     ...tags,
   ]
     .filter(Boolean)
