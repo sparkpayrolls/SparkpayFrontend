@@ -97,7 +97,7 @@ const AdministratorsPage: NextPage = () => {
 
         <div className="dashboard-page-layout__body">
           <Tab onChange={onTabChange} active={selectedTab} default={'admins'}>
-            <Tab.TabPane tab="Admininistrators" key="admins">
+            <Tab.TabPane tab="Administrators" key="admins">
               <Administrators
                 getRef={(ref) => {
                   adminsRef.current = ref;
