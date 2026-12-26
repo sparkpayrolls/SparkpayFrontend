@@ -11,6 +11,8 @@ export const config = () => ({
     _env.NEXT_PUBLIC_FEATURE_EMPLOYMENT_PROFILES === 'true',
   // F-04: shows the Approvals menu item; the server's switch still decides
   featureApprovals: _env.NEXT_PUBLIC_FEATURE_APPROVALS === 'true',
+  // M06-03: off unless set to true
+  featureDocuments: _env.NEXT_PUBLIC_FEATURE_DOCUMENTS === 'true',
 });
 
 config.setEnv = (env: typeof _env) => (_env = env);

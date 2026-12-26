@@ -864,3 +864,41 @@ export type ApprovalRequest = {
   createdAt: string;
   updatedAt: string;
 };
+
+/** Letters and policies (M06-03) */
+export type HrDocumentKind = 'policy' | 'letter';
+
+export type HrDocument = {
+  id: string;
+  kind: HrDocumentKind;
+  title: string;
+  mustAcknowledge: boolean;
+  /** YYYY-MM-DD */
+  dueDate: string | null;
+  sharedAt: string;
+  /** Who a letter is for; null for a policy, which is for everyone */
+  employee: ProfilePerson | null;
+  completion: { total: number; confirmed: number };
+};
+
+export type HrDocumentDetails = HrDocument & {
+  teams: { department: string | null; total: number; confirmed: number }[];
+};
+
+export type HrDocumentPerson = ProfilePerson & {
+  department: string | null;
+  openedAt: string | null;
+  acknowledgedAt: string | null;
+};
+
+export type ShareHrDocumentInput = {
+  kind: HrDocumentKind;
+  title: string;
+  employeeId?: string;
+  mustAcknowledge: boolean;
+  /** YYYY-MM-DD */
+  dueDate?: string;
+  filename: string;
+  /** The file as a data URI */
+  data: string;
+};

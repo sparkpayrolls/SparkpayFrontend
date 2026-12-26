@@ -107,6 +107,14 @@ const EmployeePage: NextPage = () => {
               )}
               {selectedTab === 'employees' && (
                 <>
+                  {isFeatureOn('documents') && (
+                    <Button
+                      element="a"
+                      href="/employees/documents"
+                      label="Documents"
+                      className="employee-section__employee-button1"
+                    />
+                  )}
                   {isFeatureOn('employmentProfiles') && (
                     <Button
                       element="a"
