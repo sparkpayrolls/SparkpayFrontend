@@ -1,3 +1,4 @@
+import { LookIcon } from '@/components/Icon/look-icon.component';
 import { EmployeeDetail } from '@/components/Employee/employee-detail.component';
 import { Tab } from '@/components/Tab/tab.component';
 import { NextPage } from 'next';
@@ -40,10 +41,17 @@ const EmployeeDetailPage: NextPage = () => {
           <div className="employee-details__employee-details-header">
             <Link href="/employees">
               <a>
-                <Image
-                  src={BackIcon}
-                  alt="back-icon"
+                <LookIcon
+                  name="chevron-left"
+                  size={22}
                   className="employee-details__back-icon"
+                  old={
+                    <Image
+                      src={BackIcon}
+                      alt="back-icon"
+                      className="employee-details__back-icon"
+                    />
+                  }
                 />
               </a>
             </Link>

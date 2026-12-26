@@ -1,3 +1,4 @@
+import { LookIcon } from '@/components/Icon/look-icon.component';
 import Image from 'next/image';
 import Link from 'next/link';
 import Head from 'next/head';
@@ -221,7 +222,9 @@ const DashboardLayout: React.FC<Props> = ({
   );
 };
 
-const CustomClose = () => <Image src={close} alt="close icon" />;
+const CustomClose = () => (
+  <LookIcon name="x" size={22} old={<Image src={close} alt="close icon" />} />
+);
 
 export default DashboardLayout;
 
