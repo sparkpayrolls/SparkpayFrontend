@@ -1377,6 +1377,36 @@ export type OnboardingCheckIns = {
   upcoming: { day: number; dueOn: string }[];
 };
 
+/** Probation reviews (M07-08) */
+export type ProbationOutcome = 'confirm' | 'extend' | 'end';
+export type ProbationSettings = { months: number | null };
+export type Probation = {
+  id: string;
+  person: ProfilePerson | null;
+  manager: ProfilePerson | null;
+  /** YYYY-MM-DD, the review date */
+  endsOn: string;
+  status: 'active' | 'confirmed' | 'ended';
+  extensions: { from: string; to: string; reason: string }[];
+  recommendation: {
+    outcome: ProbationOutcome;
+    extendTo: string | null;
+    note: string | null;
+    by: ProfilePerson | null;
+    at: string;
+  } | null;
+  decidedAt: string | null;
+  letter: { id: string; status: string } | null;
+  /** false on your own probation */
+  canDecide: boolean;
+};
+export type DecideProbationInput = {
+  outcome: ProbationOutcome;
+  extendTo?: string;
+  reason?: string;
+  templateId?: string;
+};
+
 /** What a person can open after logging in. */
 export type Workspaces = {
   employer: {

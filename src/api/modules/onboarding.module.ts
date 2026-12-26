@@ -1,8 +1,11 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
   CheckInSettings,
+  DecideProbationInput,
   Onboarding,
   OnboardingCheckIns,
+  Probation,
+  ProbationSettings,
   OnboardingFirstDay,
   OnboardingTemplate,
   OnboardingTemplateInput,
@@ -83,6 +86,32 @@ export class OnboardingModule extends HttpRepository {
   async getCheckIns(id: string) {
     const { data } = await this.get<OnboardingCheckIns>(
       `/hr/onboarding/${id}/check-ins`,
+    );
+
+    return data;
+  }
+
+  getProbations(params: Record<string, unknown>) {
+    return this.get<Probation[]>('/hr/probations', { params });
+  }
+
+  async decideProbation(id: string, decision: DecideProbationInput) {
+    const { data } = await this.post<Probation>(
+      `/hr/probations/${id}/decision`,
+      decision,
+    );
+
+    return data;
+  }
+
+  async getProbationSettings() {
+    return (await this.get<ProbationSettings>('/hr/probation-settings')).data;
+  }
+
+  async saveProbationSettings(settings: ProbationSettings) {
+    const { data } = await this.put<ProbationSettings>(
+      '/hr/probation-settings',
+      settings,
     );
 
     return data;

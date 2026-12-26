@@ -13,6 +13,11 @@ const TABS = [
     label: 'Check-ins',
     href: '/employees/onboarding/check-ins',
   },
+  {
+    key: 'probation',
+    label: 'Probation',
+    href: '/employees/onboarding/probation',
+  },
 ];
 
 const GLYPHS = {
@@ -59,8 +64,8 @@ type IOnboardingFrame = {
   note?: string;
   /** the one main button, or a quiet one */
   action?: ReactNode;
-  /** set on the three pages people move between */
-  tab?: 'hires' | 'templates' | 'check-ins';
+  /** set on the pages people move between */
+  tab?: 'hires' | 'templates' | 'check-ins' | 'probation';
 };
 
 /** Where you are, what you can do, and the way back: the same on each page. */
