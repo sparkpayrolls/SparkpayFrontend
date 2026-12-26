@@ -215,7 +215,7 @@
           font-weight: 700;
           font-size: 12px;
           line-height: 16px;
-          color: var(--brand);
+          color: var(--link);
         }
         &__save {
           border-radius: 8px;
@@ -248,7 +248,7 @@
           &-chevron {
             > svg {
               transform: rotate(270deg);
-              color: var(--brand);
+              color: var(--link);
               width: 16px;
               height: 19.43;
               transition: transform 0.5s ease;
@@ -282,7 +282,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 16px;
-    color: var(--brand);
+    color: var(--link);
     @media screen and (max-width: 375px) {
       width: 100%;
       justify-content: center;
@@ -299,7 +299,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 16px;
-    color: var(--brand);
+    color: var(--link);
     width: fit-content;
     @media screen and (max-width: 375px) {
       width: 100%;
@@ -321,7 +321,7 @@
       line-height: 16px;
       font-size: 14px;
       font-weight: 500;
-      color: var(--brand);
+      color: var(--link);
       cursor: pointer;
     }
   }
@@ -432,7 +432,7 @@
         font-size: 18px;
         font-weight: 500;
         width: 100%;
-        color: var(--brand);
+        color: var(--link);
         line-height: 24px;
         font-family: 'Inter';
         @media screen and (min-width: 567px) {

@@ -80,3 +80,55 @@ it('has the same values as the design system', () => {
   expect(tokens.length).toBeGreaterThan(30);
   expect(different).toEqual([]);
 });
+
+// T-02: what each name is set to, in light and in dark
+const setsOf = () => {
+  const css = read('styles/core/_colors.scss');
+  const valuesIn = (part: string) =>
+    new Map(
+      Array.from(
+        part.matchAll(/^ {2}--([\w-]+):\s*([^;]+);/gm),
+        ([, name, value]) => [name, value] as [string, string],
+      ),
+    );
+
+  return {
+    light: valuesIn(css.split('.new-look')[0]),
+    look: valuesIn(css.split('.new-look')[1].split('[data-theme')[0]),
+    dark: valuesIn(css.split("[data-theme='dark']")[1]),
+  };
+};
+
+it('has the dark values of the design system', () => {
+  const { dark } = setsOf();
+  const { tokens } = JSON.parse(read('styles/core/design-tokens.json')).color;
+
+  expect(
+    tokens.filter(
+      ({ name, value }: { name: string; value: { dark: string } }) =>
+        dark.get(name) !== value.dark,
+    ),
+  ).toEqual([]);
+});
+
+it('gives every color a dark value, unless it suits both', () => {
+  const { light, look, dark } = setsOf();
+  const sameInBoth =
+    /^(app-font|(error|warning|neutral)-solid|(error|success|warning)-(light|soft|icon|bright)|accent-(teal|cyan|purple|blue)(-soft)?|art-(gold|amber)|social-.*)$/;
+  const missing = Array.from([...light.keys(), ...look.keys()]).filter(
+    (name) => !dark.has(name) && !sameInBoth.test(name),
+  );
+
+  expect(missing).toEqual([]);
+});
+
+it('kept light as it was when words in brand blue became links', () => {
+  const { light } = setsOf();
+
+  expect(light.get('link')).toBe(light.get('brand'));
+  expect(light.get('link-strong')).toBe(light.get('brand-dark'));
+  expect(light.get('error-solid')).toBe(light.get('error-text'));
+  expect(light.get('warning-solid')).toBe(light.get('warning-text'));
+  expect(light.get('neutral-solid')).toBe(light.get('neutral-text'));
+  expect(light.get('wallet')).toBe(light.get('icon-ink'));
+});

@@ -1,0 +1,155 @@
+// T-02: parts of the dark theme that color names alone cannot reach: pictures,
+// and tools with their own colors. Ant Design's are in antd-dark.css.
+
+// Buttons and form boxes with no style of their own. :where adds no weight, so
+// any style they do have wins.
+:where([data-theme='dark'] button) {
+  background-color: var(--neutral-background);
+  border-color: var(--field);
+  color: var(--heading);
+}
+
+:where([data-theme='dark'] :is(select, textarea, input)) {
+  background-color: var(--canvas);
+  border-color: var(--field);
+  color: var(--heading);
+}
+
+[data-theme='dark'] {
+  background: var(--surface);
+
+  body {
+    background: var(--surface);
+    color: var(--heading);
+  }
+
+  // dark blue drawings on a clear background
+  img[alt='logo'],
+  img[alt='sparkpay-logo'] {
+    filter: brightness(0) invert(1);
+  }
+
+  .react-loading-skeleton {
+    --base-color: var(--skeleton) !important;
+    --highlight-color: var(--fill-neutral);
+  }
+
+  .dashboard-navigation__badge {
+    background: var(--error-solid);
+  }
+
+  // the wallet card is dark in both themes
+  .wallet-billing-page__wallet-text {
+    color: var(--text);
+  }
+
+  .Toastify__toast--default,
+  .Toastify__toast--info {
+    background: var(--surface-raised);
+    color: var(--heading);
+  }
+
+  // payroll table
+  .ag-theme-alpine {
+    --ag-background-color: var(--surface);
+    --ag-foreground-color: var(--heading);
+    --ag-secondary-foreground-color: var(--text);
+    --ag-disabled-foreground-color: var(--muted);
+    --ag-header-background-color: var(--canvas);
+    --ag-header-foreground-color: var(--text);
+    --ag-odd-row-background-color: var(--surface);
+    --ag-row-hover-color: var(--hover);
+    --ag-selected-row-background-color: var(--brand-wash);
+    --ag-border-color: var(--line-strong);
+    --ag-secondary-border-color: var(--line);
+    --ag-row-border-color: var(--line);
+    --ag-alpine-active-color: var(--link);
+    --ag-checkbox-background-color: var(--surface);
+    --ag-checkbox-unchecked-color: var(--field);
+    --ag-input-border-color: var(--field);
+    --ag-input-disabled-background-color: var(--canvas);
+    --ag-menu-background-color: var(--surface-raised);
+    --ag-panel-background-color: var(--surface-raised);
+    --ag-control-panel-background-color: var(--canvas);
+    --ag-modal-overlay-background-color: var(--overlay);
+  }
+
+  // spreadsheets for adding and updating employees
+  .jexcel_content {
+    scrollbar-color: var(--scrollbar) var(--scrollbar-track);
+  }
+
+  .jexcel_container.fullscreen .jexcel_content,
+  .jexcel {
+    background-color: var(--surface);
+  }
+
+  .jexcel > thead > tr > td,
+  .jexcel > tfoot > tr > td,
+  .jexcel > tbody > tr > td:first-child {
+    background-color: var(--canvas);
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+
+  .jexcel > tbody > tr > td {
+    border-color: var(--line-strong);
+
+    &.readonly {
+      color: var(--muted);
+    }
+  }
+
+  .jexcel > thead > tr > td.selected,
+  .jexcel > tbody > tr.selected > td:first-child {
+    background-color: var(--brand-wash);
+    color: var(--link);
+  }
+
+  .jexcel tbody .jexcel_freezed {
+    background-color: var(--surface);
+    box-shadow: 1px 1px 1px 1px var(--line-strong) !important;
+  }
+
+  .jexcel .highlight,
+  .jexcel .selection {
+    background-color: var(--brand-veil);
+  }
+
+  .jexcel .highlight-top,
+  .jexcel .highlight-left,
+  .jexcel .highlight-right,
+  .jexcel .highlight-bottom {
+    border-color: var(--link);
+    box-shadow: none;
+  }
+
+  .jexcel .editor,
+  .jexcel .editor input,
+  .jexcel .editor textarea,
+  .jcontextmenu,
+  .jdropdown-container,
+  .jdropdown-content,
+  .jdropdown-header {
+    background-color: var(--surface-raised);
+    color: var(--heading);
+  }
+
+  .jdropdown-item:hover,
+  .jdropdown-cursor,
+  .jdropdown-selected,
+  .jcontextmenu > div:hover {
+    background-color: var(--hover);
+  }
+
+  .jexcel_toolbar,
+  .jexcel_page_selected {
+    background-color: var(--canvas);
+    border-color: var(--line-strong);
+  }
+
+  // a letter is paper, so everything on it keeps the light colors
+  .letter-preview {
+    color-scheme: light;
+  }
+}

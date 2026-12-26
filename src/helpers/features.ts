@@ -18,7 +18,8 @@ export type WebsiteFeature =
   | 'timeTracking'
   | 'sharedLogin'
   | 'newLook'
-  | 'lookTabs';
+  | 'lookTabs'
+  | 'darkTheme';
 
 export const isFeatureOn = (feature: WebsiteFeature): boolean => {
   switch (feature) {
@@ -48,6 +49,8 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
     }
     case 'lookTabs':
       return config().featureLookTabs;
+    case 'darkTheme':
+      return config().featureDarkTheme;
     default:
       return false;
   }

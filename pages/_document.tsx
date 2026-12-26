@@ -1,5 +1,6 @@
 // eslint-disable-next-line @next/next/no-document-import-in-page
 import Document, { Html, Head, Main, NextScript } from 'next/document';
+import { THEME_SCRIPT } from 'src/helpers/theme';
 
 class MyDocument extends Document {
   render() {
@@ -31,6 +32,11 @@ class MyDocument extends Document {
             dangerouslySetInnerHTML={{
               __html: `(function(){try{var t=localStorage.getItem('mkt-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-mkt-theme',t);}catch(e){}})();`,
             }}
+          />
+          {/* the dashboard's own theme, for the same reason (T-02) */}
+          <script
+            // eslint-disable-next-line react/no-danger
+            dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
           />
           <Main />
           <NextScript />

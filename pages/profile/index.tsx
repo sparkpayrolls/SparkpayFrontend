@@ -20,6 +20,7 @@ import { Util } from 'src/helpers/util';
 import { commitUser } from 'src/redux/slices/user/user.slice';
 import { ChangePasswordModal } from '@/components/Modals/UserProfileModal.component';
 import { FormikError } from '@/components/Shared/formik-error.component';
+import { ThemeSetting } from '@/components/ThemeSetting/theme-setting.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 
 const UserProfile: NextPage = () => {
@@ -202,6 +203,7 @@ const UserProfile: NextPage = () => {
               </Formik>
             )}
           </div>
+          <ThemeSetting />
           <div className="user-profile__change-password-section">
             <h3 className="user-profile__password-update-text">
               Password Update

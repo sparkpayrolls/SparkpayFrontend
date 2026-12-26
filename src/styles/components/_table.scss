@@ -266,7 +266,7 @@
         cursor: pointer;
 
         &:disabled {
-          color: var(--brand);
+          color: var(--link);
           background: var(--brand-tint);
           cursor: auto;
         }
@@ -375,7 +375,7 @@
     background: transparent;
 
     &:hover {
-      background: var(--error-text);
+      background: var(--error-solid);
       color: var(--on-brand);
     }
   }
@@ -664,7 +664,7 @@
       cursor: pointer;
 
       &:disabled {
-        color: var(--brand);
+        color: var(--link);
         background: var(--brand-tint);
         cursor: auto;
       }
