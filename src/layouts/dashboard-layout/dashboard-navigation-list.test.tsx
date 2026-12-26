@@ -9,6 +9,7 @@ it('gives every menu item its own icon', () => {
   config.setEnv({
     NEXT_PUBLIC_FEATURE_APPROVALS: 'true',
     NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
+    NEXT_PUBLIC_FEATURE_SPEAK_UP: 'true',
     NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
   });
   const items = navListItems({} as NextRouter, null);
@@ -16,7 +17,7 @@ it('gives every menu item its own icon', () => {
     ({ Icon }) => render(<Icon />).container.innerHTML,
   );
 
-  expect(items.length).toBeGreaterThanOrEqual(11);
+  expect(items.length).toBeGreaterThanOrEqual(12);
   expect(new Set(drawings).size).toBe(items.length);
   config.setEnv({});
 });

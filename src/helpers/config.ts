@@ -15,6 +15,8 @@ export const config = () => ({
   featureDocuments: _env.NEXT_PUBLIC_FEATURE_DOCUMENTS === 'true',
   // M12-01: shows Ask HR; the server's switch still decides
   featureAskHr: _env.NEXT_PUBLIC_FEATURE_ASK_HR === 'true',
+  // M12-02: shows Speak up; the server's switch still decides
+  featureSpeakUp: _env.NEXT_PUBLIC_FEATURE_SPEAK_UP === 'true',
   // M05-07: shows Time tracking; the server's switch still decides
   featureTimeTracking: _env.NEXT_PUBLIC_FEATURE_TIME_TRACKING === 'true',
   // V-10: the dashboard's new look, off until every page is done
