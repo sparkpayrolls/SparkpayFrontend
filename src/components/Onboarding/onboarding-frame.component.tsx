@@ -13,6 +13,11 @@ const TABS: PageTab[] = [
     label: 'Check-ins',
     href: '/employees/onboarding/check-ins',
   },
+  {
+    key: 'probation',
+    label: 'Probation',
+    href: '/employees/onboarding/probation',
+  },
 ];
 
 const GLYPHS = {
@@ -108,13 +113,9 @@ export const PageFrame = ({
   </div>
 );
 
-type IOnboardingFrame = Omit<IPageFrame, 'tabs' | 'tab' | 'tabsLabel'> & {
-  /** set on the pages people move between */
-  tab?: 'hires' | 'templates' | 'check-ins';
-};
-
-export const OnboardingFrame = (props: PropsWithChildren<IOnboardingFrame>) => (
-  <PageFrame {...props} tabs={TABS} tabsLabel="Onboarding" />
+/** The onboarding tabs, unless another section brings its own. */
+export const OnboardingFrame = (props: PropsWithChildren<IPageFrame>) => (
+  <PageFrame tabs={TABS} tabsLabel="Onboarding" {...props} />
 );
 
 /** A titled box. */

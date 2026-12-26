@@ -1377,6 +1377,90 @@ export type OnboardingCheckIns = {
   upcoming: { day: number; dueOn: string }[];
 };
 
+/** Probation reviews (M07-08) */
+export type ProbationOutcome = 'confirm' | 'extend' | 'end';
+export type ProbationSettings = { months: number | null };
+export type Probation = {
+  id: string;
+  person: ProfilePerson | null;
+  manager: ProfilePerson | null;
+  /** YYYY-MM-DD, the review date */
+  endsOn: string;
+  status: 'active' | 'confirmed' | 'ended';
+  extensions: { from: string; to: string; reason: string }[];
+  recommendation: {
+    outcome: ProbationOutcome;
+    extendTo: string | null;
+    note: string | null;
+    by: ProfilePerson | null;
+    at: string;
+  } | null;
+  decidedAt: string | null;
+  letter: { id: string; status: string } | null;
+  /** false on your own probation */
+  canDecide: boolean;
+};
+export type DecideProbationInput = {
+  outcome: ProbationOutcome;
+  extendTo?: string;
+  reason?: string;
+  templateId?: string;
+};
+
+/** Exit checklists (M07-03) */
+export type ExitReason =
+  'resignation' | 'termination' | 'end_of_contract' | 'other';
+export type ExitOwnerKind = 'leaver' | 'manager' | 'administrator';
+export type ExitTemplate = {
+  id: string;
+  name: string;
+  tasks: {
+    id: string;
+    title: string;
+    note: string | null;
+    /** days from the last day; before it is negative */
+    dueDays: number;
+    owner: ExitOwnerKind;
+    administrator: string | null;
+  }[];
+  updatedAt: string;
+};
+export type ExitOwnerInput = {
+  owner: ExitOwnerKind;
+  administratorId?: string;
+};
+export type ExitTemplateInput = {
+  name: string;
+  tasks: (ExitOwnerInput & {
+    title: string;
+    note?: string;
+    dueDays: number;
+  })[];
+};
+export type ExitTask = {
+  id: string;
+  title: string;
+  note: string | null;
+  /** YYYY-MM-DD */
+  dueDate: string;
+  owner: { kind: ExitOwnerKind; name: string };
+  /** the signed-in administrator confirms it */
+  mine: boolean;
+  state: 'waiting' | 'overdue' | 'done';
+  doneAt: string | null;
+};
+export type Exit = {
+  id: string;
+  employee: { id: string; name: string };
+  reason: ExitReason;
+  templateName: string;
+  /** YYYY-MM-DD */
+  lastDay: string;
+  tasks: ExitTask[];
+  progress: { done: number; total: number; overdue: number };
+};
+export type ExitPerson = { id: string; name: string };
+
 /** What a person can open after logging in. */
 export type Workspaces = {
   employer: {
@@ -1390,3 +1474,15 @@ export type Workspaces = {
     company: { id: string; name: string };
   }[];
 };
+
+/** B-04: the HR modules a plan can open. */
+export type HrModuleKey =
+  | 'approvals'
+  | 'askHr'
+  | 'documents'
+  | 'onboarding'
+  | 'speakUp'
+  | 'timeTracker';
+
+/** True for the modules this company can open. */
+export type HrModules = Partial<Record<HrModuleKey, boolean>>;
