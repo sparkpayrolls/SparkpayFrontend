@@ -7,7 +7,7 @@ import { InputV2 } from '../Input/Input.component';
 import { fullDay } from '../Onboarding/onboarding.helpers';
 import { OnboardingCard } from '../Onboarding/onboarding-frame.component';
 import { FormError } from '../Shared/form-error.component';
-import { reasonLabel } from './exit.helpers';
+import { accessEndsOn, reasonLabel } from './exit.helpers';
 import { ReasonSelect } from './reason-select.component';
 
 type IExitDetailsCard = {
@@ -63,6 +63,13 @@ export const ExitDetailsCard = ({
         <div>
           <dt>Salary and payroll</dt>
           <dd>Not changed by this checklist</dd>
+        </div>
+        <div>
+          <dt>Their SparkPay app, from the last day</dt>
+          <dd>
+            They can only read payslips and letters, until{' '}
+            {fullDay(accessEndsOn(exit.lastDay))}
+          </dd>
         </div>
       </dl>
     </OnboardingCard>
