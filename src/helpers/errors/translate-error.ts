@@ -222,6 +222,10 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'We could not find this employee. They may have been removed.',
   ],
   [
+    /^payroll not found$/,
+    'We could not find this payroll. It may have been deleted.',
+  ],
+  [
     /^sum of salary breakdown has to be hundred percent$/,
     'The salary breakdown must add up to 100%.',
   ],

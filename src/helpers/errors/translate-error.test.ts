@@ -121,6 +121,10 @@ describe('translateError: never raw', () => {
   });
 
   it('gives a 404 and a 422 their own words', () => {
+    // the API answers 400 here, not 404
+    expect(say({ status: 400, rawMessage: 'payroll not found' })).toBe(
+      'We could not find this payroll. It may have been deleted.',
+    );
     expect(say({ status: 404, rawMessage: 'role not found' })).toBe(
       ERROR_TEXT.notFound,
     );
