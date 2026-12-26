@@ -1474,3 +1474,15 @@ export type Workspaces = {
     company: { id: string; name: string };
   }[];
 };
+
+/** B-04: the HR modules a plan can open. */
+export type HrModuleKey =
+  | 'approvals'
+  | 'askHr'
+  | 'documents'
+  | 'onboarding'
+  | 'speakUp'
+  | 'timeTracker';
+
+/** True for the modules this company can open. */
+export type HrModules = Partial<Record<HrModuleKey, boolean>>;
