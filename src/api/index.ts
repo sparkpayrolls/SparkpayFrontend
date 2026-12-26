@@ -36,6 +36,7 @@ import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
 import { UploadRequestModule } from './modules/upload-request.module';
 import { LetterModule } from './modules/letter.module';
+import { ExitModule } from './modules/exit.module';
 import { OnboardingModule } from './modules/onboarding.module';
 import { SessionModule } from './modules/session.module';
 import { SpeakUpModule } from './modules/speak-up.module';
@@ -205,6 +206,7 @@ export class $api {
   // M12-01
   static ticket = new TicketModule(this.$axios);
   static onboarding = new OnboardingModule(this.$axios);
+  static exit = new ExitModule(this.$axios);
   static speakUp = new SpeakUpModule(this.$axios);
   static timeTracking = new TimeTrackingModule(this.$axios);
 
