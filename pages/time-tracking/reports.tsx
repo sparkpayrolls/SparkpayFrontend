@@ -13,6 +13,7 @@ import { saveCsv } from 'src/helpers/save-csv';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
+import { InputV2 } from '@/components/Input/Input.component';
 import { FormError } from '@/components/Shared/form-error.component';
 import { LiveTimers } from '@/components/TimeTracking/live-timers.component';
 import { TimeReport } from '@/components/TimeTracking/time-report.component';
@@ -98,14 +99,15 @@ const TimeReportsPage: NextPage = () => {
   const isEmpty = shown?.totalSeconds === 0 && !shown.missing.length;
 
   const dateBox = (name: keyof Days, label: string) => (
-    <label className="ask-hr__field">
-      {label}
-      <input
-        type="date"
-        value={days[name]}
-        onChange={({ target }) => setDays({ ...days, [name]: target.value })}
-      />
-    </label>
+    <InputV2
+      label={label}
+      id={`report_${name}`}
+      labelFor={`report_${name}`}
+      type="date"
+      required
+      value={days[name]}
+      onChange={({ target }) => setDays({ ...days, [name]: target.value })}
+    />
   );
 
   return (

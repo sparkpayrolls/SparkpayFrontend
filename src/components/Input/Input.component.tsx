@@ -14,6 +14,7 @@ import {
 import { Spinner } from '../Spinner/Spinner.component';
 import classNames from 'classnames';
 import { Text } from '../Typography/Text';
+import { DayInput } from './day-input.component';
 import { Container } from '../Shared/container.component';
 import { HidePasswordSVG, ShowPasswordSVG } from '../svg';
 interface InputProps {
@@ -257,20 +258,40 @@ export const InputV2 = (
       )}
 
       <Container className="input-v2__input-container">
-        <input
-          {...inputProps}
-          className={inputClassname}
-          onBlur={(e) => {
-            props.onBlur && props.onBlur(e);
-            setFocused(false);
-          }}
-          onFocus={(e) => {
-            props.onFocus && props.onFocus(e);
-            setFocused(true);
-          }}
-          type={contentVisible ? contentVisibleInputType : 'password'}
-          value={value}
-        />
+        {type === 'date' ? (
+          <DayInput
+            id={inputProps.id}
+            value={value as string}
+            min={inputProps.min as string}
+            max={inputProps.max as string}
+            disabled={inputProps.disabled}
+            required={inputProps.required}
+            hasProblem={!!error}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(day) =>
+              // the pages read the day from the event, as with any other box
+              props.onChange?.({
+                target: { id: inputProps.id, name: inputProps.name, value: day },
+              } as ChangeEvent<HTMLInputElement>)
+            }
+          />
+        ) : (
+          <input
+            {...inputProps}
+            className={inputClassname}
+            onBlur={(e) => {
+              props.onBlur && props.onBlur(e);
+              setFocused(false);
+            }}
+            onFocus={(e) => {
+              props.onFocus && props.onFocus(e);
+              setFocused(true);
+            }}
+            type={contentVisible ? contentVisibleInputType : 'password'}
+            value={value}
+          />
+        )}
 
         <Container className="input-v2__add-on">
           {loading && <Spinner color="--green" />}
