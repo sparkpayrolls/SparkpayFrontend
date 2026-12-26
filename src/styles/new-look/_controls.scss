@@ -7,13 +7,11 @@
   line-height: 1.3125rem;
   font-weight: 600;
 
+  // no background here: some secondary buttons are given their own
   &--secondary {
-    background: var(--surface);
     box-shadow: 0 0 0 1px var(--field) inset;
 
     &:hover:not(:disabled) {
-      color: var(--brand);
-      background: var(--surface);
       box-shadow: 0 0 0 1px var(--brand) inset;
     }
   }
