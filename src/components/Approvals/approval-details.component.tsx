@@ -16,6 +16,8 @@ import {
 /**
  * One request in the Approvals drawer: its steps, and approve or decline
  * (with a required reason) for an admin who can change staff records.
+ * A request goes to the line manager, then HR. HR deciding while it waits
+ * on the manager is an override: it counts as the HR step.
  */
 export const ApprovalDetails = ({
   request,
@@ -86,6 +88,13 @@ export const ApprovalDetails = ({
           </li>
         ))}
       </ol>
+      {pending && canDecide && request.waitingOn === 'manager' && (
+        <p>
+          This is waiting on the line manager. Deciding now overrides the
+          manager: your decision counts as the HR step, and the manager is no
+          longer asked.
+        </p>
+      )}
       {pending && canDecide && (
         <form onSubmit={onDecline} className="flex flex-col gap-2">
           <label className="flex flex-col text-sm">

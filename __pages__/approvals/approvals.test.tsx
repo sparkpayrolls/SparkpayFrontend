@@ -171,6 +171,76 @@ describe('Approvals page (F-04)', () => {
     expect(within(steps).getByText(/Any HR admin/)).toBeInTheDocument();
   });
 
+  it('shows the manager step, then HR, and says deciding now overrides the manager', async () => {
+    getRequests.mockResolvedValue(
+      page([
+        {
+          ...leaveRequest,
+          waitingOn: 'manager',
+          steps: [
+            {
+              ...leaveRequest.steps[0],
+              status: 'pending',
+              note: null,
+              approver: {
+                id: 'manager-1',
+                firstname: 'Mia',
+                lastname: 'Manager',
+                kind: 'employee',
+              },
+            },
+            leaveRequest.steps[1],
+          ],
+        },
+      ]),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'View' }));
+
+    const steps = await screen.findByRole('list', { name: 'Steps' });
+    const items = within(steps).getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('Line manager: Waiting (Mia Manager)');
+    expect(items[1]).toHaveTextContent('HR: Waiting (Any HR admin)');
+    expect(
+      screen.getByText(/Deciding now overrides the\s+manager/),
+    ).toBeInTheDocument();
+  });
+
+  it('explains a manager step HR overrode and an extra HR step that was skipped', async () => {
+    getRequests.mockResolvedValue(
+      page([
+        {
+          ...leaveRequest,
+          status: 'approved',
+          waitingOn: null,
+          steps: [
+            { ...leaveRequest.steps[0], note: 'decided_by_hr' },
+            { ...leaveRequest.steps[1], status: 'approved' },
+            {
+              ...leaveRequest.steps[1],
+              status: 'skipped',
+              note: 'no_other_hr_admin',
+            },
+          ],
+        },
+      ]),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'View' }));
+
+    const steps = await screen.findByRole('list', { name: 'Steps' });
+    expect(
+      within(steps).getByText('HR decided this before the line manager did.'),
+    ).toBeInTheDocument();
+    expect(
+      within(steps).getByText(
+        'No other HR admin could take this step, so it was skipped.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+  });
+
   it('approves a request', async () => {
     approve.mockResolvedValue({ ...leaveRequest, status: 'approved' });
     renderPage();
