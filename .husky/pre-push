@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs the local gate before every push. Fix what fails; do not use --no-verify.
+# npx supplies the Node version this repo uses, whatever is installed locally.
+
+# A push that only deletes branches has nothing to check.
+only_deletes=true
+while read -r _ref sha _remote_ref _remote_sha; do
+  case "$sha" in
+    *[!0]*) only_deletes=false ;;
+  esac
+done
+[ "$only_deletes" = true ] && exit 0
+
+exec npx -y -p node@24 -p yarn@1.22.22 yarn gate
