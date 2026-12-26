@@ -1,0 +1,51 @@
+// T-02: the theme choice on Profile, from .sp-theme in design-system/components.css
+.theme-choice {
+  margin: 3rem 0 0;
+  padding: 0;
+  border: 0;
+
+  &__legend {
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 16px;
+    color: var(--heading);
+  }
+
+  &__options {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--canvas);
+  }
+
+  &__option {
+    position: relative;
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      opacity: 0;
+    }
+
+    span {
+      display: block;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--text);
+    }
+
+    input:checked + span {
+      background: var(--brand);
+      color: var(--on-brand);
+    }
+
+    input:focus-visible + span {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+}

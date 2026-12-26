@@ -3,9 +3,12 @@
 // own light colors, so they are pointed at the names here. Every rule sits
 // under [data-theme='dark'], so light is exactly as before. :where() keeps the
 // theme from adding weight, so the dashboard's own styles still win over these.
+// Spreadsheets, loading placeholders, toasts and the small date picker load
+// their own styles after this file, so they get the theme's full weight.
 // The letter preview is a white page in every theme (components/_letter.scss).
 
 $dark: ':where([data-theme="dark"])';
+$dark-strong: '[data-theme="dark"]';
 
 #{$dark} {
   body {
@@ -22,7 +25,23 @@ $dark: ':where([data-theme="dark"])';
     border-color: var(--line);
   }
 
-  // Ant Design: text and lines
+  // Ant Design: text and lines. Its parts start from near-black words.
+  .ant-dropdown,
+  .ant-select,
+  .ant-select-dropdown,
+  .ant-picker,
+  .ant-picker-dropdown,
+  .ant-popover,
+  .ant-modal,
+  .ant-drawer,
+  .ant-message,
+  .ant-notification,
+  .ant-radio-group,
+  .ant-checkbox-group,
+  .ant-input-number,
+  .ant-auto-complete,
+  .ant-form-item,
+  .ant-upload,
   .ant-typography,
   .ant-form-item-label > label,
   .ant-form,
@@ -218,16 +237,16 @@ $dark: ':where([data-theme="dark"])';
     border-color: var(--line);
   }
 
-  .ant-picker-header,
-  .ant-picker-header button,
-  .ant-picker-content th,
-  .ant-picker-cell-in-view {
-    color: var(--heading);
-  }
-
   .ant-picker-header > button,
   .ant-picker-cell {
     color: var(--muted);
+  }
+
+  .ant-picker-header,
+  .ant-picker-header-view button,
+  .ant-picker-content th,
+  .ant-picker-cell-in-view {
+    color: var(--heading);
   }
 
   .ant-picker-header-view button:hover,
@@ -433,6 +452,62 @@ $dark: ':where([data-theme="dark"])';
 
   .ant-pagination-item-active a {
     color: var(--link);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--heading);
+  }
+
+  // the NEW mark in the menu: white words need the deeper red
+  .dashboard-navigation .bg-red-500 {
+    background-color: var(--error-solid);
+  }
+
+  // a plain browser button with link words, such as "manage" tax states
+  button.text-\[color\:var\(--link\)\] {
+    background-color: var(--neutral-background);
+  }
+}
+
+#{$dark-strong} {
+  // the logo turns to link blue so it can be read, as in pictures/employer-dark.png.
+  // The picture is a file, so it is used as a stencil. next/image writes
+  // background: none on the box, hence !important.
+  .dashboard-navigation__brand > span,
+  .dashboardLayout__logo a > span,
+  .login__section--logo > span {
+    background-color: var(--link) !important;
+    -webkit-mask: url('/svgs/logo.svg') center / contain no-repeat;
+    mask: url('/svgs/logo.svg') center / contain no-repeat;
+
+    img {
+      opacity: 0;
+    }
+  }
+
+  // the company menu's arrow is a picture too
+  .organization-menu__trigger__drop-svg > span {
+    background-color: var(--heading) !important;
+    -webkit-mask: url('/svgs/dropdown.svg') center / contain no-repeat;
+    mask: url('/svgs/dropdown.svg') center / contain no-repeat;
+
+    img {
+      opacity: 0;
+    }
+  }
+
+  // the balance card keeps its own deep color, with light words on it
+  .wallet-billing-page__wallet-amount {
+    background: var(--wallet);
+  }
+
+  .wallet-billing-page__wallet-text {
+    color: var(--text);
   }
 
   // loading placeholders (react-loading-skeleton)
