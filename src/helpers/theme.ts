@@ -8,8 +8,8 @@ export const PAGES =
 
 /**
  * T-02: light and dark for the dashboard (prd/t-dark-theme.md in
- * sparkpay-planning). Off until NEXT_PUBLIC_FEATURE_DARK_THEME is true: then
- * every page is light, as before, and Profile shows no theme choice.
+ * sparkpay-planning). Until NEXT_PUBLIC_FEATURE_DARK_THEME is true, every page
+ * is light, as before, and Profile shows no theme choice.
  *
  * The choice is kept in this browser, so it survives a reload and a new log-in.
  */

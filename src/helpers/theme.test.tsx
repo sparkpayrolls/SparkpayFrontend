@@ -76,6 +76,17 @@ it('keeps a picked theme whatever the device does', () => {
   expect(theme()).toBe('light');
 });
 
+it.each(['/speak-up', '/employees/onboarding', '/time-tracking/reports'])(
+  'covers %s',
+  (path) => {
+    switchOn();
+    localStorage.setItem(THEME_KEY, 'dark');
+    render(<Page path={path} />);
+
+    expect(theme()).toBe('dark');
+  },
+);
+
 it('remembers the choice for the next visit and the next log-in', () => {
   switchOn();
   localStorage.setItem(THEME_KEY, 'dark');
