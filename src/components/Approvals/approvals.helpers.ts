@@ -67,6 +67,9 @@ const NOTE_LABELS: Record<string, string> = {
     'The named approver is no longer an administrator, so this went to HR.',
   named_approver_is_requester:
     'The named approver is the person asking, so this went to HR.',
+  decided_by_hr: 'HR decided this before the line manager did.',
+  no_other_hr_admin:
+    'No other HR admin could take this step, so it was skipped.',
 };
 
 export const stepNoteLabel = (note: string | null) =>
