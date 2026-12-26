@@ -123,8 +123,9 @@ export const StartExitForm = ({
       </div>
       </div>
       <p className="text__text-sm">
-        We tell everyone who has a step. This does not change their salary or
-        payroll.
+        We tell everyone who has a step. From their last day they can only read
+        payslips and letters in the app, for 12 months. This does not change
+        their salary or payroll.
       </p>
       <FormError error={failure?.error} title={failure?.title || ''} />
       <Button
