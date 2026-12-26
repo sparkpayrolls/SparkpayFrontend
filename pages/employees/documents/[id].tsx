@@ -1,3 +1,4 @@
+import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import Head from 'next/head';
 import Link from 'next/link';
 import type { NextPage } from 'next';
@@ -240,9 +241,16 @@ const DocumentPage: NextPage = () => {
                     <td>{personName(person)}</td>
                     <td>{person.department}</td>
                     <td>
-                      {document.mustAcknowledge
-                        ? personStatus(person)
-                        : openedLabel(person)}
+                      {document.mustAcknowledge ? (
+                        <StatusChip
+                          status={
+                            person.acknowledgedAt ? 'completed' : 'pending'
+                          }
+                          label={personStatus(person)}
+                        />
+                      ) : (
+                        openedLabel(person)
+                      )}
                     </td>
                   </tr>
                 ))}

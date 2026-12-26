@@ -6,6 +6,7 @@ import axios, {
 import { stringify } from 'query-string';
 
 import { config } from '../helpers/config';
+import { isApprovalRefusal } from '../helpers/errors/translate-error';
 import { AuthModule } from './modules/auth.module';
 import { CompanyWalletModule } from './modules/company-wallet.module';
 import { CompanyModule } from './modules/company.module';
@@ -124,6 +125,12 @@ export class $api {
           break;
         }
         case 403: {
+          const { message } = (error.response.data || {}) as {
+            message?: string;
+          };
+          if (isApprovalRefusal(error.config?.url, message)) {
+            break;
+          }
           dispatch(commitAministrator(null));
           refreshCompanies(dispatch);
         }
