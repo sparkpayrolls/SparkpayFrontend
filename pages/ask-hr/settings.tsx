@@ -1,9 +1,10 @@
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
+import { AskHrFrame } from '@/components/HrPage/hr-page.component';
+import { OnboardingCard } from '@/components/Onboarding/onboarding-frame.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import { TicketSettings } from 'src/api/types';
@@ -72,7 +73,7 @@ const AskHrSettingsPage: NextPage = () => {
   const others = administrators.filter(({ isRoot }) => !isRoot);
 
   return (
-    <DashboardLayout pageTitle="Ask HR settings">
+    <DashboardLayout pageTitle="Ask HR">
       <Head>
         <title>Ask HR settings</title>
       </Head>
@@ -80,71 +81,80 @@ const AskHrSettingsPage: NextPage = () => {
       {enabled && !isOwner && (
         <TableEmptyState text="Only the account owner can change these settings." />
       )}
-      {enabled && failed && (
-        <>
-          <TableEmptyState text="We could not load the settings." />
-          <Button label="Try again" onClick={load} />
-        </>
-      )}
-      {enabled && isOwner && settings && (
-        <div className="ask-hr">
-          <Link href="/ask-hr">
-            <a className="ask-hr__link">Back to requests</a>
-          </Link>
-          <form className="ask-hr__card ask-hr__form" onSubmit={onSubmit}>
-            <label className="ask-hr__field">
-              Reply to a new request within
-              <select
-                value={settings.responseDays}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    responseDays: Number(e.target.value),
-                  })
-                }
-              >
-                {DAYS.map((days) => (
-                  <option key={days} value={days}>
-                    {days === 1 ? '1 working day' : `${days} working days`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p>
-              Employees see this date. A change applies to new requests only.
-            </p>
-            <fieldset>
-              <legend className="text__label">
-                Who else can see grievances?
-              </legend>
-              <p>
-                You always can. Choose people whose role lets them change
-                employees.
-              </p>
-              {others.map((person) => (
-                <label key={person.id} className="ask-hr__choice">
-                  <input
-                    type="checkbox"
-                    checked={settings.grievanceHandlers.includes(person.id)}
-                    onChange={() => toggle(person.id)}
-                  />
-                  {administratorName(person)}
-                </label>
-              ))}
-              {others.length === 0 && (
-                <p>There are no other administrators yet.</p>
-              )}
-            </fieldset>
-            <FormError error={failure} title="Settings not saved" />
-            <Button
-              label="Save"
-              type="submit"
-              primary
-              showSpinner={saving}
-              disabled={saving}
-            />
-          </form>
-        </div>
+      {enabled && isOwner && (
+        <AskHrFrame tab="settings" isOwner>
+          {failed && (
+            <>
+              <TableEmptyState text="We could not load the settings." />
+              <Button label="Try again" onClick={load} />
+            </>
+          )}
+          {settings && (
+            <form className="onboarding__stack" onSubmit={onSubmit}>
+              <div className="onboarding__halves">
+                <OnboardingCard
+                  title="Reply target"
+                  note="Employees see this date. A change applies to new requests only."
+                >
+                  <div className="onboarding-fields">
+                    <label className="ask-hr__field">
+                      Reply to a new request within
+                      <select
+                        value={settings.responseDays}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            responseDays: Number(e.target.value),
+                          })
+                        }
+                      >
+                        {DAYS.map((days) => (
+                          <option key={days} value={days}>
+                            {days === 1
+                              ? '1 working day'
+                              : `${days} working days`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </OnboardingCard>
+                <OnboardingCard
+                  title="Who else can see grievances"
+                  note="You always can. Choose people whose role lets them change employees."
+                >
+                  <fieldset className="hr-choices">
+                    {others.map((person) => (
+                      <label key={person.id} className="hr-choice">
+                        <input
+                          type="checkbox"
+                          checked={settings.grievanceHandlers.includes(
+                            person.id,
+                          )}
+                          onChange={() => toggle(person.id)}
+                        />
+                        {administratorName(person)}
+                      </label>
+                    ))}
+                    {others.length === 0 && (
+                      <p>There are no other administrators yet.</p>
+                    )}
+                  </fieldset>
+                </OnboardingCard>
+              </div>
+              <FormError error={failure} title="Settings not saved" />
+              <div className="onboarding__actions">
+                <Button
+                  label="Save"
+                  type="submit"
+                  primary
+                  showSpinner={saving}
+                  disabled={saving}
+                />
+              </div>
+            </form>
+          )}
+        </AskHrFrame>
       )}
     </DashboardLayout>
   );

@@ -1,3 +1,4 @@
+import { HrChoice, HrFile } from '../HrPage/hr-page.component';
 import { FormEvent, useRef, useState } from 'react';
 import { $api } from 'src/api';
 import { TicketDetails, TicketReplyStatus } from 'src/api/types';
@@ -68,26 +69,27 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
   };
 
   return (
-    <form className="ask-hr__form" onSubmit={onSubmit} noValidate>
-      <fieldset>
-        <legend className="text__label">What are you writing?</legend>
-        {[false, true].map((note) => (
-          <label key={String(note)} className="ask-hr__choice">
-            <input
-              type="radio"
-              name="ticket_kind"
-              checked={isNote === note}
-              onChange={() => setIsNote(note)}
-            />
-            {note
-              ? 'A private note that the employee never sees'
-              : 'A reply to the employee'}
-          </label>
-        ))}
-      </fieldset>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
+      <HrChoice
+        name="ticket_kind"
+        legend="What are you writing?"
+        options={[
+          {
+            label: 'A reply to the employee',
+            checked: !isNote,
+            onChoose: () => setIsNote(false),
+          },
+          {
+            label: 'A private note that the employee never sees',
+            checked: isNote,
+            onChoose: () => setIsNote(true),
+          },
+        ]}
+      />
       <label className="ask-hr__field">
         {isNote ? 'Private note' : 'Reply'}
         <textarea
+          className="hr-text"
           rows={5}
           maxLength={4000}
           value={text}
@@ -105,16 +107,23 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
               <Options options={REPLY_OPTIONS} />
             </select>
           </label>
-          <label className="ask-hr__field">
-            Add a file (optional; PDF, PNG or JPG, up to 10 MB)
-            <input
-              ref={fileInput}
-              type="file"
-              accept={FILE_ACCEPT}
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-            />
-          </label>
-          {file && <Button label="Remove file" onClick={clearFile} />}
+          <HrFile
+            inputRef={fileInput}
+            id="ticket_file"
+            label="Add a file (optional)"
+            hint="PDF, PNG or JPG, up to 10 MB"
+            accept={FILE_ACCEPT}
+            onChange={setFile}
+          />
+          {file && (
+            <button
+              type="button"
+              className="onboarding-link hr-add"
+              onClick={clearFile}
+            >
+              Remove file
+            </button>
+          )}
         </>
       )}
       {problem && (
@@ -127,6 +136,7 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
         title={isNote ? 'Note not saved' : 'Reply not sent'}
       />
       <Button
+        className="hr-add"
         label={isNote ? 'Save note' : 'Send reply'}
         type="submit"
         primary

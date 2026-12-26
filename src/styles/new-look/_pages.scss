@@ -52,44 +52,8 @@
   font-weight: 600;
 }
 
-.hr-document__header h1,
-.hr-document__header h2 {
-  @include title(1.25rem, 1.75rem);
-}
-
 .approval-details [role='alert'] {
   color: var(--error-text);
-}
-
-.hr-document__header {
-  margin-top: 0.5rem;
-}
-
-.hr-document-form .hr-document__actions {
-  margin-top: 0.75rem;
-}
-
-.letter-layout {
-  margin-top: 1.5rem;
-}
-
-.letter-layout section > p {
-  margin-bottom: 0.75rem;
-}
-
-.hr-document__section {
-  @include card;
-  padding: 1.25rem;
-  overflow-x: auto;
-
-  > p {
-    margin-bottom: 0.75rem;
-  }
-
-  // the table inside is already on a card
-  .table-layout__table-container {
-    box-shadow: none;
-  }
 }
 
 .ant-drawer-title {
@@ -175,34 +139,6 @@
   }
 }
 
-.hr-document__section h2,
-.letter-layout h2 {
-  @include title(1rem, 1.5rem);
-  margin-bottom: 0.75rem;
-}
-
-.letter-editor__block {
-  @include card;
-  padding: 1rem;
-
-  // a fieldset's legend sits on its edge, which a card does not have
-  > legend {
-    float: left;
-    width: 100%;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-
-    + * {
-      clear: both;
-    }
-  }
-}
-
-.letter-preview {
-  @include card;
-  padding: 2rem;
-}
-
 .ant-drawer-mask {
   background: var(--overlay);
 }
@@ -238,6 +174,40 @@
 // a row's checkbox sits in a heading cell
 tbody th {
   vertical-align: middle;
+}
+
+// Documents, letters and Ask HR
+.onboarding__tabs a:not([aria-current]) {
+  color: var(--text);
+}
+
+.hr-figures {
+  @include card;
+}
+
+.hr-figures {
+  padding: 1.25rem;
+}
+
+.hr-figures dd {
+  @include title(1.25rem, 1.75rem);
+}
+
+.hr-filter select,
+.hr-choice,
+.letter-part :is(select, textarea):not(:focus) {
+  border-color: var(--field);
+}
+
+.hr-file label,
+.hr-choices legend {
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--heading);
+}
+
+.hr-thread > li.is-hr:not(.is-note) {
+  background: var(--panel);
 }
 
 // Onboarding: white boxes need their edge here, and labels are one weight

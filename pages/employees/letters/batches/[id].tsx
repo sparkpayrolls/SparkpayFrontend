@@ -1,9 +1,10 @@
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
 import DashboardLayout from '../../../../src/layouts/dashboard-layout/DashBoardLayout';
+import { HrFilter, HrNotice } from '@/components/HrPage/hr-page.component';
+import { PageFrame } from '@/components/Onboarding/onboarding-frame.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import {
@@ -103,7 +104,7 @@ const LetterBatchPage: NextPage = () => {
   const left = batch?.byStatus.draft || 0;
 
   return (
-    <DashboardLayout pageTitle="Letters">
+    <DashboardLayout pageTitle="Documents">
       <Head>
         <title>Letters sent together</title>
       </Head>
@@ -111,31 +112,21 @@ const LetterBatchPage: NextPage = () => {
       {enabled && failed && <Button label="Try again" onClick={refresh} />}
       {enabled && !failed && !batch && <p role="status">Loading the letters</p>}
       {enabled && batch && (
-        <div className="ask-hr">
-          <Link href="/employees/letters/progress">
-            <a>Back to progress</a>
-          </Link>
-          <div>
-            <h1 className="ask-hr__title">{batch.title}</h1>
-            <p>
-              {signedLabel(batch)}. Sent on {formatDay(batch.createdAt)}, sign
-              by {formatDay(batch.signBy)}.
-            </p>
-          </div>
-          <p role="status">
-            {batch.working && `Sending. ${left} of ${batch.total} left.`}
-          </p>
+        <PageFrame
+          back={{ href: '/employees/letters/progress', label: 'Progress' }}
+          title={batch.title}
+          note={`${signedLabel(batch)} · Sign by ${formatDay(batch.signBy)}`}
+        >
+          {batch.working && (
+            <HrNotice>
+              Sending. {left} of {batch.total} left.
+            </HrNotice>
+          )}
           {!batch.working && left > 0 && (
-            <>
-              <p>
-                {left === 1
-                  ? '1 letter was not sent.'
-                  : `${left} letters were not sent.`}{' '}
-                The reason is beside each one below. Fix it, then send what is
-                left. Nobody gets a letter twice.
-              </p>
-              <div className="ask-hr__filters">
-                {canWrite && (
+            <HrNotice
+              tone="problem"
+              action={
+                canWrite && (
                   <Button
                     label={
                       left === 1 ? 'Send 1 letter' : `Send ${left} letters`
@@ -145,33 +136,37 @@ const LetterBatchPage: NextPage = () => {
                     disabled={busy}
                     onClick={retry}
                   />
-                )}
-              </div>
-            </>
+                )
+              }
+            >
+              {left === 1
+                ? '1 letter was not sent.'
+                : `${left} letters were not sent.`}{' '}
+              Fix the reason shown below, then send again. Nobody gets a letter
+              twice.
+            </HrNotice>
           )}
           <LetterFigures counts={batch} />
-          <div className="ask-hr__filters">
-            <label className="ask-hr__field">
-              Show
-              <select
-                value={shown}
-                onChange={(e) => {
-                  setChosen(e.target.value as LetterStatus | '');
-                  setParams({ ...params, page: 1 });
-                }}
-              >
-                <option value="">All letters</option>
-                {(Object.entries(LETTER_STATUSES) as [LetterStatus, string][])
-                  .filter(
-                    ([status]) => batch.byStatus[status] || status === shown,
-                  )
-                  .map(([status, label]) => (
-                    <option key={status} value={status}>
-                      {status === 'draft' ? 'Not sent' : label}
-                    </option>
-                  ))}
-              </select>
-            </label>
+          <div className="hr-filters">
+            <HrFilter
+              label="Show"
+              all="All letters"
+              value={shown}
+              options={(
+                Object.entries(LETTER_STATUSES) as [LetterStatus, string][]
+              )
+                .filter(
+                  ([status]) => batch.byStatus[status] || status === shown,
+                )
+                .map(([value, label]) => ({
+                  value,
+                  label: value === 'draft' ? 'Not sent' : label,
+                }))}
+              onChange={(status) => {
+                setChosen((status || '') as LetterStatus | '');
+                setParams({ ...params, page: 1 });
+              }}
+            />
           </div>
           <LetterTable letters={letters} loading={false} />
           <Pagination
@@ -181,7 +176,7 @@ const LetterBatchPage: NextPage = () => {
               setParams({ page: Number(page) || 1, limit: Number(perPage) })
             }
           />
-        </div>
+        </PageFrame>
       )}
     </DashboardLayout>
   );

@@ -73,14 +73,13 @@ export const StartExitForm = ({
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit} noValidate>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
       <EmployeeSelect
         label="Who is leaving"
         value={employeeId}
         error={errors.employeeId}
         onChange={setEmployeeId}
       />
-      <div className="onboarding-fields">
       <InputV2
         label="Last day"
         id="exit_last_day"
@@ -120,7 +119,6 @@ export const StartExitForm = ({
             </Link>
           </p>
         )}
-      </div>
       </div>
       <p className="text__text-sm">
         We tell everyone who has a step. From their last day they can only read

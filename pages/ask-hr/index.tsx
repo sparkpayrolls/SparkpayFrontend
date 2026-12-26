@@ -3,6 +3,8 @@ import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useCallback, useEffect, useState } from 'react';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
+import { AskHrFrame, HrFilter } from '@/components/HrPage/hr-page.component';
+import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -18,10 +20,10 @@ import {
   firstReplyLabel,
   STATUS_OPTIONS,
   statusLabel,
+  TICKET_CHIPS,
   TOPIC_OPTIONS,
   topicLabel,
 } from '@/components/AskHr/ask-hr.helpers';
-import { Options } from '@/components/AskHr/options.component';
 import { TicketFigures } from '@/components/AskHr/ticket-figures.component';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
@@ -127,41 +129,29 @@ const AskHrPage: NextPage = () => {
       {!enabled || switchedOff ? (
         <FeatureOff />
       ) : (
-        <div className="ask-hr">
+        <AskHrFrame tab="requests" isOwner={!!administrator?.isRoot}>
           {figures && <TicketFigures figures={figures} />}
-          <div className="ask-hr__filters">
+          <div className="hr-filters is-many">
             {FILTERS.map(({ name, label, all, options }) => (
-              <label key={name} className="ask-hr__field">
-                {label}
-                <select
-                  value={params[name] || ''}
-                  onChange={(e) => {
-                    const { value } = e.target;
-                    setParams((now) => ({
-                      ...now,
-                      page: 1,
-                      [name]: value || undefined,
-                    }));
-                  }}
-                >
-                  <option value="">{all}</option>
-                  <Options options={[...options]} />
-                </select>
-              </label>
+              <HrFilter
+                key={name}
+                label={label}
+                all={all}
+                value={params[name]}
+                options={[...options]}
+                onChange={(value) =>
+                  setParams((now) => ({ ...now, page: 1, [name]: value }))
+                }
+              />
             ))}
-            {administrator?.isRoot && (
-              <Button label="Settings" element="a" href="/ask-hr/settings" />
-            )}
           </div>
-          <TableLayout title="Requests">
+          <TableLayout>
             <TableV2 loading={loading}>
               <thead>
                 <tr>
                   <th>Subject</th>
-                  <th>Employee</th>
-                  <th>Topic</th>
                   <th>Status</th>
-                  <th>Given to</th>
+                  <th className="hr-table__wide">Given to</th>
                   <th>First reply</th>
                 </tr>
               </thead>
@@ -170,15 +160,30 @@ const AskHrPage: NextPage = () => {
                   <tr key={ticket.id}>
                     <td>
                       <Link href={`/ask-hr/${ticket.id}`}>
-                        <a className="ask-hr__link">{ticket.subject}</a>
+                        <a>{ticket.subject}</a>
                       </Link>
+                      <span className="onboarding-table__note">
+                        {personName(ticket.employee)} ·{' '}
+                        {topicLabel(ticket.topic)}
+                      </span>
                     </td>
-                    <td>{personName(ticket.employee)}</td>
-                    <td>{topicLabel(ticket.topic)}</td>
-                    <td>{statusLabel(ticket.status)}</td>
-                    <td>{ticket.assignedTo?.name || 'Nobody yet'}</td>
-                    <td className={ticket.overdue ? 'text__danger' : undefined}>
-                      {firstReplyLabel(ticket)}
+                    <td>
+                      <StatusChip
+                        status={TICKET_CHIPS[ticket.status]}
+                        label={statusLabel(ticket.status)}
+                      />
+                    </td>
+                    <td className="hr-table__wide">
+                      {ticket.assignedTo?.name || 'Nobody yet'}
+                    </td>
+                    <td>
+                      <span
+                        className={
+                          ticket.overdue ? 'hr-table__problem' : undefined
+                        }
+                      >
+                        {firstReplyLabel(ticket)}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -197,9 +202,7 @@ const AskHrPage: NextPage = () => {
           {!loading && !failed && tickets.length === 0 && (
             <TableEmptyState
               text={
-                filtered
-                  ? 'No requests match these filters.'
-                  : 'Nobody has asked HR anything yet.'
+                filtered ? 'No requests match these filters' : 'No requests yet'
               }
             />
           )}
@@ -214,7 +217,7 @@ const AskHrPage: NextPage = () => {
               }))
             }
           />
-        </div>
+        </AskHrFrame>
       )}
     </DashboardLayout>
   );

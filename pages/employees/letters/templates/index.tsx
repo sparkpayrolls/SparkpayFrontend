@@ -3,6 +3,8 @@ import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useCallback, useEffect, useState } from 'react';
 import DashboardLayout from '../../../../src/layouts/dashboard-layout/DashBoardLayout';
+import { DocumentsFrame } from '@/components/HrPage/hr-page.component';
+import { Button } from '@/components/Button/Button.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import { LetterTemplate, PaginationMeta } from 'src/api/types';
@@ -47,31 +49,27 @@ const LetterTemplatesPage: NextPage = () => {
   }, [enabled, load]);
 
   return (
-    <DashboardLayout pageTitle="Letter templates">
+    <DashboardLayout pageTitle="Documents">
       <Head>
         <title>Letter templates</title>
       </Head>
       {!enabled ? (
         <FeatureOff />
       ) : (
-        <div>
-          <Link href="/employees/letters">
-            <a>Back to letters</a>
-          </Link>
-          <TableLayout
-            title="Letter templates"
-            buttons={
-              canWrite
-                ? [
-                    {
-                      label: 'New template',
-                      primary: true,
-                      href: '/employees/letters/templates/new',
-                    },
-                  ]
-                : undefined
-            }
-          >
+        <DocumentsFrame
+          tab="templates"
+          action={
+            canWrite && (
+              <Button
+                label="New template"
+                primary
+                element="a"
+                href="/employees/letters/templates/new"
+              />
+            )
+          }
+        >
+          <TableLayout>
             <TableV2 loading={status === 'loading'}>
               <thead>
                 <tr>
@@ -98,21 +96,21 @@ const LetterTemplatesPage: NextPage = () => {
             </TableV2>
           </TableLayout>
           {status === 'ready' && templates.length === 0 && (
-            <TableEmptyState text="Write a letter once and use it for everyone." />
+            <TableEmptyState text="No templates yet" />
           )}
-          {status === 'failed' && (
-            <button type="button" onClick={load}>
-              Try again
-            </button>
-          )}
+          {status === 'failed' && <Button label="Try again" onClick={load} />}
           <Pagination
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>
-              setParams({ page: Number(page) || 1, limit: Number(perPage) })
+              setParams((now) => ({
+                ...now,
+                page: Number(page) || 1,
+                limit: Number(perPage),
+              }))
             }
           />
-        </div>
+        </DocumentsFrame>
       )}
     </DashboardLayout>
   );

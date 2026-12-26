@@ -1,6 +1,7 @@
+import { Options } from '../AskHr/options.component';
+import { GlyphButton } from '../Onboarding/onboarding-frame.component';
 import { useRef } from 'react';
 import { LetterBlock, LetterField } from 'src/api/types';
-import { Button } from '../Button/Button.component';
 import { blockText, moveBlock, toBlock } from './letter.helpers';
 
 const BLOCK_TYPES: { value: LetterBlock['type']; label: string }[] = [
@@ -8,6 +9,10 @@ const BLOCK_TYPES: { value: LetterBlock['type']; label: string }[] = [
   { value: 'paragraph', label: 'Paragraph' },
   { value: 'list', label: 'List' },
 ];
+
+/** Said once, beside the heading of the editor. */
+export const WORDING_HELP =
+  'Fields fill in from the employee\u2019s record. Use **two stars** for bold.';
 
 type ILetterEditor = {
   blocks: LetterBlock[];
@@ -40,18 +45,35 @@ export const LetterEditor = ({ blocks, fields, onChange }: ILetterEditor) => {
   };
 
   return (
-    <div className="letter-editor">
-      <p className="text__text-sm">
-        Fields such as {'{{first_name}}'} are filled in from each
-        employee&apos;s record. Put ** on both sides of words to make them bold.
-      </p>
+    <div className="onboarding-fields">
       {blocks.map((block, index) => {
         const name = `Part ${index + 1}`;
 
         return (
-          <fieldset key={index} className="letter-editor__block">
-            <legend className="text__label">{name}</legend>
-            <div className="letter-editor__tools">
+          <div key={index} className="letter-part">
+            <div className="letter-part__head">
+              <h3>{name}</h3>
+              <span className="onboarding-step__tools">
+                <GlyphButton
+                  name="up"
+                  label={`${name}: move up`}
+                  disabled={index === 0}
+                  onClick={() => onChange(moveBlock(blocks, index, -1))}
+                />
+                <GlyphButton
+                  name="down"
+                  label={`${name}: move down`}
+                  disabled={index === blocks.length - 1}
+                  onClick={() => onChange(moveBlock(blocks, index, 1))}
+                />
+                <GlyphButton
+                  name="remove"
+                  label={`${name}: remove`}
+                  onClick={() => onChange(blocks.filter((_, i) => i !== index))}
+                />
+              </span>
+            </div>
+            <div className="letter-part__tools">
               <select
                 aria-label={`${name}: type`}
                 value={block.type}
@@ -65,11 +87,7 @@ export const LetterEditor = ({ blocks, fields, onChange }: ILetterEditor) => {
                   )
                 }
               >
-                {BLOCK_TYPES.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
+                <Options options={BLOCK_TYPES} />
               </select>
               <select
                 aria-label={`${name}: insert a field`}
@@ -77,37 +95,16 @@ export const LetterEditor = ({ blocks, fields, onChange }: ILetterEditor) => {
                 onChange={(e) => insertField(index, e.target.value)}
               >
                 <option value="">Insert a field</option>
-                {fields.map(({ field, label }) => (
-                  <option key={field} value={field}>
-                    {label}
-                  </option>
-                ))}
+                <Options
+                  options={fields.map(({ field, label }) => ({
+                    value: field,
+                    label,
+                  }))}
+                />
               </select>
-              <button
-                type="button"
-                aria-label={`${name}: move up`}
-                disabled={index === 0}
-                onClick={() => onChange(moveBlock(blocks, index, -1))}
-              >
-                Up
-              </button>
-              <button
-                type="button"
-                aria-label={`${name}: move down`}
-                disabled={index === blocks.length - 1}
-                onClick={() => onChange(moveBlock(blocks, index, 1))}
-              >
-                Down
-              </button>
-              <button
-                type="button"
-                aria-label={`${name}: remove`}
-                onClick={() => onChange(blocks.filter((_, i) => i !== index))}
-              >
-                Remove
-              </button>
             </div>
             <textarea
+              className="hr-text"
               ref={(box) => {
                 boxes.current[index] = box;
               }}
@@ -123,13 +120,16 @@ export const LetterEditor = ({ blocks, fields, onChange }: ILetterEditor) => {
                 replace(index, toBlock(block.type, e.target.value))
               }
             />
-          </fieldset>
+          </div>
         );
       })}
-      <Button
-        label="Add a part"
+      <button
+        type="button"
+        className="onboarding-link hr-add"
         onClick={() => onChange([...blocks, { type: 'paragraph', text: '' }])}
-      />
+      >
+        Add a part
+      </button>
     </div>
   );
 };

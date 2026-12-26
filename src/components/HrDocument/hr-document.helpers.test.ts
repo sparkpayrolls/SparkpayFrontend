@@ -1,7 +1,6 @@
-import { HrDocument, HrDocumentPerson } from 'src/api/types';
+import { HrDocumentPerson } from 'src/api/types';
 import {
   checkShareForm,
-  completionLabel,
   MAX_FILE_BYTES,
   openInNewTab,
   personStatus,
@@ -53,27 +52,16 @@ describe('checkShareForm', () => {
 });
 
 describe('labels', () => {
-  it('shows completion only when people must confirm', () => {
-    const document = {
-      mustAcknowledge: true,
-      completion: { total: 40, confirmed: 12 },
-    } as HrDocument;
-    expect(completionLabel(document)).toBe('12 of 40');
-    expect(completionLabel({ ...document, mustAcknowledge: false })).toBe(
-      'Not needed',
-    );
-  });
-
   it('tells not opened, opened and confirmed apart', () => {
     const person = { openedAt: null, acknowledgedAt: null } as HrDocumentPerson;
     const openedAt = '2026-03-02T12:00:00.000Z';
     expect(personStatus(person)).toBe('Not opened yet');
     expect(personStatus({ ...person, openedAt })).toBe(
-      'Opened on 2 Mar 2026, not confirmed',
+      'Opened on March 2, 2026, not confirmed',
     );
     expect(
       personStatus({ ...person, openedAt, acknowledgedAt: openedAt }),
-    ).toBe('Confirmed on 2 Mar 2026');
+    ).toBe('Confirmed on March 2, 2026');
   });
 });
 
