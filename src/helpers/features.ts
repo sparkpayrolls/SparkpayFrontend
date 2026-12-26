@@ -12,6 +12,7 @@ export type WebsiteFeature =
   | 'documents'
   | 'askHr'
   | 'speakUp'
+  | 'onboarding'
   | 'timeTracking'
   | 'sharedLogin'
   | 'newLook';
@@ -28,6 +29,8 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureAskHr;
     case 'speakUp':
       return config().featureSpeakUp;
+    case 'onboarding':
+      return config().featureOnboarding;
     case 'timeTracking':
       return config().featureTimeTracking;
     case 'sharedLogin':
