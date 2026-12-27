@@ -101,6 +101,13 @@ const exactDigits = (what: string, length: number) =>
     });
   });
 
+export const directDebitSetupValidationSchema = Yup.object().shape({
+  bankId: Yup.string().required('bank is required'),
+  accountNumber: exactDigits('An account number', 10).required(
+    'Enter the account number',
+  ),
+});
+
 export const ngMoreInfoValidation = Yup.object().shape({
   accountNumber: exactDigits('An account number', 10).required(
     'Enter your account number',
@@ -289,7 +296,10 @@ export const CreatePayrollApproverValidation = Yup.object().shape({
 
 export const CreateRoleValidation = Yup.object().shape({
   name: Yup.string().required('Name is required'),
-  description: Yup.string().max(160, 'Keep the description under 160 characters'),
+  description: Yup.string().max(
+    160,
+    'Keep the description under 160 characters',
+  ),
   permissions: Yup.array()
     .of(Yup.string())
     .min(1, 'Give this role access to at least one area'),

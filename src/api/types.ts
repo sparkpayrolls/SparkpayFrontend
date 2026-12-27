@@ -304,6 +304,26 @@ export type OrganisationDashboardData = {
   recentTransactions: RecentTransaction[];
 };
 
+export type DirectDebitBank = {
+  id: string;
+  name: string;
+  code: string;
+};
+
+export type DirectDebitAuthorization = Document & {
+  bank: string;
+  accountNumber: string;
+  accountName?: string;
+  bankCode: string;
+  debitType: 'variable' | 'fixed';
+  status:
+    'pending' | 'active' | 'suspended' | 'deactivated' | 'expired' | 'failed';
+  startDate: string;
+  endDate: string;
+  description?: string;
+  activationInstruction?: string;
+};
+
 export type CompanyWallet = Document & {
   company: string | Company;
   balance: number;

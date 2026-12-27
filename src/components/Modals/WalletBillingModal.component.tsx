@@ -23,6 +23,7 @@ import { Radio } from 'antd';
 import { BackSVG, CopySVG } from '../svg';
 import { CompanyWallet } from 'src/api/types';
 import { paystackInlineUrl } from 'src/helpers/paystack-inline-url';
+import { DirectDebitFundingPanel } from '../Wallet/direct-debit-funding-panel.component';
 
 type WalletBillingModalProps = {
   wallet?: CompanyWallet;
@@ -109,10 +110,12 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
                         style={{
                           display: 'flex',
                           flexDirection: 'row',
-                          gap: '56px',
+                          flexWrap: 'wrap',
+                          gap: '16px 24px',
                         }}
                       >
                         <Radio value="Bank Transfer">Bank Transfer</Radio>
+                        <Radio value="Direct Debit">Direct Debit</Radio>
                         <Radio value="Card">Card</Radio>
                       </div>
                     </Radio.Group>
@@ -148,7 +151,12 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
                       gap: '20px',
                     }}
                   >
-                    <div hidden={values.channel === 'Bank Transfer'}>
+                    <div
+                      hidden={
+                        values.channel === 'Bank Transfer' ||
+                        values.channel === 'Direct Debit'
+                      }
+                    >
                       <InputV2
                         type="number"
                         label="Amount"
@@ -253,7 +261,10 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
 
                 <div
                   className="form__submit-button"
-                  hidden={values.channel === 'Bank Transfer'}
+                  hidden={
+                    values.channel === 'Bank Transfer' ||
+                    values.channel === 'Direct Debit'
+                  }
                 >
                   <Button
                     type="submit"
@@ -268,6 +279,12 @@ const WalletBillingForm = (walletBillingFormProps: IWalletBillingForm) => {
 
               {!wallet?.account && values.channel === 'Bank Transfer' && (
                 <NGMoreInfoForm {...walletBillingFormProps} />
+              )}
+
+              {values.channel === 'Direct Debit' && (
+                <DirectDebitFundingPanel
+                  onFunded={() => walletBillingFormProps.modal.hide()}
+                />
               )}
             </div>
           );
