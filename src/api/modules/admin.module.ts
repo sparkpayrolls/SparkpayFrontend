@@ -69,6 +69,10 @@ export class Admin extends HttpRepository {
     return this.get<Invite[]>('administrators/invitations', { params });
   }
 
+  async sendInvitationAgain(id: string) {
+    await this.post(`administrators/invitations/${id}/send-again`);
+  }
+
   async withdrawInvitation(id: string) {
     const { data } = await this.put<Invite>(
       `administrators/invitations/${id}/withdraw`,
