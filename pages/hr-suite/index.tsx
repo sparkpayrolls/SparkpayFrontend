@@ -62,14 +62,16 @@ const HrSuitePage: NextPage = () => {
                   )}
                 </li>
               ))}
-              <li>
-                <h2>Reimbursements</h2>
-                <p>
-                  Your employees claim back what they spent for work, with the
-                  receipt.
-                </p>
-                <span className="hr-suite__state">Coming soon</span>
-              </li>
+              {!released.some(({ key }) => key === 'claims') && (
+                <li>
+                  <h2>Reimbursements</h2>
+                  <p>
+                    Your employees claim back what they spent for work, with the
+                    receipt.
+                  </p>
+                  <span className="hr-suite__state">Coming soon</span>
+                </li>
+              )}
             </ul>
           </div>
         </PageFrame>

@@ -93,6 +93,53 @@ export const TimeTrackingFrame = ({
   </PageFrame>
 );
 
+const CLAIM_TABS: PageTab[] = [
+  { key: 'claims', label: 'Claims', href: '/claims' },
+  { key: 'report', label: 'Report', href: '/claims/report' },
+  { key: 'types', label: 'Overtime and allowances', href: '/claims/types' },
+  { key: 'categories', label: 'Expenses', href: '/claims/categories' },
+  { key: 'settings', label: 'Settings', href: '/claims/settings' },
+];
+
+export const ClaimsFrame = ({
+  tab,
+  action,
+  children,
+}: PropsWithChildren<{
+  tab: 'claims' | 'report' | 'types' | 'categories' | 'settings';
+  action?: ReactNode;
+}>) => (
+  <PageFrame title="Claims" tabs={CLAIM_TABS} tab={tab} action={action}>
+    {children}
+  </PageFrame>
+);
+
+const LOAN_TABS: PageTab[] = [
+  { key: 'loans', label: 'Loans', href: '/staff-loans' },
+  { key: 'settings', label: 'Settings', href: '/staff-loans/settings' },
+];
+
+export const StaffLoansFrame = ({
+  tab,
+  note,
+  action,
+  children,
+}: PropsWithChildren<{
+  tab: 'loans' | 'settings';
+  note?: string;
+  action?: ReactNode;
+}>) => (
+  <PageFrame
+    title="Staff Loans"
+    tabs={LOAN_TABS}
+    tab={tab}
+    note={note}
+    action={action}
+  >
+    {children}
+  </PageFrame>
+);
+
 const LEAVE_TABS: PageTab[] = [
   { key: 'requests', label: 'Requests', href: '/leave' },
   { key: 'calendar', label: 'Calendar', href: '/leave/calendar' },

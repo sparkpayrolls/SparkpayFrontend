@@ -20,19 +20,20 @@ import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
-import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { openInNewTab } from '@/components/HrDocument/hr-document.helpers';
 import { InputV2 } from '@/components/Input/Input.component';
 import {
   LetterEditor,
   WORDING_HELP,
 } from '@/components/Letter/letter-editor.component';
+import { OfferDetails } from '@/components/Letter/offer-details.component';
 import { LetterPreview } from '@/components/Letter/letter-preview.component';
 import { LetterProgress } from '@/components/Letter/letter-progress.component';
 import { LetterTimeline } from '@/components/Letter/letter-timeline.component';
 import {
   hasWording,
   LETTER_STATUSES,
+  recipientName,
 } from '@/components/Letter/letter.helpers';
 import { SendLetterModal } from '@/components/Letter/send-letter-modal.component';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
@@ -131,6 +132,8 @@ const LetterPage: NextPage = () => {
     NiceModal.show(SendLetterModal, { letterId: id }).then((sent) => {
       show(sent as LetterDetails);
       toast.success('Letter sent');
+      // only a fresh read says whether you are the one to sign it now
+      load();
     });
 
   const draft = letter?.status === 'draft';
@@ -161,7 +164,7 @@ const LetterPage: NextPage = () => {
           back={{ href: '/employees/letters', label: 'Letters' }}
           title={letter.title}
           note={[
-            personName(letter.employee),
+            recipientName(letter),
             LETTER_STATUSES[letter.status],
             letter.version > 1 && `Version ${letter.version}`,
           ]
@@ -187,14 +190,24 @@ const LetterPage: NextPage = () => {
         >
           {missing && (
             <HrNotice tone="problem">
-              This letter cannot be sent yet. Missing from the employee&apos;s
-              record: {missing}. Add it there, or type it into the letter.
+              This letter cannot be sent yet. Missing from the{' '}
+              {letter.offer
+                ? "candidate's details"
+                : "employee's record"}
+              : {missing}. Add it there, or type it into the letter.
             </HrNotice>
           )}
           {unknown && (
             <HrNotice tone="problem">
               Not a field, so it will show as typed: {unknown}
             </HrNotice>
+          )}
+          {draft && letter.offer && (
+            <OfferDetails
+              letter={letter}
+              canWrite={canWrite && !changed}
+              onChange={show}
+            />
           )}
           {draft && (
             <div
@@ -272,6 +285,7 @@ const LetterPage: NextPage = () => {
               <LetterTimeline
                 key={`${letter.id}-${letter.status}`}
                 letterId={letter.id}
+                recipient={letter.offer ? 'candidate' : 'employee'}
               />
             </div>
           )}

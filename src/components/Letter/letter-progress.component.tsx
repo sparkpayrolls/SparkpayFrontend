@@ -1,16 +1,19 @@
 import { HrFacts, HrNotice } from '../HrPage/hr-page.component';
 import { OnboardingCard } from '../Onboarding/onboarding-frame.component';
 import NiceModal from '@ebay/nice-modal-react';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { LetterDetails } from 'src/api/types';
+import { LetterDetails, LetterParty } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { Button } from '../Button/Button.component';
 import { personName } from '../EmploymentProfile/employment-profile.helpers';
 import { formatDay } from '../HrDocument/hr-document.helpers';
 import { confirmation } from '../Modals/ConfirmationModal.component';
+import { SignLetterModal } from './sign-letter-modal.component';
+import { LetterProof } from './letter-proof.component';
 import { ReplacePdfModal } from './replace-pdf-modal.component';
 
 type ILetterProgress = {
@@ -50,9 +53,41 @@ export const LetterProgress = ({
       toast.success('Reminder on its way');
     });
 
+  const sign = async () => {
+    onChange(
+      (await NiceModal.show(SignLetterModal, { letter })) as LetterDetails,
+    );
+    toast.success('Letter signed');
+  };
+
+  const recipient = letter.offer ? 'candidate' : 'employee';
+
+  const hire = async () => {
+    const { offer } = letter;
+    if (!offer) return;
+    const sure = await confirmation({
+      title: `Add ${offer.firstname} ${offer.lastname} as an employee?`,
+      text: `We will use the details in the signed offer and email an invite to ${offer.email}. You can change the rest on their profile.`,
+      okText: 'Add employee',
+      cancelText: 'Not now',
+    });
+    if (!sure) return;
+    await run('Employee not added', async () => {
+      onChange(await $api.letter.hire(letter.id));
+      toast.success('Employee added and invited');
+    });
+  };
+
+  const signedOn = (party: LetterParty) =>
+    formatDay(
+      letter.signers.find((one) => one.party === party)?.signedAt || null,
+    );
+
   const resend = () =>
     run('Email not sent', async () => {
-      onChange(await $api.letter.act(letter.id, 'resend-email'));
+      await $api.letter.act(letter.id, 'resend-email');
+      // only a fresh read says whether you are the one to sign it now
+      onChange(await $api.letter.getLetter(letter.id));
       toast.success('Email on its way');
     });
 
@@ -125,13 +160,43 @@ export const LetterProgress = ({
               value:
                 letter.order &&
                 (letter.order === 'employee_first'
-                  ? 'The employee'
+                  ? `The ${recipient}`
                   : 'The company'),
             },
+            { label: 'Signed by the company', value: signedOn('company') },
+            { label: `Signed by the ${recipient}`, value: signedOn('employee') },
             { label: 'Sign by', value: formatDay(letter.signBy) },
             { label: 'Last reminder', value: formatDay(letter.remindedOn) },
           ]}
         />
+        {canWrite && letter.offer?.canHire && (
+          <div className="hr-actions is-stacked">
+            <Button
+              label="Add as employee"
+              primary
+              onClick={hire}
+              disabled={busy}
+            />
+          </div>
+        )}
+        {letter.offer?.hired && letter.employee && (
+          <p>
+            Added as an employee.{' '}
+            <Link href={`/employees/${letter.employee.id}`}>
+              <a>Open their profile</a>
+            </Link>
+          </p>
+        )}
+        {letter.canSign && (
+          <div className="hr-actions is-stacked">
+            <Button
+              label="Sign for the company"
+              primary
+              onClick={sign}
+              disabled={busy}
+            />
+          </div>
+        )}
         {canWrite && letter.actions.length > 0 && (
           <div className="hr-actions is-stacked">
             {can('remind') && (
@@ -156,6 +221,7 @@ export const LetterProgress = ({
           </div>
         )}
       </OnboardingCard>
+      {letter.status === 'signed' && <LetterProof letterId={letter.id} />}
     </aside>
   );
 };

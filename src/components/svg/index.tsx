@@ -351,6 +351,24 @@ export const TimeTrackingSvg = () => (
   </svg>
 );
 
+/** A bank note. Drawn to match the menu's other icons. */
+export const ClaimsSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M4.2 4.5H15.8C17 4.5 17.9 5.4 17.9 6.6V13.4C17.9 14.6 17 15.5 15.8 15.5H4.2C3 15.5 2.1 14.6 2.1 13.4V6.6C2.1 5.4 3 4.5 4.2 4.5ZM10 7.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0 -5.6ZM5 6.7a0.8 0.8 0 1 0 0 1.6a0.8 0.8 0 1 0 0 -1.6ZM15 11.7a0.8 0.8 0 1 0 0 1.6a0.8 0.8 0 1 0 0 -1.6Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** A calendar page: days off. Drawn to match the menu's other icons. */
 export const LeaveSvg = () => (
   <svg
@@ -441,6 +459,22 @@ export const LeavingSvg = () => (
   </svg>
 );
 
+/** Two piles of coins. Drawn to match the menu's other icons. */
+export const StaffLoansSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M7 2.6c2.7 0 4.8.9 4.8 2.1S9.7 6.8 7 6.8 2.2 5.9 2.2 4.7 4.3 2.6 7 2.6ZM2.2 6.7C3.2 7.6 4.9 8.2 7 8.2c.9 0 1.8-.1 2.6-.3C8.5 8.5 7.8 9.3 7.7 10.3L7 10.3C4.3 10.3 2.2 9.4 2.2 8.2ZM2.2 10.2C3.2 11.1 4.9 11.7 7 11.7L7.7 11.7V13.8L7 13.8C4.3 13.8 2.2 12.9 2.2 11.7ZM13.5 8.4c2.5 0 4.4.8 4.4 1.9s-1.9 1.9-4.4 1.9-4.4-.8-4.4-1.9 1.9-1.9 4.4-1.9ZM9.1 12.2c1 .8 2.5 1.3 4.4 1.3s3.4-.5 4.4-1.3v1.3c0 1.1-1.9 1.9-4.4 1.9s-4.4-.8-4.4-1.9ZM9.1 15.2c1 .8 2.5 1.3 4.4 1.3s3.4-.5 4.4-1.3v.6c0 1.1-1.9 1.9-4.4 1.9s-4.4-.8-4.4-1.9Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** A plus in a circle. Drawn to match the menu's other icons. */
 export const MoreHrSvg = () => (
   <svg
@@ -454,6 +488,24 @@ export const MoreHrSvg = () => (
       fillRule="evenodd"
       clipRule="evenodd"
       d="M10 2.3a7.7 7.7 0 1 0 0 15.4a7.7 7.7 0 1 0 0 -15.4ZM10 6c.4 0 .8.3.8.8v2.4h2.4a.8.8 0 0 1 0 1.6h-2.4v2.4a.8.8 0 0 1-1.6 0v-2.4H6.8a.8.8 0 0 1 0-1.6h2.4V6.8c0-.5.4-.8.8-.8Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+/** An eye: what employees see. Drawn to match the menu's other icons. */
+export const StaffViewSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M10 4C5.8 4 2.6 7 1.5 10c1.1 3 4.3 6 8.5 6s7.4-3 8.5-6C17.4 7 14.2 4 10 4Zm0 2.2a3.8 3.8 0 1 1 0 7.6a3.8 3.8 0 1 1 0-7.6Zm0 2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6Z"
       fill="currentColor"
     />
   </svg>
