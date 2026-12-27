@@ -853,6 +853,30 @@ export type ApprovalRequest = {
   updatedAt: string;
 };
 
+/** Someone an employee named, on their own profile (M06-01) */
+export type ContactPerson = {
+  name: string;
+  relationship: string;
+  phone: string;
+};
+
+export type PersonalDetails = {
+  address: string | null;
+  nextOfKin: ContactPerson[];
+  emergencyContact: ContactPerson | null;
+};
+
+/** What an employee asked HR to change on their record (M06-02) */
+export type ProfileChange = {
+  id: string;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'failed';
+  /** in full while it has to be decided, masked after */
+  changes: { field: string; from: string | null; to: string }[];
+  comment: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+};
+
 /** Letters and policies (M06-03) */
 export type HrDocumentKind = 'policy' | 'letter';
 
