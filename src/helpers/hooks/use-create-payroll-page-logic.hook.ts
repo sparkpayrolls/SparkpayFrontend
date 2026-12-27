@@ -3,6 +3,7 @@ import NiceModal from '@ebay/nice-modal-react';
 import moment from 'moment';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { $api } from 'src/api';
+import { LeavePayWarning } from 'src/api/types';
 import { PayrollProcessor } from '../payroll-processor/payroll-processor';
 import { useWalletBalance } from './use-wallet-balance.hook';
 import { notifyLoadError } from 'src/helpers/errors/notify-error';
@@ -21,6 +22,35 @@ type CreatePayrollParams = {
   isReady: boolean;
   selectAll?: boolean;
   excluded?: string[];
+};
+
+const LEAVE_CHECK_MS = 10_000;
+
+/**
+ * Asks the server to bring pay up to date with unpaid leave first (M04-05),
+ * so the figures below have it. Payroll goes on when it cannot: a company
+ * may not have leave, and the server tries again every hour.
+ */
+const checkLeavePay = async (
+  proRateMonth: string,
+  year: number,
+): Promise<LeavePayWarning[]> => {
+  const month = moment(`${proRateMonth} ${year}`, 'MMMM YYYY').format(
+    'YYYY-MM',
+  );
+  let timer: number | undefined;
+  try {
+    return await Promise.race([
+      $api.leave.checkPay(month),
+      new Promise<LeavePayWarning[]>((resolve) => {
+        timer = window.setTimeout(() => resolve([]), LEAVE_CHECK_MS);
+      }),
+    ]);
+  } catch {
+    return [];
+  } finally {
+    window.clearTimeout(timer);
+  }
 };
 
 const sameIdSet = (a: string[], b: string[]) => {
@@ -87,27 +117,37 @@ export const useProcessorData = (payload: {
 }) => {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<any>(null);
+  const [leaveProblems, setLeaveProblems] = useState<LeavePayWarning[]>([]);
 
   const { proRateMonth, year, isReady } = payload;
 
   useEffect(() => {
-    if (isReady) {
-      setLoading(true);
-      $api.payroll
-        .getPayrollProcessorData({ proRateMonth, year })
-        .then((res) => {
-          setData(res);
-        })
-        .catch((error) => {
-          notifyLoadError(error, 'Payroll details not loaded');
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    }
+    if (!isReady) return undefined;
+    // an answer for a month that is no longer chosen must not be shown
+    let isCurrent = true;
+    setLoading(true);
+    checkLeavePay(proRateMonth, year)
+      .then((problems) => {
+        if (isCurrent) setLeaveProblems(problems);
+
+        return $api.payroll.getPayrollProcessorData({ proRateMonth, year });
+      })
+      .then((res) => {
+        if (isCurrent) setData(res);
+      })
+      .catch((error) => {
+        if (isCurrent) notifyLoadError(error, 'Payroll details not loaded');
+      })
+      .finally(() => {
+        if (isCurrent) setLoading(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
   }, [proRateMonth, year, isReady]);
 
-  return { processorData: data, loading };
+  return { processorData: data, loading, leaveProblems };
 };
 
 export const useCreatePayrollPageLogic = () => {
@@ -122,7 +162,11 @@ export const useCreatePayrollPageLogic = () => {
     checked: [] as string[],
     isReady: false,
   });
-  const { processorData, loading: loadingPayroll } = useProcessorData(params);
+  const {
+    processorData,
+    loading: loadingPayroll,
+    leaveProblems,
+  } = useProcessorData(params);
   const [search, setSearch] = useState('');
   const [updates, setUpdates] = useState<Record<string, any>>({});
   const lastUrlDeflate = useRef<string | null>(null);
@@ -265,6 +309,18 @@ export const useCreatePayrollPageLogic = () => {
       })),
     });
   }, [processorData, params.checked, params.cycles, params.currentCycle, updates]);
+
+  const leaveWarnings = {
+    problems: leaveProblems,
+    onUnpaidLeave: (processorData?.employees || [])
+      .filter((e: { unpaidLeave?: number }) => e.unpaidLeave)
+      .map((e: { id: string }) => e.id) as string[],
+    people: payroll?.employees || [],
+    cycles: params.cycles || 1,
+    changed: Object.keys(updates).filter((id) =>
+      ['salary', 'netSalary', 'prorate'].some((key) => key in updates[id]),
+    ),
+  };
 
   const summaryUrl = useMemo(() => {
     const deflated = Util.signPayload(
@@ -467,6 +523,7 @@ export const useCreatePayrollPageLogic = () => {
   };
 
   return {
+    leaveWarnings,
     payroll,
     loadingPayroll,
     walletBalance,

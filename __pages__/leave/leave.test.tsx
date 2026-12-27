@@ -239,6 +239,62 @@ describe('Leave requests page (M04-04)', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('shows what unpaid leave takes off pay', async () => {
+    api.getRequest.mockResolvedValue({
+      ...request,
+      paid: false,
+      pay: {
+        months: [
+          {
+            month: '2027-05',
+            days: 3,
+            daysInMonth: 21,
+            amountKobo: 4_285_714,
+          },
+        ],
+        takenKobo: 4_285_714,
+        problem: null,
+      },
+    });
+    show(<LeavePage />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'View Tobi Test' }),
+    );
+    expect(
+      await screen.findByText('₦42,857.14 comes off their salary.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('May 2027: 3 of 21 days, ₦42,857.14'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/right yourself/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['payroll_started', /put it right yourself in the next payroll/],
+    ['payroll_started', /took more off for this leave than it costs now/],
+    ['payroll_waiting', /SparkPay looks again every hour/],
+    ['payroll_waiting', /reject that payroll and make it again/],
+    ['in_two_payrolls', /Reject the one that is not needed/],
+    ['left_out', /pay them for that month in another payroll/],
+    ['paid_in_parts', /take it off yourself/],
+    ['not_all_taken', /or for their pay up to their last day/],
+    ['below_zero', /Take a deduction out/],
+    ['outside_paid_days', /If they are staying, cancel their exit/],
+    ['not_saved', /Payroll is not up to date with this leave yet/],
+  ] as const)('says what to do when pay is %s', async (problem, words) => {
+    api.getRequest.mockResolvedValue({
+      ...request,
+      paid: false,
+      status: 'cancelled',
+      pay: { months: [], takenKobo: 0, problem },
+    });
+    show(<LeavePage />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'View Tobi Test' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(words);
+  });
+
   it('lets a reader look, not record or cancel', async () => {
     show(<LeavePage />, 'read');
     fireEvent.click(

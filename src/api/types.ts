@@ -422,6 +422,8 @@ export enum SalaryAddOnTypeEnum {
   deduction = 'deduction',
   bonus = 'bonus',
   prorate = 'prorate',
+  /** Posted by leave (M04-05), never by hand */
+  unpaid_leave = 'unpaid_leave',
 }
 
 export enum SalaryAddOnStatusEnum {
@@ -1605,6 +1607,14 @@ export type LeaveDates = {
 export type LeaveRequestStatus =
   'pending' | 'approved' | 'rejected' | 'cancelled';
 
+export type UnpaidLeaveMonth = {
+  /** Such as 2027-04 */
+  month: string;
+  days: number;
+  daysInMonth: number;
+  amountKobo: number;
+};
+
 export type LeaveRequest = LeaveDates & {
   id: string;
   policyId: string;
@@ -1619,6 +1629,31 @@ export type LeaveRequest = LeaveDates & {
   decidedAt: string | null;
   createdAt: string;
   employee: ApprovalPerson | null;
+  /** Unpaid leave that SparkPay takes off pay, or null (M04-05) */
+  pay?: {
+    months: UnpaidLeaveMonth[];
+    /** What is in pay now */
+    takenKobo: number;
+    problem: LeavePayProblem | null;
+  } | null;
+};
+
+export type LeavePayProblem =
+  | 'payroll_started'
+  | 'payroll_waiting'
+  | 'in_two_payrolls'
+  | 'left_out'
+  | 'paid_in_parts'
+  | 'not_all_taken'
+  | 'below_zero'
+  | 'outside_paid_days'
+  | 'not_saved';
+
+/** Unpaid leave that needs HR before a payroll is made */
+export type LeavePayWarning = {
+  requestId: string;
+  employee: ApprovalPerson | null;
+  problem: LeavePayProblem;
 };
 
 export type RecordLeavePayload = LeaveDates & {
@@ -1636,12 +1671,7 @@ export type LeaveRequestPreview = {
   teammatesAway: number;
   /** Unpaid leave only */
   pay: {
-    months: {
-      month: string;
-      days: number;
-      daysInMonth: number;
-      amountKobo: number;
-    }[];
+    months: UnpaidLeaveMonth[];
     totalKobo: number;
     /** False: you take it off by hand */
     comesOffPay: boolean;

@@ -2,6 +2,7 @@ import { Button } from '@/components/Button/Button.component';
 import { TotalCard } from '@/components/Card/total-card.component';
 import { DatePicker } from '@/components/Input/date-picker.component';
 import { InputV2 } from '@/components/Input/Input.component';
+import { LeavePayWarnings } from '@/components/Leave/leave-pay-warnings.component';
 import { FileStorageSVG } from '@/components/svg';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import type { PayrollAgGridRow } from '@/components/Payroll/payroll-employees-ag-grid.types';
@@ -25,6 +26,7 @@ const PayrollEmployeesAgGrid = dynamic(
 const CreatePayroll: NextPage = () => {
   const {
     currency,
+    leaveWarnings,
     payroll,
     loadingPayroll,
     walletBalance,
@@ -111,6 +113,8 @@ const CreatePayroll: NextPage = () => {
                   />
                 )}
               </div>
+
+              <LeavePayWarnings {...leaveWarnings} />
 
               <div className="inputs">
                 <DatePicker

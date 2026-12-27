@@ -113,6 +113,15 @@ export class PayrollProcessor {
           precision,
         );
       }
+      if (employee.unpaidLeave) {
+        proratedSalary = Math.max(
+          0,
+          Util.getPreciseNumber(
+            proratedSalary - employee.unpaidLeave,
+            precision,
+          ),
+        );
+      }
       const remittanceGross = Util.getPreciseNumber(
         proratedSalary * cycles,
         precision,

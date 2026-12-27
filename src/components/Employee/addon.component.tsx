@@ -178,7 +178,11 @@ export const Addon = (props: IAddon) => {
               return (
                 <tr key={addon.id}>
                   <td className="white-space-nowrap">{addon.name}</td>
-                  <td>{addon.isNotTaxable ? 'untaxed bonus' : addon.type}</td>
+                  <td>
+                    {addon.isNotTaxable
+                      ? 'untaxed bonus'
+                      : addon.type.replace('_', ' ')}
+                  </td>
                   <td>
                     <div className="addon__description">
                       {addon.description}
