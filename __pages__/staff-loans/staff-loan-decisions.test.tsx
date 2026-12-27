@@ -1,5 +1,7 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useRouter } from 'next/router';
+import { useState } from 'react';
+import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
 import {
@@ -19,6 +21,7 @@ import {
 import { LoanNextStep } from '@/components/StaffLoans/loan-next-step.component';
 import {
   monthChoices,
+  problemWords,
   termWords,
 } from '@/components/StaffLoans/staff-loan.helpers';
 import NewLoanPage from '../../pages/staff-loans/new';
@@ -33,7 +36,8 @@ jest.mock('src/api', () => ({
       createLoan: jest.fn(),
       getReview: jest.fn(),
       setRequestTerms: jest.fn(),
-      decide: jest.fn(),
+      approve: jest.fn(),
+      decline: jest.fn(),
       cancel: jest.fn(),
       sendAgreement: jest.fn(),
       getPayout: jest.fn(),
@@ -169,7 +173,141 @@ describe('Deciding a staff loan (M16-02)', () => {
     await press('Approve');
 
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
-    expect(api.decide).toHaveBeenCalledWith('loan-1', true);
+    // an older server gives no version, and refuses to be sent one
+    expect(api.approve).toHaveBeenCalledWith('loan-1', undefined);
+  });
+
+  describe('approves only the terms on the screen (M16-04)', () => {
+    const refusal = (status: number, body: Record<string, unknown>) =>
+      HttpError.parse({
+        isAxiosError: true,
+        response: { status, data: body },
+        config: { url: '/hr/staff-loans/loan-1/decision', method: 'post' },
+      } as never);
+    /** The page around the card: `latest` is what the server has now. */
+    const page = (shown: Partial<StaffLoanDetails>, latest = shown) => {
+      const Page = () => {
+        const [current, setCurrent] = useState({ ...loan, ...shown });
+        onChange.mockImplementation(async () =>
+          setCurrent({ ...loan, ...latest }),
+        );
+
+        return <LoanNextStep loan={current} canWrite onChange={onChange} />;
+      };
+      renderWithStore(<Page />, { user, administrator: admin('write') });
+    };
+    let failed: jest.SpyInstance;
+    let saved: jest.SpyInstance;
+    const said = () => {
+      const { container, unmount } = render(failed.mock.calls[0][0]);
+      const text = container.textContent;
+      unmount();
+
+      return text;
+    };
+    beforeEach(() => {
+      failed = jest.spyOn(toast, 'error').mockReturnValue('');
+      saved = jest.spyOn(toast, 'success').mockReturnValue('');
+    });
+    afterEach(() => {
+      failed.mockRestore();
+      saved.mockRestore();
+    });
+
+    it('says the terms changed, and shows the new ones', async () => {
+      api.approve.mockRejectedValueOnce(
+        // the server's error answer has the words only, not the code
+        refusal(409, {
+          message:
+            'The terms of this request have changed. Read them again, then decide.',
+        }),
+      );
+      page({ termsVersion: 1 }, { termsVersion: 2 });
+      await screen.findByText('17%');
+      api.getReview.mockResolvedValue({ ...review, shareOfPay: 31 });
+      await press('Approve');
+
+      expect(await screen.findByText('31%')).toBeInTheDocument();
+      expect(api.approve).toHaveBeenCalledWith('loan-1', 1);
+      expect(said()).toBe(
+        'Request not approvedThe terms changed after you opened this page. Read them again, then decide.',
+      );
+      expect(saved).not.toHaveBeenCalled();
+
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled(),
+      );
+      await press('Approve');
+      await waitFor(() =>
+        expect(api.approve).toHaveBeenLastCalledWith('loan-1', 2),
+      );
+    });
+
+    it('never offers Approve beside the pay check of older terms', async () => {
+      api.approve.mockRejectedValueOnce(refusal(409, {}));
+      page({ termsVersion: 1 }, { termsVersion: 2 });
+      await screen.findByText('17%');
+      api.getReview.mockReturnValue(new Promise(() => undefined));
+      await press('Approve');
+
+      await waitFor(() =>
+        expect(screen.queryByText('17%')).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('shows that two people are needed by now', async () => {
+      api.approve.mockRejectedValueOnce(
+        refusal(409, {
+          message:
+            'This loan now needs a second approver, so it has to be approved again by two people.',
+        }),
+      );
+      page({ termsVersion: 1 });
+      await screen.findByText('17%');
+      api.getReview.mockResolvedValue({ ...review, needsSecondApprover: true });
+      await press('Approve');
+
+      expect(
+        await screen.findByText('Two people must approve'),
+      ).toBeInTheDocument();
+      expect(said()).toMatch(/now needs two people to approve it/);
+    });
+
+    it('loads a page again that was opened before the server update', async () => {
+      api.approve.mockRejectedValueOnce(
+        refusal(422, {
+          message: 'Validation Error',
+          errors: { termsVersion: 'termsVersion must be an integer number' },
+        }),
+      );
+      page({}, { termsVersion: 1 });
+      await press('Approve');
+      await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(failed).toHaveBeenCalled());
+      expect(said()).toMatch(/This page was out of date/);
+
+      await press('Approve');
+      await waitFor(() =>
+        expect(api.approve).toHaveBeenLastCalledWith('loan-1', 1),
+      );
+    });
+
+    it('keeps the page as it is after any other failure', async () => {
+      api.approve.mockRejectedValueOnce(refusal(500, {}));
+      page({ termsVersion: 1 });
+      await press('Approve');
+
+      await waitFor(() => expect(failed).toHaveBeenCalled());
+      expect(onChange).not.toHaveBeenCalled();
+      expect(api.getReview).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('has words for an import row that is their own loan', () => {
+    expect(problemWords(['own_loan'])).toBe(
+      'This is your own loan. Ask another administrator to bring it in.',
+    );
   });
 
   it('says when a second person is needed', async () => {
@@ -192,12 +330,12 @@ describe('Deciding a staff loan (M16-02)', () => {
     const onDone = jest.fn();
     renderWithStore(<DeclineLoanForm loan={loan} onDone={onDone} />);
     await press('Decline request');
-    expect(api.decide).not.toHaveBeenCalled();
+    expect(api.decline).not.toHaveBeenCalled();
     type('Reason (the employee sees this)', ' Ask in June ');
     await press('Decline request');
 
     await waitFor(() => expect(onDone).toHaveBeenCalled());
-    expect(api.decide).toHaveBeenCalledWith('loan-1', false, 'Ask in June');
+    expect(api.decline).toHaveBeenCalledWith('loan-1', 'Ask in June');
   });
 
   it('changes the terms, and says why the server refused them', async () => {

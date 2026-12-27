@@ -244,6 +244,8 @@ const PROBLEMS: Record<string, string> = {
   employee_not_active: 'This employee is not active.',
   open_loan_exists: 'This employee already has an open loan.',
   already_imported: 'This loan was already brought in.',
+  own_loan:
+    'This is your own loan. Ask another administrator to bring it in.',
   balance_above_original: 'What is left is more than was borrowed.',
   started_in_future: 'The start date is in the future.',
   start_in_past: 'The next repayment month has already passed.',
