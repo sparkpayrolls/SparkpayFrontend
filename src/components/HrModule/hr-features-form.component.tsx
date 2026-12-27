@@ -1,11 +1,17 @@
 import Link from 'next/link';
+import moment from 'moment';
 import { FormEvent, useState } from 'react';
 import { HrFeatureInfo, listWords } from 'src/helpers/hr-modules';
 import { SuiteRequest } from 'src/helpers/hooks/use-suite-request.hook';
 import { Button } from '../Button/Button.component';
 import { formatDay } from '../HrDocument/hr-document.helpers';
 import { OnboardingCard } from '../Onboarding/onboarding-frame.component';
+import { lagosDay } from './hr-bill.component';
 import { AskFailure, PRICE_PROMISE } from './request-hr-suite.component';
+
+/** The day in Nigeria a price starts, for example "1 February 2027". */
+const startDay = (from: string) =>
+  moment(lagosDay(new Date(from))).format('D MMMM YYYY');
 
 interface Props {
   features: HrFeatureInfo[];
@@ -64,6 +70,11 @@ export const HrFeaturesForm = (props: Props) => {
       return (
         <>
           {price && <span className="hr-suite__state">{price.priceLabel}</span>}
+          {price?.next && (
+            <span className="hr-suite__state">
+              {price.next.priceLabel} from {startDay(price.next.from)}
+            </span>
+          )}
           <div className="hr-suite__links">
             {feature.modules.map(({ href, title }) => (
               <Link key={href} href={href}>
