@@ -188,6 +188,10 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'You already have a claim type with this name.',
   ],
   [
+    /^an expense category with this name exists$/,
+    'You already have an expense category with this name.',
+  ],
+  [
     /^set the monthly hours first$/,
     'To pay by the hour, first set the monthly hours in Settings.',
   ],

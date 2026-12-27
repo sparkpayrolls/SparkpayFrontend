@@ -5,6 +5,8 @@ import {
   ClaimType,
   ClaimTypeInput,
   CompanyHoliday,
+  ExpenseCategory,
+  ExpenseCategoryInput,
 } from '../types';
 
 /** Employer endpoints for claims (M03). */
@@ -48,6 +50,46 @@ export class ClaimModule extends HttpRepository {
   async setTypeArchived(typeId: string, archived: boolean) {
     const { data } = await this.post<ClaimType>(
       `/hr/claims/types/${typeId}/${archived ? 'archive' : 'restore'}`,
+      {},
+    );
+
+    return data;
+  }
+
+  /** Active and archived ones, active first (M03-02). */
+  async getCategories() {
+    const { data } = await this.get<ExpenseCategory[]>(
+      '/hr/claims/categories',
+      { params: { status: 'all' } },
+    );
+
+    return data;
+  }
+
+  async addCategory(category: ExpenseCategoryInput) {
+    const { data } = await this.post<ExpenseCategory>(
+      '/hr/claims/categories',
+      category,
+    );
+
+    return data;
+  }
+
+  async updateCategory(
+    categoryId: string,
+    changes: Partial<ExpenseCategoryInput>,
+  ) {
+    const { data } = await this.patch<ExpenseCategory>(
+      `/hr/claims/categories/${categoryId}`,
+      changes,
+    );
+
+    return data;
+  }
+
+  async setCategoryArchived(categoryId: string, archived: boolean) {
+    const { data } = await this.post<ExpenseCategory>(
+      `/hr/claims/categories/${categoryId}/${archived ? 'archive' : 'restore'}`,
       {},
     );
 

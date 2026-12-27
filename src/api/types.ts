@@ -1274,6 +1274,21 @@ export type ClaimType = Required<
   people: { id: string; firstname: string | null; lastname: string | null }[];
 };
 
+/** M03-02: something staff can claim back. Never taxable. */
+export type ExpenseCategoryInput = {
+  name: string;
+  claimLimitKobo: number | null;
+  /** for one person */
+  monthlyLimitKobo: number | null;
+  /** above this a receipt is needed; 0 is always */
+  receiptAboveKobo: number;
+};
+
+export type ExpenseCategory = ExpenseCategoryInput & {
+  id: string;
+  status: 'active' | 'archived';
+};
+
 export type ClaimSettings = {
   /** null until the employer sets it */
   monthlyHours: number | null;
