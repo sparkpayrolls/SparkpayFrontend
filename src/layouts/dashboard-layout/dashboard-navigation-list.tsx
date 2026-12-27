@@ -8,6 +8,7 @@ import {
   OrganizationSettingsSvg,
   PayrollSvg,
   RemittancePaymentsSvg,
+  StaffViewSvg,
   // RemittancesSvg,
   TransactionsSvg,
 } from '@/components/svg';
@@ -31,6 +32,7 @@ import {
   HrModuleInfo,
   OpenModules,
   releasedHrModules,
+  STAFF_VIEW_PATH,
 } from 'src/helpers/hr-modules';
 
 type INavIcon = Pick<IDashboardNavigationListItem, 'Icon' | 'icon'>;
@@ -222,8 +224,9 @@ export const HrSuiteNav = () => {
   const open = useContext(OpenModules);
   const here = hrModuleFor(pathname);
   const onSuitePage = pathname === HR_SUITE_PATH;
+  const onStaffView = pathname === STAFF_VIEW_PATH;
   const [expanded, setExpanded] = useState(() =>
-    startsOpen(!!here || onSuitePage),
+    startsOpen(!!here || onSuitePage || onStaffView),
   );
   const released = releasedHrModules();
   const modules = released.filter(({ key }) => open === null || open?.[key]);
@@ -260,7 +263,7 @@ export const HrSuiteNav = () => {
         className={classNames(
           'dashboard-navigation__link dashboard-navigation__toggle',
           // closed, the heading says where you are
-          { active: !expanded && (!!here || onSuitePage) },
+          { active: !expanded && (!!here || onSuitePage || onStaffView) },
         )}
         aria-expanded={expanded}
         onClick={toggle}
@@ -283,6 +286,18 @@ export const HrSuiteNav = () => {
               </HrSuiteLink>
             </li>
           ))}
+          {isFeatureOn('staffView') && (
+            <li>
+              <HrSuiteLink
+                Icon={StaffViewSvg}
+                icon="eye"
+                href={STAFF_VIEW_PATH}
+                isHere={onStaffView}
+              >
+                What employees see
+              </HrSuiteLink>
+            </li>
+          )}
           {open && modules.length < released.length && (
             <li>
               <HrSuiteLink

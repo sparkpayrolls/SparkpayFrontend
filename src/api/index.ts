@@ -43,6 +43,7 @@ import { OnboardingModule } from './modules/onboarding.module';
 import { ProfileModule } from './modules/profile.module';
 import { SessionModule } from './modules/session.module';
 import { SpeakUpModule } from './modules/speak-up.module';
+import { StaffViewModule } from './modules/staff-view.module';
 import { TicketModule } from './modules/ticket.module';
 import { ClaimModule } from './modules/claim.module';
 import { TimeTrackingModule } from './modules/time-tracking.module';
@@ -209,6 +210,9 @@ export class $api {
 
   // B-04
   static hrModules = new HrModulesModule(this.$axios);
+
+  // L-05
+  static staffView = new StaffViewModule(this.$axios);
 
   // M06-05
   static letter = new LetterModule(this.$axios);

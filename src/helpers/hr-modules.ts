@@ -15,6 +15,9 @@ import { isFeatureOn, WebsiteFeature } from './features';
 
 export const HR_SUITE_PATH = '/hr-suite';
 
+/** Where the employer chooses what employees see (L-05). */
+export const STAFF_VIEW_PATH = '/hr-suite/employees-see';
+
 export type HrModuleInfo = {
   key: HrModuleKey;
   href: string;
