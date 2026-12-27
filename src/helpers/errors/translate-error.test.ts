@@ -259,6 +259,73 @@ describe('creating a wallet account with a BVN', () => {
   });
 });
 
+describe('bank codes from the API (E-05)', () => {
+  const ENDPOINTS: [string, string][] = [
+    ['post', '/company-wallets/transactions/accounts'],
+    ['post', '/payments/generate-dva'],
+    ['post', '/payments/resolve-account'],
+    ['put', '/companies'],
+  ];
+  // the text the API sends beside the code, which this must not depend on
+  const coded = (apiCode: string, [method, url]: [string, string]) =>
+    translateError({
+      status: 400,
+      apiCode,
+      rawMessage: 'Words that may change at any time.',
+      requestId: '4f8f7f0e-5a55-4a08-8a2c-8a7f0d3f3b11',
+      url,
+      method,
+    });
+
+  it.each(ENDPOINTS)('never blames the details for an outage: %s %s', (...at) => {
+    // a provider's 503, 429 or timeout
+    const { kind, message } = coded('BANK_PARTNER_UNAVAILABLE', at);
+    expect(kind).toBe('server');
+    expect(message).toBe(
+      `${ERROR_TEXT.bankingPartnerDown} Reference 4f8f7f0e-5a55-4a08-8a2c-8a7f0d3f3b11.`,
+    );
+  });
+
+  it.each(ENDPOINTS)('says it is our problem when our key fails: %s %s', (...at) => {
+    // a provider's 401
+    expect(coded('BANK_DETAILS_NOT_CHECKED', at).message).toContain(
+      ERROR_TEXT.ourSetup,
+    );
+  });
+
+  it.each(ENDPOINTS)('stays neutral when the cause is not known: %s %s', (...at) => {
+    expect(coded('BANK_ACCOUNT_NOT_CONFIRMED', at).message).toBe(
+      ERROR_TEXT.accountNotConfirmed,
+    );
+  });
+
+  it('names the BVN only when it was refused', () => {
+    expect(coded('BANK_DETAILS_REFUSED', ENDPOINTS[0]).message).toBe(
+      ERROR_TEXT.bvn,
+    );
+    expect(coded('BANK_DETAILS_REFUSED', ENDPOINTS[1]).message).toBe(
+      ERROR_TEXT.bankDetails,
+    );
+    expect(coded('BANK_DETAILS_REFUSED', ENDPOINTS[3]).message).toBe(
+      ERROR_TEXT.accountDetails,
+    );
+    expect(coded('BVN_NAME_MISMATCH', ENDPOINTS[0]).message).toBe(
+      'The name on the BVN does not match the name on the account.',
+    );
+  });
+
+  it('still reads the text of an API that sends no code yet', () => {
+    expect(
+      say({
+        status: 400,
+        rawMessage: 'Request failed with status code 503',
+        url: ENDPOINTS[0][1],
+        method: 'post',
+      }),
+    ).toBe(ERROR_TEXT.bankingPartnerDown);
+  });
+});
+
 it('uses no HTTP words, codes or em dashes in any wording', () => {
   Object.values(ERROR_TEXT).forEach((text) => {
     expect(text).not.toMatch(/http|status|\b[45]\d\d\b|\u2014|oops/i);
