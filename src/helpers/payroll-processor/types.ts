@@ -19,6 +19,8 @@ export type Employee = {
   netSalary?: number;
   bonus: Addon[];
   deductions: Addon[];
+  /** Naira that unpaid leave takes off salary, before pension and tax */
+  unpaidLeave?: number;
   excludeFromTotals?: boolean;
   statutoryDeductionOptions?: Record<string, StatutoryDeductionOptions>;
   salaryBreakdown?: SalaryBreakdown;

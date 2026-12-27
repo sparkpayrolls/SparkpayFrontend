@@ -239,6 +239,53 @@ describe('Leave requests page (M04-04)', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('shows what unpaid leave takes off pay', async () => {
+    api.getRequest.mockResolvedValue({
+      ...request,
+      paid: false,
+      pay: {
+        months: [
+          {
+            month: '2027-05',
+            days: 3,
+            daysInMonth: 21,
+            amountKobo: 4_285_714,
+          },
+        ],
+        takenKobo: 4_285_714,
+        problem: null,
+      },
+    });
+    show(<LeavePage />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'View Tobi Test' }),
+    );
+    expect(
+      await screen.findByText('₦42,857.14 comes off their salary.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('May 2027: 3 of 21 days, ₦42,857.14'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/right yourself/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['payroll_started', /put it right yourself in the next payroll/],
+    ['not_saved', /Payroll is not up to date with this leave yet/],
+  ] as const)('says what to do when pay is %s', async (problem, words) => {
+    api.getRequest.mockResolvedValue({
+      ...request,
+      paid: false,
+      status: 'cancelled',
+      pay: { months: [], takenKobo: 0, problem },
+    });
+    show(<LeavePage />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'View Tobi Test' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(words);
+  });
+
   it('lets a reader look, not record or cancel', async () => {
     show(<LeavePage />, 'read');
     fireEvent.click(

@@ -6,7 +6,13 @@ import { formatDate } from '../Approvals/approvals.helpers';
 import { Button } from '../Button/Button.component';
 import { FormError } from '../Shared/form-error.component';
 import { StatusChip } from '../StatusChip/status-chip.component';
-import { datesText, daysText, LEAVE_STATUSES } from './leave-request.helpers';
+import {
+  datesText,
+  daysText,
+  LEAVE_STATUSES,
+  monthLabel,
+  naira,
+} from './leave-request.helpers';
 
 interface LeaveDetailsProps {
   requestId: string;
@@ -15,6 +21,44 @@ interface LeaveDetailsProps {
   canCancel?: boolean;
   onCancelled?: () => void;
 }
+
+/** What unpaid leave takes off pay, and what HR has to do by hand. */
+const UnpaidPay = ({ pay }: { pay: NonNullable<LeaveRequest['pay']> }) => (
+  <section aria-label="Pay" className="leave__card">
+    {pay.takenKobo > 0 && (
+      <>
+        <p>
+          <strong>{`${naira(pay.takenKobo)} comes off their salary.`}</strong>
+        </p>
+        <ul>
+          {pay.months.map(({ month, days, daysInMonth, amountKobo }) => (
+            <li key={month}>
+              {`${monthLabel(month)}: ${days} of ${daysInMonth} days, ${naira(
+                amountKobo,
+              )}`}
+            </li>
+          ))}
+        </ul>
+        <p className="leave__hint">
+          If a payroll for the month had already been started, it comes off the
+          next one.
+        </p>
+      </>
+    )}
+    {pay.problem === 'payroll_started' && (
+      <p role="alert">
+        This leave changed after a payroll had taken it off. Check their pay,
+        and put it right yourself in the next payroll.
+      </p>
+    )}
+    {pay.problem === 'not_saved' && (
+      <p role="alert">
+        Payroll is not up to date with this leave yet. SparkPay tries again
+        every day. Check it before you run payroll.
+      </p>
+    )}
+  </section>
+);
 
 /** One request for leave, with a way to cancel it (M04-04). */
 export const LeaveDetails = ({
@@ -107,6 +151,9 @@ export const LeaveDetails = ({
           </>
         )}
       </dl>
+      {request.pay && (request.pay.takenKobo > 0 || request.pay.problem) && (
+        <UnpaidPay pay={request.pay} />
+      )}
       {canCancel && isOpen && (
         <form onSubmit={cancel} className="flex flex-col gap-2" noValidate>
           <label className="flex flex-col text-sm">
