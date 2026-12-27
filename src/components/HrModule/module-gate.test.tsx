@@ -77,6 +77,7 @@ describe('ModuleGate (B-04)', () => {
     ['/approvals', 'Approvals'],
     ['/ask-hr', 'Ask HR'],
     ['/ask-hr/[id]', 'Ask HR'],
+    ['/leave', 'Leave'],
     ['/leave/policies', 'Leave'],
     ['/speak-up/settings', 'Speak Up'],
     ['/time-tracking/reports', 'Time Tracking'],

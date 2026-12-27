@@ -59,14 +59,14 @@ const HR_MODULES: HrModuleInfo[] = [
   },
   {
     key: 'leave',
-    href: '/leave/policies',
+    href: '/leave',
     Icon: LeaveSvg,
     icon: 'calendar-event',
     path: /^\/leave(\/|$)/,
     website: 'leave',
     title: 'Leave',
     description:
-      'Set the leave your employees can take: how many days, how much notice and who it is for.',
+      'Your employees ask for leave in the app. See who is away, what each person has left, and set the rules.',
   },
   {
     key: 'speakUp',

@@ -1,12 +1,18 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
+  EmployeeLeaveBalances,
+  LeaveBalance,
+  LeaveCalendar,
   LeavePolicy,
   LeavePolicyEmployee,
   LeavePolicyRules,
   LeavePolicyStatusFilter,
+  LeaveRequest,
+  LeaveRequestPreview,
+  RecordLeavePayload,
 } from '../types';
 
-/** Employer endpoints for leave policies (M04-01). */
+/** Employer endpoints for leave (M04). */
 export class LeaveModule extends HttpRepository {
   async getPolicies(status: LeavePolicyStatusFilter = 'active') {
     return (
@@ -53,6 +59,74 @@ export class LeaveModule extends HttpRepository {
     return (
       await this.get<LeavePolicyEmployee[]>(
         `/hr/leave/policies/${policyId}/employees`,
+      )
+    ).data;
+  }
+
+  async getRequests(params: Record<string, unknown>) {
+    return this.get<LeaveRequest[]>('/hr/leave/requests', { params });
+  }
+
+  async getRequest(requestId: string) {
+    return (await this.get<LeaveRequest>(`/hr/leave/requests/${requestId}`))
+      .data;
+  }
+
+  /** Days it would use, and what unpaid days cost. Saves nothing. */
+  async previewRequest(leave: RecordLeavePayload) {
+    return (
+      await this.post<LeaveRequestPreview>('/hr/leave/requests/preview', leave)
+    ).data;
+  }
+
+  async recordLeave(leave: RecordLeavePayload) {
+    return (await this.post<LeaveRequest>('/hr/leave/requests', leave)).data;
+  }
+
+  async cancelRequest(requestId: string, reason: string) {
+    return (
+      await this.post<LeaveRequest>(`/hr/leave/requests/${requestId}/cancel`, {
+        reason,
+      })
+    ).data;
+  }
+
+  async getCalendar(params: { from: string; to: string }) {
+    return (await this.get<LeaveCalendar>('/hr/leave/calendar', { params }))
+      .data;
+  }
+
+  async getBalances(params: Record<string, unknown>) {
+    return this.get<EmployeeLeaveBalances[]>('/hr/leave/balances', { params });
+  }
+
+  async exportBalances(params: Record<string, unknown>) {
+    return (
+      await this.get<{ filename: string; csv: string }>(
+        '/hr/leave/balances/export',
+        { params },
+      )
+    ).data;
+  }
+
+  async getEmployeeBalances(employeeId: string) {
+    return (
+      await this.get<LeaveBalance[]>(
+        `/hr/leave/employees/${employeeId}/balances`,
+      )
+    ).data;
+  }
+
+  /** Less than 0 takes days away. */
+  async adjustBalance(
+    employeeId: string,
+    policyId: string,
+    change: { days: number; reason: string; year: number },
+  ) {
+    return (
+      await this.post<LeaveBalance[]>(
+        `/hr/leave/employees/${employeeId}/balances/${policyId}/adjust`,
+        change,
       )
     ).data;
   }

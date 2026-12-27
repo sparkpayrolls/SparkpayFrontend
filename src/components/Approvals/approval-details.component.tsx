@@ -3,6 +3,7 @@ import { Dispatch, FormEvent, useState } from 'react';
 import { $api } from 'src/api';
 import { ApprovalRequest } from 'src/api/types';
 import { FormError } from '../Shared/form-error.component';
+import { LeaveDetails } from '../Leave/leave-details.component';
 import { TimesheetDetails } from '../TimeTracking/timesheet-details.component';
 import {
   approvalStatusLabel,
@@ -87,6 +88,9 @@ export const ApprovalDetails = ({
         ['pending', 'approved'].includes(request.status) && (
           <TimesheetDetails timesheetId={request.subjectId} />
         )}
+      {request.type === 'leave' && (
+        <LeaveDetails requestId={request.subjectId} key={request.status} />
+      )}
       <ol aria-label="Steps">
         {request.steps.map((step, index) => (
           <li key={index}>

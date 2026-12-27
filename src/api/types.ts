@@ -1347,6 +1347,101 @@ export type LeavePolicyEmployee = {
   };
 };
 
+// M04-02 to M04-04 leave requests, balances and the calendar
+
+export type LeaveDates = {
+  /** YYYY-MM-DD, both included */
+  from: string;
+  to: string;
+  /** Only the afternoon of the first day */
+  startsMidday: boolean;
+  /** Only the morning of the last day */
+  endsMidday: boolean;
+};
+
+export type LeaveRequestStatus =
+  'pending' | 'approved' | 'rejected' | 'cancelled';
+
+export type LeaveRequest = LeaveDates & {
+  id: string;
+  policyId: string;
+  policyName: string;
+  type: LeaveType;
+  paid: boolean;
+  days: number;
+  note: string | null;
+  status: LeaveRequestStatus;
+  onBehalf: boolean;
+  comment: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+  employee: ApprovalPerson | null;
+};
+
+export type RecordLeavePayload = LeaveDates & {
+  employeeId: string;
+  policyId: string;
+  note?: string;
+};
+
+export type LeaveRequestPreview = {
+  days: number;
+  holidays: { date: string; name: string }[];
+  available: number;
+  /** Why it cannot be saved, or null */
+  problem: string | null;
+  teammatesAway: number;
+  /** Unpaid leave only */
+  pay: {
+    months: {
+      month: string;
+      days: number;
+      daysInMonth: number;
+      amountKobo: number;
+    }[];
+    totalKobo: number;
+    /** False: you take it off by hand */
+    comesOffPay: boolean;
+  } | null;
+};
+
+export type LeaveBalance = {
+  policyId: string;
+  name: string;
+  type: LeaveType;
+  paid: boolean;
+  year: number;
+  yearly: number;
+  earned: number;
+  carriedOver: number;
+  carryExpiresOn: string | null;
+  lapsed: number;
+  adjusted: number;
+  approved: number;
+  pending: number;
+  available: number;
+};
+
+export type EmployeeLeaveBalances = {
+  employee: { id: string; firstname: string; lastname: string };
+  balances: LeaveBalance[];
+};
+
+export type LeaveCalendar = {
+  from: string;
+  to: string;
+  holidays: { date: string; name: string }[];
+  /** 1 is Monday */
+  workDays: number[];
+  leave: (LeaveDates & {
+    id: string;
+    person: ApprovalPerson & { id: string };
+    waiting: boolean;
+    policyName: string;
+    days: number;
+  })[];
+};
+
 /** Onboarding (M07-01) */
 export type OnboardingTaskKind =
   'bank' | 'ids' | 'upload' | 'sign' | 'read' | 'todo';

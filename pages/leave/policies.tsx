@@ -25,6 +25,7 @@ import {
   leaveTypeLabel,
   newSuggestions,
 } from '@/components/Leave/leave-policy.helpers';
+import { LeaveFrame } from '@/components/HrPage/hr-page.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 
@@ -171,172 +172,174 @@ const LeavePoliciesPage: NextPage = () => {
         </div>
       )}
       {!off && !editing && (
-        <div className="leave">
-          <p>
-            Set the leave your staff can take. Working days use your company
-            holidays and work week.
-          </p>
-          <div className="leave__filters">
-            <label className="leave__field">
-              Show
-              <select
-                value={status}
-                onChange={(e) =>
-                  setStatus(e.target.value as LeavePolicyStatusFilter)
-                }
-              >
-                {STATUS_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
+        <LeaveFrame tab="policies">
+          <div className="leave">
+            <p>
+              Set the leave your staff can take. Working days use your company
+              holidays and work week.
+            </p>
+            <div className="leave__filters">
+              <label className="leave__field">
+                Show
+                <select
+                  value={status}
+                  onChange={(e) =>
+                    setStatus(e.target.value as LeavePolicyStatusFilter)
+                  }
+                >
+                  {STATUS_OPTIONS.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {canChange && (
+                <>
+                  <Button
+                    label="Add a policy"
+                    primary
+                    onClick={() => setEditing({})}
+                  />
+                  <Button
+                    label="Start with suggested policies"
+                    onClick={showSuggestions}
+                  />
+                </>
+              )}
+            </div>
+            {suggestions && (
+              <section className="leave__card" aria-label="Suggested policies">
+                <h2 className="leave__title">Suggested policies</h2>
+                <p>
+                  These follow the Labour Act minimums or give more. Untick any
+                  you do not want. You can change each one after adding it.
+                </p>
+                {suggestions.length === 0 && (
+                  <p>You already have every suggested policy.</p>
+                )}
+                {suggestions.map((suggestion) => (
+                  <label key={suggestion.name} className="leave__choice">
+                    <input
+                      type="checkbox"
+                      checked={chosen.includes(suggestion.name)}
+                      onChange={() =>
+                        setChosen((now) =>
+                          now.includes(suggestion.name)
+                            ? now.filter((name) => name !== suggestion.name)
+                            : [...now, suggestion.name],
+                        )
+                      }
+                    />
+                    {suggestion.name}: {daysLabel(suggestion.daysPerYear)} a
+                    year, {suggestion.paid ? 'paid' : 'unpaid'}
+                  </label>
                 ))}
-              </select>
-            </label>
-            {canChange && (
-              <>
-                <Button
-                  label="Add a policy"
-                  primary
-                  onClick={() => setEditing({})}
-                />
-                <Button
-                  label="Start with suggested policies"
-                  onClick={showSuggestions}
-                />
-              </>
+                <div className="leave__actions">
+                  <Button
+                    label="Add selected"
+                    primary
+                    showSpinner={adding}
+                    disabled={adding || chosen.length === 0}
+                    onClick={addChosen}
+                  />
+                  <Button
+                    label="Cancel"
+                    disabled={adding}
+                    onClick={() => setSuggestions(null)}
+                  />
+                </div>
+              </section>
+            )}
+            <TableLayout title="Leave policies">
+              <TableV2 loading={loading}>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Days a year</th>
+                    <th>Pay</th>
+                    <th>For</th>
+                    <th>Status</th>
+                    {canChange && <th>Actions</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {policies.map((policy) => (
+                    <tr key={policy.id}>
+                      <td>{policy.name}</td>
+                      <td>{leaveTypeLabel(policy.type)}</td>
+                      <td>{daysLabel(policy.daysPerYear)}</td>
+                      <td>{policy.paid ? 'Paid' : 'Unpaid'}</td>
+                      <td>{appliesToLabel(policy)}</td>
+                      <td>{policy.status === 'active' ? 'In use' : 'Archived'}</td>
+                      {canChange && (
+                        <td>
+                          <div className="leave__row-actions">
+                            {policy.status === 'active' && (
+                              <>
+                                <Button
+                                  label="Edit"
+                                  onClick={() => setEditing({ policy })}
+                                />
+                                <Button
+                                  label="Archive"
+                                  disabled={busy === policy.id}
+                                  onClick={() => act(policy, 'archive')}
+                                />
+                              </>
+                            )}
+                            {policy.status === 'archived' && (
+                              <Button
+                                label="Restore"
+                                disabled={busy === policy.id}
+                                onClick={() => act(policy, 'restore')}
+                              />
+                            )}
+                            {!policy.inUse && confirmDelete !== policy.id && (
+                              <Button
+                                label="Delete"
+                                onClick={() => setConfirmDelete(policy.id)}
+                              />
+                            )}
+                            {confirmDelete === policy.id && (
+                              <>
+                                <Button
+                                  label="Yes, delete"
+                                  disabled={busy === policy.id}
+                                  onClick={() => act(policy, 'delete')}
+                                />
+                                <Button
+                                  label="Keep it"
+                                  onClick={() => setConfirmDelete(null)}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </TableV2>
+            </TableLayout>
+            {!loading && failed && (
+              <div className="flex flex-col items-center gap-2">
+                <TableEmptyState text="We could not load the leave policies." />
+                <Button label="Try again" onClick={load} />
+              </div>
+            )}
+            {!loading && !failed && policies.length === 0 && (
+              <TableEmptyState
+                text={
+                  status === 'active'
+                    ? 'No leave policies yet. Add one, or start with the suggested policies.'
+                    : 'No leave policies to show.'
+                }
+              />
             )}
           </div>
-          {suggestions && (
-            <section className="leave__card" aria-label="Suggested policies">
-              <h2 className="leave__title">Suggested policies</h2>
-              <p>
-                These follow the Labour Act minimums or give more. Untick any
-                you do not want. You can change each one after adding it.
-              </p>
-              {suggestions.length === 0 && (
-                <p>You already have every suggested policy.</p>
-              )}
-              {suggestions.map((suggestion) => (
-                <label key={suggestion.name} className="leave__choice">
-                  <input
-                    type="checkbox"
-                    checked={chosen.includes(suggestion.name)}
-                    onChange={() =>
-                      setChosen((now) =>
-                        now.includes(suggestion.name)
-                          ? now.filter((name) => name !== suggestion.name)
-                          : [...now, suggestion.name],
-                      )
-                    }
-                  />
-                  {suggestion.name}: {daysLabel(suggestion.daysPerYear)} a
-                  year, {suggestion.paid ? 'paid' : 'unpaid'}
-                </label>
-              ))}
-              <div className="leave__actions">
-                <Button
-                  label="Add selected"
-                  primary
-                  showSpinner={adding}
-                  disabled={adding || chosen.length === 0}
-                  onClick={addChosen}
-                />
-                <Button
-                  label="Cancel"
-                  disabled={adding}
-                  onClick={() => setSuggestions(null)}
-                />
-              </div>
-            </section>
-          )}
-          <TableLayout title="Leave policies">
-            <TableV2 loading={loading}>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Type</th>
-                  <th>Days a year</th>
-                  <th>Pay</th>
-                  <th>For</th>
-                  <th>Status</th>
-                  {canChange && <th>Actions</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {policies.map((policy) => (
-                  <tr key={policy.id}>
-                    <td>{policy.name}</td>
-                    <td>{leaveTypeLabel(policy.type)}</td>
-                    <td>{daysLabel(policy.daysPerYear)}</td>
-                    <td>{policy.paid ? 'Paid' : 'Unpaid'}</td>
-                    <td>{appliesToLabel(policy)}</td>
-                    <td>{policy.status === 'active' ? 'In use' : 'Archived'}</td>
-                    {canChange && (
-                      <td>
-                        <div className="leave__row-actions">
-                          {policy.status === 'active' && (
-                            <>
-                              <Button
-                                label="Edit"
-                                onClick={() => setEditing({ policy })}
-                              />
-                              <Button
-                                label="Archive"
-                                disabled={busy === policy.id}
-                                onClick={() => act(policy, 'archive')}
-                              />
-                            </>
-                          )}
-                          {policy.status === 'archived' && (
-                            <Button
-                              label="Restore"
-                              disabled={busy === policy.id}
-                              onClick={() => act(policy, 'restore')}
-                            />
-                          )}
-                          {!policy.inUse && confirmDelete !== policy.id && (
-                            <Button
-                              label="Delete"
-                              onClick={() => setConfirmDelete(policy.id)}
-                            />
-                          )}
-                          {confirmDelete === policy.id && (
-                            <>
-                              <Button
-                                label="Yes, delete"
-                                disabled={busy === policy.id}
-                                onClick={() => act(policy, 'delete')}
-                              />
-                              <Button
-                                label="Keep it"
-                                onClick={() => setConfirmDelete(null)}
-                              />
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </TableV2>
-          </TableLayout>
-          {!loading && failed && (
-            <div className="flex flex-col items-center gap-2">
-              <TableEmptyState text="We could not load the leave policies." />
-              <Button label="Try again" onClick={load} />
-            </div>
-          )}
-          {!loading && !failed && policies.length === 0 && (
-            <TableEmptyState
-              text={
-                status === 'active'
-                  ? 'No leave policies yet. Add one, or start with the suggested policies.'
-                  : 'No leave policies to show.'
-              }
-            />
-          )}
-        </div>
+        </LeaveFrame>
       )}
     </DashboardLayout>
   );

@@ -94,7 +94,7 @@ describe('the menu', () => {
     ).toEqual([
       ['Approvals', '/approvals'],
       ['Ask HR', '/ask-hr'],
-      ['Leave', '/leave/policies'],
+      ['Leave', '/leave'],
       ['Speak Up', '/speak-up'],
       ['Time Tracking', '/time-tracking'],
       ['Documents', '/employees/documents'],

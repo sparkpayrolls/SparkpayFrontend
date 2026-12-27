@@ -80,3 +80,113 @@
     cursor: pointer;
   }
 }
+
+// M04-04 the leave calendar
+.leave-month {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  th,
+  td {
+    min-width: 28px;
+    height: 36px;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.75rem;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  tr > th:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 190px;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    z-index: 1;
+
+    span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+  }
+
+  &__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    li::before {
+      content: '';
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--line);
+      background: var(--day);
+    }
+  }
+
+  .is-closed,
+  &__key .is-closed {
+    --day: var(--canvas);
+  }
+
+  .is-away,
+  &__key .is-away {
+    --day: var(--brand);
+  }
+
+  // stripes, so it does not depend on colour alone
+  .is-waiting,
+  &__key .is-waiting {
+    --day: repeating-linear-gradient(
+      135deg,
+      var(--brand) 0 3px,
+      transparent 3px 7px
+    );
+  }
+
+  td,
+  thead .is-closed {
+    background: var(--day, transparent);
+  }
+
+  td.is-afternoon,
+  td.is-morning {
+    background-size: 50% 100%;
+    background-repeat: no-repeat;
+    background-image: linear-gradient(var(--brand), var(--brand));
+    background-color: transparent;
+  }
+
+  td.is-waiting.is-afternoon,
+  td.is-waiting.is-morning {
+    background-image: var(--day);
+  }
+
+  td.is-afternoon {
+    background-position: right;
+  }
+}
