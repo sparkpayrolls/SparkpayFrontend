@@ -46,7 +46,7 @@ export const NOTE_WORDS: Record<FinalPayNote, string> = {
   over_limit:
     'Everything taken from their pay comes to more than one third of it, which is the most the Labour Act allows in a month. Check their deductions.',
   lines_missed:
-    'Some lines are not in payroll, so they are not paid. They are marked below. If payroll has not been created yet, take final pay out and add it again. If it has, pay them another way.',
+    'Some lines are not in payroll, so they are not paid. They are marked below. If payroll has not been created yet, take final pay out and add it again. If it has, another payroll for the same month can still pay them. To pay them another way, first delete them from their salary additions, so they are not paid twice.',
 };
 
 export const STATUS_CHIPS = {
@@ -216,6 +216,6 @@ export const statementWords = ({ state, request }: FinalPayStatement) => {
     case 'ready':
       return 'Payroll has paid. Read the statement, then send it. You sign first, and then they do. Signing says only that they received it.';
     default:
-      return 'You can send a statement once payroll has paid everything for this month. This can take up to an hour after the payment.';
+      return 'You can send a statement once payroll has paid everything for this month. This can take up to an hour after the payment. If a line is not in payroll, you can send it when the month is over.';
   }
 };
