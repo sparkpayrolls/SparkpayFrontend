@@ -58,14 +58,14 @@ const OnboardingTemplatePage: NextPage = () => {
     setFailed(false);
     const from = id === 'new' ? copy : id;
     try {
-      const [found, letterPage, policyPage] = await Promise.all([
+      const [found, letterTemplates, policyPage] = await Promise.all([
         from ? $api.onboarding.getTemplate(from) : null,
-        hasDocuments ? $api.letter.getTemplates({ limit: 100 }) : null,
+        hasDocuments ? $api.letter.getForLetters() : null,
         hasDocuments
           ? $api.hrDocument.getDocuments({ kind: 'policy', limit: 100 })
           : null,
       ]);
-      setLetters(letterPage?.data || []);
+      setLetters(letterTemplates || []);
       setPolicies(
         (policyPage?.data || []).filter(
           ({ mustAcknowledge }) => mustAcknowledge,

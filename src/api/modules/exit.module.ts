@@ -8,6 +8,11 @@ import {
   ExitTask,
   ExitTemplate,
   ExitTemplateInput,
+  FinalPay,
+  FinalPayInput,
+  FinalPayStatement,
+  LetterBlock,
+  ReferenceLetter,
 } from '../types';
 
 /** Employer endpoints for exit checklists (M07-03). */
@@ -92,5 +97,85 @@ export class ExitModule extends HttpRepository {
 
   async cancel(id: string) {
     await this.delete(`/hr/exits/${id}`);
+  }
+
+  // ---- final pay (G-09), for people with Payroll access ----
+
+  async getFinalPay(id: string) {
+    return (await this.get<FinalPay>(`/hr/exits/${id}/final-pay`)).data;
+  }
+
+  /** Works out the figures on the server and saves nothing. */
+  async previewFinalPay(id: string, input: FinalPayInput) {
+    const { data } = await this.post<FinalPay>(
+      `/hr/exits/${id}/final-pay/preview`,
+      input,
+    );
+
+    return data;
+  }
+
+  /** `netKobo` is the net pay on screen, so a changed figure is refused. */
+  async confirmFinalPay(id: string, input: FinalPayInput, netKobo: number) {
+    const { data } = await this.post<FinalPay>(`/hr/exits/${id}/final-pay`, {
+      ...input,
+      netKobo,
+    });
+
+    return data;
+  }
+
+  async undoFinalPay(id: string) {
+    await this.delete(`/hr/exits/${id}/final-pay`);
+  }
+
+  // ---- what the leaver takes with them (M07-04) ----
+
+  async getStatement(id: string) {
+    const { data } = await this.get<FinalPayStatement>(
+      `/hr/exits/${id}/final-pay/statement`,
+    );
+
+    return data;
+  }
+
+  async sendStatement(id: string) {
+    const { data } = await this.post<FinalPayStatement>(
+      `/hr/exits/${id}/final-pay/statement`,
+      {},
+    );
+
+    return data;
+  }
+
+  async getReference(id: string) {
+    const { data } = await this.get<ReferenceLetter>(
+      `/hr/exits/${id}/reference-letter`,
+    );
+
+    return data;
+  }
+
+  /** `approve` lets it go out once every exit step is done. */
+  async saveReference(id: string, blocks: LetterBlock[], approve: boolean) {
+    const { data } = await this.put<ReferenceLetter>(
+      `/hr/exits/${id}/reference-letter`,
+      { blocks, approve },
+    );
+
+    return data;
+  }
+
+  async withdrawReference(id: string) {
+    await this.delete(`/hr/exits/${id}/reference-letter`);
+  }
+
+  /** The answer is the file itself, not JSON. */
+  async getPaper(id: string, paper: 'final-pay/statement' | 'reference-letter') {
+    const file = await this.get(`/hr/exits/${id}/${paper}/pdf`, {
+      responseType: 'blob',
+    });
+
+    return file as unknown as Blob;
   }
 }

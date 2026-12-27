@@ -70,6 +70,7 @@ export const TEMPLATE_KINDS: { value: LetterTemplateKind; label: string }[] = [
   { value: 'contract', label: 'Contract' },
   { value: 'confirmation', label: 'Confirmation' },
   { value: 'promotion', label: 'Promotion' },
+  { value: 'reference', label: 'Reference, for someone leaving' },
   { value: 'other', label: 'Other' },
 ];
 

@@ -16,9 +16,9 @@ const employeePages = (sizes: number[]) =>
     }));
 
 beforeEach(() => {
-  jest.spyOn($api.letter, 'getTemplates').mockResolvedValue({
-    data: [{ id: 'review', name: 'Pay review' }],
-  } as never);
+  jest.spyOn($api.letter, 'getForLetters').mockResolvedValue([
+    { id: 'review', name: 'Pay review' },
+  ] as never);
   jest
     .spyOn($api.letter, 'getSignatories')
     .mockResolvedValue([{ id: 'ngozi', firstname: 'Ngozi', lastname: 'Ade' }]);

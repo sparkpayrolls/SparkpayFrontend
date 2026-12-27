@@ -174,7 +174,15 @@ const LetterTemplatePage: NextPage = () => {
                       set({ kind: e.target.value as LetterTemplateKind })
                     }
                   >
-                    <Options options={TEMPLATE_KINDS} />
+                    <Options
+                      options={TEMPLATE_KINDS.filter(
+                        ({ value }) =>
+                          // offered only while it is switched on (M07-04)
+                          value !== 'reference' ||
+                          template.kind === value ||
+                          options.starters.some(({ kind }) => kind === value),
+                      )}
+                    />
                   </select>
                 </label>
               </div>

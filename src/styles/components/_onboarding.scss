@@ -355,6 +355,55 @@
   }
 }
 
+// a leaver's final pay: what it is on the left, the amount on the right
+.final-pay-rows {
+  margin: 0.5rem 0 0;
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  dt {
+    min-width: 0;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--heading);
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    display: block;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text);
+  }
+
+  dd {
+    flex: none;
+    margin: 0;
+    line-height: 24px;
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .is-total dt,
+  .is-total dd {
+    font-weight: 600;
+  }
+}
+
+.onboarding .final-pay-problem {
+  margin-top: 0.25rem;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--error-text);
+}
+
 .onboarding-facts {
   display: grid;
   gap: 1rem;

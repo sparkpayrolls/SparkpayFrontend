@@ -36,6 +36,8 @@ jest.mock('src/api', () => ({
       confirm: jest.fn(),
       giveTo: jest.fn(),
       cancel: jest.fn(),
+      getFinalPay: jest.fn(),
+      getReference: jest.fn(),
     },
   },
 }));
@@ -178,6 +180,9 @@ describe('Exit checklists (M07-03)', () => {
     api.getTemplates.mockResolvedValue({ data: [template] });
     api.getTemplate.mockResolvedValue(template);
     api.getPeople.mockResolvedValue(people);
+    // both are off unless a test switches them on
+    api.getFinalPay.mockRejectedValue(refused(404));
+    api.getReference.mockRejectedValue(refused(404));
   });
   afterEach(() => config.setEnv({}));
 
@@ -313,6 +318,22 @@ describe('Exit checklists (M07-03)', () => {
         'They can only read payslips and letters, until March 11, 2028',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('asks for final pay only for people with Payroll access (M07-04)', async () => {
+    const { unmount } = show(ExitPage, { id: 'exit-1' });
+    await screen.findByText('Check loans');
+    expect(api.getReference).toHaveBeenCalledWith('exit-1');
+    expect(api.getFinalPay).not.toHaveBeenCalled();
+    unmount();
+
+    show(ExitPage, { id: 'exit-1' }, { ...withLevel('write'), isRoot: true });
+    await waitFor(() =>
+      expect(api.getFinalPay).toHaveBeenCalledWith('exit-1'),
+    );
+    // switched off on the server, so there is no card and no error
+    expect(screen.queryByText(/Final pay/)).toBeNull();
+    expect(notifyError).not.toHaveBeenCalled();
   });
 
   it('has no access box when there is none to close', async () => {
