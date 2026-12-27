@@ -853,6 +853,22 @@ export type ApprovalRequest = {
   updatedAt: string;
 };
 
+/** The bank and last four digits, which is all the server sends */
+export type MaskedAccount = { bank: string | null; ending: string | null };
+
+/** An employee's request to be paid into another account (M01-06) */
+export type BankChange = {
+  id: string;
+  status: 'pending' | 'approved' | 'applied' | 'rejected' | 'cancelled';
+  from: MaskedAccount;
+  to: MaskedAccount;
+  requestedAt: string;
+  /** When pay moves to the new account, once it is approved */
+  appliesAt: string | null;
+  closedAt: string | null;
+  reason: string | null;
+};
+
 /** Letters and policies (M06-03) */
 export type HrDocumentKind = 'policy' | 'letter';
 

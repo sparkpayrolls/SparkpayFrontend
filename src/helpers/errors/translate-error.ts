@@ -183,6 +183,10 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
   ],
   [/^choose up to 3 months at a time$/, 'Choose up to 3 months at a time.'],
   [
+    /^this change can no longer be cancelled$/,
+    'This change can no longer be stopped. Check the account on the employee\'s page.',
+  ],
+  [
     /^only an approved week can be reopened$/,
     'This week is not approved any more. Refresh the page to see where it stands.',
   ],

@@ -4,6 +4,7 @@ import { $api } from 'src/api';
 import { ApprovalRequest } from 'src/api/types';
 import { FormError } from '../Shared/form-error.component';
 import { TimesheetDetails } from '../TimeTracking/timesheet-details.component';
+import { BankChangeDetails } from './bank-change-details.component';
 import {
   approvalStatusLabel,
   approvalTypeLabel,
@@ -87,6 +88,14 @@ export const ApprovalDetails = ({
         ['pending', 'approved'].includes(request.status) && (
           <TimesheetDetails timesheetId={request.subjectId} />
         )}
+      {request.type === 'bank_change' && (
+        // a decision changes it, so it is loaded again
+        <BankChangeDetails
+          key={request.status}
+          changeId={request.subjectId}
+          canStop={canDecide}
+        />
+      )}
       <ol aria-label="Steps">
         {request.steps.map((step, index) => (
           <li key={index}>
