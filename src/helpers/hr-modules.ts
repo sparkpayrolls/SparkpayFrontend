@@ -81,7 +81,7 @@ const HR_MODULES: HrModuleInfo[] = [
   },
   {
     key: 'claims',
-    href: '/claims/types',
+    href: '/claims',
     Icon: ClaimsSvg,
     icon: 'cash',
     path: /^\/claims(\/|$)/,

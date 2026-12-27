@@ -1289,6 +1289,59 @@ export type ExpenseCategory = ExpenseCategoryInput & {
   status: 'active' | 'archived';
 };
 
+/** M03-04 */
+export type ClaimState = 'submitted' | 'approved' | 'rejected' | 'withdrawn';
+
+/** What whoever decides must look at. */
+export type ClaimFlag =
+  | 'over_monthly_limit'
+  | 'over_claim_limit'
+  | 'duplicate_receipt'
+  | 'duplicate_details';
+
+/** One claim an employee sent, priced on that day. */
+export type EmployeeClaim = {
+  id: string;
+  kind: 'work' | 'expense';
+  /** of the claim type or the expense category */
+  name: string;
+  /** null for an expense */
+  basis: ClaimBasis | null;
+  lines: {
+    /** YYYY-MM-DD */
+    date: string;
+    quantity: number;
+    amountKobo: number;
+    holiday: string | null;
+  }[];
+  amountKobo: number;
+  /** one hour before the multiplier */
+  hourlyRateKobo: number | null;
+  multiplier: number | null;
+  rateKobo: number | null;
+  note: string;
+  file: { id: string; filename: string } | null;
+  /** sent without a receipt, with their word for it */
+  declared: boolean;
+  flags: ClaimFlag[];
+  status: ClaimState;
+  createdAt: string;
+  decidedAt: string | null;
+  comment: string | null;
+  employee: ApprovalPerson | null;
+  taxable: boolean;
+  monthlyLimitKobo: number | null;
+  claimLimitKobo: number | null;
+};
+
+export type EmployeeClaimDetails = EmployeeClaim & {
+  waitingOn: ApprovalStepKind | null;
+  /** the line manager who sent it for them */
+  sentBy: ApprovalPerson | null;
+  /** the claims the duplicate flags are about */
+  duplicates: EmployeeClaim[];
+};
+
 export type ClaimSettings = {
   /** null until the employer sets it */
   monthlyHours: number | null;

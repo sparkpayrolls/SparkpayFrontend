@@ -96,7 +96,7 @@ describe('the menu', () => {
       ['Ask HR', '/ask-hr'],
       ['Speak Up', '/speak-up'],
       ['Time Tracking', '/time-tracking'],
-      ['Claims', '/claims/types'],
+      ['Claims', '/claims'],
       ['Documents', '/employees/documents'],
       ['Onboarding', '/employees/onboarding'],
       ['Leaving', '/employees/exits'],

@@ -5,12 +5,36 @@ import {
   ClaimType,
   ClaimTypeInput,
   CompanyHoliday,
+  EmployeeClaim,
+  EmployeeClaimDetails,
   ExpenseCategory,
   ExpenseCategoryInput,
 } from '../types';
 
 /** Employer endpoints for claims (M03). */
 export class ClaimModule extends HttpRepository {
+  /** Claims employees sent, newest first (M03-04). */
+  getClaims(params: Record<string, unknown>) {
+    return this.get<EmployeeClaim[]>('/hr/claims', { params });
+  }
+
+  async getClaim(claimId: string) {
+    const { data } = await this.get<EmployeeClaimDetails>(
+      `/hr/claims/${claimId}`,
+    );
+
+    return data;
+  }
+
+  /** A link that expires after a few minutes. */
+  async getReceiptLink(fileId: string) {
+    const { data } = await this.get<{ url: string }>(
+      `/hr/files/${fileId}/link`,
+    );
+
+    return data.url;
+  }
+
   async getSettings() {
     return (await this.get<ClaimSettings>('/hr/claims/settings')).data;
   }

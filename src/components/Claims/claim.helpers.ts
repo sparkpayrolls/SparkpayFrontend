@@ -1,9 +1,14 @@
+import moment from 'moment';
 import {
   ClaimAppliesTo,
   ClaimBasis,
   ClaimDayRule,
+  ClaimFlag,
+  ClaimState,
   ClaimType,
+  EmployeeClaim,
 } from 'src/api/types';
+import { IStatusChip } from '../types';
 
 /** Whole kobo from the server, as naira on a screen: ₦3,000 or ₦187.50. */
 export const naira = (kobo: number) =>
@@ -57,6 +62,72 @@ export const rateLabel = ({
     : `${naira(rateKobo ?? 0)} ${
         BASES.find(({ value }) => value === basis)?.unit ?? ''
       }`;
+
+export const CLAIM_STATUSES: Record<
+  ClaimState,
+  { status: IStatusChip['status']; label: string }
+> = {
+  submitted: { status: 'pending', label: 'Waiting' },
+  approved: { status: 'approved', label: 'Approved' },
+  rejected: { status: 'rejected', label: 'Declined' },
+  withdrawn: { status: 'draft', label: 'Withdrawn' },
+};
+
+export const claimDay = (date: string) => moment(date).format('ddd D MMM YYYY');
+
+/** One day, or the first and the last. */
+export const claimDays = ({ lines }: Pick<EmployeeClaim, 'lines'>) =>
+  lines.length > 1
+    ? `${lines.length} days from ${claimDay(lines[0].date)}`
+    : claimDay(lines[0]?.date);
+
+const UNITS: Record<ClaimBasis, [one: string, many: string]> = {
+  hourly: ['hour', 'hours'],
+  per_day: ['day', 'days'],
+  per_night: ['night', 'nights'],
+  per_km: ['km', 'km'],
+};
+
+/** "8 hours" */
+export const quantityLabel = (basis: ClaimBasis, quantity: number) =>
+  `${quantity.toLocaleString('en-NG')} ${UNITS[basis][quantity === 1 ? 0 : 1]}`;
+
+/** "₦1,875 an hour, times 2", or "" for an expense */
+export const claimRateLabel = ({
+  basis,
+  hourlyRateKobo,
+  multiplier,
+  rateKobo,
+}: Pick<
+  EmployeeClaim,
+  'basis' | 'hourlyRateKobo' | 'multiplier' | 'rateKobo'
+>) => {
+  if (!basis) return '';
+  if (basis === 'hourly') {
+    return `${naira(hourlyRateKobo ?? 0)} an hour, times ${multiplier}`;
+  }
+
+  return rateLabel({ basis, multiplier, rateKobo });
+};
+
+/** What to look at before deciding. */
+export const flagLabel = (
+  flag: ClaimFlag,
+  {
+    monthlyLimitKobo,
+    claimLimitKobo,
+  }: Pick<EmployeeClaim, 'monthlyLimitKobo' | 'claimLimitKobo'>,
+) =>
+  ({
+    over_monthly_limit: `It takes them over the monthly limit of ${naira(
+      monthlyLimitKobo ?? 0,
+    )}.`,
+    over_claim_limit: `It is over the limit of ${naira(
+      claimLimitKobo ?? 0,
+    )} for one claim.`,
+    duplicate_receipt: 'The same receipt is on another claim.',
+    duplicate_details: 'It looks the same as another claim they sent.',
+  })[flag];
 
 export const appliesToLabel = ({
   scope,
