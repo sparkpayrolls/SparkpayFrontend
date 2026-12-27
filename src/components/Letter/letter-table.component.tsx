@@ -1,11 +1,14 @@
 import { TableLayout } from '../Table/table-layout.component';
 import Link from 'next/link';
 import { Letter } from 'src/api/types';
-import { personName } from '../EmploymentProfile/employment-profile.helpers';
 import { formatDay } from '../HrDocument/hr-document.helpers';
 import { StatusChip } from '../StatusChip/status-chip.component';
 import { TableV2 } from '../Table/Table.component';
-import { LETTER_STATUS_CHIPS, LETTER_STATUSES } from './letter.helpers';
+import {
+  LETTER_STATUS_CHIPS,
+  LETTER_STATUSES,
+  recipientName,
+} from './letter.helpers';
 
 /** Letters, one on each row, with where each one stands. */
 export const LetterTable = ({
@@ -33,7 +36,8 @@ export const LetterTable = ({
                 <a>{letter.title}</a>
               </Link>
               <span className="onboarding-table__note">
-                {personName(letter.employee)}
+                {recipientName(letter)}
+                {letter.candidate && !letter.employee && ', candidate'}
               </span>
             </td>
             <td>

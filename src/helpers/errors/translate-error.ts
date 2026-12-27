@@ -303,6 +303,51 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^the independent contact cannot be the account owner or handle grievances$/,
     'Choose someone who does not handle grievances, so they can be independent.',
   ],
+  // signing a letter
+  [
+    /^that code is not right, check it and try again$/,
+    'That code is not right. Check the email and try again.',
+  ],
+  [
+    /^that code no longer works, ask for a new one$/,
+    'That code no longer works. Send a new one.',
+  ],
+  [
+    /^we sent you a code a moment ago, /,
+    'We sent you a code a moment ago. Check your email, or wait a minute and send a new one.',
+  ],
+  [
+    /^type your full name as it is on your record$/,
+    'Type your own full name, as it is on your account.',
+  ],
+  [
+    /^only the person named to sign for the company can sign this letter$/,
+    'Only the person named to sign for the company can sign this letter.',
+  ],
+  [
+    /^this letter does not match the one that was sent, /,
+    'This PDF is not the one that was sent. Replace the letter and send it again.',
+  ],
+  [
+    /^this letter (is .*, so that cannot be done|was changed a moment ago, open it again)$/,
+    'This letter has changed. Refresh the page to see where it is now.',
+  ],
+  [
+    /^this letter was made by sparkpay for something else, /,
+    'This letter belongs to another page, such as a loan. Cancel it here, then send it again from there.',
+  ],
+  [
+    /^an employee with this email already exists, /,
+    'An employee with this email already exists. Send them a letter instead.',
+  ],
+  [
+    /^this person is being added now, /,
+    'This person is being added now. Refresh the page in a minute.',
+  ],
+  [
+    /^choose someone else to sign for the company, not the candidate$/,
+    'Choose someone else to sign for the company, not the candidate.',
+  ],
   // probation
   [
     /^this probation was already decided$/,
