@@ -106,10 +106,10 @@ export const MockupRemittance = () => (
 
 // ── Income tax per payslip ────────────────────────────────────────────────────
 const payeRows = [
-  { name: 'Grace Mwangi', gross: '850,000', paye: '184,500' },
-  { name: 'Daniel Kim', gross: '620,000', paye: '128,400' },
-  { name: 'Sofia Rossi', gross: '1,150,000', paye: '262,300' },
-  { name: 'Yusuf Demir', gross: '450,000', paye: '86,900' },
+  { name: 'Grace Mwangi', gross: '850,000', paye: '119,435' },
+  { name: 'Daniel Kim', gross: '620,000', paye: '82,382' },
+  { name: 'Sofia Rossi', gross: '1,150,000', paye: '168,643' },
+  { name: 'Yusuf Demir', gross: '450,000', paye: '54,995' },
 ];
 
 export const MockupPaye = () => (

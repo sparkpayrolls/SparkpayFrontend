@@ -71,9 +71,9 @@ const steps = [
 const PayeVisual = () => (
   <div className="mkt-mini mkt-mini--paye">
     {[
-      { label: 'Taxable pay', value: '765,000' },
-      { label: 'Income tax', value: '184,500' },
-      { label: 'Net salary', value: '665,500' },
+      { label: 'Taxable pay', value: '760,750' },
+      { label: 'Income tax', value: '119,435' },
+      { label: 'Net salary', value: '641,315' },
     ].map((r) => (
       <div className="mkt-mini__row" key={r.label}>
         <span>{r.label}</span>

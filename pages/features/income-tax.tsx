@@ -21,7 +21,7 @@ const PayePage: NextPage = () => (
       },
       {
         title: 'We apply the bands',
-        body: 'Consolidated relief and the graduated tax bands are computed per payslip, every run.',
+        body: 'Reliefs and the graduated tax bands are computed per payslip, every run.',
       },
       {
         title: 'We remit on time',
@@ -30,12 +30,12 @@ const PayePage: NextPage = () => (
     ]}
     example={{
       heading: 'One salary, every number accounted for',
-      lead: 'Relief and statutory deductions come off before tax is computed. SparkPay works the whole chain out on every payslip, every run.',
+      lead: 'Relief and statutory deductions come off before tax is computed. SparkPay works the whole chain out on every payslip, every run. This is a sample for illustration, not tax advice.',
       rows: [
         { label: 'Monthly gross', value: '850,000' },
-        { label: 'Relief and statutory deductions', value: '85,000' },
-        { label: 'Income tax', value: '184,500' },
-        { label: 'Net to employee', value: '665,500', accent: true },
+        { label: 'Pension and housing fund', value: '89,250' },
+        { label: 'Income tax', value: '119,435' },
+        { label: 'Net to employee', value: '641,315', accent: true },
       ],
       visual: <MockupPaye />,
     }}
@@ -43,10 +43,6 @@ const PayePage: NextPage = () => (
       {
         q: 'How does SparkPay know what to remit?',
         a: "Each employee's tax details sit on their profile. SparkPay applies the right bands and reliefs and remits to the tax authority on schedule.",
-      },
-      {
-        q: 'Does SparkPay handle consolidated relief allowance?',
-        a: 'Yes. The consolidated relief allowance and the graduated tax bands are applied on every payslip, so the figure reflects current tax rules.',
       },
       {
         q: 'What about pension and other reliefs before tax?',

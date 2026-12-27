@@ -4,10 +4,10 @@ import { MockupRemittance } from '@/components/marketing/mockups/product-mockups
 import { MarketingButton } from '@/components/ui/marketing-button.component';
 import { NextPage } from 'next';
 import { useState } from 'react';
+import { contactMailto, SUPPORT_EMAIL } from 'src/helpers/contact-mailto';
 
 const ContactPage: NextPage = () => {
-  // form stub — wired to a real endpoint later (guide §8)
-  const [sent, setSent] = useState(false);
+  const [opened, setOpened] = useState(false);
 
   return (
     <MarketingLayout
@@ -33,16 +33,18 @@ const ContactPage: NextPage = () => {
               className="mkt-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                setSent(true);
+                const data = new FormData(e.currentTarget);
+                window.location.href = contactMailto({
+                  name: String(data.get('name')),
+                  size: String(data.get('size')),
+                  message: String(data.get('message')),
+                });
+                setOpened(true);
               }}
             >
               <div className="mkt-form__field">
                 <label htmlFor="c-name">Name</label>
                 <input id="c-name" name="name" required />
-              </div>
-              <div className="mkt-form__field">
-                <label htmlFor="c-email">Work email</label>
-                <input id="c-email" name="email" type="email" required />
               </div>
               <div className="mkt-form__field">
                 <label htmlFor="c-size">Company size</label>
@@ -55,11 +57,20 @@ const ContactPage: NextPage = () => {
               </div>
               <div className="mkt-form__field">
                 <label htmlFor="c-msg">Message</label>
-                <textarea id="c-msg" name="message" />
+                <textarea id="c-msg" name="message" required />
               </div>
               <MarketingButton type="submit">
-                {sent ? 'Thanks — we’ll be in touch' : 'Send message'}
+                Open in my email app
               </MarketingButton>
+              <p role="status">
+                {opened && (
+                  <>
+                    Your email app should open with the message ready to send. If
+                    it doesn&rsquo;t, write to{' '}
+                    <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+                  </>
+                )}
+              </p>
             </form>
 
             <aside className="mkt-contact-grid__aside">

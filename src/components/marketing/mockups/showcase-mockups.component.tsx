@@ -21,7 +21,7 @@ export const MockupPayslip = () => (
         </div>
         <div className="mkt-slip__total">
           <span className="mkt-slip__total-label">Take home</span>
-          <span className="mkt-slip__total-amt mkt-figure">623,000</span>
+          <span className="mkt-slip__total-amt mkt-figure">641,315</span>
         </div>
       </div>
 
@@ -36,15 +36,19 @@ export const MockupPayslip = () => (
         </div>
         <div className="mkt-slip__row">
           <span>Income tax</span>
-          <span className="mkt-figure mkt-slip__minus">&minus;184,500</span>
+          <span className="mkt-figure mkt-slip__minus">&minus;119,435</span>
         </div>
         <div className="mkt-slip__row">
           <span>Pension</span>
-          <span className="mkt-figure mkt-slip__minus">&minus;42,500</span>
+          <span className="mkt-figure mkt-slip__minus">&minus;68,000</span>
+        </div>
+        <div className="mkt-slip__row">
+          <span>Housing fund</span>
+          <span className="mkt-figure mkt-slip__minus">&minus;21,250</span>
         </div>
         <div className="mkt-slip__row mkt-slip__row--total">
           <span>Take home</span>
-          <span className="mkt-figure">623,000</span>
+          <span className="mkt-figure">641,315</span>
         </div>
       </div>
 
