@@ -12,7 +12,7 @@ import { formatDay } from '../HrDocument/hr-document.helpers';
 import { FormError } from '../Shared/form-error.component';
 
 export const PRICE_PROMISE =
-  'Asking is free. We will tell you the price before you are charged. Bills can be taken from your SparkPay wallet.';
+  'Asking is free. We will tell you the price before you are charged.';
 
 /** Why the request did not go. Something was switched on since: says that. */
 export const AskFailure = ({ error }: { error: unknown }) => {
@@ -36,7 +36,7 @@ export const RequestWholeSuite = ({
   request?.requestedAt ? (
     <p className="hr-suite__asked" role="status">
       You asked for access on {formatDay(request.requestedAt)}. We will email
-      the person who asked when it is on.
+      everyone who asked when it is on.
     </p>
   ) : (
     <div className="hr-suite__ask">
@@ -64,8 +64,8 @@ export const RequestHrFeature = ({ feature }: { feature: HrModuleKey }) => {
   if (isAskedFor(feature)) {
     return (
       <p className="hr-suite__asked" role="status">
-        Asked for on {formatDay(request.requestedAt)}. We will email the person
-        who asked when we have looked at it.
+        Asked for on {formatDay(request.requestedAt)}. We will email everyone who
+        asked when we have looked at it.
       </p>
     );
   }

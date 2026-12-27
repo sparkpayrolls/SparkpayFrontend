@@ -84,7 +84,9 @@ describe('HR Suite', () => {
     );
 
     expect(
-      await screen.findByText(/^You asked for Ask HR and Speak Up\./),
+      await screen.findByText(
+        /^You asked for Ask HR and Speak Up\. We will email everyone who asked/,
+      ),
     ).toBeInTheDocument();
     expect(requestSuite).toHaveBeenCalledWith({
       features: ['askHr', 'speakUp'],
@@ -110,6 +112,8 @@ describe('HR Suite', () => {
     expect(
       screen.getByText(/tell you the price before you are charged/),
     ).toBeInTheDocument();
+    // only a bill with a day to take it speaks of the wallet
+    expect(screen.queryByText(/wallet/i)).toBeNull();
     expect(requestSuite).not.toHaveBeenCalled();
   });
 

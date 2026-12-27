@@ -53,7 +53,7 @@ export const HrFeaturesForm = (props: Props) => {
     setSent(
       `You asked for ${listWords(
         chosen.map(({ title }) => title),
-      )}. We will email the person who asked when we have looked at it.`,
+      )}. We will email everyone who asked when we have looked at it.`,
     );
   };
 
