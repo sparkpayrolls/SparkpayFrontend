@@ -168,6 +168,10 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'This invitation is no longer valid. Ask for a new one.',
   ],
   [
+    /^open the link in the invitation email to accept or decline it\.$/,
+    'Open the link in the invitation email to accept or decline it.',
+  ],
+  [
     /^(reset token expired|invalid auth token)$/,
     'This link has expired. Request a new one.',
   ],
