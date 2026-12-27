@@ -11,9 +11,11 @@ import {
   LetterTemplate,
   LetterTemplateInput,
   LetterTemplateOptions,
+  OfferCandidate,
   SendLetterInput,
   SendManyInput,
   SigningCode,
+  StartOfferInput,
   UploadLetterInput,
 } from '../types';
 
@@ -75,6 +77,32 @@ export class LetterModule extends HttpRepository {
     const { data } = await this.post<LetterDetails>(
       '/hr/letters/upload',
       letter,
+    );
+
+    return data;
+  }
+
+  /** An offer to someone who is not an employee yet (M07-05). */
+  async startOffer(offer: StartOfferInput) {
+    const { data } = await this.post<LetterDetails>('/hr/offers', offer);
+
+    return data;
+  }
+
+  async saveCandidate(letterId: string, candidate: OfferCandidate) {
+    const { data } = await this.put<LetterDetails>(
+      `/hr/offers/${letterId}/candidate`,
+      candidate,
+    );
+
+    return data;
+  }
+
+  /** Adds the candidate as an employee and invites them, once. */
+  async hire(letterId: string) {
+    const { data } = await this.post<LetterDetails>(
+      `/hr/offers/${letterId}/hire`,
+      {},
     );
 
     return data;

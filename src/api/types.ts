@@ -942,6 +942,8 @@ export type LetterField = { field: string; label: string };
 export type LetterTemplateOptions = {
   fields: LetterField[];
   starters: LetterTemplateInput[];
+  /** Whether offers can be sent to people outside the company (M07-05) */
+  offers?: boolean;
 };
 
 export type LetterStatus =
@@ -964,6 +966,8 @@ export type Letter = {
   status: LetterStatus;
   source: 'written' | 'upload';
   employee: ProfilePerson | null;
+  /** Who an offer is for; they may not be an employee yet (M07-05) */
+  candidate?: Pick<ProfilePerson, 'firstname' | 'lastname'> | null;
   version: number;
   /** YYYY-MM-DD, the last day to sign */
   signBy: string | null;
@@ -1001,6 +1005,7 @@ export type LetterDetails = Letter & {
   signers: { party: LetterParty; signedAt: string | null }[];
   /** You are the one who signs it for the company now (M06-04) */
   canSign: boolean;
+  offer?: Offer | null;
 };
 
 export type LetterParty = 'company' | 'employee';
@@ -1016,6 +1021,36 @@ export type LetterSignature = { name: string; consent: boolean; code: string };
 
 /** Whether a copy is, byte for byte, the letter everyone signed (M06-07) */
 export type FingerprintCheck = { matches: boolean; sha256: string };
+
+/** What an offer says about the candidate. The new hire is made from it. */
+export type OfferCandidate = {
+  firstname: string;
+  lastname: string;
+  email: string;
+  /** Naira a month */
+  salary: number;
+  jobTitle?: string;
+  department?: string;
+  location?: string;
+  employmentType?: EmploymentType;
+  /** YYYY-MM-DD */
+  startDate?: string;
+};
+
+export type Offer = OfferCandidate & {
+  /** Signed by both, and nobody has been added from it yet */
+  canHire: boolean;
+  hired: boolean;
+};
+
+/** From a template, or a finished PDF with a title */
+export type StartOfferInput = {
+  candidate: OfferCandidate;
+  templateId?: string;
+  title?: string;
+  filename?: string;
+  data?: string;
+};
 
 export type LetterPerson = { id: string; firstname: string; lastname: string };
 

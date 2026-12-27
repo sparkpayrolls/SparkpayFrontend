@@ -310,6 +310,18 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^this letter was made by sparkpay for something else, /,
     'This letter belongs to another page, such as a loan. Cancel it here, then send it again from there.',
   ],
+  [
+    /^an employee with this email already exists, /,
+    'An employee with this email already exists. Send them a letter instead.',
+  ],
+  [
+    /^this person is being added now, /,
+    'This person is being added now. Refresh the page in a minute.',
+  ],
+  [
+    /^choose someone else to sign for the company, not the candidate$/,
+    'Choose someone else to sign for the company, not the candidate.',
+  ],
   // probation
   [
     /^this probation was already decided$/,

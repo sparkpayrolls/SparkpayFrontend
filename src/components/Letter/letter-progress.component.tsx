@@ -1,6 +1,7 @@
 import { HrFacts, HrNotice } from '../HrPage/hr-page.component';
 import { OnboardingCard } from '../Onboarding/onboarding-frame.component';
 import NiceModal from '@ebay/nice-modal-react';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
@@ -57,6 +58,24 @@ export const LetterProgress = ({
       (await NiceModal.show(SignLetterModal, { letter })) as LetterDetails,
     );
     toast.success('Letter signed');
+  };
+
+  const recipient = letter.offer ? 'candidate' : 'employee';
+
+  const hire = async () => {
+    const { offer } = letter;
+    if (!offer) return;
+    const sure = await confirmation({
+      title: `Add ${offer.firstname} ${offer.lastname} as an employee?`,
+      text: `We will use the details in the signed offer and email an invite to ${offer.email}. You can change the rest on their profile.`,
+      okText: 'Add employee',
+      cancelText: 'Not now',
+    });
+    if (!sure) return;
+    await run('Employee not added', async () => {
+      onChange(await $api.letter.hire(letter.id));
+      toast.success('Employee added and invited');
+    });
   };
 
   const signedOn = (party: LetterParty) =>
@@ -141,15 +160,33 @@ export const LetterProgress = ({
               value:
                 letter.order &&
                 (letter.order === 'employee_first'
-                  ? 'The employee'
+                  ? `The ${recipient}`
                   : 'The company'),
             },
             { label: 'Signed by the company', value: signedOn('company') },
-            { label: 'Signed by the employee', value: signedOn('employee') },
+            { label: `Signed by the ${recipient}`, value: signedOn('employee') },
             { label: 'Sign by', value: formatDay(letter.signBy) },
             { label: 'Last reminder', value: formatDay(letter.remindedOn) },
           ]}
         />
+        {canWrite && letter.offer?.canHire && (
+          <div className="hr-actions is-stacked">
+            <Button
+              label="Add as employee"
+              primary
+              onClick={hire}
+              disabled={busy}
+            />
+          </div>
+        )}
+        {letter.offer?.hired && letter.employee && (
+          <p>
+            Added as an employee.{' '}
+            <Link href={`/employees/${letter.employee.id}`}>
+              <a>Open their profile</a>
+            </Link>
+          </p>
+        )}
         {letter.canSign && (
           <div className="hr-actions is-stacked">
             <Button
