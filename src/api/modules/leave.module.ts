@@ -3,6 +3,7 @@ import {
   EmployeeLeaveBalances,
   LeaveBalance,
   LeaveCalendar,
+  LeavePayWarning,
   LeavePolicy,
   LeavePolicyEmployee,
   LeavePolicyRules,
@@ -89,6 +90,12 @@ export class LeaveModule extends HttpRepository {
         reason,
       })
     ).data;
+  }
+
+  /** Brings pay up to date with unpaid leave. `month` is like 2027-05. */
+  async checkPay(month: string) {
+    return (await this.post<LeavePayWarning[]>('/hr/leave/pay/check', { month }))
+      .data;
   }
 
   async getCalendar(params: { from: string; to: string }) {

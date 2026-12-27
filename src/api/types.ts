@@ -1606,8 +1606,24 @@ export type LeaveRequest = LeaveDates & {
     months: UnpaidLeaveMonth[];
     /** What is in pay now */
     takenKobo: number;
-    problem: 'payroll_started' | 'not_saved' | null;
+    problem: LeavePayProblem | null;
   } | null;
+};
+
+export type LeavePayProblem =
+  | 'payroll_started'
+  | 'payroll_waiting'
+  | 'paid_in_parts'
+  | 'not_all_taken'
+  | 'below_zero'
+  | 'outside_paid_days'
+  | 'not_saved';
+
+/** Unpaid leave that needs HR before a payroll is made */
+export type LeavePayWarning = {
+  requestId: string;
+  employee: ApprovalPerson | null;
+  problem: LeavePayProblem;
 };
 
 export type RecordLeavePayload = LeaveDates & {

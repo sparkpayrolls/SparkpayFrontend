@@ -6,6 +6,7 @@ import { formatDate } from '../Approvals/approvals.helpers';
 import { Button } from '../Button/Button.component';
 import { FormError } from '../Shared/form-error.component';
 import { StatusChip } from '../StatusChip/status-chip.component';
+import { LEAVE_PAY_PROBLEMS } from './leave-pay-problems';
 import {
   datesText,
   daysText,
@@ -40,23 +41,12 @@ const UnpaidPay = ({ pay }: { pay: NonNullable<LeaveRequest['pay']> }) => (
           ))}
         </ul>
         <p className="leave__hint">
-          If a payroll for the month had already been started, it comes off the
-          next one.
+          If a payroll for the month had already been started, or a month does
+          not pay enough, it comes off the months after.
         </p>
       </>
     )}
-    {pay.problem === 'payroll_started' && (
-      <p role="alert">
-        This leave changed after a payroll had taken it off. Check their pay,
-        and put it right yourself in the next payroll.
-      </p>
-    )}
-    {pay.problem === 'not_saved' && (
-      <p role="alert">
-        Payroll is not up to date with this leave yet. SparkPay tries again
-        every day. Check it before you run payroll.
-      </p>
-    )}
+    {pay.problem && <p role="alert">{LEAVE_PAY_PROBLEMS[pay.problem]}</p>}
   </section>
 );
 
