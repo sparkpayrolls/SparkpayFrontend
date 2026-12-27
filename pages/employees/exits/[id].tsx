@@ -16,6 +16,8 @@ import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { ExitDetailsCard } from '@/components/Exits/exit-details-card.component';
+import { FinalPayCard } from '@/components/Exits/final-pay-card.component';
+import { ReferenceLetterCard } from '@/components/Exits/reference-letter-card.component';
 import { TasksCard } from '@/components/Exits/tasks-card.component';
 import { LeaverLoanCard } from '@/components/StaffLoans/leaver-loan-card.component';
 import { GiveStepModal } from '@/components/Exits/give-step-modal.component';
@@ -30,6 +32,7 @@ const ExitPage: NextPage = () => {
   const id = router.query.id as string | undefined;
   const administrator = useAppSelector((state) => state.administrator);
   const canWrite = Util.canActivate([['Employee', 'write']], administrator);
+  const seesPay = Util.canActivate([['Payroll', 'read']], administrator);
   const [exit, setExit] = useState<Exit | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -164,6 +167,23 @@ const ExitPage: NextPage = () => {
                 note="Close each one yourself, then confirm it here."
                 tasks={exit.tasks.filter(({ kind }) => kind === 'access')}
                 actions={actions}
+              />
+              {seesPay && (
+                <FinalPayCard
+                  // worked out again when the last day or the reason changes
+                  key={`${exit.lastDay}-${exit.reason}`}
+                  exit={exit}
+                  canWrite={Util.canActivate(
+                    [['Payroll', 'write']],
+                    administrator,
+                  )}
+                />
+              )}
+              <ReferenceLetterCard
+                key={exit.lastDay}
+                exitId={exit.id}
+                stepsDone={exit.progress.done}
+                canWrite={canWrite}
               />
             </div>
             <div className="onboarding__stack">

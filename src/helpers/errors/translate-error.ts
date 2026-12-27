@@ -211,6 +211,10 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'You already have a public holiday on that day.',
   ],
   [
+    /^this change can no longer be cancelled$/,
+    'This change can no longer be stopped. Check the account on the employee\'s page.',
+  ],
+  [
     /^only an approved week can be reopened$/,
     'This week is not approved any more. Refresh the page to see where it stands.',
   ],
@@ -388,6 +392,86 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
   [
     /^their first 30 days are already over$/,
     'Their first 30 days are over, so they no longer need a buddy.',
+  ],
+  // final pay (G-09, M07-04)
+  [
+    /^the pay has changed since you looked\. check the new figures$/,
+    'Their pay has changed since you looked. Work out final pay again.',
+  ],
+  [
+    /^payroll for the month of the last day has already been created, or that month is over$/,
+    'Payroll for that month was already created, or the month is over, so final pay cannot be changed.',
+  ],
+  [
+    /^this company pays a month in more than one part, /,
+    'Your company pays a month in more than one part, so final pay cannot be added here yet.',
+  ],
+  [
+    /^this employee already has a part month in that payroll\. remove it first$/,
+    'They already have a part month in that payroll. Remove it first.',
+  ],
+  [
+    /^this employee is not active, so payroll would not pay them\. /,
+    'They are not active, so payroll would not pay them. Activate them until the final payroll is paid.',
+  ],
+  [
+    /^payroll was created at the same moment, /,
+    'Payroll was created at the same moment, so it may not hold every line. Check the lines below.',
+  ],
+  [
+    /^there is nothing to add: payroll already pays the whole month$/,
+    'There is nothing to add. Payroll already pays the whole month.',
+  ],
+  [/^this leaves nothing to pay$/, 'This leaves nothing to pay.'],
+  [
+    /^final pay was already added with other figures\. take it out first$/,
+    'Final pay was already added with other figures. Take it out first.',
+  ],
+  [
+    /^this final pay was being taken out\. take it out again to finish$/,
+    'This final pay was being taken out. Take it out again to finish.',
+  ],
+  [
+    /^someone else is changing this final pay\. try again in a few minutes$/,
+    'Someone else is changing this final pay. Try again in a few minutes.',
+  ],
+  [
+    /^(the last day or the reason has changed\. start again|a line could not be added\. try again)$/,
+    'Something changed while this was being added. Work it out again.',
+  ],
+  [
+    /^severance above ₦50 million needs tax advice, so pay it outside sparkpay$/,
+    'Severance above ₦ 50,000,000 needs tax advice. Pay it outside SparkPay.',
+  ],
+  [
+    /^confirm that the contract allows taking notice from pay$/,
+    'Confirm that the contract allows this.',
+  ],
+  [/^use whole or half days$/, 'Use whole or half days.'],
+  [
+    /^their final pay is in payroll\. take it out first$/,
+    'Their final pay is in payroll. Take it out first.',
+  ],
+  [
+    /^payroll has not paid this final pay yet, /,
+    'Payroll has not paid this yet, so there is nothing to state.',
+  ],
+  [
+    /^signing is not switched on$/,
+    'Signing is not switched on for you yet, so this cannot be sent.',
+  ],
+  [
+    /^this is already being sent to sign, try again in a minute$/,
+    'This is already being sent. Try again in a minute.',
+  ],
+  // reference letter
+  [
+    /^the leaver already has this letter\. take it back first$/,
+    'They already have this letter. Take it back first.',
+  ],
+  [
+    /^fill in what is missing first: /,
+    'Something is missing from their record. Add it there, or type it into the letter.',
   ],
   // M06-02
   [

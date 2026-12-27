@@ -856,6 +856,28 @@ export type ApprovalRequest = {
   updatedAt: string;
 };
 
+/** The bank and last four digits, which is all the server sends */
+export type MaskedAccount = { bank: string | null; ending: string | null };
+
+/** An employee's request to be paid into another account (M01-06) */
+export type BankChange = {
+  id: string;
+  status: 'pending' | 'approved' | 'applied' | 'rejected' | 'cancelled';
+  from: MaskedAccount;
+  to: MaskedAccount;
+  requestedAt: string;
+  /** When pay moves to the new account, once it is approved */
+  appliesAt: string | null;
+  closedAt: string | null;
+  reason: string | null;
+  /** The name the bank gave for the new account */
+  accountName: string | null;
+  /** When their name on SparkPay last changed, if that was recent */
+  nameChangedAt: string | null;
+  /** False while no email about the approval went out. Pay waits for it. */
+  employeeTold: boolean;
+};
+
 /** Someone an employee named, on their own profile (M06-01) */
 export type ContactPerson = {
   name: string;
@@ -951,7 +973,13 @@ export type LetterBlock = {
 };
 
 export type LetterTemplateKind =
-  'offer' | 'contract' | 'confirmation' | 'promotion' | 'other';
+  | 'offer'
+  | 'contract'
+  | 'confirmation'
+  | 'promotion'
+  // sent only from the exit checklist (M07-04)
+  | 'reference'
+  | 'other';
 
 export type LetterTemplateInput = {
   kind: LetterTemplateKind;
@@ -1890,6 +1918,99 @@ export type Exit = {
   progress: { done: number; total: number; overdue: number };
 };
 export type ExitPerson = { id: string; name: string };
+
+/** Final pay (G-09). Every amount is in kobo. */
+export type FinalPayLine = {
+  kind:
+    'part_month' | 'unused_leave' | 'notice_paid' | 'severance' | 'notice_owed';
+  days: number | null;
+  amountKobo: number;
+  /** before the one third limit */
+  fullAmountKobo: number;
+  /** the days of the month, for part_month */
+  monthDays?: { from: number; to: number };
+  /** not in payroll, so not paid */
+  missed?: boolean;
+};
+export type FinalPayBlock =
+  'payroll_started' | 'payroll_cycles' | 'part_month_exists' | 'not_active';
+export type FinalPayNote =
+  | 'one_off_taxed_monthly'
+  | 'low_salary_no_tax'
+  | 'pay_changed'
+  | 'over_limit'
+  | 'lines_missed';
+export type FinalPay = {
+  status: 'draft' | 'posting' | 'confirmed' | 'removing' | 'paid';
+  period: { month: string; year: number };
+  /** YYYY-MM-DD */
+  lastDay: string;
+  dailyRateKobo: number;
+  lines: FinalPayLine[];
+  totals: {
+    salaryKobo: number;
+    extrasKobo: number;
+    taxKobo: number;
+    otherStatutoryKobo: number;
+    deductionsKobo: number;
+    netKobo: number;
+    limitKobo: number;
+  } | null;
+  blocked: FinalPayBlock | null;
+  notes: FinalPayNote[];
+  paidAt: string | null;
+};
+export type FinalPayInput = {
+  unusedLeaveDays?: number;
+  noticeDaysPaid?: number;
+  noticeDaysOwed?: number;
+  contractAllowsNotice?: boolean;
+  severanceKobo?: number;
+};
+
+/** What payroll paid a leaver, to be signed (M07-04). */
+export type StatementLine = {
+  label: string;
+  detail: string | null;
+  amountKobo: number;
+};
+export type FinalPayStatement = {
+  state:
+    | 'not_confirmed'
+    | 'waiting_for_payroll'
+    | 'signing_off'
+    | 'ready'
+    | 'sent';
+  figures: {
+    payments: {
+      payDate: string | null;
+      lines: StatementLine[];
+      netKobo: number;
+    }[];
+    netKobo: number;
+    /** confirmed, and in no payroll */
+    notPaid: StatementLine[];
+  } | null;
+  request: {
+    letterId: string;
+    status: LetterStatus;
+    /** YYYY-MM-DD */
+    signBy: string | null;
+    companySignedAt: string | null;
+    leaverSignedAt: string | null;
+  } | null;
+};
+
+export type ReferenceLetter = {
+  state: 'none' | 'draft' | 'waiting' | 'released';
+  blocks: LetterBlock[];
+  content: LetterContent | null;
+  /** it is released when this is 0 */
+  stepsLeft: number;
+  releasedAt: string | null;
+  templates: { id: string | null; name: string; blocks: LetterBlock[] }[];
+  fields: LetterField[];
+};
 
 /** Staff loans (M16). Every amount is in kobo. */
 export type StaffLoanStatus =
