@@ -44,7 +44,7 @@ jest.mock('src/api', () => ({
       getCheckInSettings: jest.fn(),
       saveCheckInSettings: jest.fn(),
     },
-    letter: { getTemplates: jest.fn() },
+    letter: { getForLetters: jest.fn() },
     hrDocument: { getDocuments: jest.fn() },
   },
 }));
@@ -209,9 +209,9 @@ describe('Onboarding (M07-01)', () => {
     api.getCheckIns.mockResolvedValue(checkIns);
     api.getTemplates.mockResolvedValue({ data: [template] });
     api.getTemplate.mockResolvedValue(template);
-    ($api.letter.getTemplates as jest.Mock).mockResolvedValue({
-      data: [{ id: 'letter-template-1', name: 'Employment contract' }],
-    });
+    ($api.letter.getForLetters as jest.Mock).mockResolvedValue([
+      { id: 'letter-template-1', name: 'Employment contract' },
+    ]);
     ($api.hrDocument.getDocuments as jest.Mock).mockResolvedValue({
       data: [],
     });
@@ -479,7 +479,7 @@ describe('Onboarding (M07-01)', () => {
       'Add bank details',
       'Add tax and pension numbers (optional)',
     ]);
-    expect($api.letter.getTemplates).not.toHaveBeenCalled();
+    expect($api.letter.getForLetters).not.toHaveBeenCalled();
   });
 
   it('shows what was said at each check-in, and what is to come', async () => {

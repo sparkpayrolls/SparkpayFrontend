@@ -29,6 +29,7 @@ jest.mock('src/api', () => ({
   $api: {
     letter: {
       getTemplates: jest.fn(),
+      getForLetters: jest.fn(),
       getTemplate: jest.fn(),
       getOptions: jest.fn(),
       saveTemplate: jest.fn(),
@@ -175,6 +176,7 @@ beforeEach(() => {
   jest.resetAllMocks();
   config.setEnv({ NEXT_PUBLIC_FEATURE_DOCUMENTS: 'true' });
   api.getTemplates.mockResolvedValue({ data: [template] });
+  api.getForLetters.mockResolvedValue([template]);
   api.getTemplate.mockResolvedValue(template);
   api.getOptions.mockResolvedValue(options);
   api.getLetters.mockResolvedValue({ data: [letter] });

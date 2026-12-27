@@ -17,7 +17,7 @@ jest.mock('src/api', () => ({
       getProbationSettings: jest.fn(),
       saveProbationSettings: jest.fn(),
     },
-    letter: { getTemplates: jest.fn() },
+    letter: { getForLetters: jest.fn() },
   },
 }));
 jest.mock('next/router', () => ({ useRouter: jest.fn() }));
@@ -83,9 +83,9 @@ describe('Probation (M07-08)', () => {
     });
     api.getProbations.mockResolvedValue({ data: [row] });
     api.getProbationSettings.mockResolvedValue({ months: 3 });
-    ($api.letter.getTemplates as jest.Mock).mockResolvedValue({
-      data: [{ id: 'template-1', name: 'Confirmation letter' }],
-    });
+    ($api.letter.getForLetters as jest.Mock).mockResolvedValue([
+      { id: 'template-1', name: 'Confirmation letter' },
+    ]);
   });
   afterEach(() => config.setEnv({}));
 
