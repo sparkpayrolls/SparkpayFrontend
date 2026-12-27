@@ -16,6 +16,7 @@ export type WebsiteFeature =
   | 'onboarding'
   | 'exits'
   | 'timeTracking'
+  | 'people'
   | 'sharedLogin'
   | 'newLook'
   | 'lookTabs'
@@ -39,6 +40,8 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureExits;
     case 'timeTracking':
       return config().featureTimeTracking;
+    case 'people':
+      return config().featurePeople;
     case 'sharedLogin':
       return config().featureSharedLogin && !!employeeAppUrl();
     case 'newLook': {

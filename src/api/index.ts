@@ -31,6 +31,7 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import { RemittanceModule } from './modules/remittance.module';
 import { DemoBookingModule } from './modules/demo-booking.module';
+import { DirectoryModule } from './modules/directory.module';
 import { EmploymentProfileModule } from './modules/employment-profile.module';
 import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
@@ -189,6 +190,9 @@ export class $api {
 
   // F-03
   static employmentProfile = new EmploymentProfileModule(this.$axios);
+
+  // M11-01
+  static directory = new DirectoryModule(this.$axios);
 
   // L-03
   static session = new SessionModule(this.$axios);
