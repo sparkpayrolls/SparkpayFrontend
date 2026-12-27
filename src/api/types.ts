@@ -1641,6 +1641,8 @@ export type LeaveRequest = LeaveDates & {
 export type LeavePayProblem =
   | 'payroll_started'
   | 'payroll_waiting'
+  | 'in_two_payrolls'
+  | 'left_out'
   | 'paid_in_parts'
   | 'not_all_taken'
   | 'below_zero'

@@ -271,7 +271,11 @@ describe('Leave requests page (M04-04)', () => {
 
   it.each([
     ['payroll_started', /put it right yourself in the next payroll/],
+    ['payroll_started', /took more off for this leave than it costs now/],
+    ['payroll_waiting', /SparkPay looks again every hour/],
     ['payroll_waiting', /reject that payroll and make it again/],
+    ['in_two_payrolls', /Reject the one that is not needed/],
+    ['left_out', /pay them for that month in another payroll/],
     ['paid_in_parts', /take it off yourself/],
     ['not_all_taken', /or for their pay up to their last day/],
     ['below_zero', /Take a deduction out/],

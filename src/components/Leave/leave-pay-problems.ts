@@ -3,9 +3,13 @@ import { LeavePayProblem } from 'src/api/types';
 /** What HR should know, and do, about unpaid leave in pay (M04-05). */
 export const LEAVE_PAY_PROBLEMS: Record<LeavePayProblem, string> = {
   payroll_started:
-    'This leave changed after a payroll had taken it off. Check their pay, and put it right yourself in the next payroll.',
+    'A payroll took more off for this leave than it costs now. Check their pay, and put it right yourself in the next payroll.',
   payroll_waiting:
-    'A payroll that is not paid yet still takes this leave off. To pay them in full, reject that payroll and make it again.',
+    'A payroll takes too much off for this leave, or is still being made. SparkPay looks again every hour. If this is still here later and that payroll is not paid yet, reject that payroll and make it again.',
+  in_two_payrolls:
+    'Two payrolls for the same month both take this leave off. Reject the one that is not needed. If both are paid already, put it right yourself in the next payroll.',
+  left_out:
+    'The payroll for this month was made without them, so this leave is not taken off yet. It comes off if you pay them for that month in another payroll. If you paid them another way, take it off yourself.',
   paid_in_parts:
     'Payroll is paid in parts, so SparkPay does not take this leave off. Check their pay, and take it off yourself.',
   not_all_taken:
