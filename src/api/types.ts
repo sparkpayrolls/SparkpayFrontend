@@ -1299,6 +1299,26 @@ export type ClaimFlag =
   | 'duplicate_receipt'
   | 'duplicate_details';
 
+/** M03-05: where an approved claim is on its way to pay. */
+export type ClaimPay =
+  | { state: 'waiting'; month: null; year: null }
+  /** `month` in words: December */
+  | { state: 'posted' | 'paid'; month: string; year: number };
+
+type ClaimTotals = {
+  people: number;
+  workKobo: number;
+  expensesKobo: number;
+  paidKobo: number;
+};
+
+/** Approved claims of one month, by department (M03-05). */
+export type ClaimReport = ClaimTotals & {
+  /** YYYY-MM */
+  month: string;
+  departments: (ClaimTotals & { department: string | null })[];
+};
+
 /** One claim an employee sent, priced on that day. */
 export type EmployeeClaim = {
   id: string;
@@ -1332,6 +1352,8 @@ export type EmployeeClaim = {
   taxable: boolean;
   monthlyLimitKobo: number | null;
   claimLimitKobo: number | null;
+  /** null until it is approved */
+  pay: ClaimPay | null;
 };
 
 export type EmployeeClaimDetails = EmployeeClaim & {

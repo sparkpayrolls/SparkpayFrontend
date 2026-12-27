@@ -1,6 +1,7 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
   ClaimBasis,
+  ClaimReport,
   ClaimSettings,
   ClaimType,
   ClaimTypeInput,
@@ -22,6 +23,15 @@ export class ClaimModule extends HttpRepository {
     const { data } = await this.get<EmployeeClaimDetails>(
       `/hr/claims/${claimId}`,
     );
+
+    return data;
+  }
+
+  /** Approved claims by department; `month` is YYYY-MM (M03-05). */
+  async getReport(month: string) {
+    const { data } = await this.get<ClaimReport>('/hr/claims/report', {
+      params: { month },
+    });
 
     return data;
   }

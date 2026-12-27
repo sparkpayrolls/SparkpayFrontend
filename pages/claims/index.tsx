@@ -17,6 +17,7 @@ import {
   CLAIM_STATUSES,
   claimDays,
   naira,
+  payLabel,
 } from '@/components/Claims/claim.helpers';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
@@ -142,6 +143,11 @@ const ClaimsPage: NextPage = () => {
                     <td className="hr-table__wide">{claimDays(claim)}</td>
                     <td>
                       <StatusChip {...CLAIM_STATUSES[claim.status]} />
+                      {claim.pay && (
+                        <span className="onboarding-table__note">
+                          {payLabel(claim.pay)}
+                        </span>
+                      )}
                       {claim.status === 'submitted' &&
                         claim.flags.length > 0 && (
                           <span className="onboarding-table__note hr-table__problem">

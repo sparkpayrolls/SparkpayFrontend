@@ -11,6 +11,7 @@ import {
   claimRateLabel,
   flagLabel,
   naira,
+  payLabel,
   quantityLabel,
 } from './claim.helpers';
 
@@ -73,6 +74,13 @@ export const ClaimDetails = ({ claimId }: { claimId: string }) => {
             .join(' · ')}
         </p>
       </div>
+      {claim.pay && (
+        <p>
+          {payLabel(claim.pay)}
+          {claim.pay.state === 'waiting' &&
+            '. It goes on the next payroll while the employee is active.'}
+        </p>
+      )}
       {claim.flags.length > 0 && (
         <div className="hr-notice is-problem">
           <div>

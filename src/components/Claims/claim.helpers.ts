@@ -4,6 +4,7 @@ import {
   ClaimBasis,
   ClaimDayRule,
   ClaimFlag,
+  ClaimPay,
   ClaimState,
   ClaimType,
   EmployeeClaim,
@@ -80,6 +81,31 @@ export const claimDays = ({ lines }: Pick<EmployeeClaim, 'lines'>) =>
   lines.length > 1
     ? `${lines.length} days from ${claimDay(lines[0].date)}`
     : claimDay(lines[0]?.date);
+
+const TIME_ZONE = 'Africa/Lagos';
+
+/** YYYY-MM in Nigeria, whatever the computer is set to. */
+export const thisMonth = () =>
+  new Date().toLocaleDateString('en-CA', { timeZone: TIME_ZONE }).slice(0, 7);
+
+export const moveMonth = (month: string, by: number) =>
+  moment(`${month}-01`).add(by, 'months').format('YYYY-MM');
+
+export const monthLabel = (month: string) =>
+  moment(`${month}-01`).format('MMMM YYYY');
+
+/** Where the money for an approved claim is. */
+export const payLabel = (pay: ClaimPay | null, now = thisMonth()) => {
+  if (!pay) return '';
+  if (pay.state === 'waiting') return 'Not on a payslip yet';
+  const month = `${pay.month} ${pay.year}`;
+  if (pay.state === 'paid') return `Paid with the ${month} payroll`;
+  const isLate = moment(`1 ${month}`, 'D MMMM YYYY').format('YYYY-MM') < now;
+
+  return isLate
+    ? `Not paid in ${month}. Check that payroll.`
+    : `On the ${month} payslip`;
+};
 
 const UNITS: Record<ClaimBasis, [one: string, many: string]> = {
   hourly: ['hour', 'hours'],

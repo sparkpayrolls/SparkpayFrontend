@@ -80,6 +80,7 @@ const overtime: EmployeeClaim = {
   taxable: true,
   monthlyLimitKobo: 2_000_000,
   claimLimitKobo: null,
+  pay: null,
 };
 const fuel: EmployeeClaim = {
   ...overtime,
@@ -104,6 +105,7 @@ const fuel: EmployeeClaim = {
   status: 'approved',
   employee: { id: 'employee-2', firstname: 'Amaka', lastname: 'Eze' },
   taxable: false,
+  pay: { state: 'paid', month: 'December', year: 2026 },
   monthlyLimitKobo: null,
 };
 const details = (
@@ -146,6 +148,9 @@ describe('Claims employees sent (M03-04)', () => {
     expect(within(row).getByText('₦30,000')).toBeInTheDocument();
     expect(within(row).getByText('Sat 19 Dec 2026')).toBeInTheDocument();
     expect(within(row).getByText('Needs a closer look')).toBeInTheDocument();
+    expect(
+      screen.getByText('Paid with the December 2026 payroll'),
+    ).toBeInTheDocument();
     // decided already, so there is nothing left to look at
     expect(screen.getAllByText('Needs a closer look')).toHaveLength(1);
     expect(

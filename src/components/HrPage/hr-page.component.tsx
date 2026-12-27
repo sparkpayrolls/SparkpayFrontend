@@ -95,6 +95,7 @@ export const TimeTrackingFrame = ({
 
 const CLAIM_TABS: PageTab[] = [
   { key: 'claims', label: 'Claims', href: '/claims' },
+  { key: 'report', label: 'Report', href: '/claims/report' },
   { key: 'types', label: 'Overtime and allowances', href: '/claims/types' },
   { key: 'categories', label: 'Expenses', href: '/claims/categories' },
   { key: 'settings', label: 'Settings', href: '/claims/settings' },
@@ -105,7 +106,7 @@ export const ClaimsFrame = ({
   action,
   children,
 }: PropsWithChildren<{
-  tab: 'claims' | 'types' | 'categories' | 'settings';
+  tab: 'claims' | 'report' | 'types' | 'categories' | 'settings';
   action?: ReactNode;
 }>) => (
   <PageFrame title="Claims" tabs={CLAIM_TABS} tab={tab} action={action}>
