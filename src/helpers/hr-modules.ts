@@ -6,11 +6,13 @@ import {
   LeavingSvg,
   OnboardingSvg,
   SpeakUpSvg,
+  StaffLoansSvg,
   TimeTrackingSvg,
 } from '@/components/svg';
 import { SparkIconName } from '@/components/Icon/spark-icon.component';
-import { HrModuleKey, HrModules } from 'src/api/types';
+import { Administrator, HrModuleKey, HrModules } from 'src/api/types';
 import { isFeatureOn, WebsiteFeature } from './features';
+import { Util } from './util';
 
 export const HR_SUITE_PATH = '/hr-suite';
 
@@ -25,6 +27,8 @@ export type HrModuleInfo = {
   path: RegExp;
   /** The website's own switch. While it is off the module is not released. */
   website: WebsiteFeature;
+  /** The permission that opens it. Employee, unless it is about money. */
+  group?: 'Employee' | 'Payroll';
   title: string;
   description: string;
 };
@@ -79,6 +83,18 @@ const HR_MODULES: HrModuleInfo[] = [
       'Your employees record the time they spend on each project. You see their weekly timesheets and reports.',
   },
   {
+    key: 'loans',
+    href: '/staff-loans',
+    Icon: StaffLoansSvg,
+    icon: 'coins',
+    path: /^\/staff-loans(\/|$)/,
+    website: 'staffLoans',
+    group: 'Payroll',
+    title: 'Staff Loans',
+    description:
+      'Lend to your employees without interest. Each repayment is taken from their salary in payroll, and you both see what is left.',
+  },
+  {
     key: 'documents',
     href: '/employees/documents',
     Icon: DocumentsSvg,
@@ -117,6 +133,17 @@ const HR_MODULES: HrModuleInfo[] = [
 /** The parts we have released. None: the HR Suite does not exist yet. */
 export const releasedHrModules = (): HrModuleInfo[] =>
   HR_MODULES.filter(({ website }) => isFeatureOn(website));
+
+export const canOpenHrModule = (
+  { group = 'Employee' }: Pick<HrModuleInfo, 'group'>,
+  administrator: Administrator | null,
+) => Util.canActivate([[group, 'read']], administrator);
+
+/** The released parts this administrator's role lets them open. */
+export const hrModulesFor = (administrator: Administrator | null) =>
+  releasedHrModules().filter((hrModule) =>
+    canOpenHrModule(hrModule, administrator),
+  );
 
 /**
  * What the company can open, asked for once above every page. `undefined`

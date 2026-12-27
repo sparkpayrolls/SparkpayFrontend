@@ -34,7 +34,7 @@ const adminWith = (group: string) =>
     isRoot: false,
     company: { id: `company-${company}`, name: 'Acme' },
     role: { name: 'Viewer', permissions: [{ group, level: 'read' }] },
-  }) as unknown as Administrator;
+  } as unknown as Administrator);
 const open = (
   pathname: string,
   administrator: Administrator | null = adminWith('Employee'),
@@ -65,6 +65,7 @@ describe('ModuleGate (B-04)', () => {
       NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
       NEXT_PUBLIC_FEATURE_SPEAK_UP: 'true',
       NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
+      NEXT_PUBLIC_FEATURE_STAFF_LOANS: 'true',
       NEXT_PUBLIC_FEATURE_DOCUMENTS: 'true',
       NEXT_PUBLIC_FEATURE_ONBOARDING: 'true',
       NEXT_PUBLIC_FEATURE_EXITS: 'true',
@@ -98,6 +99,16 @@ describe('ModuleGate (B-04)', () => {
       await screen.findByRole('button', { name: 'Request access' }),
     ).toBeInTheDocument();
     // the closed page never ran, so it asked the server for nothing
+    expect(pageLoaded).not.toHaveBeenCalled();
+  });
+
+  it('explains Staff Loans to people who can see payroll', async () => {
+    getOpenModules.mockResolvedValue({});
+    open('/staff-loans', adminWith('Payroll'));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Staff Loans' }),
+    ).toBeInTheDocument();
     expect(pageLoaded).not.toHaveBeenCalled();
   });
 
@@ -159,8 +170,17 @@ describe('ModuleGate (B-04)', () => {
     expect(getOpenModules).not.toHaveBeenCalled();
   });
 
+  it('leaves a payroll administrator on an HR page to that page', async () => {
+    getOpenModules.mockResolvedValue({});
+    open('/ask-hr', adminWith('Payroll'));
+
+    // asked, because Staff Loans may be theirs
+    await waitFor(() => expect(getOpenModules).toHaveBeenCalled());
+    expect(await screen.findByText('The page')).toBeInTheDocument();
+  });
+
   it('leaves someone without access, or with no company, to the page', async () => {
-    const { unmount } = open('/ask-hr', adminWith('Payroll'));
+    const { unmount } = open('/ask-hr', adminWith('Company'));
     expect(screen.getByText('The page')).toBeInTheDocument();
     unmount();
     open('/ask-hr', null);

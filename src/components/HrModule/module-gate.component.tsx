@@ -1,12 +1,12 @@
 import { useRouter } from 'next/router';
 import { PropsWithChildren } from 'react';
 import {
+  canOpenHrModule,
   hrModuleFor,
   OpenModules,
-  releasedHrModules,
+  hrModulesFor,
 } from 'src/helpers/hr-modules';
 import { useOpenModules } from 'src/helpers/hooks/use-open-modules.hook';
-import { Util } from 'src/helpers/util';
 import DashboardLayout from 'src/layouts/dashboard-layout/DashBoardLayout';
 import { useAppSelector } from 'src/redux/hooks';
 import { NotInPlan } from './not-in-plan.component';
@@ -21,14 +21,13 @@ export const ModuleGate = ({ children }: PropsWithChildren<unknown>) => {
   const { pathname } = useRouter();
   const { user, administrator } = useAppSelector((state) => state);
   // anyone else is left to the page, which sends them where they belong
-  const allowed =
-    !!user?.emailVerified &&
-    !!administrator &&
-    Util.canActivate([['Employee', 'read']], administrator);
-  const hrModule = allowed ? hrModuleFor(pathname) : undefined;
+  const signedIn = !!user?.emailVerified && !!administrator;
+  const here = signedIn ? hrModuleFor(pathname) : undefined;
+  const hrModule =
+    here && canOpenHrModule(here, administrator) ? here : undefined;
   const open = useOpenModules(
     administrator?.company?.id,
-    allowed && releasedHrModules().length ? pathname : undefined,
+    signedIn && hrModulesFor(administrator).length ? pathname : undefined,
   );
   const isOpen = !hrModule || open === null || open?.[hrModule.key];
 

@@ -15,6 +15,7 @@ const EVERY_MODULE = {
   NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
   NEXT_PUBLIC_FEATURE_SPEAK_UP: 'true',
   NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
+  NEXT_PUBLIC_FEATURE_STAFF_LOANS: 'true',
   NEXT_PUBLIC_FEATURE_DOCUMENTS: 'true',
   NEXT_PUBLIC_FEATURE_ONBOARDING: 'true',
   NEXT_PUBLIC_FEATURE_EXITS: 'true',
@@ -24,6 +25,7 @@ const ALL_ON = {
   askHr: true,
   speakUp: true,
   timeTracker: true,
+  loans: true,
   documents: true,
   onboarding: true,
 };
@@ -63,17 +65,17 @@ describe('the menu', () => {
     ];
     const unique = (drawings: string[]) => new Set(drawings).size;
 
-    expect(items.length).toBe(15);
+    expect(items.length).toBe(16);
     expect(
       unique(items.map(({ Icon }) => render(<Icon />).container.innerHTML)),
-    ).toBe(15);
+    ).toBe(16);
     expect(
       unique(
         items.map(
           ({ icon }) => render(<SparkIcon name={icon} />).container.innerHTML,
         ),
       ),
-    ).toBe(15);
+    ).toBe(16);
   });
 
   it('keeps the HR features under one heading that opens and closes', () => {
@@ -117,6 +119,21 @@ describe('the menu', () => {
 
     fireEvent.click(heading());
     expect(heading()).toHaveClass('active');
+  });
+
+  it('shows Staff Loans only to people who can see payroll', () => {
+    const { unmount } = show('/staff-loans', ALL_ON, 'Payroll');
+    const suite = screen.getByRole('list', { name: 'HR Suite' });
+    expect(
+      within(suite)
+        .getAllByRole('link')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Staff Loans']);
+    unmount();
+
+    // not switched on: nothing, as the page to ask for it is not theirs
+    show('/payroll', {}, 'Payroll');
+    expect(screen.queryByText('HR Suite')).toBeNull();
   });
 
   it('is one link for a company with none of it', () => {
