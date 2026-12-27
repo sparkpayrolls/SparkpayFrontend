@@ -12,13 +12,15 @@ import { notifyError } from 'src/helpers/errors/notify-error';
 import { isFeatureOn } from 'src/helpers/features';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
-import {
-  formatDate,
-  personName,
-} from '@/components/Approvals/approvals.helpers';
+import { personName } from '@/components/Approvals/approvals.helpers';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
+import { formatDay } from '@/components/HrDocument/hr-document.helpers';
+import {
+  HrSection,
+  TimeTrackingFrame,
+} from '@/components/HrPage/hr-page.component';
 import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
@@ -84,72 +86,85 @@ const TimesheetsPage: NextPage = () => {
       {!enabled || switchedOff ? (
         <FeatureOff />
       ) : (
-        <div className="ask-hr">
-          <Link href="/time-tracking">
-            <a className="ask-hr__link">Back to projects</a>
-          </Link>
-          <p>
-            Everyone who tracked time in the week. Decide the ones that are
-            waiting in{' '}
-            <Link href="/approvals">
-              <a className="ask-hr__link">Approvals</a>
-            </Link>
-            .
-          </p>
-          <div className="ask-hr__filters">
-            <Button
-              label="Week before"
-              onClick={() => setDate(addDays(date, -7))}
-            />
-            <Button
-              label="Week after"
-              disabled={!shown || isThisWeek}
-              onClick={() => setDate(addDays(date, 7))}
-            />
-          </div>
-          <TableLayout title={shown ? weekLabel(shown.week) : 'Timesheets'}>
-            <TableV2 loading={!shown && !failed}>
-              <thead>
-                <tr>
-                  <th>Employee</th>
-                  <th>Time</th>
-                  <th>Status</th>
-                  <th>Handed in</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {shown?.timesheets.map((sheet) => (
-                  <tr key={sheet.employee.id}>
-                    <td>{personName(sheet.employee)}</td>
-                    <td>{duration(sheet.totalSeconds)}</td>
-                    <td>
-                      <StatusChip {...TIMESHEET_STATUSES[sheet.status]} />
-                    </td>
-                    <td>{formatDate(sheet.submittedAt) || '-'}</td>
-                    <td>
-                      {sheet.id && (
-                        <Button
-                          label="View"
-                          aria-label={`View ${personName(sheet.employee)}`}
-                          onClick={() => setOpen(sheet)}
-                        />
-                      )}
-                    </td>
+        <TimeTrackingFrame tab="timesheets">
+          <HrSection
+            title={shown ? weekLabel(shown.week) : 'Loading the week'}
+            aside={
+              <div className="hr-row-actions is-beside">
+                <button
+                  type="button"
+                  className="onboarding-link"
+                  onClick={() => setDate(addDays(date, -7))}
+                >
+                  Week before
+                </button>
+                <button
+                  type="button"
+                  className="onboarding-link"
+                  disabled={!shown || isThisWeek}
+                  onClick={() => setDate(addDays(date, 7))}
+                >
+                  Week after
+                </button>
+              </div>
+            }
+          >
+            <TableLayout>
+              <TableV2 loading={!shown && !failed}>
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th className="hr-table__wide">Handed in</th>
+                    <th className="onboarding-table__action">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </TableV2>
-          </TableLayout>
-          {failed && (
-            <div className="flex flex-col items-center gap-2">
-              <TableEmptyState text="We could not load the timesheets." />
-              <Button label="Try again" onClick={reload} />
-            </div>
-          )}
-          {!failed && shown?.timesheets.length === 0 && (
-            <TableEmptyState text="Nobody tracked time in this week." />
-          )}
+                </thead>
+                <tbody>
+                  {shown?.timesheets.map((sheet) => (
+                    <tr key={sheet.employee.id}>
+                      <td>{personName(sheet.employee)}</td>
+                      <td>{duration(sheet.totalSeconds)}</td>
+                      <td>
+                        <StatusChip {...TIMESHEET_STATUSES[sheet.status]} />
+                      </td>
+                      <td className="hr-table__wide">
+                        {formatDay(sheet.submittedAt) || 'Not yet'}
+                      </td>
+                      <td className="onboarding-table__action">
+                        {sheet.id && (
+                          <button
+                            type="button"
+                            className="onboarding-link"
+                            aria-label={`View ${personName(sheet.employee)}`}
+                            onClick={() => setOpen(sheet)}
+                          >
+                            View
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </TableV2>
+            </TableLayout>
+            {failed && (
+              <div className="flex flex-col items-center gap-2">
+                <TableEmptyState text="We could not load the timesheets." />
+                <Button label="Try again" onClick={reload} />
+              </div>
+            )}
+            {!failed && shown?.timesheets.length === 0 && (
+              <TableEmptyState text="Nobody tracked time in this week" />
+            )}
+            {shown?.timesheets.some(({ status }) => status === 'submitted') && (
+              <Link href="/approvals">
+                <a className="onboarding-link time-tracking__waiting">
+                  Decide the ones that are waiting
+                </a>
+              </Link>
+            )}
+          </HrSection>
           <Drawer
             visible={!!open}
             onClose={() => setOpen(null)}
@@ -164,7 +179,7 @@ const TimesheetsPage: NextPage = () => {
               />
             )}
           </Drawer>
-        </div>
+        </TimeTrackingFrame>
       )}
     </DashboardLayout>
   );

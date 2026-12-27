@@ -1,3 +1,4 @@
+import { HrChoice } from '../HrPage/hr-page.component';
 import NiceModal from '@ebay/nice-modal-react';
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
@@ -9,6 +10,7 @@ import {
   MAX_FILE_BYTES,
   readAsDataUri,
 } from '../HrDocument/hr-document.helpers';
+import { FileField } from '../Input/file-field.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
@@ -103,37 +105,32 @@ export const NewLetterForm = ({
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit} noValidate>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
       <EmployeeSelect
         label="Employee"
         value={employeeId}
         error={errors.employeeId}
         onChange={setEmployeeId}
       />
-      <fieldset>
-        <legend className="text__label">Start from</legend>
-        <label className="hr-document-form__choice">
-          <input
-            type="radio"
-            name="letter_source"
-            checked={source === 'template'}
-            onChange={() => setSource('template')}
-          />
-          A template
-        </label>
-        <label className="hr-document-form__choice">
-          <input
-            type="radio"
-            name="letter_source"
-            checked={source === 'upload'}
-            onChange={() => setSource('upload')}
-          />
-          A finished PDF
-        </label>
-      </fieldset>
+      <HrChoice
+        name="letter_source"
+        legend="Start from"
+        options={[
+          {
+            label: 'A template',
+            checked: source === 'template',
+            onChoose: () => setSource('template'),
+          },
+          {
+            label: 'A finished PDF',
+            checked: source === 'upload',
+            onChoose: () => setSource('upload'),
+          },
+        ]}
+      />
       {source === 'template' && (
         <div>
-          <label className="text__label" htmlFor="letter_template">
+          <label className="input-v2__label" htmlFor="letter_template">
             Template
           </label>
           <select
@@ -174,22 +171,20 @@ export const NewLetterForm = ({
             error={errors.title}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <div>
-            <label className="text__label" htmlFor="letter_file">
-              PDF, up to 10 MB
-            </label>
-            <input
-              id="letter_file"
-              type="file"
-              accept=".pdf"
-              aria-invalid={!!errors.file}
-              aria-describedby="letter_file_error"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-            />
-            <p id="letter_file_error" className="text__text-sm text__danger">
-              {errors.file}
-            </p>
-          </div>
+          <FileField
+            id="letter_file"
+            label="PDF"
+            hint="a PDF, up to 10 MB"
+            accept=".pdf"
+            file={file}
+            status="not saved yet"
+            problem={errors.file}
+            disabled={saving}
+            onChange={(chosen) => {
+              setFile(chosen);
+              setErrors({ ...errors, file: undefined });
+            }}
+          />
         </>
       )}
       <FormError error={failure?.error} title={failure?.title || ''} />

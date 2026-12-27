@@ -7,6 +7,7 @@ import {
   MAX_FILE_BYTES,
   readAsDataUri,
 } from '../HrDocument/hr-document.helpers';
+import { FileField } from '../Input/file-field.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
 
@@ -69,27 +70,25 @@ export const ReplacePdfForm = ({ letterId, onDone }: IReplacePdfForm) => {
   };
 
   return (
-    <form className="hr-document-form" onSubmit={onSubmit} noValidate>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
       <p>
-        When you press Replace, this version is cancelled and any signature on
-        it is cleared. You then send the new one.
+        This cancels the current version and clears any signature on it. You
+        then send the new one.
       </p>
-      <div>
-        <label className="text__label" htmlFor="replace_file">
-          PDF, up to 10 MB
-        </label>
-        <input
-          id="replace_file"
-          type="file"
-          accept=".pdf"
-          aria-invalid={!!problem}
-          aria-describedby="replace_file_error"
-          onChange={(e) => setFile(e.target.files?.[0] || null)}
-        />
-        <p id="replace_file_error" className="text__text-sm text__danger">
-          {problem}
-        </p>
-      </div>
+      <FileField
+        id="replace_file"
+        label="PDF"
+        hint="a PDF, up to 10 MB"
+        accept=".pdf"
+        file={file}
+        status="not replaced yet"
+        problem={problem}
+        disabled={saving}
+        onChange={(chosen) => {
+          setFile(chosen);
+          setProblem('');
+        }}
+      />
       <FormError error={failure} title="Letter not replaced" />
       <Button
         label="Replace"

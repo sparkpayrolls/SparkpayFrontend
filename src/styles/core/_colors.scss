@@ -4,8 +4,11 @@
 // The names in design-tokens.json come from design-system/ in sparkpay-planning:
 // change them there first. colors.test.ts keeps the two the same.
 :root {
-  --app-font: 'Karla', 'Helvetica Neue', 'Helvetica', 'Arial', system-ui,
-    sans-serif;
+  // Only the modern look uses these two
+  --panel: #f8f9fb;
+  --underline: #c2ccda;
+  --app-font:
+    'Karla', 'Helvetica Neue', 'Helvetica', 'Arial', system-ui, sans-serif;
   --surface: #ffffff;
   --on-brand: #ffffff;
   --text-black: #000000;
@@ -27,6 +30,7 @@
   --brand-veil-active: rgba(37, 99, 235, 0.09);
   --brand-veil-faint: rgba(59, 130, 246, 0.04);
   --link: #1d4ed8;
+  --link-strong: #1e40af;
   --heading: #0b2253;
   --title: #0e347e;
   --navy: #162a56;
@@ -88,6 +92,7 @@
   --success-mint: #d3f8e8;
   --success-soft: #76d1a9;
   --warning-text: #a8520a;
+  --warning-solid: #a8520a;
   --warning-icon: #faad13;
   --warning-bright: #f59e0b;
   --warning-soft: #ffd285;
@@ -120,6 +125,7 @@
   --shadow-cool: #d7dce8;
   --neutral-background: #eef0f3;
   --neutral-text: #525c74;
+  --neutral-solid: #525c74;
   --wallet: #130f26;
   --focus: #1d4ed8;
   --chart-line: #1d4ed8;
@@ -133,11 +139,13 @@
 // V-10: the new look, from prd/v-design-refresh.md in sparkpay-planning. On only
 // while NEXT_PUBLIC_FEATURE_NEW_LOOK is true; see helpers/new-look.
 .new-look {
+  --panel: #eff3f9;
+  --underline: #9aa8bd;
   --app-font: 'Karla', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --text: #526079;
-  --text-soft: #64718a;
-  --text-slate: #64718a;
-  --muted: #64718a;
+  --text-soft: #57647c;
+  --text-slate: #57647c;
+  --muted: #57647c;
   --title: #0b2253;
   --ink: #0b2253;
   --navy: #0b2253;
@@ -154,10 +162,10 @@
   --brand-tint: #edf2ff;
   --brand-tint-soft: #edf2ff;
   --brand-wash: #edf2ff;
-  --canvas: #f5f7fb;
-  --canvas-soft: #f5f7fb;
-  --canvas-cool: #f5f7fb;
-  --canvas-neutral: #f5f7fb;
+  --canvas: #ffffff;
+  --canvas-soft: #ffffff;
+  --canvas-cool: #ffffff;
+  --canvas-neutral: #ffffff;
   --hover: #f7f9fd;
   --line: #e3e9f1;
   --line-strong: #e3e9f1;
@@ -179,9 +187,130 @@
   --warning-text: #8a5200;
   --warning-background: #fef3df;
   --warning-wash: #fef3df;
-  --shadow-card: 0 0 2px rgba(145, 158, 171, 0.24),
+  --shadow-card:
+    0 0 2px rgba(145, 158, 171, 0.24),
     0 12px 24px -4px rgba(145, 158, 171, 0.14);
-  --shadow-popup: 0 0 2px rgba(145, 158, 171, 0.3),
-    0 16px 32px -4px rgba(80, 96, 120, 0.24);
+  --shadow-popup:
+    0 0 2px rgba(145, 158, 171, 0.3), 0 16px 32px -4px rgba(80, 96, 120, 0.24);
   --shadow-raised: var(--shadow-popup);
+}
+
+// T-02: the dark theme, for both looks, so it comes last. On only while
+// NEXT_PUBLIC_FEATURE_DARK_THEME is true and the person's choice is dark; see
+// helpers/theme.
+[data-theme='dark'] {
+  // scroll bars and other parts the browser draws
+  color-scheme: dark;
+  --surface: #101522;
+  --canvas: #1a2033;
+  --surface-raised: #212941;
+  --hover: #232b44;
+  --brand: #2a5cec;
+  --brand-dark: #2450d3;
+  --on-brand: #ffffff;
+  --link: #8fb1ff;
+  --brand-wash: #1b2a55;
+  --title: #dbe5ff;
+  --heading: #eef2fb;
+  --text: #a9b4cc;
+  --muted: #8f9bb5;
+  --icon-idle: #6b7898;
+  --line: #262e47;
+  --line-strong: #2e3753;
+  --field: #66718f;
+  --success-text: #4ade80;
+  --success-bright: #4ade80;
+  --success-icon: #1aa551;
+  --success-background: #12301f;
+  --warning-text: #fbb65c;
+  --warning-background: #38260f;
+  --error-text: #ff9490;
+  --error-background: #3d1a1f;
+  --error-solid: #c92a2a;
+  --neutral-text: #b4bdd2;
+  --neutral-background: #2a3350;
+  --wallet: #0a0817;
+  --focus: #8fb1ff;
+  --overlay: #00000099;
+  --chart-line: #8fb1ff;
+  --chart-1: #67dde4;
+  --chart-2: #ffd04d;
+  --chart-3: #9a8cf0;
+  --chart-4: #f3a358;
+
+  // names only this website has, from the same dark set
+  --panel: #1a2033;
+  --underline: #66718f;
+  --text-black: #eef2fb;
+  --brand-bright: #8fb1ff;
+  --brand-vivid: #8fb1ff;
+  --brand-alt: #8fb1ff;
+  --brand-antd: #8fb1ff;
+  --brand-light: #8fb1ff;
+  --brand-tint: #1b2a55;
+  --brand-tint-soft: #1b2a55;
+  --brand-clear: #1b2a5500;
+  --brand-veil: rgba(143, 177, 255, 0.08);
+  --brand-veil-soft: rgba(143, 177, 255, 0.08);
+  --brand-veil-hover: rgba(143, 177, 255, 0.1);
+  --brand-veil-active: rgba(143, 177, 255, 0.16);
+  --brand-veil-faint: rgba(143, 177, 255, 0.06);
+  --link-strong: #b3c9ff;
+  --navy: #dbe5ff;
+  --navy-soft: rgba(219, 229, 255, 0.7);
+  --ink: #eef2fb;
+  --overlay-strong: rgba(0, 0, 0, 0.6);
+  --icon: #a9b4cc;
+  --icon-ink: #dbe5ff;
+  --icon-disabled: #3a4566;
+  --icon-line: #66718f;
+  --text-soft: #8f9bb5;
+  --text-slate: #a9b4cc;
+  --text-steel: #a9b4cc;
+  --text-dark: #eef2fb;
+  --text-charcoal: #eef2fb;
+  --text-teal: #dbe5ff;
+  --text-pale: #a9b4cc;
+  --skeleton: #2e3753;
+  --canvas-soft: #1a2033;
+  --canvas-cool: #101522;
+  --canvas-neutral: #1a2033;
+  --fill-soft: #232b44;
+  --fill-neutral: #2a3350;
+  --scrollbar: #66718f;
+  --scrollbar-track: #1a2033;
+  --line-gray: #2e3753;
+  --line-faint: #262e47;
+  --line-neutral: #2e3753;
+  --line-blue: #2e3753;
+  --line-muted: #66718f;
+  --error-dark: #a61f1f;
+  --error-deep: #ff9490;
+  --error-bright: #ff9490;
+  --error-icon: #ff9490;
+  --error-pure: #ff9490;
+  --error-crimson: #ff9490;
+  --error-wash: #3d1a1f;
+  --error-tint: #3d1a1f;
+  --success-pure: #4ade80;
+  --success-line: #1d4a30;
+  --success-mint: #12301f;
+  --warning-wash: #38260f;
+  --warning-tint: #38260f;
+  --accent-blue: #8fb1ff;
+  --accent-teal-tint: #12302f;
+  --accent-cyan-tint: #12303a;
+  --accent-purple-tint: #2a2150;
+  --art-blue: #2e3753;
+  --art-pale: #1a2033;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --shadow-strong: rgba(0, 0, 0, 0.45);
+  --shadow-heading-soft: rgba(0, 0, 0, 0.25);
+  --shadow-heading: rgba(0, 0, 0, 0.4);
+  --shadow-heading-strong: rgba(0, 0, 0, 0.45);
+  --shadow-brand: rgba(0, 0, 0, 0.35);
+  --shadow-cool: rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 0 0 1px #2e3753;
+  --shadow-popup: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-raised: 0px 8px 24px rgba(0, 0, 0, 0.45);
 }

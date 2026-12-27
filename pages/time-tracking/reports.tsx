@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useCallback, useEffect, useState } from 'react';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
@@ -9,9 +8,15 @@ import { HttpError } from 'src/api/repo/http.error';
 import { TimeReport as Report } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { isFeatureOn } from 'src/helpers/features';
+import { saveCsv } from 'src/helpers/save-csv';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
+import {
+  HrSection,
+  TimeTrackingFrame,
+} from '@/components/HrPage/hr-page.component';
+import { InputV2 } from '@/components/Input/Input.component';
 import { FormError } from '@/components/Shared/form-error.component';
 import { LiveTimers } from '@/components/TimeTracking/live-timers.component';
 import { TimeReport } from '@/components/TimeTracking/time-report.component';
@@ -41,17 +46,6 @@ const quickChoices = (): { label: string; days: Days }[] => {
       days: { from: `${lastMonthEnd.slice(0, 8)}01`, to: lastMonthEnd },
     },
   ];
-};
-
-const save = ({ filename, csv }: { filename: string; csv: string }) => {
-  const url = URL.createObjectURL(
-    new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-  );
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
 };
 
 const TimeReportsPage: NextPage = () => {
@@ -94,7 +88,7 @@ const TimeReportsPage: NextPage = () => {
   const download = useCallback(async () => {
     setExporting(true);
     try {
-      save(await $api.timeTracking.exportReport(from, to));
+      saveCsv(await $api.timeTracking.exportReport(from, to));
     } catch (error) {
       notifyError(error, 'File not downloaded');
     } finally {
@@ -108,67 +102,76 @@ const TimeReportsPage: NextPage = () => {
   const isEmpty = shown?.totalSeconds === 0 && !shown.missing.length;
 
   const dateBox = (name: keyof Days, label: string) => (
-    <label className="ask-hr__field">
-      {label}
-      <input
-        type="date"
-        value={days[name]}
-        onChange={({ target }) => setDays({ ...days, [name]: target.value })}
-      />
-    </label>
+    <InputV2
+      label={label}
+      id={`report_${name}`}
+      labelFor={`report_${name}`}
+      type="date"
+      required
+      value={days[name]}
+      onChange={({ target }) => setDays({ ...days, [name]: target.value })}
+    />
   );
 
   return (
-    <DashboardLayout pageTitle="Live view and reports">
+    <DashboardLayout pageTitle="Time reports">
       <Head>
         <title>Time reports</title>
       </Head>
       {!enabled || switchedOff ? (
         <FeatureOff />
       ) : (
-        <div className="ask-hr">
-          <Link href="/time-tracking">
-            <a className="ask-hr__link">Back to projects</a>
-          </Link>
+        <TimeTrackingFrame tab="reports">
           <LiveTimers />
-          <h2 className="ask-hr__title">Report</h2>
-          <div className="ask-hr__filters">
-            {choices.map((choice) => (
+          <HrSection
+            title="Hours"
+            aside={
+              <button
+                type="button"
+                className="onboarding-link"
+                disabled={exporting || !shown || shown.totalSeconds === 0}
+                onClick={download}
+              >
+                Download CSV
+              </button>
+            }
+          >
+            <div className="hr-period">
+              <div className="hr-period__quick" role="group" aria-label="Days">
+                {choices.map((choice) => (
+                  <button
+                    key={choice.label}
+                    type="button"
+                    aria-pressed={
+                      choice.days.from === from && choice.days.to === to
+                    }
+                    onClick={() => setDays(choice.days)}
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+              <div className="onboarding-fields hr-period__days">
+                {dateBox('from', 'First day')}
+                {dateBox('to', 'Last day')}
+              </div>
+            </div>
+            <FormError error={failure} title="Report not loaded" />
+            {!!failure && (
               <Button
-                key={choice.label}
-                label={choice.label}
-                aria-pressed={
-                  choice.days.from === from && choice.days.to === to
-                }
-                primary={choice.days.from === from && choice.days.to === to}
-                onClick={() => setDays(choice.days)}
+                label="Try again"
+                onClick={() => setVersion((count) => count + 1)}
               />
-            ))}
-          </div>
-          <div className="ask-hr__filters">
-            {dateBox('from', 'First day')}
-            {dateBox('to', 'Last day')}
-            <Button
-              label="Download for a spreadsheet (CSV)"
-              disabled={exporting || !shown || shown.totalSeconds === 0}
-              onClick={download}
-            />
-          </div>
-          <FormError error={failure} title="Report not loaded" />
-          {!!failure && (
-            <Button
-              label="Try again"
-              onClick={() => setVersion((count) => count + 1)}
-            />
-          )}
-          {isReady && !shown && !failure && (
-            <p role="status">Loading the report</p>
-          )}
-          {isEmpty && (
-            <TableEmptyState text="Nobody tracked time on these days." />
-          )}
-          {shown && !isEmpty && <TimeReport report={shown} />}
-        </div>
+            )}
+            {isReady && !shown && !failure && (
+              <p role="status">Loading the report</p>
+            )}
+            {isEmpty && (
+              <TableEmptyState text="Nobody tracked time on these days" />
+            )}
+            {shown && !isEmpty && <TimeReport report={shown} />}
+          </HrSection>
+        </TimeTrackingFrame>
       )}
     </DashboardLayout>
   );

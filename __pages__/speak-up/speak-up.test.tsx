@@ -111,19 +111,19 @@ describe('Speak up (M12-02)', () => {
       name: 'Fraud, theft or bribery',
     });
     expect(link).toHaveAttribute('href', '/speak-up/report-1');
-    expect(screen.getByText('14 Dec 2026')).toBeInTheDocument();
+    expect(screen.getByText('December 14, 2026')).toBeInTheDocument();
     expect(screen.queryByText('Settings')).toBeNull();
   });
 
   it('filters by status', async () => {
     show(SpeakUpPage);
-    await screen.findByText('14 Dec 2026');
+    await screen.findByText('December 14, 2026');
     api.getReports.mockResolvedValue({ data: [] });
     fireEvent.change(screen.getByLabelText('Status'), {
       target: { value: 'closed' },
     });
     expect(
-      await screen.findByText('No reports match this status.'),
+      await screen.findByText('No reports match this status'),
     ).toBeInTheDocument();
     expect(api.getReports).toHaveBeenLastCalledWith({
       page: 1,
@@ -136,13 +136,15 @@ describe('Speak up (M12-02)', () => {
     api.getReports.mockRejectedValueOnce(refused(500));
     const { unmount } = show(SpeakUpPage);
     fireEvent.click(await screen.findByText('Try again'));
-    expect(await screen.findByText('14 Dec 2026')).toBeInTheDocument();
+    expect(await screen.findByText('December 14, 2026')).toBeInTheDocument();
     expect(notifyError).toHaveBeenCalledTimes(1);
     unmount();
 
     api.getReports.mockRejectedValueOnce(refused(404));
     show(SpeakUpPage);
-    await waitFor(() => expect(screen.queryByText('Reports')).toBeNull());
+    expect(
+      await screen.findByText('This page is not available yet.'),
+    ).toBeInTheDocument();
   });
 
   it('replies to the reporter, who is never named', async () => {
@@ -150,7 +152,9 @@ describe('Speak up (M12-02)', () => {
     show(ReportPage);
     expect(await screen.findByText('Stock goes missing')).toBeInTheDocument();
     expect(screen.getByText('Reporter')).toBeInTheDocument();
-    expect(screen.getByText(/private note\)/)).toBeInTheDocument();
+    expect(
+      screen.getByText('Private note, not seen by the reporter'),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Send reply'));
     expect(screen.getByText('Write your reply.')).toBeInTheDocument();
@@ -204,7 +208,7 @@ describe('Speak up (M12-02)', () => {
       ),
     );
     show(SettingsPage, root);
-    const select = await screen.findByLabelText('Independent contact');
+    const select = await screen.findByLabelText('Who is it?');
     await screen.findByRole('option', { name: 'Ngozi Test' });
     // the owner cannot be independent of themselves
     expect(screen.queryByRole('option', { name: 'Ada Test' })).toBeNull();

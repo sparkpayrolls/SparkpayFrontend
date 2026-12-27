@@ -1,5 +1,6 @@
 import type { NextPage } from 'next';
 import { Button } from '../../src/components/Button/Button.component';
+import { DAY_FORMAT } from 'src/helpers/day';
 import { DatePicker } from '@/components/Input/date-picker.component';
 import DashboardLayoutV2 from 'src/layouts/dashboard-layout-v2/DashboardLayoutV2';
 import { WalletBalanceChip } from '@/components/WalletBalanceChip/wallet-balance-chip.component';
@@ -162,7 +163,7 @@ const PayrollSummaryPage: NextPage = () => {
                     <DatePicker
                       label="Prorate Month"
                       placeholder="Prorate Month"
-                      format={'MMMM/YYYY'}
+                      format="MMMM YYYY"
                       defaultValue={proRateMonth}
                       picker="month"
                       disabled={isSubmitting}
@@ -181,7 +182,7 @@ const PayrollSummaryPage: NextPage = () => {
                       label="Pay Date"
                       placeholder="Pay Date"
                       name="payDate"
-                      format={'DD/MMMM/YYYY'}
+                      format={DAY_FORMAT}
                       disabled={isSubmitting}
                       onChange={handlePayDateChange}
                       onBlur={handleBlur}

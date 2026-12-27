@@ -16,6 +16,8 @@ import { useAdministrators } from '@/components/AskHr/use-administrators';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
+import { SpeakUpFrame } from '@/components/HrPage/hr-page.component';
+import { OnboardingCard } from '@/components/Onboarding/onboarding-frame.component';
 import { FormError } from '@/components/Shared/form-error.component';
 
 const SpeakUpSettingsPage: NextPage = () => {
@@ -57,68 +59,81 @@ const SpeakUpSettingsPage: NextPage = () => {
   };
 
   return (
-    <DashboardLayout pageTitle="Speak up settings">
+    <DashboardLayout pageTitle="Speak Up settings">
       <Head>
-        <title>Speak up settings</title>
+        <title>Speak Up settings</title>
       </Head>
       {!enabled && <FeatureOff />}
       {enabled && !isOwner && (
         <TableEmptyState text="Only the account owner can change these settings." />
       )}
-      {enabled && failed && (
-        <>
-          <TableEmptyState text="We could not load the settings." />
-          <Button label="Try again" onClick={load} />
-        </>
-      )}
-      {enabled && isOwner && settings && (
-        <div className="ask-hr">
-          <Link href="/speak-up">
-            <a className="ask-hr__link">Back to reports</a>
-          </Link>
-          <form className="ask-hr__card ask-hr__form" onSubmit={onSubmit}>
-            <label className="ask-hr__field">
-              Independent contact
-              <select
-                value={settings.contact || ''}
-                onChange={(e) =>
-                  setSettings({ contact: e.target.value || null })
-                }
-              >
-                <option value="">Nobody</option>
-                <Options
-                  options={administrators
-                    .filter(({ isRoot }) => !isRoot)
-                    .map((person) => ({
-                      value: person.id,
-                      label: administratorName(person),
-                    }))}
+      {enabled && isOwner && (
+        <SpeakUpFrame tab="settings" isOwner>
+          {failed && (
+            <>
+              <TableEmptyState text="We could not load the settings." />
+              <Button label="Try again" onClick={load} />
+            </>
+          )}
+          {settings && (
+            <form className="onboarding__stack" onSubmit={onSubmit}>
+              <div className="onboarding__halves">
+                <OnboardingCard
+                  title="Independent contact"
+                  note="For reports about HR or a leader. Only this person sees them, not you. Employees see the name."
+                >
+                  <div className="onboarding-fields">
+                    <label className="ask-hr__field">
+                      Who is it?
+                      <select
+                        value={settings.contact || ''}
+                        onChange={(e) =>
+                          setSettings({ contact: e.target.value || null })
+                        }
+                      >
+                        <option value="">Nobody</option>
+                        <Options
+                          options={administrators
+                            .filter(({ isRoot }) => !isRoot)
+                            .map((person) => ({
+                              value: person.id,
+                              label: administratorName(person),
+                            }))}
+                        />
+                      </select>
+                    </label>
+                    <p className="hr-hint">
+                      Choose someone outside HR, such as a board member. Their
+                      role must let them change employees, and they must not
+                      handle grievances. Reports they already have stay with
+                      them.
+                    </p>
+                  </div>
+                </OnboardingCard>
+                <OnboardingCard
+                  title="Every other report"
+                  note="Goes to you and the people who handle grievances."
+                >
+                  <Link href="/ask-hr/settings">
+                    <a className="onboarding-link">
+                      Choose who handles grievances
+                    </a>
+                  </Link>
+                </OnboardingCard>
+              </div>
+              <FormError error={failure} title="Settings not saved" />
+              <div className="onboarding__actions">
+                <Button
+                  label="Save"
+                  type="submit"
+                  primary
+                  showSpinner={saving}
+                  disabled={saving}
                 />
-              </select>
-            </label>
-            <p>
-              An employee can send a report about HR or a leader to this person
-              only. You will not see it, and employees are shown the name.
-            </p>
-            <p>
-              Choose someone outside HR, such as a board member, whose role lets
-              them change employees and who does not handle grievances. If you
-              change this later, reports they already have stay with them.
-            </p>
-            <p>
-              You and the people who handle grievances get every other report.
-              Choose those people in Ask HR settings.
-            </p>
-            <FormError error={failure} title="Settings not saved" />
-            <Button
-              label="Save"
-              type="submit"
-              primary
-              showSpinner={saving}
-              disabled={saving}
-            />
-          </form>
-        </div>
+              </div>
+            </form>
+          )}
+        </SpeakUpFrame>
       )}
     </DashboardLayout>
   );

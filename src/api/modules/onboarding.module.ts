@@ -1,7 +1,14 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
+  CheckInSettings,
+  ChecklistOverview,
+  DecideProbationInput,
   Onboarding,
+  OnboardingCheckIns,
+  Probation,
+  ProbationSettings,
   OnboardingFirstDay,
+  OnboardingOwner,
   OnboardingTemplate,
   OnboardingTemplateInput,
 } from '../types';
@@ -65,6 +72,15 @@ export class OnboardingModule extends HttpRepository {
     return (await this.patch<Onboarding>(`/hr/onboarding/${id}`, change)).data;
   }
 
+  /** Null takes the buddy away. */
+  async chooseBuddy(id: string, employeeId: string | null) {
+    const { data } = await this.put<Onboarding>(`/hr/onboarding/${id}/buddy`, {
+      employeeId,
+    });
+
+    return data;
+  }
+
   async mark(id: string, taskId: string, done: boolean) {
     const { data } = await this.post<Onboarding>(
       `/hr/onboarding/${id}/tasks/${taskId}/done`,
@@ -76,5 +92,61 @@ export class OnboardingModule extends HttpRepository {
 
   async remove(id: string) {
     await this.delete(`/hr/onboarding/${id}`);
+  }
+
+  async getCheckIns(id: string) {
+    const { data } = await this.get<OnboardingCheckIns>(
+      `/hr/onboarding/${id}/check-ins`,
+    );
+
+    return data;
+  }
+
+  getProbations(params: Record<string, unknown>) {
+    return this.get<Probation[]>('/hr/probations', { params });
+  }
+
+  async decideProbation(id: string, decision: DecideProbationInput) {
+    const { data } = await this.post<Probation>(
+      `/hr/probations/${id}/decision`,
+      decision,
+    );
+
+    return data;
+  }
+
+  async getProbationSettings() {
+    return (await this.get<ProbationSettings>('/hr/probation-settings')).data;
+  }
+
+  async saveProbationSettings(settings: ProbationSettings) {
+    const { data } = await this.put<ProbationSettings>(
+      '/hr/probation-settings',
+      settings,
+    );
+
+    return data;
+  }
+
+  /** Counts, and the late steps, oldest first (M07-12). */
+  async getOverview() {
+    return (
+      await this.get<ChecklistOverview<OnboardingOwner>>(
+        '/hr/onboarding/overview',
+      )
+    ).data;
+  }
+
+  async getCheckInSettings() {
+    return (await this.get<CheckInSettings>('/hr/check-in-settings')).data;
+  }
+
+  async saveCheckInSettings(settings: CheckInSettings) {
+    const { data } = await this.put<CheckInSettings>(
+      '/hr/check-in-settings',
+      settings,
+    );
+
+    return data;
   }
 }

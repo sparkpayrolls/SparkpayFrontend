@@ -969,6 +969,8 @@ export type Letter = {
   signBy: string | null;
   /** The last email about it did not go out */
   emailFailed: boolean;
+  /** Why a letter sent with many others did not go out (M06-08) */
+  notSentReason: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -1005,6 +1007,30 @@ export type SendLetterInput = {
   order: LetterOrder;
   /** YYYY-MM-DD */
   signBy: string;
+};
+
+export type SendManyInput = SendLetterInput & {
+  templateId: string;
+  employeeIds: string[];
+  key: string;
+};
+
+/** Counted from the letters themselves (M06-08) */
+export type LetterCounts = {
+  total: number;
+  byStatus: Record<LetterStatus, number>;
+  notSent: number;
+};
+
+export type LetterBatch = LetterCounts & {
+  id: string;
+  title: string;
+  order: LetterOrder;
+  /** YYYY-MM-DD */
+  signBy: string;
+  createdAt: string;
+  /** Letters are still going out */
+  working: boolean;
 };
 
 export type LetterHistory = {
@@ -1322,7 +1348,8 @@ export type LeavePolicyEmployee = {
 };
 
 /** Onboarding (M07-01) */
-export type OnboardingTaskKind = 'bank' | 'upload' | 'sign' | 'read' | 'todo';
+export type OnboardingTaskKind =
+  'bank' | 'ids' | 'upload' | 'sign' | 'read' | 'todo';
 export type OnboardingOwner = 'employee' | 'company';
 export type OnboardingFirstDay = {
   place: string | null;
@@ -1381,9 +1408,150 @@ export type Onboarding = {
   /** YYYY-MM-DD */
   startDate: string;
   firstDay: OnboardingFirstDay;
+  /** the colleague who helps them settle in (M07-02) */
+  buddy: (ProfilePerson & { active: boolean }) | null;
   tasks: OnboardingTask[];
   progress: { done: number; total: number; overdue: number };
 };
+
+/** Check-ins at 30, 60 and 90 days (M07-07) */
+export type CheckInSettings = {
+  days: number[];
+  employeeQuestions: string[];
+  managerQuestions: string[];
+};
+export type CheckInSide = {
+  questions: string[];
+  /** in the order of the questions; null until they are sent */
+  answers: string[] | null;
+  answeredAt: string | null;
+};
+export type OnboardingCheckIns = {
+  hasManager: boolean;
+  sent: {
+    id: string;
+    day: number;
+    /** YYYY-MM-DD */
+    dueOn: string;
+    employee: CheckInSide;
+    manager: CheckInSide & { by: ProfilePerson | null };
+    nextSteps: string | null;
+  }[];
+  upcoming: { day: number; dueOn: string }[];
+};
+
+/** What HR has to chase, for onboarding and for exits (M07-12) */
+export type ChecklistOverview<Waiting> = {
+  /** people with a step still to do */
+  people: number;
+  /** of those, who starts or leaves in the next 30 days */
+  soon: number;
+  latePeople: number;
+  /** all of them; the list holds the 100 oldest */
+  lateSteps: number;
+  late: {
+    checklistId: string;
+    name: string;
+    title: string;
+    /** YYYY-MM-DD */
+    dueDate: string;
+    waitingFor: Waiting;
+  }[];
+};
+
+/** Probation reviews (M07-08) */
+export type ProbationOutcome = 'confirm' | 'extend' | 'end';
+export type ProbationSettings = { months: number | null };
+export type Probation = {
+  id: string;
+  person: ProfilePerson | null;
+  manager: ProfilePerson | null;
+  /** YYYY-MM-DD, the review date */
+  endsOn: string;
+  status: 'active' | 'confirmed' | 'ended';
+  extensions: { from: string; to: string; reason: string }[];
+  recommendation: {
+    outcome: ProbationOutcome;
+    extendTo: string | null;
+    note: string | null;
+    by: ProfilePerson | null;
+    at: string;
+  } | null;
+  decidedAt: string | null;
+  letter: { id: string; status: string } | null;
+  /** false on your own probation */
+  canDecide: boolean;
+};
+export type DecideProbationInput = {
+  outcome: ProbationOutcome;
+  extendTo?: string;
+  reason?: string;
+  templateId?: string;
+};
+
+/** Exit checklists (M07-03) */
+export type ExitReason =
+  'resignation' | 'termination' | 'end_of_contract' | 'other';
+export type ExitOwnerKind = 'leaver' | 'manager' | 'administrator';
+/** 'access' is an account or pass to close (M07-09) */
+export type ExitTaskKind = 'step' | 'access';
+export type ExitTemplate = {
+  id: string;
+  name: string;
+  tasks: {
+    id: string;
+    kind: ExitTaskKind;
+    /** HH:MM, for access */
+    dueTime: string | null;
+    title: string;
+    note: string | null;
+    /** days from the last day; before it is negative */
+    dueDays: number;
+    owner: ExitOwnerKind;
+    administrator: string | null;
+  }[];
+  updatedAt: string;
+};
+export type ExitOwnerInput = {
+  owner: ExitOwnerKind;
+  administratorId?: string;
+};
+export type ExitTemplateInput = {
+  name: string;
+  tasks: (ExitOwnerInput & {
+    kind: ExitTaskKind;
+    dueTime?: string;
+    title: string;
+    note?: string;
+    dueDays: number;
+  })[];
+};
+export type ExitTask = {
+  id: string;
+  kind: ExitTaskKind;
+  /** HH:MM, for access */
+  dueTime: string | null;
+  title: string;
+  note: string | null;
+  /** YYYY-MM-DD */
+  dueDate: string;
+  owner: { kind: ExitOwnerKind; name: string };
+  /** the signed-in administrator confirms it */
+  mine: boolean;
+  state: 'waiting' | 'overdue' | 'done';
+  doneAt: string | null;
+};
+export type Exit = {
+  id: string;
+  employee: { id: string; name: string };
+  reason: ExitReason;
+  templateName: string;
+  /** YYYY-MM-DD */
+  lastDay: string;
+  tasks: ExitTask[];
+  progress: { done: number; total: number; overdue: number };
+};
+export type ExitPerson = { id: string; name: string };
 
 /** What a person can open after logging in. */
 export type Workspaces = {
@@ -1398,3 +1566,19 @@ export type Workspaces = {
     company: { id: string; name: string };
   }[];
 };
+
+/** B-04: the HR modules a plan can open. */
+export type HrModuleKey =
+  | 'approvals'
+  | 'askHr'
+  | 'documents'
+  | 'leave'
+  | 'onboarding'
+  | 'speakUp'
+  | 'timeTracker';
+
+/** True for the modules this company can open. */
+export type HrModules = Partial<Record<HrModuleKey, boolean>>;
+
+/** When the company asked for the HR Suite, while that waits for an answer. */
+export type HrSuiteRequest = { requestedAt: string | null };

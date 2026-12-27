@@ -3,6 +3,7 @@ import { $api } from 'src/api';
 import { SpeakUpReplyStatus, SpeakUpReportDetails } from 'src/api/types';
 import { Options } from '../AskHr/options.component';
 import { Button } from '../Button/Button.component';
+import { HrChoice } from '../HrPage/hr-page.component';
 import { FormError } from '../Shared/form-error.component';
 import { REPLY_OPTIONS } from './speak-up.helpers';
 
@@ -43,26 +44,27 @@ export const ReportReply = ({ reportId, onSaved }: ReportReplyProps) => {
   };
 
   return (
-    <form className="ask-hr__form" onSubmit={onSubmit} noValidate>
-      <fieldset>
-        <legend className="text__label">What are you writing?</legend>
-        {[false, true].map((note) => (
-          <label key={String(note)} className="ask-hr__choice">
-            <input
-              type="radio"
-              name="report_kind"
-              checked={isNote === note}
-              onChange={() => setIsNote(note)}
-            />
-            {note
-              ? 'A private note that the reporter never sees'
-              : 'A reply to the reporter'}
-          </label>
-        ))}
-      </fieldset>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
+      <HrChoice
+        name="report_kind"
+        legend="What are you writing?"
+        options={[
+          {
+            label: 'A reply to the reporter',
+            checked: !isNote,
+            onChoose: () => setIsNote(false),
+          },
+          {
+            label: 'A private note that the reporter never sees',
+            checked: isNote,
+            onChoose: () => setIsNote(true),
+          },
+        ]}
+      />
       <label className="ask-hr__field">
         {isNote ? 'Private note' : 'Reply'}
         <textarea
+          className="hr-text"
           rows={5}
           maxLength={4000}
           value={text}
@@ -80,9 +82,9 @@ export const ReportReply = ({ reportId, onSaved }: ReportReplyProps) => {
               <Options options={REPLY_OPTIONS} />
             </select>
           </label>
-          <p>
-            They see your reply when they next use their follow-up code. We
-            cannot tell them it is there. Your name is not shown.
+          <p className="hr-hint">
+            They see it when they next use their follow-up code. We cannot alert
+            them. Your name is not shown.
           </p>
         </>
       )}
@@ -96,6 +98,7 @@ export const ReportReply = ({ reportId, onSaved }: ReportReplyProps) => {
         title={isNote ? 'Note not saved' : 'Reply not sent'}
       />
       <Button
+        className="hr-add"
         label={isNote ? 'Save note' : 'Send reply'}
         type="submit"
         primary

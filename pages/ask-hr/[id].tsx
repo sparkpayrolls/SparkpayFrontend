@@ -4,6 +4,13 @@ import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
+import classNames from 'classnames';
+import {
+  OnboardingCard,
+  PageFrame,
+} from '@/components/Onboarding/onboarding-frame.component';
+import { HrFacts, HrNotice } from '@/components/HrPage/hr-page.component';
+import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import { GrievanceStage, TicketDetails } from 'src/api/types';
@@ -17,6 +24,7 @@ import {
   formatTime,
   STAGE_OPTIONS,
   statusLabel,
+  TICKET_CHIPS,
   topicLabel,
 } from '@/components/AskHr/ask-hr.helpers';
 import { Options } from '@/components/AskHr/options.component';
@@ -92,7 +100,7 @@ const TicketPage: NextPage = () => {
   }
 
   return (
-    <DashboardLayout pageTitle="Request">
+    <DashboardLayout pageTitle="Ask HR">
       <Head>
         <title>Request to HR</title>
       </Head>
@@ -104,119 +112,151 @@ const TicketPage: NextPage = () => {
         </>
       )}
       {enabled && ticket && (
-        <div className="ask-hr">
-          <Link href="/ask-hr">
-            <a className="ask-hr__link">Back to requests</a>
-          </Link>
-          <h1 className="ask-hr__title">{ticket.subject}</h1>
-          <p>
-            {topicLabel(ticket.topic)} from {personName(ticket.employee)}, sent{' '}
-            {formatTime(ticket.createdAt)}
-          </p>
+        <PageFrame
+          back={{ href: '/ask-hr', label: 'Requests' }}
+          title={ticket.subject}
+          note={`${personName(ticket.employee)} · ${topicLabel(
+            ticket.topic,
+          )} · ${formatTime(ticket.createdAt)}`}
+          action={
+            canAnswer && (
+              <Link href={`/ask-hr/${ticket.id}/export`}>
+                <a className="onboarding-link">Export for legal review</a>
+              </Link>
+            )
+          }
+        >
           {ticket.topic === 'grievance' && (
-            <p>
+            <HrNotice>
               Only the account owner and the people they have chosen can see
               this grievance.
-            </p>
+            </HrNotice>
           )}
-          <dl className="ask-hr__figures">
-            <div>
-              <dt>Status</dt>
-              <dd>{statusLabel(ticket.status)}</dd>
-            </div>
-            <div>
-              <dt>First reply</dt>
-              <dd className={ticket.overdue ? 'text__danger' : undefined}>
-                {firstReplyLabel(ticket)}
-              </dd>
-            </div>
-            <div>
-              <dt>Was it helpful?</dt>
-              <dd>
-                {ticket.helpful === null
-                  ? 'Not rated'
-                  : ticket.helpful
-                    ? 'Yes'
-                    : 'No'}
-              </dd>
-            </div>
-          </dl>
-          {canAnswer && (
-            <div className="ask-hr__filters">
-              <label className="ask-hr__field">
-                Given to
-                <select
-                  value={owner?.id || ''}
-                  disabled={busy}
-                  onChange={(e) => assign(e.target.value || null)}
-                >
-                  <option value="">Nobody yet</option>
-                  <Options options={people} />
-                </select>
-              </label>
-              {administrator && owner?.id !== administrator.id && (
-                <Button
-                  label="Take this request"
-                  disabled={busy}
-                  onClick={() => assign(administrator.id)}
+          <div className="onboarding__columns">
+            <aside className="onboarding__stack is-side">
+              <OnboardingCard title="Details">
+                <HrFacts
+                  items={[
+                    {
+                      label: 'Status',
+                      value: (
+                        <StatusChip
+                          status={TICKET_CHIPS[ticket.status]}
+                          label={statusLabel(ticket.status)}
+                        />
+                      ),
+                    },
+                    {
+                      label: 'First reply',
+                      value: (
+                        <span
+                          className={
+                            ticket.overdue ? 'text__danger' : undefined
+                          }
+                        >
+                          {firstReplyLabel(ticket)}
+                        </span>
+                      ),
+                    },
+                    {
+                      label: 'Was it helpful?',
+                      value:
+                        ticket.helpful === null
+                          ? 'Not rated'
+                          : ticket.helpful
+                            ? 'Yes'
+                            : 'No',
+                    },
+                  ]}
                 />
-              )}
-              {ticket.stage && (
-                <label className="ask-hr__field">
-                  Stage (the employee is told)
-                  <select
-                    value={ticket.stage}
-                    disabled={busy}
-                    onChange={(e) => setStage(e.target.value as GrievanceStage)}
+                {canAnswer && (
+                  <div className="onboarding-fields hr-side-fields">
+                    <label className="ask-hr__field">
+                      Given to
+                      <select
+                        value={owner?.id || ''}
+                        disabled={busy}
+                        onChange={(e) => assign(e.target.value || null)}
+                      >
+                        <option value="">Nobody yet</option>
+                        <Options options={people} />
+                      </select>
+                    </label>
+                    {administrator && owner?.id !== administrator.id && (
+                      <button
+                        type="button"
+                        className="onboarding-link hr-add"
+                        disabled={busy}
+                        onClick={() => assign(administrator.id)}
+                      >
+                        Take this request
+                      </button>
+                    )}
+                    {ticket.stage && (
+                      <label className="ask-hr__field">
+                        Stage (the employee is told)
+                        <select
+                          value={ticket.stage}
+                          disabled={busy}
+                          onChange={(e) =>
+                            setStage(e.target.value as GrievanceStage)
+                          }
+                        >
+                          <Options options={STAGE_OPTIONS} />
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                )}
+              </OnboardingCard>
+            </aside>
+            <div className="onboarding__stack">
+              <ul className="hr-thread" aria-label="Messages">
+                {ticket.messages.map((message) => (
+                  <li
+                    key={message.id}
+                    className={classNames({
+                      'is-hr': message.from === 'hr',
+                      'is-note': message.note,
+                    })}
                   >
-                    <Options options={STAGE_OPTIONS} />
-                  </select>
-                </label>
+                    <header>
+                      <strong>
+                        {message.from === 'employee'
+                          ? personName(ticket.employee)
+                          : message.author || 'HR'}
+                      </strong>
+                      <time dateTime={message.at}>
+                        {formatTime(message.at)}
+                      </time>
+                    </header>
+                    {message.note && (
+                      <p className="hr-thread__private">
+                        Private note, not seen by the employee
+                      </p>
+                    )}
+                    <p>{message.body}</p>
+                    {message.file && (
+                      <button
+                        type="button"
+                        className="onboarding-link"
+                        disabled={busy}
+                        onClick={() => openFile(message.file?.id as string)}
+                      >
+                        Open {message.file.filename}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {canAnswer && (
+                <OnboardingCard title="Answer">
+                  <TicketReply ticketId={ticket.id} onSaved={setTicket} />
+                </OnboardingCard>
               )}
             </div>
-          )}
-          {canAnswer && (
-            <p>
-              <Link href={`/ask-hr/${ticket.id}/export`}>
-                <a className="ask-hr__link">Export for legal review</a>
-              </Link>
-            </p>
-          )}
-          <ul className="ask-hr__messages" aria-label="Messages">
-            {ticket.messages.map((message) => (
-              <li
-                key={message.id}
-                className={
-                  message.note
-                    ? 'ask-hr__message ask-hr__message--note'
-                    : 'ask-hr__message'
-                }
-              >
-                <p>
-                  <strong>
-                    {message.from === 'employee'
-                      ? personName(ticket.employee)
-                      : message.author || 'HR'}
-                  </strong>
-                  {message.note && ' (private note)'}, {formatTime(message.at)}
-                </p>
-                <p className="ask-hr__body">{message.body}</p>
-                {message.file && (
-                  <Button
-                    label={`Open ${message.file.filename}`}
-                    disabled={busy}
-                    onClick={() => openFile(message.file?.id as string)}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-          {canAnswer && (
-            <section className="ask-hr__card">
-              <TicketReply ticketId={ticket.id} onSaved={setTicket} />
-            </section>
-          )}
-        </div>
+          </div>
+        </PageFrame>
       )}
     </DashboardLayout>
   );

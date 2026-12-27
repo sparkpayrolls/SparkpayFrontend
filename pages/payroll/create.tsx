@@ -116,7 +116,7 @@ const CreatePayroll: NextPage = () => {
                 <DatePicker
                   label="Prorate Month"
                   picker="month"
-                  format={'MMMM/YYYY'}
+                  format="MMMM YYYY"
                   className="inputs__prorate-month"
                   defaultValue={thisMoment
                     .clone()

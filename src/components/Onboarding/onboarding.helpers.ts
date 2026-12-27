@@ -16,6 +16,11 @@ export const KINDS: {
 }[] = [
   { value: 'todo', label: 'To-do', documents: false },
   { value: 'bank', label: 'Add bank details', documents: false },
+  {
+    value: 'ids',
+    label: 'Add tax and pension numbers (optional)',
+    documents: false,
+  },
   { value: 'upload', label: 'Upload a document', documents: true },
   { value: 'sign', label: 'Sign a letter', documents: true },
   { value: 'read', label: 'Read a policy', documents: true },
@@ -75,6 +80,12 @@ export const starterDraft = (hasDocuments: boolean): TemplateDraft => ({
     newStep({
       kind: 'bank',
       title: 'Add your salary account',
+      days: '5',
+      when: 'before',
+    }),
+    newStep({
+      kind: 'ids',
+      title: 'Add your tax and pension numbers',
       days: '5',
       when: 'before',
     }),
@@ -157,6 +168,9 @@ export const checkDraft = (draft: TemplateDraft): Record<string, string> => {
   if (draft.steps.filter(({ kind }) => kind === 'bank').length > 1) {
     problems.steps = 'Ask for bank details only once.';
   }
+  if (draft.steps.filter(({ kind }) => kind === 'ids').length > 1) {
+    problems.steps = 'Ask for tax and pension numbers only once.';
+  }
   draft.steps.forEach((step) => {
     if (!step.title.trim()) {
       problems[step.key] = 'Enter what needs to be done.';
@@ -177,7 +191,7 @@ export const checkDraft = (draft: TemplateDraft): Record<string, string> => {
   return problems;
 };
 
-/** March 15, 2027. For a YYYY-MM-DD day. */
+/** March 15, 2027. For a YYYY-MM-DD day, or a moment that starts with one. */
 export const fullDay = (day: string) =>
   moment(day, 'YYYY-MM-DD').format('MMMM D, YYYY');
 
@@ -192,3 +206,7 @@ export const stateLabel = ({ state, waitingFor, kind }: OnboardingTask) => {
 
   return state === 'overdue' ? 'Late' : 'Waiting';
 };
+
+/** "Starts March 15, 2027", or "Started" once that day has come. */
+export const startWords = (day: string) =>
+  `${moment(day, 'YYYY-MM-DD').isAfter(moment(), 'day') ? 'Starts' : 'Started'} ${fullDay(day)}`;

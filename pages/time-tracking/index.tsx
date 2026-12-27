@@ -1,3 +1,4 @@
+import { Drawer } from 'antd';
 import Head from 'next/head';
 import type { NextPage } from 'next';
 import { useCallback, useEffect, useState } from 'react';
@@ -14,6 +15,7 @@ import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
+import { TimeTrackingFrame } from '@/components/HrPage/hr-page.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 import { ProjectForm } from '@/components/TimeTracking/project-form.component';
@@ -84,68 +86,63 @@ const TimeTrackingPage: NextPage = () => {
   const shown = projects.filter(({ archived }) => showArchived || !archived);
 
   return (
-    <DashboardLayout pageTitle="Time tracking">
+    <DashboardLayout pageTitle="Time Tracking">
       <Head>
-        <title>Time tracking</title>
+        <title>Time Tracking</title>
       </Head>
       {!enabled || switchedOff ? (
         <FeatureOff />
       ) : (
-        <div className="ask-hr">
-          <p>
-            Employees choose one of these projects when they track their time.
-          </p>
-          <div className="ask-hr__filters">
-            {canEdit && (
+        <TimeTrackingFrame
+          tab="projects"
+          action={
+            canEdit && (
               <Button
                 label="Add project"
                 primary
                 onClick={() => setEditing('new')}
               />
-            )}
-            <Button
-              label="Live view and reports"
-              element="a"
-              href="/time-tracking/reports"
-            />
-            <Button
-              label="Weekly timesheets"
-              element="a"
-              href="/time-tracking/timesheets"
-            />
-            <Button
-              label="Settings"
-              element="a"
-              href="/time-tracking/settings"
-            />
-            {archivedCount > 0 && (
-              <label className="ask-hr__choice">
-                <input
-                  type="checkbox"
-                  checked={showArchived}
-                  onChange={() => setShowArchived(!showArchived)}
-                />
-                Show archived projects ({archivedCount})
-              </label>
-            )}
-          </div>
-          {editing && (
-            <ProjectForm
-              key={editing === 'new' ? 'new' : editing.id}
-              project={editing === 'new' ? undefined : editing}
-              clients={clients}
-              onSave={save}
-              onCancel={() => setEditing(null)}
-            />
+            )
+          }
+        >
+          {archivedCount > 0 && (
+            <label className="hr-check">
+              <input
+                type="checkbox"
+                checked={showArchived}
+                onChange={() => setShowArchived(!showArchived)}
+              />
+              Show archived projects ({archivedCount})
+            </label>
           )}
-          <TableLayout title="Projects">
+          <Drawer
+            visible={!!editing}
+            onClose={() => setEditing(null)}
+            destroyOnClose
+            placement="right"
+            title={
+              editing === 'new'
+                ? 'Add a project'
+                : editing && `Change ${editing.name}`
+            }
+          >
+            {editing && (
+              <ProjectForm
+                project={editing === 'new' ? undefined : editing}
+                clients={clients}
+                onSave={save}
+              />
+            )}
+          </Drawer>
+          <TableLayout>
             <TableV2 loading={loading}>
               <thead>
                 <tr>
                   <th>Project</th>
-                  <th>Client</th>
                   <th>Billable</th>
-                  {canEdit && <th>Actions</th>}
+                  {canEdit && (
+                    <th className="onboarding-table__action">Actions</th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -154,19 +151,27 @@ const TimeTrackingPage: NextPage = () => {
                     <td>
                       {project.name}
                       {project.archived && ' (archived)'}
+                      {project.client && (
+                        <span className="onboarding-table__note">
+                          {project.client}
+                        </span>
+                      )}
                     </td>
-                    <td>{project.client || 'None'}</td>
                     <td>{project.billable ? 'Yes' : 'No'}</td>
                     {canEdit && (
                       <td>
-                        <div className="flex gap-2">
-                          <Button
-                            label="Change"
+                        <div className="hr-row-actions">
+                          <button
+                            type="button"
+                            className="onboarding-link"
                             aria-label={`Change ${project.name}`}
                             onClick={() => setEditing(project)}
-                          />
-                          <Button
-                            label={project.archived ? 'Bring back' : 'Archive'}
+                          >
+                            Change
+                          </button>
+                          <button
+                            type="button"
+                            className="onboarding-link"
                             aria-label={`${
                               project.archived ? 'Bring back' : 'Archive'
                             } ${project.name}`}
@@ -174,7 +179,9 @@ const TimeTrackingPage: NextPage = () => {
                             onClick={() =>
                               setArchived(project, !project.archived)
                             }
-                          />
+                          >
+                            {project.archived ? 'Bring back' : 'Archive'}
+                          </button>
                         </div>
                       </td>
                     )}
@@ -193,12 +200,12 @@ const TimeTrackingPage: NextPage = () => {
             <TableEmptyState
               text={
                 archivedCount
-                  ? 'All your projects are archived.'
-                  : 'You have no projects yet.'
+                  ? 'All your projects are archived'
+                  : 'No projects yet. Employees choose one when they track their time.'
               }
             />
           )}
-        </div>
+        </TimeTrackingFrame>
       )}
     </DashboardLayout>
   );

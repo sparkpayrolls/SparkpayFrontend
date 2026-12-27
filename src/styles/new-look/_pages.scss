@@ -21,7 +21,7 @@
 
 // Ask HR
 .ask-hr__link {
-  color: var(--brand);
+  color: var(--link);
 }
 
 .ask-hr__title {
@@ -40,56 +40,14 @@
   color: var(--muted);
 }
 
-.ask-hr__message--note {
-  border: 1px dashed var(--field);
-  box-shadow: none;
-}
-
 // Approvals, documents and letters
-.approvals label,
 .approval-details label {
   gap: 6px;
   font-weight: 600;
 }
 
-.hr-document__header h1,
-.hr-document__header h2 {
-  @include title(1.25rem, 1.75rem);
-}
-
 .approval-details [role='alert'] {
   color: var(--error-text);
-}
-
-.hr-document__header {
-  margin-top: 0.5rem;
-}
-
-.hr-document-form .hr-document__actions {
-  margin-top: 0.75rem;
-}
-
-.letter-layout {
-  margin-top: 1.5rem;
-}
-
-.letter-layout section > p {
-  margin-bottom: 0.75rem;
-}
-
-.hr-document__section {
-  @include card;
-  padding: 1.25rem;
-  overflow-x: auto;
-
-  > p {
-    margin-bottom: 0.75rem;
-  }
-
-  // the table inside is already on a card
-  .table-layout__table-container {
-    box-shadow: none;
-  }
 }
 
 .ant-drawer-title {
@@ -175,34 +133,6 @@
   }
 }
 
-.hr-document__section h2,
-.letter-layout h2 {
-  @include title(1rem, 1.5rem);
-  margin-bottom: 0.75rem;
-}
-
-.letter-editor__block {
-  @include card;
-  padding: 1rem;
-
-  // a fieldset's legend sits on its edge, which a card does not have
-  > legend {
-    float: left;
-    width: 100%;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-
-    + * {
-      clear: both;
-    }
-  }
-}
-
-.letter-preview {
-  @include card;
-  padding: 2rem;
-}
-
 .ant-drawer-mask {
   background: var(--overlay);
 }
@@ -238,4 +168,90 @@
 // a row's checkbox sits in a heading cell
 tbody th {
   vertical-align: middle;
+}
+
+// Documents, letters and Ask HR
+.onboarding__tabs a:not([aria-current]) {
+  color: var(--text);
+}
+
+.hr-figures {
+  @include card;
+}
+
+.hr-figures {
+  padding: 1.25rem;
+}
+
+.hr-figures dd {
+  @include title(1.25rem, 1.75rem);
+}
+
+.hr-filter select,
+.hr-choice,
+.letter-part :is(select, textarea):not(:focus) {
+  border-color: var(--field);
+}
+
+.file-field label,
+.hr-choices legend {
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--heading);
+}
+
+.hr-thread > li.is-hr:not(.is-note) {
+  background: var(--panel);
+}
+
+// Onboarding: white boxes need their edge here, and labels are one weight
+.list-editor textarea:not([aria-invalid='true']):not(:focus),
+.onboarding-step .ask-hr__field input:not(:focus),
+.onboarding-fields
+  .ask-hr__field
+  input:not(:focus):not([type='radio'], [type='checkbox']) {
+  border-color: var(--field);
+}
+
+.onboarding-step,
+.onboarding-fields,
+.onboarding__stack > .input-v2 {
+  .ask-hr__field,
+  .input-v2__label {
+    margin-bottom: 0;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--heading);
+  }
+
+  .input-v2__label {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.check-in__answers {
+  background: var(--panel);
+}
+
+.list-editor textarea[aria-invalid='true'] {
+  border-color: var(--error-text);
+}
+
+@media screen and (max-width: 599px) {
+  .onboarding .table {
+    th,
+    td {
+      padding-inline: 0.375rem;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 0;
+    }
+  }
 }

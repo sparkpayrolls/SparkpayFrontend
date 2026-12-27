@@ -140,7 +140,7 @@ describe('Ask HR (M12-01)', () => {
       expect(
         await screen.findByRole('link', { name: 'Pension missing' }),
       ).toHaveAttribute('href', '/ask-hr/ticket-1');
-      expect(screen.getByText('Bola Example')).toBeInTheDocument();
+      expect(screen.getByText('Bola Example · Pay')).toBeInTheDocument();
       expect(screen.getByText(/^Late, was due/)).toBeInTheDocument();
       expect(await screen.findByText('4 hours')).toBeInTheDocument();
       expect(screen.getByText('1 of 2')).toBeInTheDocument();
@@ -167,9 +167,7 @@ describe('Ask HR (M12-01)', () => {
       expect(
         await screen.findByText('We could not load the requests.'),
       ).toBeInTheDocument();
-      expect(
-        screen.queryByText('Nobody has asked HR anything yet.'),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText('No requests yet')).not.toBeInTheDocument();
       fireEvent.click(screen.getByText('Try again'));
 
       expect(await screen.findByText('Pension missing')).toBeInTheDocument();
@@ -233,6 +231,7 @@ describe('Ask HR (M12-01)', () => {
       ).toBeInTheDocument();
       expect(api.reply).not.toHaveBeenCalled();
 
+      fireEvent.click(screen.getByText('Remove'));
       choose(new File(['x'], 'slip.pdf', { type: 'application/pdf' }));
       fireEvent.click(screen.getByText('Send reply'));
       await waitFor(() =>
@@ -247,7 +246,7 @@ describe('Ask HR (M12-01)', () => {
       );
       // sent, so the next reply does not carry it again
       await waitFor(() =>
-        expect(screen.queryByText('Remove file')).not.toBeInTheDocument(),
+        expect(screen.queryByText('slip.pdf')).not.toBeInTheDocument(),
       );
     });
 
@@ -266,7 +265,9 @@ describe('Ask HR (M12-01)', () => {
       write('Private note', 'Ask payroll');
       fireEvent.click(screen.getByText('Save note'));
 
-      expect(await screen.findByText(/\(private note\)/)).toBeInTheDocument();
+      expect(
+        await screen.findByText('Private note, not seen by the employee'),
+      ).toBeInTheDocument();
       expect(api.addNote).toHaveBeenCalledWith('ticket-1', 'Ask payroll');
       expect(api.reply).not.toHaveBeenCalled();
     });

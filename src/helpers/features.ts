@@ -1,4 +1,5 @@
 import { config } from './config';
+import { savedLook } from './saved-look';
 import { employeeAppUrl } from './shared-login';
 
 /**
@@ -14,9 +15,12 @@ export type WebsiteFeature =
   | 'leave'
   | 'speakUp'
   | 'onboarding'
+  | 'exits'
   | 'timeTracking'
   | 'sharedLogin'
-  | 'newLook';
+  | 'newLook'
+  | 'lookTabs'
+  | 'darkTheme';
 
 export const isFeatureOn = (feature: WebsiteFeature): boolean => {
   switch (feature) {
@@ -34,12 +38,22 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureSpeakUp;
     case 'onboarding':
       return config().featureOnboarding;
+    case 'exits':
+      return config().featureExits;
     case 'timeTracking':
       return config().featureTimeTracking;
     case 'sharedLogin':
       return config().featureSharedLogin && !!employeeAppUrl();
-    case 'newLook':
-      return config().featureNewLook;
+    case 'newLook': {
+      // the tabs win over the switch once someone has picked a look
+      const picked = config().featureLookTabs ? savedLook() : null;
+
+      return picked ? picked === 'modern' : config().featureNewLook;
+    }
+    case 'lookTabs':
+      return config().featureLookTabs;
+    case 'darkTheme':
+      return config().featureDarkTheme;
     default:
       return false;
   }

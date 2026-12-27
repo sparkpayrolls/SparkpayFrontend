@@ -21,12 +21,7 @@ export const audienceLabel = (document: HrDocument) =>
   document.kind === 'policy' ? 'Everyone' : personName(document.employee);
 
 export const formatDay = (value: string | null) =>
-  value ? moment(value).format('D MMM YYYY') : '';
-
-export const completionLabel = (document: HrDocument) =>
-  document.mustAcknowledge
-    ? `${document.completion.confirmed} of ${document.completion.total}`
-    : 'Not needed';
+  value ? moment(value).format('MMMM D, YYYY') : '';
 
 export const personStatus = (person: HrDocumentPerson) => {
   if (person.acknowledgedAt) {

@@ -1,4 +1,5 @@
-import { FormEvent, useRef, useState } from 'react';
+import { HrChoice } from '../HrPage/hr-page.component';
+import { FormEvent, useState } from 'react';
 import { $api } from 'src/api';
 import { TicketDetails, TicketReplyStatus } from 'src/api/types';
 import { Button } from '../Button/Button.component';
@@ -7,6 +8,7 @@ import {
   fileProblem,
   readAsDataUri,
 } from '../HrDocument/hr-document.helpers';
+import { FileField } from '../Input/file-field.component';
 import { FormError } from '../Shared/form-error.component';
 import { REPLY_OPTIONS } from './ask-hr.helpers';
 import { Options } from './options.component';
@@ -29,12 +31,6 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
   const [problem, setProblem] = useState('');
   const [failure, setFailure] = useState<unknown>(null);
   const [saving, setSaving] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
-
-  const clearFile = () => {
-    setFile(null);
-    if (fileInput.current) fileInput.current.value = '';
-  };
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -58,7 +54,7 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
             }),
           });
       setText('');
-      clearFile();
+      setFile(null);
       onSaved(saved);
     } catch (error) {
       setFailure(error);
@@ -68,26 +64,27 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
   };
 
   return (
-    <form className="ask-hr__form" onSubmit={onSubmit} noValidate>
-      <fieldset>
-        <legend className="text__label">What are you writing?</legend>
-        {[false, true].map((note) => (
-          <label key={String(note)} className="ask-hr__choice">
-            <input
-              type="radio"
-              name="ticket_kind"
-              checked={isNote === note}
-              onChange={() => setIsNote(note)}
-            />
-            {note
-              ? 'A private note that the employee never sees'
-              : 'A reply to the employee'}
-          </label>
-        ))}
-      </fieldset>
+    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
+      <HrChoice
+        name="ticket_kind"
+        legend="What are you writing?"
+        options={[
+          {
+            label: 'A reply to the employee',
+            checked: !isNote,
+            onChoose: () => setIsNote(false),
+          },
+          {
+            label: 'A private note that the employee never sees',
+            checked: isNote,
+            onChoose: () => setIsNote(true),
+          },
+        ]}
+      />
       <label className="ask-hr__field">
         {isNote ? 'Private note' : 'Reply'}
         <textarea
+          className="hr-text"
           rows={5}
           maxLength={4000}
           value={text}
@@ -105,16 +102,16 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
               <Options options={REPLY_OPTIONS} />
             </select>
           </label>
-          <label className="ask-hr__field">
-            Add a file (optional; PDF, PNG or JPG, up to 10 MB)
-            <input
-              ref={fileInput}
-              type="file"
-              accept={FILE_ACCEPT}
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-            />
-          </label>
-          {file && <Button label="Remove file" onClick={clearFile} />}
+          <FileField
+            id="ticket_file"
+            label="Add a file (optional)"
+            hint="a PDF, PNG or JPG, up to 10 MB"
+            accept={FILE_ACCEPT}
+            file={file}
+            status="goes with this reply"
+            disabled={saving}
+            onChange={setFile}
+          />
         </>
       )}
       {problem && (
@@ -127,6 +124,7 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
         title={isNote ? 'Note not saved' : 'Reply not sent'}
       />
       <Button
+        className="hr-add"
         label={isNote ? 'Save note' : 'Send reply'}
         type="submit"
         primary

@@ -1,0 +1,142 @@
+import { createContext } from 'react';
+import {
+  ApprovalsSvg,
+  AskHrSvg,
+  DocumentsSvg,
+  LeaveSvg,
+  LeavingSvg,
+  OnboardingSvg,
+  SpeakUpSvg,
+  TimeTrackingSvg,
+} from '@/components/svg';
+import { SparkIconName } from '@/components/Icon/spark-icon.component';
+import { HrModuleKey, HrModules } from 'src/api/types';
+import { isFeatureOn, WebsiteFeature } from './features';
+
+export const HR_SUITE_PATH = '/hr-suite';
+
+export type HrModuleInfo = {
+  key: HrModuleKey;
+  href: string;
+  /** its picture in the menu, in each look */
+  // eslint-disable-next-line no-undef
+  Icon(): JSX.Element;
+  icon: SparkIconName;
+  /** The pages that belong to it, sub-pages included. */
+  path: RegExp;
+  /** The website's own switch. While it is off the module is not released. */
+  website: WebsiteFeature;
+  title: string;
+  description: string;
+};
+
+/**
+ * The HR Suite, in menu order, and what an employer reads about a part that is
+ * not switched on for them (B-04). A new HR module is added here.
+ */
+const HR_MODULES: HrModuleInfo[] = [
+  {
+    key: 'approvals',
+    href: '/approvals',
+    Icon: ApprovalsSvg,
+    icon: 'circle-check',
+    path: /^\/approvals(\/|$)/,
+    website: 'approvals',
+    title: 'Approvals',
+    description:
+      'See every request waiting for a decision in one place, and approve or decline it. Line managers can decide for their own team.',
+  },
+  {
+    key: 'askHr',
+    href: '/ask-hr',
+    Icon: AskHrSvg,
+    icon: 'message-circle',
+    path: /^\/ask-hr(\/|$)/,
+    website: 'askHr',
+    title: 'Ask HR',
+    description:
+      'Your employees send HR their questions from their own app. You answer here, share the work and see which replies are late.',
+  },
+  {
+    key: 'leave',
+    href: '/leave/policies',
+    Icon: LeaveSvg,
+    icon: 'calendar-event',
+    path: /^\/leave(\/|$)/,
+    website: 'leave',
+    title: 'Leave',
+    description:
+      'Set the leave your employees can take: how many days, how much notice and who it is for.',
+  },
+  {
+    key: 'speakUp',
+    href: '/speak-up',
+    Icon: SpeakUpSvg,
+    icon: 'speakerphone',
+    path: /^\/speak-up(\/|$)/,
+    website: 'speakUp',
+    title: 'Speak Up',
+    description:
+      'Your employees can report a concern without giving their name. The people you choose read it and reply.',
+  },
+  {
+    key: 'timeTracker',
+    href: '/time-tracking',
+    Icon: TimeTrackingSvg,
+    icon: 'clock',
+    path: /^\/time-tracking(\/|$)/,
+    website: 'timeTracking',
+    title: 'Time Tracking',
+    description:
+      'Your employees record the time they spend on each project. You see their weekly timesheets and reports.',
+  },
+  {
+    key: 'documents',
+    href: '/employees/documents',
+    Icon: DocumentsSvg,
+    icon: 'folder',
+    path: /^\/employees\/(documents|letters)(\/|$)/,
+    website: 'documents',
+    title: 'Documents',
+    description:
+      'Share policies, send letters to sign and ask your employees for documents, all in one place.',
+  },
+  {
+    key: 'onboarding',
+    href: '/employees/onboarding',
+    Icon: OnboardingSvg,
+    icon: 'user-plus',
+    path: /^\/employees\/onboarding(\/|$)/,
+    website: 'onboarding',
+    title: 'Onboarding',
+    description:
+      'Give every new hire a checklist for their first weeks, and see which steps are done and which are late.',
+  },
+  {
+    // sold with onboarding, so the same key
+    key: 'onboarding',
+    href: '/employees/exits',
+    Icon: LeavingSvg,
+    icon: 'door-exit',
+    path: /^\/employees\/exits(\/|$)/,
+    website: 'exits',
+    title: 'Leaving',
+    description:
+      'Give everyone who leaves a checklist, and see who has confirmed each step before their last day.',
+  },
+];
+
+/** The parts we have released. None: the HR Suite does not exist yet. */
+export const releasedHrModules = (): HrModuleInfo[] =>
+  HR_MODULES.filter(({ website }) => isFeatureOn(website));
+
+/**
+ * What the company can open, asked for once above every page. `undefined`
+ * while asking. `null` when nobody could say: show everything then, as the
+ * server still refuses a closed module.
+ */
+export const OpenModules = createContext<HrModules | null | undefined>(null);
+
+/** The released HR module a page belongs to. Payroll pages have none. */
+export const hrModuleFor = (pathname: string): HrModuleInfo | undefined =>
+  releasedHrModules().find(({ path }) => path.test(pathname));

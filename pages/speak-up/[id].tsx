@@ -1,5 +1,5 @@
+import classNames from 'classnames';
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
@@ -14,12 +14,19 @@ import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
+import { HrFacts, HrNotice } from '@/components/HrPage/hr-page.component';
+import {
+  OnboardingCard,
+  PageFrame,
+} from '@/components/Onboarding/onboarding-frame.component';
 import { ReportReply } from '@/components/SpeakUp/report-reply.component';
 import {
   concernLabel,
   formatDay,
+  REPORT_CHIPS,
   statusLabel,
 } from '@/components/SpeakUp/speak-up.helpers';
+import { StatusChip } from '@/components/StatusChip/status-chip.component';
 
 const ReportPage: NextPage = () => {
   const enabled = isFeatureOn('speakUp');
@@ -47,7 +54,7 @@ const ReportPage: NextPage = () => {
   return (
     <DashboardLayout pageTitle="Report">
       <Head>
-        <title>Speak up report</title>
+        <title>Speak Up report</title>
       </Head>
       {!enabled && <FeatureOff />}
       {enabled && failed && (
@@ -57,52 +64,75 @@ const ReportPage: NextPage = () => {
         </>
       )}
       {enabled && report && (
-        <div className="ask-hr">
-          <Link href="/speak-up">
-            <a className="ask-hr__link">Back to reports</a>
-          </Link>
-          <h1 className="ask-hr__title">{concernLabel(report.concern)}</h1>
-          <p>
-            Received {formatDay(report.receivedOn)}.{' '}
+        <PageFrame
+          back={{ href: '/speak-up', label: 'Reports' }}
+          title={concernLabel(report.concern)}
+          note="From someone who did not give their name"
+        >
+          <HrNotice>
             {report.toContact
               ? 'The reporter chose you as the independent contact, so only you can see this.'
               : 'Only the account owner and the people who handle grievances can see this.'}
-          </p>
-          <dl className="ask-hr__figures">
-            <div>
-              <dt>Status</dt>
-              <dd>{statusLabel(report.status)}</dd>
+          </HrNotice>
+          <div className="onboarding__columns">
+            <aside className="onboarding__stack is-side">
+              <OnboardingCard title="Details">
+                <HrFacts
+                  items={[
+                    {
+                      label: 'Status',
+                      value: (
+                        <StatusChip
+                          status={REPORT_CHIPS[report.status]}
+                          label={statusLabel(report.status)}
+                        />
+                      ),
+                    },
+                    { label: 'Received', value: formatDay(report.receivedOn) },
+                    {
+                      label: 'Last message',
+                      value: formatDay(report.lastMessageOn),
+                    },
+                  ]}
+                />
+              </OnboardingCard>
+            </aside>
+            <div className="onboarding__stack">
+              <ul className="hr-thread" aria-label="Messages">
+                {report.messages.map((message, index) => (
+                  <li
+                    // messages are only ever added at the end
+                    key={index}
+                    className={classNames({
+                      'is-hr': message.from === 'hr',
+                      'is-note': message.note,
+                    })}
+                  >
+                    <header>
+                      <strong>
+                        {message.from === 'reporter'
+                          ? 'Reporter'
+                          : message.author || 'HR'}
+                      </strong>
+                      <time dateTime={message.on}>{formatDay(message.on)}</time>
+                    </header>
+                    {message.note && (
+                      <p className="hr-thread__private">
+                        Private note, not seen by the reporter
+                      </p>
+                    )}
+                    <p>{message.body}</p>
+                  </li>
+                ))}
+              </ul>
+              {canAnswer && (
+                <OnboardingCard title="Answer">
+                  <ReportReply reportId={report.id} onSaved={setReport} />
+                </OnboardingCard>
+              )}
             </div>
-          </dl>
-          <ul className="ask-hr__messages" aria-label="Messages">
-            {report.messages.map((message, index) => (
-              <li
-                // messages are only ever added at the end
-                key={index}
-                className={
-                  message.note
-                    ? 'ask-hr__message ask-hr__message--note'
-                    : 'ask-hr__message'
-                }
-              >
-                <p>
-                  <strong>
-                    {message.from === 'reporter'
-                      ? 'Reporter'
-                      : message.author || 'HR'}
-                  </strong>
-                  {message.note && ' (private note)'}, {formatDay(message.on)}
-                </p>
-                <p className="ask-hr__body">{message.body}</p>
-              </li>
-            ))}
-          </ul>
-          {canAnswer && (
-            <section className="ask-hr__card">
-              <ReportReply reportId={report.id} onSaved={setReport} />
-            </section>
-          )}
-        </div>
+          </div>
+        </PageFrame>
       )}
     </DashboardLayout>
   );

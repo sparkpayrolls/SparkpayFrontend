@@ -13,6 +13,7 @@
 // COMPONENTS
 @import './components/button';
 @import './components/input';
+@import './components/day-input';
 @import './components/dashboard';
 @import './components/table';
 @import './components/employee';
@@ -33,12 +34,13 @@
 @import './components/wallet-billings';
 @import './components/identity';
 @import './components/status-chip';
-@import './components/hr-document';
+@import './components/onboarding';
 @import './components/ask-hr';
 @import './components/leave';
 @import './components/timesheet';
 @import './components/time-tracking';
 @import './components/letter';
+@import './components/hr-pages';
 @import './components/transaction-chip';
 @import './components/date-time-chip';
 @import './components/tab';
@@ -48,11 +50,14 @@
 @import './components/text';
 @import './components/total-payroll-chip';
 @import './components/not-found';
+@import './components/not-in-plan';
+@import './components/hr-suite';
 @import './components/crash-page';
 @import './components/container';
 @import './components/tax-pane';
 @import './components/chart';
 @import './components/app-loader';
+@import './components/look-tabs';
 @import './components/success-message';
 @import './components/organization-settings';
 @import './components/org-info';
@@ -89,3 +94,4 @@
 
 // Last, so it wins while the new look is on
 @import './new-look/index';
+@import './dark';

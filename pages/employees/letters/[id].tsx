@@ -1,11 +1,15 @@
 import NiceModal from '@ebay/nice-modal-react';
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import DashboardLayout from '../../../src/layouts/dashboard-layout/DashBoardLayout';
+import {
+  OnboardingCard,
+  PageFrame,
+} from '@/components/Onboarding/onboarding-frame.component';
+import { HrNotice } from '@/components/HrPage/hr-page.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import { LetterBlock, LetterDetails, LetterField } from 'src/api/types';
@@ -19,7 +23,10 @@ import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { openInNewTab } from '@/components/HrDocument/hr-document.helpers';
 import { InputV2 } from '@/components/Input/Input.component';
-import { LetterEditor } from '@/components/Letter/letter-editor.component';
+import {
+  LetterEditor,
+  WORDING_HELP,
+} from '@/components/Letter/letter-editor.component';
 import { LetterPreview } from '@/components/Letter/letter-preview.component';
 import { LetterProgress } from '@/components/Letter/letter-progress.component';
 import { LetterTimeline } from '@/components/Letter/letter-timeline.component';
@@ -132,6 +139,11 @@ const LetterPage: NextPage = () => {
   const canSave =
     changed && !busy && !!title.trim() && (!written || hasWording(blocks));
 
+  const missing = letter?.content.missing.map(({ label }) => label).join(', ');
+  const unknown = letter?.content.unknownFields
+    .map((name) => `{{${name}}}`)
+    .join(', ');
+
   return (
     <DashboardLayout pageTitle="Letter">
       <Head>
@@ -141,129 +153,129 @@ const LetterPage: NextPage = () => {
       {enabled && failed && (
         <>
           <TableEmptyState text="We could not show this letter." />
-          <button type="button" onClick={load}>
-            Try again
-          </button>
+          <Button label="Try again" onClick={load} />
         </>
       )}
       {enabled && letter && (
-        <div>
-          <Link href="/employees/letters">
-            <a>Back to letters</a>
-          </Link>
-          <div className="hr-document__header">
-            <div>
-              <h1>{letter.title}</h1>
-              <p>
-                {LETTER_STATUSES[letter.status]}. For{' '}
-                {personName(letter.employee)}
-                {letter.version > 1 && `, version ${letter.version}`}
-              </p>
-            </div>
-            <div className="hr-document__actions">
+        <PageFrame
+          back={{ href: '/employees/letters', label: 'Letters' }}
+          title={letter.title}
+          note={[
+            personName(letter.employee),
+            LETTER_STATUSES[letter.status],
+            letter.version > 1 && `Version ${letter.version}`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          action={
+            <div className="hr-actions">
               <Button
                 label="Open PDF"
                 onClick={openPdf}
                 disabled={busy || changed}
               />
               {canEdit && (
-                <>
-                  <Button
-                    label="Save"
-                    primary={changed}
-                    onClick={save}
-                    disabled={!canSave}
-                  />
-                  <Button
-                    label="Send to sign"
-                    primary={!changed}
-                    onClick={send}
-                    disabled={busy || changed || !letter.ready}
-                  />
-                  <Button
-                    label="Delete draft"
-                    danger
-                    onClick={remove}
-                    disabled={busy}
-                  />
-                </>
+                <Button
+                  label="Send to sign"
+                  primary
+                  onClick={send}
+                  disabled={busy || changed || !letter.ready}
+                />
               )}
             </div>
-          </div>
-          {changed && (
-            <p role="status">
-              You have changes that are not saved. Save to update the preview
-              and the PDF.
-            </p>
-          )}
-          {letter.content.missing.length > 0 && (
-            <p role="alert" className="text__danger">
+          }
+        >
+          {missing && (
+            <HrNotice tone="problem">
               This letter cannot be sent yet. Missing from the employee&apos;s
-              record:{' '}
-              {letter.content.missing.map(({ label }) => label).join(', ')}. Add
-              it to the record, or type it into the letter.
-            </p>
+              record: {missing}. Add it there, or type it into the letter.
+            </HrNotice>
           )}
-          {letter.content.unknownFields.length > 0 && (
-            <p className="text__danger">
-              Not a field, so it will show as typed:{' '}
-              {letter.content.unknownFields
-                .map((name) => `{{${name}}}`)
-                .join(', ')}
-            </p>
+          {unknown && (
+            <HrNotice tone="problem">
+              Not a field, so it will show as typed: {unknown}
+            </HrNotice>
           )}
-          {!draft && (
-            <LetterProgress
-              letter={letter}
-              canWrite={canWrite}
-              onChange={show}
-            />
-          )}
-          {canEdit && (
-            <InputV2
-              label="Title"
-              id="letter_title"
-              labelFor="letter_title"
-              maxLength={120}
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value);
-                setChanged(true);
-              }}
-            />
-          )}
-          {draft && written && (
-            <div className="letter-layout">
+          {draft && (
+            <div
+              className={
+                canEdit && written ? 'onboarding__halves' : 'onboarding__stack'
+              }
+            >
               {canEdit && (
-                <section>
-                  <h2>Wording</h2>
-                  <p>Changes here do not change the template.</p>
-                  <LetterEditor
-                    blocks={blocks}
-                    fields={fields}
-                    onChange={(next) => {
-                      setBlocks(next);
-                      setChanged(true);
-                    }}
-                  />
-                </section>
+                <OnboardingCard
+                  title={written ? 'Wording' : 'Finished PDF'}
+                  note={written ? WORDING_HELP : 'Open the PDF to read it.'}
+                >
+                  <div className="onboarding-fields">
+                    <InputV2
+                      label="Title"
+                      id="letter_title"
+                      labelFor="letter_title"
+                      maxLength={120}
+                      value={title}
+                      onChange={(e) => {
+                        setTitle(e.target.value);
+                        setChanged(true);
+                      }}
+                    />
+                    {written && (
+                      <LetterEditor
+                        blocks={blocks}
+                        fields={fields}
+                        onChange={(next) => {
+                          setBlocks(next);
+                          setChanged(true);
+                        }}
+                      />
+                    )}
+                    <div className="onboarding__actions">
+                      <Button label="Save" onClick={save} disabled={!canSave} />
+                      <button
+                        type="button"
+                        className="onboarding-link is-danger"
+                        onClick={remove}
+                        disabled={busy}
+                      >
+                        Delete draft
+                      </button>
+                      <p role="status">
+                        {changed && 'Not saved. Save to update the preview.'}
+                      </p>
+                    </div>
+                  </div>
+                </OnboardingCard>
               )}
-              <section>
-                <h2>Preview</h2>
-                <LetterPreview content={letter.content} />
-              </section>
+              {written && (
+                <OnboardingCard title="Preview">
+                  <LetterPreview content={letter.content} />
+                </OnboardingCard>
+              )}
+              {!written && !canEdit && (
+                <p>This letter is a finished PDF. Open it to read it.</p>
+              )}
             </div>
-          )}
-          {draft && !written && (
-            <p>This letter is a finished PDF. Open it to read it.</p>
           )}
           {(!draft || letter.version > 1) && (
-            <LetterTimeline
-              key={`${letter.id}-${letter.status}`}
-              letterId={letter.id}
-            />
+            <div
+              className={
+                draft ? 'onboarding__stack is-after' : 'onboarding__columns'
+              }
+            >
+              {!draft && (
+                <LetterProgress
+                  letter={letter}
+                  canWrite={canWrite}
+                  onChange={show}
+                />
+              )}
+              <LetterTimeline
+                key={`${letter.id}-${letter.status}`}
+                letterId={letter.id}
+              />
+            </div>
           )}
-        </div>
+        </PageFrame>
       )}
     </DashboardLayout>
   );

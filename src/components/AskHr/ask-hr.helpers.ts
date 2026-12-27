@@ -10,6 +10,8 @@ import {
   User,
 } from 'src/api/types';
 
+import { IStatusChip } from '../types';
+
 type Option<T> = { value: T; label: string };
 
 export const TOPIC_OPTIONS: Option<TicketTopic>[] = [
@@ -26,6 +28,14 @@ export const STATUS_OPTIONS: Option<TicketStatus>[] = [
   { value: 'waiting_for_you', label: 'Waiting for employee' },
   { value: 'answered', label: 'Answered' },
 ];
+
+/** Which color of status chip each one has. */
+export const TICKET_CHIPS: Record<TicketStatus, IStatusChip['status']> = {
+  new: 'processing',
+  in_progress: 'pending',
+  waiting_for_you: 'pending',
+  answered: 'completed',
+};
 
 export const REPLY_OPTIONS: Option<TicketReplyStatus>[] = [
   { value: 'answered', label: 'This answers it' },
@@ -50,7 +60,7 @@ export const statusLabel = (status: TicketStatus) =>
   labelOf(STATUS_OPTIONS, status);
 
 export const formatTime = (value: string) =>
-  moment(value).format('D MMM YYYY, h:mm a');
+  moment(value).format('MMMM D, YYYY, h:mm a');
 
 /**
  * A target can end at midnight. That is shown as 11:59 pm, because 12:00 am

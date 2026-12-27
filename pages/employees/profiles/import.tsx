@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import type { NextPage } from 'next';
-import { ChangeEvent, useState } from 'react';
+import { useState } from 'react';
 import * as XLSX from 'xlsx';
 import DashboardLayout from '../../../src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
@@ -8,12 +8,15 @@ import { $api } from 'src/api';
 import { EmploymentProfileImportReport } from 'src/api/types';
 import { isFeatureOn } from 'src/helpers/features';
 import { Button } from '@/components/Button/Button.component';
+import { FileField, isAccepted } from '@/components/Input/file-field.component';
 import { TableV2 } from '@/components/Table/Table.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import {
   IMPORT_TEMPLATE_HEADERS,
   importSummary,
 } from '@/components/EmploymentProfile/employment-profile.helpers';
+
+const FILE_KINDS = '.csv,.xlsx,.xls';
 
 /** A spreadsheet is turned into CSV text in the browser; CSV is sent as it is. */
 const readAsCsv = async (file: File): Promise<string> => {
@@ -40,23 +43,23 @@ const downloadTemplate = () => {
 const ImportEmploymentProfilesPage: NextPage = () => {
   const enabled = isFeatureOn('employmentProfiles');
   const [csv, setCsv] = useState('');
-  const [fileName, setFileName] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [report, setReport] = useState<EmploymentProfileImportReport | null>(
     null,
   );
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const onFile = async (chosen: File | null) => {
     setReport(null);
     setError('');
-    if (!file) return;
+    setCsv('');
+    setFile(chosen);
+    if (!chosen || !isAccepted(chosen, FILE_KINDS)) return;
     try {
-      setCsv(await readAsCsv(file));
-      setFileName(file.name);
+      setCsv(await readAsCsv(chosen));
     } catch {
-      setCsv('');
+      setFile(null);
       setError('We could not read that file. Save it as CSV and try again.');
     }
   };
@@ -90,16 +93,16 @@ const ImportEmploymentProfilesPage: NextPage = () => {
             already saved. If any row has a problem, nothing is saved.
           </p>
           <Button label="Download template" onClick={downloadTemplate} />
-          <div>
-            <label htmlFor="profiles_file">CSV or Excel file</label>
-            <input
-              id="profiles_file"
-              type="file"
-              accept=".csv,.xlsx,.xls"
-              onChange={onFile}
-            />
-            {fileName && <p>{fileName}</p>}
-          </div>
+          <FileField
+            id="profiles_file"
+            label="CSV or Excel file"
+            accept={FILE_KINDS}
+            hint="a CSV or Excel file"
+            file={file}
+            status={report ? 'checked' : 'not checked yet'}
+            disabled={busy}
+            onChange={onFile}
+          />
           <Button
             label="Check file"
             disabled={!csv || busy}

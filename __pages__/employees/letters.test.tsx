@@ -1,5 +1,11 @@
 /** M06-05: letter templates, and letters while HR prepares them. */
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import moment from 'moment';
 import { useRouter } from 'next/router';
 import { ReactElement, useState } from 'react';
@@ -13,6 +19,7 @@ import { NewLetterForm } from '@/components/Letter/new-letter-modal.component';
 import { ReplacePdfForm } from '@/components/Letter/replace-pdf-modal.component';
 import { SendLetterForm } from '@/components/Letter/send-letter-modal.component';
 import LettersPage from '../../pages/employees/letters';
+import LetterBatchPage from '../../pages/employees/letters/batches/[id]';
 import LetterPage from '../../pages/employees/letters/[id]';
 import TemplatesPage from '../../pages/employees/letters/templates';
 import TemplatePage from '../../pages/employees/letters/templates/[id]';
@@ -38,6 +45,8 @@ jest.mock('src/api', () => ({
       send: jest.fn(),
       act: jest.fn(),
       replace: jest.fn(),
+      getBatch: jest.fn(),
+      retryBatch: jest.fn(),
     },
   },
 }));
@@ -150,11 +159,12 @@ const history = {
 };
 
 const push = jest.fn();
-const at = (id?: string) =>
+const at = (id?: string, query: Record<string, string> = {}) =>
   (useRouter as jest.Mock).mockReturnValue({
     pathname: '/employees/letters',
     asPath: '/employees/letters',
-    query: id ? { id } : {},
+    query: { ...(id ? { id } : {}), ...query },
+    isReady: true,
     replace: jest.fn(),
     push,
   });
@@ -214,16 +224,16 @@ describe('lists', () => {
       ];
 
     expect(cellUnder(sentRow, 'Status')).toHaveTextContent(
-      'Sent, not opened yet (email not sent)',
+      /Sent, not opened yet\s*Email not sent$/,
     );
     expect(sentRow.querySelector('.status-chip--processing')).toBeTruthy();
-    expect(cellUnder(sentRow, 'Sign by')).toHaveTextContent('30 Apr 2026');
-    expect(cellUnder(sentRow, 'Started')).toHaveTextContent('1 Mar 2026');
+    expect(cellUnder(sentRow, 'Sign by')).toHaveTextContent('April 30, 2026');
+    expect(cellUnder(sentRow, 'Started')).toHaveTextContent('March 1, 2026');
 
     expect(cellUnder(draftRow, 'Status')).toHaveTextContent(/^Draft$/);
     expect(draftRow.querySelector('.status-chip--draft')).toBeTruthy();
     expect(cellUnder(draftRow, 'Sign by')).toHaveTextContent(/^$/);
-    expect(cellUnder(draftRow, 'Started')).toHaveTextContent('1 Mar 2026');
+    expect(cellUnder(draftRow, 'Started')).toHaveTextContent('March 1, 2026');
   });
 
   it('hides writing from someone who can only read', async () => {
@@ -411,7 +421,9 @@ describe('a letter that was sent (M06-06)', () => {
   it('shows where it is, its history, and no editor', async () => {
     show(<LetterPage />);
 
-    expect(await screen.findByText(/Sent, not opened yet\. For/)).toBeVisible();
+    expect(
+      await screen.findByText('Bola Example · Sent, not opened yet'),
+    ).toBeVisible();
     expect(
       await screen.findByText(/Replaced with a new version/),
     ).toBeVisible();
@@ -471,7 +483,7 @@ describe('a letter that was sent (M06-06)', () => {
     api.getLetter.mockResolvedValue({ ...sent, status: 'signed', actions: [] });
     fireEvent.click(remind);
 
-    expect(await screen.findByText(/^Signed\. For/)).toBeVisible();
+    expect(await screen.findByText('Bola Example · Signed')).toBeVisible();
   });
 
   it('replaces a written letter and opens the new version', async () => {
@@ -529,6 +541,74 @@ describe('a letter that was sent (M06-06)', () => {
         limit: 20,
         status: 'declined',
       }),
+    );
+  });
+});
+
+describe('letters sent to many people (M06-08)', () => {
+  it('opens the list with the status from the link', async () => {
+    at(undefined, { status: 'draft' });
+    show(<LettersPage />);
+    await waitFor(() =>
+      expect(api.getLetters).toHaveBeenLastCalledWith({
+        page: 1,
+        limit: 20,
+        status: 'draft',
+      }),
+    );
+    expect(screen.getByLabelText('Show')).toHaveValue('draft');
+  });
+
+  it('drops a slow answer for a list that is no longer chosen', async () => {
+    let answerAll: () => void = () => undefined;
+    api.getLetters.mockImplementation(({ status }) =>
+      status
+        ? Promise.resolve({ data: [letter] })
+        : new Promise((resolve) => {
+            answerAll = () =>
+              resolve({ data: [{ ...sent, id: 'late', title: 'Late one' }] });
+          }),
+    );
+    at();
+    show(<LettersPage />);
+    fireEvent.change(screen.getByLabelText('Show'), {
+      target: { value: 'draft' },
+    });
+    await screen.findByRole('link', { name: 'Promotion letter' });
+    await act(async () => answerAll());
+
+    expect(screen.queryByText('Late one')).toBeNull();
+    expect(screen.getByText('Promotion letter')).toBeVisible();
+  });
+
+  it('shows who was left out and why, then sends only those', async () => {
+    const batch = {
+      id: 'batch-1',
+      title: 'Pay review',
+      createdAt: '2026-03-01T10:00:00.000Z',
+      signBy: '2026-03-15',
+      working: false,
+      total: 3,
+      notSent: 1,
+      byStatus: { draft: 1, cancelled: 0, signed: 1, sent: 1 },
+    };
+    api.getBatch.mockResolvedValue(batch);
+    api.retryBatch.mockResolvedValue(batch);
+    api.getLetters.mockResolvedValue({
+      data: [{ ...letter, notSentReason: 'fill in the job title' }],
+    });
+    at('batch-1');
+    show(<LetterBatchPage />);
+
+    expect(await screen.findByText(/1 of 2 signed/)).toBeVisible();
+    expect(screen.getByText('Not sent: fill in the job title')).toBeVisible();
+    expect(api.getLetters).toHaveBeenLastCalledWith(
+      expect.objectContaining({ batchId: 'batch-1', status: 'draft' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Send 1 letter' }));
+    await waitFor(() => expect(api.retryBatch).toHaveBeenCalledWith('batch-1'));
+    await waitFor(() =>
+      expect(api.getBatch.mock.calls.length).toBeGreaterThan(1),
     );
   });
 });
@@ -652,6 +732,7 @@ describe('new letter', () => {
     submit();
     expect(screen.getByText('Choose a PDF file.')).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Remove offer.pdf' }));
     choose('application/pdf');
     submit();
     await waitFor(() => expect(onDone).toHaveBeenCalled());

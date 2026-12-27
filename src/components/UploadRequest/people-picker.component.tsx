@@ -6,6 +6,7 @@ import { Select } from '../Input/select.component';
 import { Person } from './upload-request.helpers';
 
 type IPeoplePicker = {
+  label?: string;
   people: Person[];
   error?: string;
   // eslint-disable-next-line no-unused-vars
@@ -13,7 +14,12 @@ type IPeoplePicker = {
 };
 
 /** Picks one or more employees by searching their name or email. */
-export const PeoplePicker = ({ people, error, onChange }: IPeoplePicker) => {
+export const PeoplePicker = ({
+  label = 'Who should upload it',
+  people,
+  error,
+  onChange,
+}: IPeoplePicker) => {
   const [found, setFound] = useState<Person[]>([]);
   const [loading, setLoading] = useState(false);
   const latest = useRef(0);
@@ -65,7 +71,7 @@ export const PeoplePicker = ({ people, error, onChange }: IPeoplePicker) => {
 
   return (
     <Select<string[]>
-      label="Who should upload it"
+      label={label}
       mode="multiple"
       error={error}
       showSearch

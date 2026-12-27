@@ -12,6 +12,10 @@ import { Spinner } from '../Spinner/Spinner.component';
 import { IDatePicker } from '../types';
 import { Text } from '../Typography/Text';
 import { RangePickerProps } from 'antd/lib/date-picker';
+import en from 'antd/lib/date-picker/locale/en_US';
+import { calendarLocale, DAY_FORMAT } from 'src/helpers/day';
+
+const locale = calendarLocale(en);
 
 export const DatePicker = (props: IDatePicker & DatePickerProps) => {
   const {
@@ -59,6 +63,9 @@ export const DatePicker = (props: IDatePicker & DatePickerProps) => {
           disabled={disabled || loading}
           onFocus={() => setActive(true)}
           onBlur={handlerBlur}
+          locale={locale}
+          dropdownClassName="date-picker__calendar-popup"
+          format={inputProps.picker ? undefined : DAY_FORMAT}
           {...inputProps}
           className="date-picker__input"
         />
@@ -187,6 +194,9 @@ const RangePicker = (props: IDatePicker & RangePickerProps) => {
           disabled={disabled || loading}
           onFocus={() => setActive(true)}
           onBlur={handlerBlur}
+          locale={locale}
+          dropdownClassName="date-picker__calendar-popup"
+          format={DAY_FORMAT}
           {...inputProps}
           className="date-picker__input"
         />
