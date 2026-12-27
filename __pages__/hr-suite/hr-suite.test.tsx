@@ -188,6 +188,36 @@ describe('HR Suite', () => {
     ).toBeNull();
   });
 
+  it('shows a price that is still to start under the one of now', async () => {
+    const now = '₦200.00 per employee per month';
+    getSuiteRequest.mockResolvedValue(
+      answer({
+        prices: [
+          {
+            feature: 'askHr',
+            priceLabel: now,
+            // midnight in Nigeria
+            next: {
+              priceLabel: '₦400.00 per employee per month',
+              from: '2027-01-31T23:00:00.000Z',
+            },
+          },
+          // an older server leaves `next` out
+          { feature: 'speakUp', priceLabel: now },
+        ],
+      }),
+    );
+    show({ askHr: true, speakUp: true });
+
+    expect(
+      await screen.findByText(
+        '₦400.00 per employee per month from 1 February 2027',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(now)).toHaveLength(2);
+    expect(screen.getAllByText(/per month from/)).toHaveLength(1);
+  });
+
   it('says when one was switched on in the meantime', async () => {
     getSuiteRequest.mockResolvedValue(answer());
     requestSuite.mockRejectedValue(

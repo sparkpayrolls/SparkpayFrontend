@@ -2237,7 +2237,12 @@ export type HrSuiteRequest = {
   /** Left out by a server that can only be asked for the whole HR Suite. */
   features?: string[];
   /** The price agreed for each feature the company added. */
-  prices?: { feature: string; priceLabel: string }[];
+  prices?: {
+    feature: string;
+    priceLabel: string;
+    /** A new price that has not started. Left out by an older server. */
+    next?: { priceLabel: string; from: string } | null;
+  }[];
 };
 
 /** B-03: one month of HR, in whole kobo. */
