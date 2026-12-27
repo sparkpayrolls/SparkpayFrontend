@@ -26,12 +26,13 @@ import { Administrator } from 'src/api/types';
 import withPermission from 'src/helpers/HOC/withPermission';
 import { useAppSelector } from 'src/redux/hooks';
 import { isFeatureOn } from 'src/helpers/features';
+import { Util } from 'src/helpers/util';
 import {
   HR_SUITE_PATH,
   hrModuleFor,
   HrModuleInfo,
+  hrModulesFor,
   OpenModules,
-  releasedHrModules,
   STAFF_VIEW_PATH,
 } from 'src/helpers/hr-modules';
 
@@ -228,11 +229,16 @@ export const HrSuiteNav = () => {
   const [expanded, setExpanded] = useState(() =>
     startsOpen(!!here || onSuitePage || onStaffView),
   );
-  const released = releasedHrModules();
+  const administrator = useAppSelector((state) => state.administrator);
+  // the page about the whole suite is for those who see employees
+  const seesSuite = Util.canActivate([['Employee', 'read']], administrator);
+  const released = hrModulesFor(administrator);
   const modules = released.filter(({ key }) => open === null || open?.[key]);
   const suite = { Icon: HrSuiteSvg, icon: 'briefcase' as const };
 
   if (open && !modules.length) {
+    if (!seesSuite) return null;
+
     return (
       <li className="dashboard-navigation__list-item">
         <HrSuiteLink
@@ -286,7 +292,7 @@ export const HrSuiteNav = () => {
               </HrSuiteLink>
             </li>
           ))}
-          {isFeatureOn('staffView') && (
+          {seesSuite && isFeatureOn('staffView') && (
             <li>
               <HrSuiteLink
                 Icon={StaffViewSvg}
@@ -298,7 +304,7 @@ export const HrSuiteNav = () => {
               </HrSuiteLink>
             </li>
           )}
-          {open && modules.length < released.length && (
+          {open && seesSuite && modules.length < released.length && (
             <li>
               <HrSuiteLink
                 Icon={MoreHrSvg}
@@ -316,12 +322,10 @@ export const HrSuiteNav = () => {
   );
 };
 
-const SuiteNav = withPermission(HrSuiteNav, ['Employee', 'read']);
-
 export const NavList = () => {
   const router = useRouter();
   const administrator = useAppSelector((state) => state.administrator);
-  const hasSuite = releasedHrModules().length > 0;
+  const hasSuite = hrModulesFor(administrator).length > 0;
 
   return (
     <ul className="dashboard-navigation__list">
@@ -333,7 +337,7 @@ export const NavList = () => {
         return (
           <Fragment key={item.href}>
             <Comp {...item} />
-            {item.href === '/employees' && hasSuite && <SuiteNav />}
+            {item.href === '/employees' && hasSuite && <HrSuiteNav />}
           </Fragment>
         );
       })}

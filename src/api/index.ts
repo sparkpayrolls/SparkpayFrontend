@@ -44,6 +44,7 @@ import { ProfileModule } from './modules/profile.module';
 import { SessionModule } from './modules/session.module';
 import { SpeakUpModule } from './modules/speak-up.module';
 import { StaffViewModule } from './modules/staff-view.module';
+import { StaffLoanModule } from './modules/staff-loan.module';
 import { TicketModule } from './modules/ticket.module';
 import { ClaimModule } from './modules/claim.module';
 import { TimeTrackingModule } from './modules/time-tracking.module';
@@ -222,6 +223,7 @@ export class $api {
   static onboarding = new OnboardingModule(this.$axios);
   static profile = new ProfileModule(this.$axios);
   static exit = new ExitModule(this.$axios);
+  static staffLoan = new StaffLoanModule(this.$axios);
   static speakUp = new SpeakUpModule(this.$axios);
   // M03-01
   static claims = new ClaimModule(this.$axios);

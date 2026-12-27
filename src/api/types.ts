@@ -818,7 +818,8 @@ export type ApprovalType =
   | 'bank_change'
   | 'shift_swap'
   | 'timesheet'
-  | 'advance';
+  | 'advance'
+  | 'staff_loan';
 
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
@@ -1706,6 +1707,183 @@ export type Exit = {
 };
 export type ExitPerson = { id: string; name: string };
 
+/** Staff loans (M16). Every amount is in kobo. */
+export type StaffLoanStatus =
+  | 'requested'
+  | 'approved'
+  | 'signed'
+  | 'active'
+  | 'paused'
+  | 'closed'
+  | 'written_off'
+  | 'declined'
+  | 'cancelled';
+/** A payroll month: { month: 'April', year: 2027 } */
+export type LoanPeriod = { month: string; year: number };
+export type LoanScheduleLine = {
+  number: number;
+  period: LoanPeriod;
+  amountKobo: number;
+  balanceAfterKobo: number;
+};
+export type StaffLoan = {
+  id: string;
+  employeeId: string;
+  employee: ProfilePerson;
+  status: StaffLoanStatus;
+  origin: 'request' | 'hr' | 'import';
+  principalKobo: number;
+  instalmentKobo: number;
+  startPeriod: LoanPeriod;
+  /** null when nothing is left to repay */
+  expectedEndPeriod: LoanPeriod | null;
+  reason: string | null;
+  imported: { originalKobo: number; startedOn: string } | null;
+  /** waiting for the employee's signature */
+  proposedTerms: {
+    id: string;
+    instalmentKobo: number;
+    months: number;
+    note: string | null;
+  } | null;
+  balanceKobo: number;
+  paidOutKobo: number;
+  repaidKobo: number;
+  repaymentsMade: number;
+  nextRepayment: LoanScheduleLine | null;
+  createdAt: string;
+};
+export type StaffLoanDetails = StaffLoan & {
+  schedule: { planned: LoanScheduleLine[]; remaining: LoanScheduleLine[] };
+  /** null when nothing waits for a signature */
+  agreement: StaffLoanAgreement | null;
+};
+export type StaffLoanAgreement = {
+  /** false while signing is off for the company */
+  available: boolean;
+  /** the letter to sign; null until it is sent */
+  requestId: string | null;
+  status: string | null;
+  signBy: string | null;
+  companySigned: boolean;
+};
+export type StaffLoanTerms = {
+  principalKobo: number;
+  instalmentKobo: number;
+  startMonth: string;
+  startYear: number;
+};
+/** What HR sees beside a request. */
+export type StaffLoanReview = {
+  usualNetPayKobo: number | null;
+  otherDeductionsKobo: number;
+  limitKobo: number;
+  shareOfPay: number | null;
+  problems: string[];
+  warnings: string[];
+  earlierLoans: {
+    id: string;
+    status: StaffLoanStatus;
+    principalKobo: number;
+  }[];
+  needsSecondApprover: boolean;
+  approval: ApprovalRequest | null;
+};
+export type StaffLoanPolicy = {
+  maxPrincipalKobo: number | null;
+  minTermMonths: number;
+  maxTermMonths: number;
+  deductionLimit: { numerator: number; denominator: number };
+  minServiceMonths: number;
+  oneOpenLoanPerEmployee: boolean;
+  secondApproverAboveKobo: number | null;
+};
+export type StaffLoanPayout = {
+  payout: {
+    method: 'next_payroll' | 'outside';
+    state: 'pending' | 'releasing' | 'paid' | 'cancelled' | 'released';
+    period: LoanPeriod | null;
+    endedReason: string | null;
+  } | null;
+  /** why a payroll payout is not paid yet */
+  waiting: string | null;
+};
+export type StaffLoanEntry = {
+  id: string;
+  type: 'payout' | 'repayment' | 'early_repayment' | 'adjustment' | 'write_off';
+  /** negative when it lowers the balance */
+  deltaKobo: number;
+  balanceAfterKobo: number;
+  period: LoanPeriod | null;
+  note: string | null;
+  occurredAt: string;
+};
+export type StaffLoanSummary = {
+  period: LoanPeriod;
+  runningLoans: number;
+  outstandingKobo: number;
+  dueThisMonthKobo: number;
+  takenThisMonthKobo: number;
+  missed: {
+    months: number;
+    amountKobo: number;
+    latest: {
+      loanId: string;
+      employee: ProfilePerson;
+      period: LoanPeriod;
+      amountKobo: number;
+      reason: string | null;
+    }[];
+  };
+};
+/** What happened to one payroll month. */
+export type StaffLoanMonth = {
+  period: LoanPeriod;
+  state:
+    | 'posting'
+    | 'posted'
+    | 'held'
+    | 'releasing'
+    | 'released'
+    | 'taken'
+    | 'missed'
+    | 'skipped';
+  amountKobo: number;
+  wantedKobo: number;
+  takenKobo: number | null;
+  overtakenKobo: number;
+  takenMoreThanOnce: boolean;
+  reason: string | null;
+};
+export type StaffLoanChange = {
+  loan: StaffLoan;
+  /** payrolls that already hold a repayment, so it will be taken */
+  stillInPayroll: LoanPeriod[];
+};
+export type StaffLoanImportRow = {
+  email?: string;
+  employeeId?: string;
+  originalKobo: number;
+  balanceKobo: number;
+  instalmentKobo: number;
+  startMonth: string;
+  startYear: number;
+  /** YYYY-MM-DD */
+  startedOn: string;
+};
+export type StaffLoanImportResult = {
+  row: number;
+  ok: boolean;
+  loanId: string | null;
+  problems: string[];
+  warnings: string[];
+};
+export type StaffLoanOutstanding = {
+  totalKobo: number;
+  inPayrollKobo: number;
+  loans: { loanId: string; balanceKobo: number }[];
+};
+
 /** What a person can open after logging in. */
 export type Workspaces = {
   employer: {
@@ -1725,6 +1903,7 @@ export type HrModuleKey =
   | 'approvals'
   | 'askHr'
   | 'documents'
+  | 'loans'
   | 'onboarding'
   | 'speakUp'
   | 'timeTracker'

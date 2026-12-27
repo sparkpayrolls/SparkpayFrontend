@@ -418,6 +418,51 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'The person leaving cannot confirm this. Choose someone else.',
   ],
   [/^this step is already done$/, 'This step is already done.'],
+  // staff loans
+  [
+    /^the [a-z]+ \d{4} payroll has already been created/,
+    'The payroll for this month has already been created, so it can no longer be changed.',
+  ],
+  [
+    /^a repayment for this loan is already in a payroll/,
+    'A repayment for this loan is already in a payroll. Write the loan off after that payroll is paid, or reject the payroll first.',
+  ],
+  [
+    /^this is more than is owed/,
+    'This is more than is left to repay. Check the amount.',
+  ],
+  [
+    /of this loan is already in a payroll\. record up to/,
+    'Part of this loan is already in a payroll. Record a smaller amount, or wait until that payroll is paid.',
+  ],
+  [
+    /^this repayment is more than the share of pay that can be deducted\.$/,
+    'This is more than the share of their pay that can be deducted. Enter a smaller amount.',
+  ],
+  [
+    /^(this loan changed\. refresh and try again\.|this month is not skipped\.|only a running loan can .*|a [a-z ]+ loan cannot be moved to .*)$/,
+    'This loan has changed since you opened it. Refresh the page and try again.',
+  ],
+  [
+    /^(this request|this loan) (has already been decided|has nothing to sign)\.?$/,
+    'This loan has changed since you opened it. Refresh the page and try again.',
+  ],
+  [
+    /^this loan needs a second approver\. switch on approvals first\.$/,
+    'A loan this large needs two people to approve it. Ask us to switch on Approvals for your company, or lower the amount.',
+  ],
+  [
+    /^signing is not switched on$/,
+    'Signing is not switched on for your company yet.',
+  ],
+  [
+    /^you cannot decide your own request$/,
+    'You cannot decide your own request. Ask another administrator.',
+  ],
+  [
+    /^the payment date cannot be in the future$/,
+    'The payment date cannot be in the future.',
+  ],
   [
     /^this report cannot take more messages$/,
     'This report has reached its limit.',

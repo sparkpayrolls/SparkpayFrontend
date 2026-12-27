@@ -16,6 +16,7 @@ export const APPROVAL_TYPE_OPTIONS: { value: ApprovalType; label: string }[] =
     { value: 'shift_swap', label: 'Shift swap' },
     { value: 'timesheet', label: 'Timesheet' },
     { value: 'advance', label: 'Salary advance' },
+    { value: 'staff_loan', label: 'Staff loan' },
   ];
 
 export const APPROVAL_STATUS_OPTIONS: {

@@ -1,8 +1,11 @@
 import { StatusChip } from '@/components/StatusChip/status-chip.component';
+import Link from 'next/link';
 import { Dispatch, FormEvent, useState } from 'react';
 import { $api } from 'src/api';
 import { ApprovalRequest } from 'src/api/types';
 import { ClaimDetails } from '../Claims/claim-details.component';
+import { Util } from 'src/helpers/util';
+import { useAppSelector } from 'src/redux/hooks';
 import { FormError } from '../Shared/form-error.component';
 import { TimesheetDetails } from '../TimeTracking/timesheet-details.component';
 import { ProfileChangeDetails } from './profile-change-details.component';
@@ -16,6 +19,20 @@ import {
   stepStatusLabel,
   stepWho,
 } from './approvals.helpers';
+
+/** Amounts are only on the loan, for people who can see payroll. */
+const LoanLink = ({ id }: { id: string }) => {
+  const administrator = useAppSelector((state) => state.administrator);
+  if (!Util.canActivate([['Payroll', 'read']], administrator)) {
+    return <p>Someone who can see payroll must check the loan amounts.</p>;
+  }
+
+  return (
+    <Link href={`/staff-loans/${id}`}>
+      <a className="onboarding-link">Open the loan</a>
+    </Link>
+  );
+};
 
 /**
  * One request in the Approvals drawer: its steps, and approve or decline
@@ -97,6 +114,7 @@ export const ApprovalDetails = ({
         />
       )}
       {request.type === 'claim' && <ClaimDetails claimId={request.subjectId} />}
+      {request.type === 'staff_loan' && <LoanLink id={request.subjectId} />}
       <ol aria-label="Steps">
         {request.steps.map((step, index) => (
           <li key={index}>

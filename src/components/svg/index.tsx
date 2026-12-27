@@ -441,6 +441,22 @@ export const LeavingSvg = () => (
   </svg>
 );
 
+/** Two piles of coins. Drawn to match the menu's other icons. */
+export const StaffLoansSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M7 2.6c2.7 0 4.8.9 4.8 2.1S9.7 6.8 7 6.8 2.2 5.9 2.2 4.7 4.3 2.6 7 2.6ZM2.2 6.7C3.2 7.6 4.9 8.2 7 8.2c.9 0 1.8-.1 2.6-.3C8.5 8.5 7.8 9.3 7.7 10.3L7 10.3C4.3 10.3 2.2 9.4 2.2 8.2ZM2.2 10.2C3.2 11.1 4.9 11.7 7 11.7L7.7 11.7V13.8L7 13.8C4.3 13.8 2.2 12.9 2.2 11.7ZM13.5 8.4c2.5 0 4.4.8 4.4 1.9s-1.9 1.9-4.4 1.9-4.4-.8-4.4-1.9 1.9-1.9 4.4-1.9ZM9.1 12.2c1 .8 2.5 1.3 4.4 1.3s3.4-.5 4.4-1.3v1.3c0 1.1-1.9 1.9-4.4 1.9s-4.4-.8-4.4-1.9ZM9.1 15.2c1 .8 2.5 1.3 4.4 1.3s3.4-.5 4.4-1.3v.6c0 1.1-1.9 1.9-4.4 1.9s-4.4-.8-4.4-1.9Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** A plus in a circle. Drawn to match the menu's other icons. */
 export const MoreHrSvg = () => (
   <svg

@@ -114,6 +114,32 @@ export const ClaimsFrame = ({
   </PageFrame>
 );
 
+const LOAN_TABS: PageTab[] = [
+  { key: 'loans', label: 'Loans', href: '/staff-loans' },
+  { key: 'settings', label: 'Settings', href: '/staff-loans/settings' },
+];
+
+export const StaffLoansFrame = ({
+  tab,
+  note,
+  action,
+  children,
+}: PropsWithChildren<{
+  tab: 'loans' | 'settings';
+  note?: string;
+  action?: ReactNode;
+}>) => (
+  <PageFrame
+    title="Staff Loans"
+    tabs={LOAN_TABS}
+    tab={tab}
+    note={note}
+    action={action}
+  >
+    {children}
+  </PageFrame>
+);
+
 /** A heading with its list under it. */
 export const HrSection = ({
   title,

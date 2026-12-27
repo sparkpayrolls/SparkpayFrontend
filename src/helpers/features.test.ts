@@ -36,6 +36,10 @@ describe('isFeatureOn (F-03 stand-in for F-02 feature switches)', () => {
     config.setEnv({ NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true' });
     expect(isFeatureOn('timeTracking')).toBe(true);
     expect(isFeatureOn('approvals')).toBe(false);
+
+    expect(isFeatureOn('staffLoans')).toBe(false);
+    config.setEnv({ NEXT_PUBLIC_FEATURE_STAFF_LOANS: 'true' });
+    expect(isFeatureOn('staffLoans')).toBe(true);
   });
 
   it('switches claims on its own', () => {

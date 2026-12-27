@@ -30,6 +30,8 @@ export const config = () => ({
   featureClaims: _env.NEXT_PUBLIC_FEATURE_CLAIMS === 'true',
   // M11-01: hiding someone from the directory; the server's switch still decides
   featurePeople: _env.NEXT_PUBLIC_FEATURE_PEOPLE === 'true',
+  // M16-05: shows Staff Loans; the server's switch still decides
+  featureStaffLoans: _env.NEXT_PUBLIC_FEATURE_STAFF_LOANS === 'true',
   // L-03: one login page for employers and employees. Needs the address below
   // and the employee app's side (L-04); the server's switches still decide
   featureSharedLogin: _env.NEXT_PUBLIC_FEATURE_SHARED_LOGIN === 'true',

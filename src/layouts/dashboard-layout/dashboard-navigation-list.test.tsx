@@ -16,6 +16,7 @@ const EVERY_MODULE = {
   NEXT_PUBLIC_FEATURE_SPEAK_UP: 'true',
   NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
   NEXT_PUBLIC_FEATURE_CLAIMS: 'true',
+  NEXT_PUBLIC_FEATURE_STAFF_LOANS: 'true',
   NEXT_PUBLIC_FEATURE_DOCUMENTS: 'true',
   NEXT_PUBLIC_FEATURE_ONBOARDING: 'true',
   NEXT_PUBLIC_FEATURE_EXITS: 'true',
@@ -26,6 +27,7 @@ const ALL_ON = {
   speakUp: true,
   timeTracker: true,
   claims: true,
+  loans: true,
   documents: true,
   onboarding: true,
 };
@@ -133,6 +135,21 @@ describe('the menu', () => {
       ({ innerHTML }) => innerHTML,
     );
     expect(new Set(icons).size).toBe(icons.length);
+  });
+
+  it('shows Staff Loans only to people who can see payroll', () => {
+    const { unmount } = show('/staff-loans', ALL_ON, 'Payroll');
+    const suite = screen.getByRole('list', { name: 'HR Suite' });
+    expect(
+      within(suite)
+        .getAllByRole('link')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Staff Loans']);
+    unmount();
+
+    // not switched on: nothing, as the page to ask for it is not theirs
+    show('/payroll', {}, 'Payroll');
+    expect(screen.queryByText('HR Suite')).toBeNull();
   });
 
   it('is one link for a company with none of it', () => {
