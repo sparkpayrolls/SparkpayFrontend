@@ -7,7 +7,7 @@ import { Button } from '../Button/Button.component';
 import { HrNotice } from '../HrPage/hr-page.component';
 import { FormError } from '../Shared/form-error.component';
 import { money, statementWords } from './final-pay.helpers';
-import { MoneyRows } from './final-pay-card.component';
+import { MoneyRows } from './final-pay-figures.component';
 import { openPaper } from './open-paper';
 
 const toRow = ({

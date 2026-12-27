@@ -1,7 +1,6 @@
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { HttpError } from 'src/api/repo/http.error';
 import { Exit, FinalPay } from 'src/api/types';
 import { Button } from '../Button/Button.component';
 import { HrNotice } from '../HrPage/hr-page.component';
@@ -9,23 +8,12 @@ import { confirmation } from '../Modals/ConfirmationModal.component';
 import { OnboardingCard } from '../Onboarding/onboarding-frame.component';
 import { FormError } from '../Shared/form-error.component';
 import { StatusChip } from '../StatusChip/status-chip.component';
-import {
-  BLOCK_WORDS,
-  FinalPayRow,
-  lineRows,
-  money,
-  NOTE_WORDS,
-  STATUS_CHIPS,
-  totalRows,
-} from './final-pay.helpers';
+import { isSwitchedOff, STATUS_CHIPS } from './final-pay.helpers';
+import { FinalPayFigures } from './final-pay-figures.component';
 import { FinalPayForm } from './final-pay-form.component';
 import { StatementSection } from './statement-section.component';
 
 type Failure = { error: unknown; title: string };
-
-/** Whether this was switched off, so there is nothing to show at all. */
-export const isSwitchedOff = (error: unknown) =>
-  (error as HttpError | null)?.status === 404;
 
 /**
  * A leaver's final pay (G-09), for people with Payroll access. The server
@@ -150,66 +138,3 @@ export const FinalPayCard = ({
     </OnboardingCard>
   );
 };
-
-/** What it says, what it warns about, and what they get. */
-export const FinalPayFigures = ({ pay }: { pay: FinalPay }) => (
-  <>
-    {pay.blocked && (
-      <HrNotice tone="problem">{BLOCK_WORDS[pay.blocked]}</HrNotice>
-    )}
-    {pay.notes.map((note) => (
-      <HrNotice
-        key={note}
-        tone={
-          ['one_off_taxed_monthly', 'low_salary_no_tax'].includes(note)
-            ? 'info'
-            : 'problem'
-        }
-      >
-        {NOTE_WORDS[note]}
-      </HrNotice>
-    ))}
-    {pay.lines.length > 0 && (
-      <MoneyRows label="Lines" rows={lineRows(pay)} />
-    )}
-    {/* they count a missed line, which would then look paid */}
-    {pay.totals && !pay.notes.includes('lines_missed') && (
-      <MoneyRows
-        label={pay.status === 'draft' ? 'What they will get' : 'As confirmed'}
-        rows={totalRows(pay)}
-        total={{ label: 'Net pay', amount: money(pay.totals.netKobo) }}
-      />
-    )}
-  </>
-);
-
-export const MoneyRows = ({
-  label,
-  rows,
-  total,
-}: {
-  label: string;
-  rows: FinalPayRow[];
-  total?: { label: string; amount: ReactNode };
-}) => (
-  <section aria-label={label}>
-    <h3>{label}</h3>
-    <dl className="final-pay-rows">
-      {rows.map((row) => (
-        <div key={row.label}>
-          <dt>
-            {row.label}
-            {row.note && <small>{row.note}</small>}
-          </dt>
-          <dd>{row.amount}</dd>
-        </div>
-      ))}
-      {total && (
-        <div className="is-total">
-          <dt>{total.label}</dt>
-          <dd>{total.amount}</dd>
-        </div>
-      )}
-    </dl>
-  </section>
-);

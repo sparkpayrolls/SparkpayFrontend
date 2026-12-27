@@ -13,7 +13,7 @@ import { OnboardingCard } from '../Onboarding/onboarding-frame.component';
 import { FormError } from '../Shared/form-error.component';
 import { StatusChip } from '../StatusChip/status-chip.component';
 import { doneWords } from './exit.helpers';
-import { isSwitchedOff } from './final-pay-card.component';
+import { isSwitchedOff } from './final-pay.helpers';
 import { openPaper } from './open-paper';
 
 const CHIPS = {

@@ -15,7 +15,7 @@ import {
   money,
   toFinalPayInput,
 } from './final-pay.helpers';
-import { FinalPayFigures } from './final-pay-card.component';
+import { FinalPayFigures } from './final-pay-figures.component';
 
 type IFinalPayForm = {
   exit: Exit;

@@ -1,3 +1,4 @@
+import { HttpError } from 'src/api/repo/http.error';
 import {
   Exit,
   FinalPay,
@@ -7,6 +8,10 @@ import {
   FinalPayNote,
   FinalPayStatement,
 } from 'src/api/types';
+
+/** Whether this was switched off, so there is nothing to show at all. */
+export const isSwitchedOff = (error: unknown) =>
+  (error as HttpError | null)?.status === 404;
 
 /** Kobo as "₦ 24,000.00", with the minus in front. */
 export const money = (kobo: number) =>
