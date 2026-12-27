@@ -4,6 +4,7 @@ import { $api } from 'src/api';
 import { ApprovalRequest } from 'src/api/types';
 import { FormError } from '../Shared/form-error.component';
 import { TimesheetDetails } from '../TimeTracking/timesheet-details.component';
+import { ProfileChangeDetails } from './profile-change-details.component';
 import {
   approvalStatusLabel,
   approvalTypeLabel,
@@ -87,6 +88,13 @@ export const ApprovalDetails = ({
         ['pending', 'approved'].includes(request.status) && (
           <TimesheetDetails timesheetId={request.subjectId} />
         )}
+      {request.type === 'profile_change' && (
+        // asked again once decided: only the masked values are left then
+        <ProfileChangeDetails
+          key={request.status}
+          changeId={request.subjectId}
+        />
+      )}
       <ol aria-label="Steps">
         {request.steps.map((step, index) => (
           <li key={index}>

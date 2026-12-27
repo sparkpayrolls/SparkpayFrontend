@@ -316,6 +316,11 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^their first 30 days are already over$/,
     'Their first 30 days are over, so they no longer need a buddy.',
   ],
+  // M06-02
+  [
+    /^request not found$/,
+    'We could not find this request. It may have been removed.',
+  ],
   // exits
   [
     /^this employee already has an exit checklist$/,
