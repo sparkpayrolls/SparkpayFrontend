@@ -75,6 +75,10 @@ export const sparkIcons = {
     solid: 'M4.6 3h9.2l-2.6 18H2zM9.4 11l-.3 2.2h1.6L11 11z',
     line: 'M14.4 12h6.4M18 8.6l3.2 3.4-4 3.4',
   },
+  eye: {
+    soft: 'M5.4 5h16l-2 14h-16z',
+    line: 'M7.2 12c2.2-4 7.6-4 9.6 0-2.2 4-7.6 4-9.6 0M12 11.4v1.2',
+  },
   'circle-plus': {
     soft: 'M5.6 3.4h15l-2.4 17.2h-15z',
     line: 'M12.6 7.8l-1.2 8.4M7.8 12h8.4',

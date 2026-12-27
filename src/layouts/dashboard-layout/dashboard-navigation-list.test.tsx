@@ -119,6 +119,19 @@ describe('the menu', () => {
     expect(heading()).toHaveClass('active');
   });
 
+  it('ends with what employees see, with an icon of its own (L-05)', () => {
+    config.setEnv({ ...EVERY_MODULE, NEXT_PUBLIC_FEATURE_STAFF_VIEW: 'true' });
+    show('/hr-suite/employees-see', ALL_ON);
+    const link = screen.getByRole('link', { name: 'What employees see' });
+
+    expect(link).toHaveAttribute('aria-current', 'page');
+    const icons = Array.from(
+      document.querySelectorAll('li a svg'),
+      ({ innerHTML }) => innerHTML,
+    );
+    expect(new Set(icons).size).toBe(icons.length);
+  });
+
   it('is one link for a company with none of it', () => {
     show('/overview', {});
     expect(screen.queryByRole('button', { name: /^HR Suite/ })).toBeNull();

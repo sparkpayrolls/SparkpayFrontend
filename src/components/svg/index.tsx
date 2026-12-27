@@ -441,6 +441,24 @@ export const MoreHrSvg = () => (
   </svg>
 );
 
+/** An eye: what employees see. Drawn to match the menu's other icons. */
+export const StaffViewSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M10 4C5.8 4 2.6 7 1.5 10c1.1 3 4.3 6 8.5 6s7.4-3 8.5-6C17.4 7 14.2 4 10 4Zm0 2.2a3.8 3.8 0 1 1 0 7.6a3.8 3.8 0 1 1 0-7.6Zm0 2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** A public office: tax and pension payments go there. Drawn to match the menu's other icons. */
 export const RemittancePaymentsSvg = () => (
   <svg

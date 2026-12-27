@@ -1518,5 +1518,14 @@ export type HrModuleKey =
 /** True for the modules this company can open. */
 export type HrModules = Partial<Record<HrModuleKey, boolean>>;
 
+/** L-05: which staff see a feature. `off` is nobody. */
+export type FeatureAudience = 'everyone' | 'groups' | 'off';
+
+export type StaffFeature = {
+  feature: string;
+  audience: FeatureAudience;
+  groups: { id: string; name: string }[];
+};
+
 /** When the company asked for the HR Suite, while that waits for an answer. */
 export type HrSuiteRequest = { requestedAt: string | null };

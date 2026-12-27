@@ -177,6 +177,11 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^choose groups from the list$/,
     'A group has changed since you opened this page. Refresh the page and try again.',
   ],
+  // L-05
+  [
+    /^group not found$/,
+    'A group has changed since you opened this page. Refresh the page and try again.',
+  ],
   [
     /^the last day is before the first day$/,
     'The last day must not be before the first day.',
