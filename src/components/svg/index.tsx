@@ -369,6 +369,24 @@ export const ClaimsSvg = () => (
   </svg>
 );
 
+/** A calendar page: days off. Drawn to match the menu's other icons. */
+export const LeaveSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M6.7 1.9a0.7 0.7 0 0 1 0.7 0.7V3.4H12.6V2.6a0.7 0.7 0 0 1 1.4 0V3.4H14.4C16.3 3.4 17.6 4.7 17.6 6.6V14.5C17.6 16.4 16.3 17.7 14.4 17.7H5.6C3.7 17.7 2.4 16.4 2.4 14.5V6.6C2.4 4.7 3.7 3.4 5.6 3.4H6V2.6a0.7 0.7 0 0 1 0.7 -0.7ZM3.8 8.2V14.5C3.8 15.6 4.5 16.3 5.6 16.3H14.4C15.5 16.3 16.2 15.6 16.2 14.5V8.2H3.8ZM6.4 11.4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** A briefcase. Drawn to match the menu's other icons. */
 export const HrSuiteSvg = () => (
   <svg

@@ -4,6 +4,7 @@ import {
   AskHrSvg,
   ClaimsSvg,
   DocumentsSvg,
+  LeaveSvg,
   LeavingSvg,
   OnboardingSvg,
   SpeakUpSvg,
@@ -63,6 +64,17 @@ const HR_MODULES: HrModuleInfo[] = [
     title: 'Ask HR',
     description:
       'Your employees send HR their questions from their own app. You answer here, share the work and see which replies are late.',
+  },
+  {
+    key: 'leave',
+    href: '/leave',
+    Icon: LeaveSvg,
+    icon: 'calendar-event',
+    path: /^\/leave(\/|$)/,
+    website: 'leave',
+    title: 'Leave',
+    description:
+      'Your employees ask for leave in the app. See who is away, what each person has left, and set the rules.',
   },
   {
     key: 'speakUp',

@@ -63,6 +63,7 @@ describe('ModuleGate (B-04)', () => {
     config.setEnv({
       NEXT_PUBLIC_FEATURE_APPROVALS: 'true',
       NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
+      NEXT_PUBLIC_FEATURE_LEAVE: 'true',
       NEXT_PUBLIC_FEATURE_SPEAK_UP: 'true',
       NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
       NEXT_PUBLIC_FEATURE_CLAIMS: 'true',
@@ -78,6 +79,8 @@ describe('ModuleGate (B-04)', () => {
     ['/approvals', 'Approvals'],
     ['/ask-hr', 'Ask HR'],
     ['/ask-hr/[id]', 'Ask HR'],
+    ['/leave', 'Leave'],
+    ['/leave/policies', 'Leave'],
     ['/speak-up/settings', 'Speak Up'],
     ['/time-tracking/reports', 'Time Tracking'],
     ['/claims/settings', 'Claims'],

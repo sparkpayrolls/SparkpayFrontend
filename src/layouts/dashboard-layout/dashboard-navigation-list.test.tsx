@@ -13,6 +13,7 @@ jest.mock('next/router', () => ({ useRouter: jest.fn() }));
 const EVERY_MODULE = {
   NEXT_PUBLIC_FEATURE_APPROVALS: 'true',
   NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
+  NEXT_PUBLIC_FEATURE_LEAVE: 'true',
   NEXT_PUBLIC_FEATURE_SPEAK_UP: 'true',
   NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
   NEXT_PUBLIC_FEATURE_CLAIMS: 'true',
@@ -24,6 +25,7 @@ const EVERY_MODULE = {
 const ALL_ON = {
   approvals: true,
   askHr: true,
+  leave: true,
   speakUp: true,
   timeTracker: true,
   claims: true,
@@ -96,6 +98,7 @@ describe('the menu', () => {
     ).toEqual([
       ['Approvals', '/approvals'],
       ['Ask HR', '/ask-hr'],
+      ['Leave', '/leave'],
       ['Speak Up', '/speak-up'],
       ['Time Tracking', '/time-tracking'],
       ['Claims', '/claims'],

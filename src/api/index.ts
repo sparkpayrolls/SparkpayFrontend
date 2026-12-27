@@ -47,6 +47,7 @@ import { StaffViewModule } from './modules/staff-view.module';
 import { StaffLoanModule } from './modules/staff-loan.module';
 import { TicketModule } from './modules/ticket.module';
 import { ClaimModule } from './modules/claim.module';
+import { LeaveModule } from './modules/leave.module';
 import { TimeTrackingModule } from './modules/time-tracking.module';
 
 let authToken: string;
@@ -228,6 +229,9 @@ export class $api {
   // M03-01
   static claims = new ClaimModule(this.$axios);
   static timeTracking = new TimeTrackingModule(this.$axios);
+
+  // M04-01
+  static leave = new LeaveModule(this.$axios);
 
   static async joinWaitList(email: string, name: string) {
     await $api.$axios().post('/join-wait-list', { email, name });

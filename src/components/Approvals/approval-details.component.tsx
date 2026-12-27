@@ -7,6 +7,7 @@ import { ClaimDetails } from '../Claims/claim-details.component';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
 import { FormError } from '../Shared/form-error.component';
+import { LeaveDetails } from '../Leave/leave-details.component';
 import { TimesheetDetails } from '../TimeTracking/timesheet-details.component';
 import { ProfileChangeDetails } from './profile-change-details.component';
 import {
@@ -115,6 +116,9 @@ export const ApprovalDetails = ({
       )}
       {request.type === 'claim' && <ClaimDetails claimId={request.subjectId} />}
       {request.type === 'staff_loan' && <LoanLink id={request.subjectId} />}
+      {request.type === 'leave' && (
+        <LeaveDetails requestId={request.subjectId} key={request.status} />
+      )}
       <ol aria-label="Steps">
         {request.steps.map((step, index) => (
           <li key={index}>

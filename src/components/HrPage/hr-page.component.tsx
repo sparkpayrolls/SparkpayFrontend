@@ -140,6 +140,26 @@ export const StaffLoansFrame = ({
   </PageFrame>
 );
 
+const LEAVE_TABS: PageTab[] = [
+  { key: 'requests', label: 'Requests', href: '/leave' },
+  { key: 'calendar', label: 'Calendar', href: '/leave/calendar' },
+  { key: 'balances', label: 'Balances', href: '/leave/balances' },
+  { key: 'policies', label: 'Policies', href: '/leave/policies' },
+];
+
+export const LeaveFrame = ({
+  tab,
+  action,
+  children,
+}: PropsWithChildren<{
+  tab: 'requests' | 'calendar' | 'balances' | 'policies';
+  action?: ReactNode;
+}>) => (
+  <PageFrame title="Leave" tabs={LEAVE_TABS} tab={tab} action={action}>
+    {children}
+  </PageFrame>
+);
+
 /** A heading with its list under it. */
 export const HrSection = ({
   title,

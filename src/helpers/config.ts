@@ -15,6 +15,8 @@ export const config = () => ({
   featureDocuments: _env.NEXT_PUBLIC_FEATURE_DOCUMENTS === 'true',
   // M12-01: shows Ask HR; the server's switch still decides
   featureAskHr: _env.NEXT_PUBLIC_FEATURE_ASK_HR === 'true',
+  // M04-01: shows Leave policies; the server's switch still decides
+  featureLeave: _env.NEXT_PUBLIC_FEATURE_LEAVE === 'true',
   // M12-02: shows Speak up; the server's switch still decides
   featureSpeakUp: _env.NEXT_PUBLIC_FEATURE_SPEAK_UP === 'true',
   // L-05: shows What employees see. Nothing changes until something is saved
