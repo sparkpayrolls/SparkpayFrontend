@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
+import { HttpError } from 'src/api/repo/http.error';
 import {
   StaffLoanDetails,
   StaffLoanPayout,
@@ -61,16 +62,16 @@ const useSteps = ({ loan, onChange }: IStep) => {
   return { busy, run, open };
 };
 
-/** Loads one thing for a card, and can try again. */
+/** Loads one thing for a card, and can try again. Never shows an old key's. */
 const useCard = <T,>(load: () => Promise<T>, key: string) => {
-  const [data, setData] = useState<T | null>(null);
+  const [data, setData] = useState<{ key: string; value: T } | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
     setFailed(false);
     load()
-      .then((value) => current && setData(value))
+      .then((value) => current && setData({ key, value }))
       .catch(() => current && setFailed(true));
 
     return () => {
@@ -80,7 +81,11 @@ const useCard = <T,>(load: () => Promise<T>, key: string) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, attempt]);
 
-  return { data, failed, retry: () => setAttempt((count) => count + 1) };
+  return {
+    data: data?.key === key ? data.value : null,
+    failed,
+    retry: () => setAttempt((count) => count + 1),
+  };
 };
 
 const Failed = ({ text, onRetry }: { text: string; onRetry(): void }) => (
@@ -99,9 +104,13 @@ const approvals = ({ needsSecondApprover, approval }: StaffLoanReview) => {
   return needsSecondApprover ? 'Two people must approve' : '';
 };
 
+/** The server asks for a version this page was loaded without. */
+const hasNoVersion = (error: unknown) =>
+  !!(error as HttpError).errors?.termsVersion;
+
 /** A request: what HR needs to know, then yes, no or other terms. */
 export const LoanRequestCard = (props: IStep) => {
-  const { loan, canWrite } = props;
+  const { loan, canWrite, onChange } = props;
   const { busy, run, open } = useSteps(props);
   const {
     data: review,
@@ -114,8 +123,27 @@ export const LoanRequestCard = (props: IStep) => {
       loan.principalKobo,
       loan.instalmentKobo,
       loan.startPeriod.month,
+      loan.termsVersion,
     ].join(),
   );
+  const approve = async () => {
+    try {
+      await $api.staffLoan.approve(loan.id, loan.termsVersion);
+    } catch (error) {
+      const { status } = error as HttpError;
+      if (status !== 409 && !hasNoVersion(error)) throw error;
+      // the loan moved on after this page loaded it, so show it as it is now
+      await onChange();
+      retry();
+      throw hasNoVersion(error)
+        ? new HttpError(
+            'This page was out of date, so we loaded the request again. Read the terms, then decide.',
+            status,
+            {},
+          )
+        : error;
+    }
+  };
   const problems = termWords(review?.problems ?? []);
   const warnings = termWarnings(review?.warnings ?? []);
 
@@ -171,11 +199,7 @@ export const LoanRequestCard = (props: IStep) => {
                 primary
                 disabled={busy}
                 onClick={() =>
-                  run(
-                    () => $api.staffLoan.decide(loan.id, true),
-                    'Approval saved',
-                    'Request not approved',
-                  )
+                  run(approve, 'Approval saved', 'Request not approved')
                 }
               />
               <Button

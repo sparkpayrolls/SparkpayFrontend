@@ -1919,6 +1919,8 @@ export type StaffLoan = {
   principalKobo: number;
   instalmentKobo: number;
   startPeriod: LoanPeriod;
+  /** changes with the terms of a request; missing on an older server */
+  termsVersion?: number;
   /** null when nothing is left to repay */
   expectedEndPeriod: LoanPeriod | null;
   reason: string | null;
