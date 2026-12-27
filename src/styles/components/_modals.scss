@@ -236,6 +236,65 @@
   }
 }
 
+.direct-debit-status {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 16px;
+  border-radius: 4px;
+  background: var(--canvas);
+  color: var(--text);
+}
+
+.direct-debit-funding {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+
+  &__accounts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__label {
+    margin: 0;
+    color: var(--navy-soft);
+    font-size: 14px;
+  }
+
+  &__account {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--canvas);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+
+    &--selected {
+      border-color: var(--link);
+      background: var(--brand-tint-soft);
+    }
+  }
+
+  &__text-button {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--link);
+    font-size: 14px;
+    cursor: pointer;
+  }
+}
+
 .add-employee-modal {
   &__upload-type-input {
     margin-bottom: 32px;
