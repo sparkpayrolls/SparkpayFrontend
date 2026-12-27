@@ -3,7 +3,6 @@ import type { NextPage } from 'next';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 import { StatusChip } from '../StatusChip/status-chip.component';
-import { KebabMenu } from '../KebabMenu/KebabMenu.component';
 import { Pagination } from '../Pagination/pagination.component';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Company, Country, Invite, PaginationMeta, Role } from 'src/api/types';
@@ -163,24 +162,7 @@ const InvitationTab: NextPage = () => {
                             <StatusChip status={invite.status} />
                           )}
                           {invite.status === 'Pending' && (
-                            <KebabMenu
-                              items={[
-                                {
-                                  value: 'Accept',
-                                  action: getActionHandler(
-                                    'accept',
-                                    invite.token,
-                                  ),
-                                },
-                                {
-                                  value: 'Decline',
-                                  action: getActionHandler(
-                                    'reject',
-                                    invite.token,
-                                  ),
-                                },
-                              ]}
-                            />
+                            <span>Open the link in your email to answer</span>
                           )}
                         </span>
                       </td>
