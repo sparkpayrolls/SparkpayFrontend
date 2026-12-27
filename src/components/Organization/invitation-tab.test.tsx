@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { useRouter } from 'next/router';
 import { StrictMode } from 'react';
 import { $api } from 'src/api';
@@ -43,4 +43,15 @@ describe('opening an emailed invite', () => {
     expect($api.admin.acceptInvitation).toHaveBeenCalledWith('CODE1');
     expect($api.admin.rejectInvitation).not.toHaveBeenCalled();
   });
+});
+
+it('lists an old invite whose company and role were deleted', async () => {
+  (useRouter as jest.Mock).mockReturnValue({ isReady: true, query: {} });
+  ($api.admin.getInvites as jest.Mock).mockResolvedValueOnce({
+    data: [{ id: 'i1', company: null, role: null, status: 'Accepted' }],
+    meta: { total: 1 },
+  });
+  render(<InvitationTab />);
+
+  expect(await screen.findByText('Accepted')).toBeInTheDocument();
 });

@@ -139,23 +139,24 @@ const InvitationTab: NextPage = () => {
               </thead>
               <tbody>
                 {invites.map((invite) => {
-                  const company = invite.company as Company;
-                  const role = invite.role as Role;
-                  const country = company.country as Country;
+                  // a company or role that was deleted since comes back empty
+                  const company = invite.company as Company | null;
+                  const role = invite.role as Role | null;
+                  const country = company?.country as Country | undefined;
 
                   return (
                     <tr key={invite.id}>
                       <td>
                         <Identity
-                          image={company.logo}
-                          name={company.name}
-                          initial={company.name[0]}
+                          image={company?.logo}
+                          name={company?.name || 'N/A'}
+                          initial={(company?.name || 'N/A')[0]}
                           className="company-identity"
                         />
                       </td>
-                      <td>{role.name || 'N/A'}</td>
-                      <td>{company.email}</td>
-                      <td>{country.name}</td>
+                      <td>{role?.name || 'N/A'}</td>
+                      <td>{company?.email || 'N/A'}</td>
+                      <td>{country?.name || 'N/A'}</td>
                       <td>
                         <span className="d-flex justify-content-space-between align-items-center">
                           {invite.status && (
