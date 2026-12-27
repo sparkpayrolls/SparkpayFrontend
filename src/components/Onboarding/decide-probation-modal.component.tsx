@@ -68,8 +68,8 @@ export const DecideProbationForm = ({
   useEffect(() => {
     if (!canWrite) return;
     $api.letter
-      .getTemplates({ limit: 100 })
-      .then((res) => setTemplates(res.data))
+      .getForLetters()
+      .then(setTemplates)
       .catch((error) =>
         setFailure({ error, title: 'Letter templates not loaded' }),
       );

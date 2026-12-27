@@ -54,8 +54,8 @@ export const SendManyForm = ({
 
   useEffect(() => {
     $api.letter
-      .getTemplates({ limit: 100 })
-      .then((res) => setTemplates(res.data))
+      .getForLetters()
+      .then(setTemplates)
       .catch((error) => setFailure({ error, title: 'Templates not loaded' }));
   }, []);
 

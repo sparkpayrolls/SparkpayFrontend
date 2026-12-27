@@ -20,6 +20,13 @@ export class LetterModule extends HttpRepository {
     return this.get<LetterTemplate[]>('/hr/letter-templates', { params });
   }
 
+  /** Templates for an ordinary letter: a reference is not one (M07-04). */
+  async getForLetters() {
+    const { data } = await this.getTemplates({ limit: 100 });
+
+    return data.filter(({ kind }) => kind !== 'reference');
+  }
+
   async getOptions() {
     const { data } = await this.get<LetterTemplateOptions>(
       '/hr/letter-templates/options',
