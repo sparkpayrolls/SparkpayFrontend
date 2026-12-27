@@ -9,6 +9,7 @@ import { useAppSelector } from 'src/redux/hooks';
 import { FormError } from '../Shared/form-error.component';
 import { LeaveDetails } from '../Leave/leave-details.component';
 import { TimesheetDetails } from '../TimeTracking/timesheet-details.component';
+import { BankChangeDetails } from './bank-change-details.component';
 import { ProfileChangeDetails } from './profile-change-details.component';
 import {
   approvalStatusLabel,
@@ -107,6 +108,14 @@ export const ApprovalDetails = ({
         ['pending', 'approved'].includes(request.status) && (
           <TimesheetDetails timesheetId={request.subjectId} />
         )}
+      {request.type === 'bank_change' && (
+        // a decision changes it, so it is loaded again
+        <BankChangeDetails
+          key={request.status}
+          changeId={request.subjectId}
+          canStop={canDecide}
+        />
+      )}
       {request.type === 'profile_change' && (
         // asked again once decided: only the masked values are left then
         <ProfileChangeDetails
