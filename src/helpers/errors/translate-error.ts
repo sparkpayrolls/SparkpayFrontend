@@ -182,6 +182,27 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'The last day must not be before the first day.',
   ],
   [/^choose up to 3 months at a time$/, 'Choose up to 3 months at a time.'],
+  // M03-01 claims
+  [
+    /^a claim type with this name exists$/,
+    'You already have a claim type with this name.',
+  ],
+  [
+    /^an expense category with this name exists$/,
+    'You already have an expense category with this name.',
+  ],
+  [
+    /^set the monthly hours first$/,
+    'To pay by the hour, first set the monthly hours in Settings.',
+  ],
+  [
+    /^bring this back before changing it$/,
+    'This was archived since you opened the page. Bring it back before you change it.',
+  ],
+  [
+    /^a holiday already exists on that day$/,
+    'You already have a public holiday on that day.',
+  ],
   [
     /^only an approved week can be reopened$/,
     'This week is not approved any more. Refresh the page to see where it stands.',

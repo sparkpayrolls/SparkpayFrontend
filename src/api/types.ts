@@ -1260,6 +1260,142 @@ export type TimeReport = {
 
 type TimeReportProject = Omit<TimeProject, 'archived'>;
 
+/** M03-01: what one unit of a claim is, and so how it is priced. */
+export type ClaimBasis = 'hourly' | 'per_day' | 'per_night' | 'per_km';
+/** The dates a claim type can be used on. */
+export type ClaimDayRule = 'any' | 'working_day' | 'rest_day' | 'public_holiday';
+
+/** Who can use a claim type. */
+export type ClaimAppliesTo = {
+  scope: 'all' | 'groups' | 'named';
+  departments: string[];
+  locations: string[];
+  employmentTypes: EmploymentType[];
+  employeeIds: string[];
+};
+
+export type ClaimTypeInput = {
+  name: string;
+  /** hourly only: 2 is twice the hourly rate */
+  multiplier?: number;
+  /** every other basis */
+  rateKobo?: number;
+  days: ClaimDayRule;
+  taxable: boolean;
+  monthlyCapKobo: number | null;
+  appliesTo: ClaimAppliesTo;
+};
+
+export type ClaimType = Required<
+  Omit<ClaimTypeInput, 'multiplier' | 'rateKobo'>
+> & {
+  id: string;
+  basis: ClaimBasis;
+  multiplier: number | null;
+  rateKobo: number | null;
+  status: 'active' | 'archived';
+  /** the people named in `appliesTo` */
+  people: { id: string; firstname: string | null; lastname: string | null }[];
+};
+
+/** M03-02: something staff can claim back. Never taxable. */
+export type ExpenseCategoryInput = {
+  name: string;
+  claimLimitKobo: number | null;
+  /** for one person */
+  monthlyLimitKobo: number | null;
+  /** above this a receipt is needed; 0 is always */
+  receiptAboveKobo: number;
+};
+
+export type ExpenseCategory = ExpenseCategoryInput & {
+  id: string;
+  status: 'active' | 'archived';
+};
+
+/** M03-04 */
+export type ClaimState = 'submitted' | 'approved' | 'rejected' | 'withdrawn';
+
+/** What whoever decides must look at. */
+export type ClaimFlag =
+  | 'over_monthly_limit'
+  | 'over_claim_limit'
+  | 'duplicate_receipt'
+  | 'duplicate_details';
+
+/** M03-05: where an approved claim is on its way to pay. */
+export type ClaimPay =
+  | { state: 'waiting'; month: null; year: null }
+  /** `month` in words: December */
+  | { state: 'posted' | 'paid'; month: string; year: number };
+
+type ClaimTotals = {
+  people: number;
+  workKobo: number;
+  expensesKobo: number;
+  paidKobo: number;
+};
+
+/** Approved claims of one month, by department (M03-05). */
+export type ClaimReport = ClaimTotals & {
+  /** YYYY-MM */
+  month: string;
+  departments: (ClaimTotals & { department: string | null })[];
+};
+
+/** One claim an employee sent, priced on that day. */
+export type EmployeeClaim = {
+  id: string;
+  kind: 'work' | 'expense';
+  /** of the claim type or the expense category */
+  name: string;
+  /** null for an expense */
+  basis: ClaimBasis | null;
+  lines: {
+    /** YYYY-MM-DD */
+    date: string;
+    quantity: number;
+    amountKobo: number;
+    holiday: string | null;
+  }[];
+  amountKobo: number;
+  /** one hour before the multiplier */
+  hourlyRateKobo: number | null;
+  multiplier: number | null;
+  rateKobo: number | null;
+  note: string;
+  file: { id: string; filename: string } | null;
+  /** sent without a receipt, with their word for it */
+  declared: boolean;
+  flags: ClaimFlag[];
+  status: ClaimState;
+  createdAt: string;
+  decidedAt: string | null;
+  comment: string | null;
+  employee: ApprovalPerson | null;
+  taxable: boolean;
+  monthlyLimitKobo: number | null;
+  claimLimitKobo: number | null;
+  /** null until it is approved */
+  pay: ClaimPay | null;
+};
+
+export type EmployeeClaimDetails = EmployeeClaim & {
+  waitingOn: ApprovalStepKind | null;
+  /** the line manager who sent it for them */
+  sentBy: ApprovalPerson | null;
+  /** the claims the duplicate flags are about */
+  duplicates: EmployeeClaim[];
+};
+
+export type ClaimSettings = {
+  /** null until the employer sets it */
+  monthlyHours: number | null;
+};
+
+/** A company holiday (F-08b). */
+export type CompanyHoliday = { id: string; date: string; name: string };
+
 export type TicketSettings = {
   /** Working days */
   responseDays: number;
@@ -1537,7 +1673,8 @@ export type HrModuleKey =
   | 'documents'
   | 'onboarding'
   | 'speakUp'
-  | 'timeTracker';
+  | 'timeTracker'
+  | 'claims';
 
 /** True for the modules this company can open. */
 export type HrModules = Partial<Record<HrModuleKey, boolean>>;

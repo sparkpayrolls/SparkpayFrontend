@@ -43,6 +43,7 @@ import { ProfileModule } from './modules/profile.module';
 import { SessionModule } from './modules/session.module';
 import { SpeakUpModule } from './modules/speak-up.module';
 import { TicketModule } from './modules/ticket.module';
+import { ClaimModule } from './modules/claim.module';
 import { TimeTrackingModule } from './modules/time-tracking.module';
 
 let authToken: string;
@@ -214,6 +215,8 @@ export class $api {
   static profile = new ProfileModule(this.$axios);
   static exit = new ExitModule(this.$axios);
   static speakUp = new SpeakUpModule(this.$axios);
+  // M03-01
+  static claims = new ClaimModule(this.$axios);
   static timeTracking = new TimeTrackingModule(this.$axios);
 
   static async joinWaitList(email: string, name: string) {

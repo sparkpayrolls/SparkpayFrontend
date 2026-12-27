@@ -24,6 +24,8 @@ export const config = () => ({
   featureExits: _env.NEXT_PUBLIC_FEATURE_EXITS === 'true',
   // M05-07: shows Time tracking; the server's switch still decides
   featureTimeTracking: _env.NEXT_PUBLIC_FEATURE_TIME_TRACKING === 'true',
+  // M03-01: shows Claims; the server's switch still decides
+  featureClaims: _env.NEXT_PUBLIC_FEATURE_CLAIMS === 'true',
   // L-03: one login page for employers and employees. Needs the address below
   // and the employee app's side (L-04); the server's switches still decide
   featureSharedLogin: _env.NEXT_PUBLIC_FEATURE_SHARED_LOGIN === 'true',

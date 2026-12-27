@@ -2,6 +2,7 @@ import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import { Dispatch, FormEvent, useState } from 'react';
 import { $api } from 'src/api';
 import { ApprovalRequest } from 'src/api/types';
+import { ClaimDetails } from '../Claims/claim-details.component';
 import { FormError } from '../Shared/form-error.component';
 import { TimesheetDetails } from '../TimeTracking/timesheet-details.component';
 import { ProfileChangeDetails } from './profile-change-details.component';
@@ -95,6 +96,7 @@ export const ApprovalDetails = ({
           changeId={request.subjectId}
         />
       )}
+      {request.type === 'claim' && <ClaimDetails claimId={request.subjectId} />}
       <ol aria-label="Steps">
         {request.steps.map((step, index) => (
           <li key={index}>

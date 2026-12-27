@@ -2,6 +2,7 @@ import { createContext } from 'react';
 import {
   ApprovalsSvg,
   AskHrSvg,
+  ClaimsSvg,
   DocumentsSvg,
   LeavingSvg,
   OnboardingSvg,
@@ -77,6 +78,17 @@ const HR_MODULES: HrModuleInfo[] = [
     title: 'Time Tracking',
     description:
       'Your employees record the time they spend on each project. You see their weekly timesheets and reports.',
+  },
+  {
+    key: 'claims',
+    href: '/claims',
+    Icon: ClaimsSvg,
+    icon: 'cash',
+    path: /^\/claims(\/|$)/,
+    website: 'claims',
+    title: 'Claims',
+    description:
+      'Your employees claim overtime, allowances and what they spent for work, and see the amount before they send it.',
   },
   {
     key: 'documents',
