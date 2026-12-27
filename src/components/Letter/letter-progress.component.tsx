@@ -12,6 +12,7 @@ import { personName } from '../EmploymentProfile/employment-profile.helpers';
 import { formatDay } from '../HrDocument/hr-document.helpers';
 import { confirmation } from '../Modals/ConfirmationModal.component';
 import { SignLetterModal } from './sign-letter-modal.component';
+import { LetterProof } from './letter-proof.component';
 import { ReplacePdfModal } from './replace-pdf-modal.component';
 
 type ILetterProgress = {
@@ -183,6 +184,7 @@ export const LetterProgress = ({
           </div>
         )}
       </OnboardingCard>
+      {letter.status === 'signed' && <LetterProof letterId={letter.id} />}
     </aside>
   );
 };

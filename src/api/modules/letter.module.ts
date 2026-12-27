@@ -1,5 +1,6 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
+  FingerprintCheck,
   Letter,
   LetterBatch,
   LetterCounts,
@@ -122,6 +123,24 @@ export class LetterModule extends HttpRepository {
     );
 
     return data;
+  }
+
+  /** Who signed, when and how, as a separate PDF (M06-07). */
+  async getCertificate(letterId: string) {
+    const file = await this.get(`/hr/letters/${letterId}/certificate`, {
+      responseType: 'blob',
+    });
+
+    return file as unknown as Blob;
+  }
+
+  async checkCopy(letterId: string, data: string) {
+    const { data: result } = await this.post<FingerprintCheck>(
+      `/hr/letters/${letterId}/check`,
+      { data },
+    );
+
+    return result;
   }
 
   /** Emails you a one-time code (M06-04). The answer never holds it. */

@@ -1014,6 +1014,9 @@ export type SigningCode = {
 
 export type LetterSignature = { name: string; consent: boolean; code: string };
 
+/** Whether a copy is, byte for byte, the letter everyone signed (M06-07) */
+export type FingerprintCheck = { matches: boolean; sha256: string };
+
 export type LetterPerson = { id: string; firstname: string; lastname: string };
 
 export type SendLetterInput = {
