@@ -1,0 +1,24 @@
+// Claims (M03). The frame, cards and fields come from _onboarding.scss.
+.claims-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--line-strong);
+    line-height: 24px;
+    color: var(--heading);
+  }
+
+  time {
+    display: block;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text);
+  }
+}

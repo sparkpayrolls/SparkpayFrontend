@@ -93,6 +93,21 @@ export const TimeTrackingFrame = ({
   </PageFrame>
 );
 
+const CLAIM_TABS: PageTab[] = [
+  { key: 'types', label: 'Overtime and allowances', href: '/claims/types' },
+  { key: 'settings', label: 'Settings', href: '/claims/settings' },
+];
+
+export const ClaimsFrame = ({
+  tab,
+  action,
+  children,
+}: PropsWithChildren<{ tab: 'types' | 'settings'; action?: ReactNode }>) => (
+  <PageFrame title="Claims" tabs={CLAIM_TABS} tab={tab} action={action}>
+    {children}
+  </PageFrame>
+);
+
 /** A heading with its list under it. */
 export const HrSection = ({
   title,

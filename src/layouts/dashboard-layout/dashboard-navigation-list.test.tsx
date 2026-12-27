@@ -15,6 +15,7 @@ const EVERY_MODULE = {
   NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
   NEXT_PUBLIC_FEATURE_SPEAK_UP: 'true',
   NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
+  NEXT_PUBLIC_FEATURE_CLAIMS: 'true',
   NEXT_PUBLIC_FEATURE_DOCUMENTS: 'true',
   NEXT_PUBLIC_FEATURE_ONBOARDING: 'true',
   NEXT_PUBLIC_FEATURE_EXITS: 'true',
@@ -24,6 +25,7 @@ const ALL_ON = {
   askHr: true,
   speakUp: true,
   timeTracker: true,
+  claims: true,
   documents: true,
   onboarding: true,
 };
@@ -63,17 +65,17 @@ describe('the menu', () => {
     ];
     const unique = (drawings: string[]) => new Set(drawings).size;
 
-    expect(items.length).toBe(15);
+    expect(items.length).toBe(16);
     expect(
       unique(items.map(({ Icon }) => render(<Icon />).container.innerHTML)),
-    ).toBe(15);
+    ).toBe(16);
     expect(
       unique(
         items.map(
           ({ icon }) => render(<SparkIcon name={icon} />).container.innerHTML,
         ),
       ),
-    ).toBe(15);
+    ).toBe(16);
   });
 
   it('keeps the HR features under one heading that opens and closes', () => {
@@ -94,6 +96,7 @@ describe('the menu', () => {
       ['Ask HR', '/ask-hr'],
       ['Speak Up', '/speak-up'],
       ['Time Tracking', '/time-tracking'],
+      ['Claims', '/claims/types'],
       ['Documents', '/employees/documents'],
       ['Onboarding', '/employees/onboarding'],
       ['Leaving', '/employees/exits'],

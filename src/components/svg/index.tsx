@@ -351,6 +351,24 @@ export const TimeTrackingSvg = () => (
   </svg>
 );
 
+/** A bank note. Drawn to match the menu's other icons. */
+export const ClaimsSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M4.2 4.5H15.8C17 4.5 17.9 5.4 17.9 6.6V13.4C17.9 14.6 17 15.5 15.8 15.5H4.2C3 15.5 2.1 14.6 2.1 13.4V6.6C2.1 5.4 3 4.5 4.2 4.5ZM10 7.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0 -5.6ZM5 6.7a0.8 0.8 0 1 0 0 1.6a0.8 0.8 0 1 0 0 -1.6ZM15 11.7a0.8 0.8 0 1 0 0 1.6a0.8 0.8 0 1 0 0 -1.6Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** A briefcase. Drawn to match the menu's other icons. */
 export const HrSuiteSvg = () => (
   <svg

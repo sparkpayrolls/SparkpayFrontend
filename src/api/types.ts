@@ -1236,6 +1236,52 @@ export type TimeReport = {
 
 type TimeReportProject = Omit<TimeProject, 'archived'>;
 
+/** M03-01: what one unit of a claim is, and so how it is priced. */
+export type ClaimBasis = 'hourly' | 'per_day' | 'per_night' | 'per_km';
+/** The dates a claim type can be used on. */
+export type ClaimDayRule = 'any' | 'working_day' | 'rest_day' | 'public_holiday';
+
+/** Who can use a claim type. */
+export type ClaimAppliesTo = {
+  scope: 'all' | 'groups' | 'named';
+  departments: string[];
+  locations: string[];
+  employmentTypes: EmploymentType[];
+  employeeIds: string[];
+};
+
+export type ClaimTypeInput = {
+  name: string;
+  /** hourly only: 2 is twice the hourly rate */
+  multiplier?: number;
+  /** every other basis */
+  rateKobo?: number;
+  days: ClaimDayRule;
+  taxable: boolean;
+  monthlyCapKobo: number | null;
+  appliesTo: ClaimAppliesTo;
+};
+
+export type ClaimType = Required<
+  Omit<ClaimTypeInput, 'multiplier' | 'rateKobo'>
+> & {
+  id: string;
+  basis: ClaimBasis;
+  multiplier: number | null;
+  rateKobo: number | null;
+  status: 'active' | 'archived';
+  /** the people named in `appliesTo` */
+  people: { id: string; firstname: string | null; lastname: string | null }[];
+};
+
+export type ClaimSettings = {
+  /** null until the employer sets it */
+  monthlyHours: number | null;
+};
+
+/** A company holiday (F-08b). */
+export type CompanyHoliday = { id: string; date: string; name: string };
+
 export type TicketSettings = {
   /** Working days */
   responseDays: number;
@@ -1513,7 +1559,8 @@ export type HrModuleKey =
   | 'documents'
   | 'onboarding'
   | 'speakUp'
-  | 'timeTracker';
+  | 'timeTracker'
+  | 'claims';
 
 /** True for the modules this company can open. */
 export type HrModules = Partial<Record<HrModuleKey, boolean>>;
