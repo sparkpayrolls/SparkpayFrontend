@@ -41,10 +41,20 @@ const EVENT_WORDS: Record<LetterHistory['events'][number]['type'], string> = {
   expired: 'Passed its deadline',
 };
 
-export const eventLabel = ({ type, by }: LetterHistory['events'][number]) =>
-  type === 'signed'
-    ? `Signed by the ${by === 'company' ? 'company' : 'employee'}`
-    : EVENT_WORDS[type];
+export const eventLabel = ({
+  type,
+  by,
+  party,
+}: LetterHistory['events'][number]) => {
+  if (type === 'signed') {
+    return `Signed by the ${(party || by) === 'company' ? 'company' : 'employee'}`;
+  }
+  if (type === 'sent' && party) {
+    return `Sent to the ${party} to sign`;
+  }
+
+  return EVENT_WORDS[type];
+};
 
 export const TEMPLATE_KINDS: { value: LetterTemplateKind; label: string }[] = [
   { value: 'offer', label: 'Offer' },

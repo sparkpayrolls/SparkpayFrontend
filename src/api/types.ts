@@ -998,7 +998,21 @@ export type LetterDetails = Letter & {
   /** YYYY-MM-DD */
   remindedOn: string | null;
   declineReason: string | null;
+  signers: { party: LetterParty; signedAt: string | null }[];
+  /** You are the one who signs it for the company now (M06-04) */
+  canSign: boolean;
 };
+
+export type LetterParty = 'company' | 'employee';
+
+/** Where the one-time code went, and what the signer agrees to */
+export type SigningCode = {
+  sentTo: string;
+  expiresAt: string;
+  consent: string;
+};
+
+export type LetterSignature = { name: string; consent: boolean; code: string };
 
 export type LetterPerson = { id: string; firstname: string; lastname: string };
 
@@ -1052,6 +1066,8 @@ export type LetterHistory = {
       | 'replaced'
       | 'expired';
     by: 'company' | 'employee' | 'system';
+    /** Who it was sent to, or whose code or signature it is */
+    party: LetterParty | null;
     at: string;
   }[];
 };

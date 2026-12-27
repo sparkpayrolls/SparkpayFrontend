@@ -5,12 +5,13 @@ import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
-import { LetterDetails } from 'src/api/types';
+import { LetterDetails, LetterParty } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { Button } from '../Button/Button.component';
 import { personName } from '../EmploymentProfile/employment-profile.helpers';
 import { formatDay } from '../HrDocument/hr-document.helpers';
 import { confirmation } from '../Modals/ConfirmationModal.component';
+import { SignLetterModal } from './sign-letter-modal.component';
 import { ReplacePdfModal } from './replace-pdf-modal.component';
 
 type ILetterProgress = {
@@ -50,9 +51,23 @@ export const LetterProgress = ({
       toast.success('Reminder on its way');
     });
 
+  const sign = async () => {
+    onChange(
+      (await NiceModal.show(SignLetterModal, { letter })) as LetterDetails,
+    );
+    toast.success('Letter signed');
+  };
+
+  const signedOn = (party: LetterParty) =>
+    formatDay(
+      letter.signers.find((one) => one.party === party)?.signedAt || null,
+    );
+
   const resend = () =>
     run('Email not sent', async () => {
-      onChange(await $api.letter.act(letter.id, 'resend-email'));
+      await $api.letter.act(letter.id, 'resend-email');
+      // only a fresh read says whether you are the one to sign it now
+      onChange(await $api.letter.getLetter(letter.id));
       toast.success('Email on its way');
     });
 
@@ -128,10 +143,22 @@ export const LetterProgress = ({
                   ? 'The employee'
                   : 'The company'),
             },
+            { label: 'Signed by the company', value: signedOn('company') },
+            { label: 'Signed by the employee', value: signedOn('employee') },
             { label: 'Sign by', value: formatDay(letter.signBy) },
             { label: 'Last reminder', value: formatDay(letter.remindedOn) },
           ]}
         />
+        {letter.canSign && (
+          <div className="hr-actions is-stacked">
+            <Button
+              label="Sign for the company"
+              primary
+              onClick={sign}
+              disabled={busy}
+            />
+          </div>
+        )}
         {canWrite && letter.actions.length > 0 && (
           <div className="hr-actions is-stacked">
             {can('remind') && (

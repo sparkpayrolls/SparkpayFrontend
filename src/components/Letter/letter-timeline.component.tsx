@@ -43,7 +43,7 @@ export const LetterTimeline = ({ letterId }: { letterId: string }) => {
               {history.events
                 .filter((event) => event.version === version.version)
                 .map((event) => (
-                  <li key={`${event.type}-${event.at}`}>
+                  <li key={`${event.type}-${event.party}-${event.at}`}>
                     {eventLabel(event)}
                     <time dateTime={event.at}>
                       {moment(event.at).format('MMMM D, YYYY, h:mm a')}

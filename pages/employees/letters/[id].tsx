@@ -131,6 +131,8 @@ const LetterPage: NextPage = () => {
     NiceModal.show(SendLetterModal, { letterId: id }).then((sent) => {
       show(sent as LetterDetails);
       toast.success('Letter sent');
+      // only a fresh read says whether you are the one to sign it now
+      load();
     });
 
   const draft = letter?.status === 'draft';

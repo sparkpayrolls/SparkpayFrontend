@@ -6,11 +6,13 @@ import {
   LetterDetails,
   LetterHistory,
   LetterPerson,
+  LetterSignature,
   LetterTemplate,
   LetterTemplateInput,
   LetterTemplateOptions,
   SendLetterInput,
   SendManyInput,
+  SigningCode,
   UploadLetterInput,
 } from '../types';
 
@@ -117,6 +119,25 @@ export class LetterModule extends HttpRepository {
     const { data } = await this.post<LetterDetails>(
       `/hr/letters/${letterId}/send`,
       input,
+    );
+
+    return data;
+  }
+
+  /** Emails you a one-time code (M06-04). The answer never holds it. */
+  async sendSigningCode(letterId: string) {
+    const { data } = await this.post<SigningCode>(
+      `/hr/letters/${letterId}/signing-code`,
+      {},
+    );
+
+    return data;
+  }
+
+  async sign(letterId: string, { code, ...signature }: LetterSignature) {
+    const { data } = await this.post<LetterDetails>(
+      `/hr/letters/${letterId}/sign`,
+      { ...signature, signingCode: code },
     );
 
     return data;
