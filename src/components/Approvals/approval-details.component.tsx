@@ -6,6 +6,7 @@ import { ApprovalRequest } from 'src/api/types';
 import { ClaimDetails } from '../Claims/claim-details.component';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
+import { Button } from '../Button/Button.component';
 import { FormError } from '../Shared/form-error.component';
 import { LeaveDetails } from '../Leave/leave-details.component';
 import { TimesheetDetails } from '../TimeTracking/timesheet-details.component';
@@ -166,23 +167,23 @@ export const ApprovalDetails = ({
             title={declining ? 'Request not declined' : 'Request not approved'}
           />
           <div className="flex gap-2">
-            <button
-              type="button"
+            <Button
+              primary
+              label="Approve"
+              showSpinner={saving && !declining}
               disabled={saving}
               onClick={() => {
                 setDeclining(false);
                 decide('approve');
               }}
-            >
-              Approve
-            </button>
-            <button
+            />
+            <Button
+              label="Decline"
               type="submit"
+              showSpinner={saving && declining}
               disabled={saving}
               onClick={() => setDeclining(true)}
-            >
-              Decline
-            </button>
+            />
           </div>
         </form>
       )}
