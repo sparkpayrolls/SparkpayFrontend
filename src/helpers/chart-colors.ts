@@ -1,14 +1,7 @@
-import { isFeatureOn } from './features';
 import { isDark } from './theme';
 
-const today = {
-  bar: '#B9CFF9',
-  line: '#1D4ED8',
-  slices: ['#0B2253', '#6D7A98', '#42D0C8'],
-};
-
-// V-10: the new look's charts
-const newLook = {
+// V-10: the dashboard's charts
+const light = {
   bar: '#B9CFF9',
   line: '#1D4ED8',
   slices: ['#1D4ED8', '#12A594', '#F0A431', '#8168DC', '#D95C8F', '#64718A'],
@@ -25,21 +18,11 @@ const dark = {
  * Colors for charts. They are drawn on a canvas, which cannot read the names
  * in styles/core/_colors.scss, so the values are written here.
  */
-export const chartColors = () => {
-  if (isDark()) return dark;
-
-  return isFeatureOn('newLook') ? newLook : today;
-};
-
-/** Slice colors for a chart whose colors came from the API. */
-export const sliceColors = (fromApi: string[]) =>
-  isDark() || isFeatureOn('newLook') ? chartColors().slices : fromApi;
+export const chartColors = () => (isDark() ? dark : light);
 
 /** Chart text is drawn too, so it needs the font and its colors by value. */
 export const chartTheme = () => {
-  const fontFamily = isFeatureOn('newLook')
-    ? "Karla, 'Plus Jakarta Sans', sans-serif"
-    : 'Karla, Helvetica, Arial, sans-serif';
+  const fontFamily = "Karla, 'Plus Jakarta Sans', sans-serif";
 
   return {
     styleSheet: isDark()

@@ -133,3 +133,68 @@ it('kept light as it was when words in brand blue became links', () => {
   expect(light.get('neutral-solid')).toBe(light.get('neutral-text'));
   expect(light.get('wallet')).toBe(light.get('icon-ink'));
 });
+
+// V-18: words stay readable on the page, the number cards and the table
+// headings, in light and in dark (WCAG AA: 4.5 to 1 for normal text)
+describe('contrast', () => {
+  const luminance = (hex: string) => {
+    const full =
+      hex.length === 4
+        ? hex.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')
+        : hex.slice(0, 7);
+    const [r, g, b] = [1, 3, 5].map((at) => {
+      const c = parseInt(full.slice(at, at + 2), 16) / 255;
+
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: string, b: string) => {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+
+    return (high + 0.05) / (low + 0.05);
+  };
+  const { light, look, dark } = setsOf();
+  // the dashboard: the light names, then its look, then dark on top
+  const lightSet = new Map([...Array.from(light), ...Array.from(look)]);
+  const darkSet = new Map([...Array.from(lightSet), ...Array.from(dark)]);
+  const words = [
+    'heading',
+    'title',
+    'text',
+    'muted',
+    'link',
+    'success-text',
+    'warning-text',
+    'error-text',
+  ];
+  const backgrounds = ['surface', 'canvas', 'card-muted', 'table-head'];
+
+  it.each([
+    ['light', lightSet],
+    ['dark', darkSet],
+  ] as const)('is at least 4.5 to 1 in %s', (_, set) => {
+    const low = words.flatMap((word) =>
+      backgrounds
+        .map((background) => ({
+          pair: `${word} on ${background}`,
+          ratio: ratio(set.get(word) as string, set.get(background) as string),
+        }))
+        .filter((check) => check.ratio < 4.5),
+    );
+
+    expect(low).toEqual([]);
+    expect(
+      ratio(set.get('on-brand') as string, set.get('brand') as string),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('gives cards and table headings a color of their own (V-18)', () => {
+    expect(lightSet.get('card-muted')).toBe('#f7f9fb');
+    expect(lightSet.get('table-head')).toBe('#f7f9fb');
+    expect(lightSet.get('canvas')).toBe('#ffffff');
+    expect(darkSet.get('card-muted')).toBe('#212941');
+    expect(darkSet.get('table-head')).toBe(darkSet.get('card-muted'));
+  });
+});

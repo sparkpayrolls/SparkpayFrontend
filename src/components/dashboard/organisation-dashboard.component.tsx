@@ -1,4 +1,4 @@
-import { sliceColors } from 'src/helpers/chart-colors';
+import { chartColors } from 'src/helpers/chart-colors';
 import { useIsDark } from 'src/helpers/theme';
 import Link from 'next/link';
 import { EmployeeCardSvg, PayrollBurdenCardSvg, PayrollCardSvg } from '../svg';
@@ -174,9 +174,7 @@ export const OrganisationDashboard = (props: IOrganisationDashboard) => {
               )}
               {!loadingData &&
                 chartData?.pieChart?.labels?.map((label, i) => {
-                  const colors = sliceColors(
-                    chartData.pieChart.datasets[0].backgroundColor,
-                  );
+                  const colors = chartColors().slices;
 
                   return (
                     <div

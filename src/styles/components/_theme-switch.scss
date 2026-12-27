@@ -1,0 +1,84 @@
+// V-18: Light and Dark, at the top of every dashboard page
+.theme-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--canvas);
+
+  &__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    font-family: var(--app-font);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--heading);
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover {
+      background: var(--hover);
+    }
+
+    &[aria-pressed='true'] {
+      color: var(--on-brand);
+      background: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+
+  // phones: the icons, with the words kept for screen readers
+  @media screen and (max-width: 599px) {
+    &__option {
+      min-width: 40px;
+      min-height: 36px;
+      justify-content: center;
+      padding: 0 10px;
+    }
+
+    &__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+
+  // signed-out pages have no top bar, so it sits in their corner
+  &--corner {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 20;
+  }
+}
+
+.dashboardLayout__theme-switch {
+  margin-left: auto;
+  margin-right: 12px;
+
+  @media screen and (min-width: 992px) {
+    margin-left: 0;
+    margin-right: 24px;
+  }
+}
+
+.dashboard-layout-v2__theme-switch {
+  margin-left: 16px;
+}

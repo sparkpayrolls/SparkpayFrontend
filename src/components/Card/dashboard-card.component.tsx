@@ -1,5 +1,4 @@
 import Skeleton from 'react-loading-skeleton';
-import { isFeatureOn } from 'src/helpers/features';
 import { IDashboardCard } from '../types';
 
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -15,7 +14,7 @@ export const DashboardCard = (props: IDashboardCard) => {
         ) : (
           <span className="stats__number">{props.value}</span>
         )}
-        {!isFeatureOn('newLook') && <Icon />}
+        <Icon />
       </div>
 
       {props.loading ? (

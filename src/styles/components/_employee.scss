@@ -133,7 +133,7 @@
   &__cardDetails {
     width: 264px;
     height: 96px;
-    background: var(--canvas);
+    background: var(--card-muted);
     border-radius: 12px;
     padding-left: 15px;
   }
@@ -276,7 +276,7 @@
   }
 
   &__employeeTitle {
-    background-color: var(--canvas);
+    background-color: var(--table-head);
     font-style: normal;
     font-size: 14px;
     line-height: 16px;

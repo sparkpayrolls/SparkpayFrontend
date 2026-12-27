@@ -1,16 +1,4 @@
 import { createContext } from 'react';
-import {
-  ApprovalsSvg,
-  AskHrSvg,
-  ClaimsSvg,
-  DocumentsSvg,
-  LeaveSvg,
-  LeavingSvg,
-  OnboardingSvg,
-  SpeakUpSvg,
-  StaffLoansSvg,
-  TimeTrackingSvg,
-} from '@/components/svg';
 import { SparkIconName } from '@/components/Icon/spark-icon.component';
 import { Administrator, HrModuleKey, HrModules } from 'src/api/types';
 import { isFeatureOn, WebsiteFeature } from './features';
@@ -33,9 +21,7 @@ export const HR_BILLS_PATH = '/hr-suite/bills';
 export type HrModuleInfo = {
   key: HrModuleKey;
   href: string;
-  /** its picture in the menu, in each look */
-  // eslint-disable-next-line no-undef
-  Icon(): JSX.Element;
+  /** its picture in the menu */
   icon: SparkIconName;
   /** The pages that belong to it, sub-pages included. */
   path: RegExp;
@@ -55,7 +41,6 @@ const HR_MODULES: HrModuleInfo[] = [
   {
     key: 'approvals',
     href: '/approvals',
-    Icon: ApprovalsSvg,
     icon: 'circle-check',
     path: /^\/approvals(\/|$)/,
     website: 'approvals',
@@ -66,7 +51,6 @@ const HR_MODULES: HrModuleInfo[] = [
   {
     key: 'askHr',
     href: '/ask-hr',
-    Icon: AskHrSvg,
     icon: 'message-circle',
     path: /^\/ask-hr(\/|$)/,
     website: 'askHr',
@@ -77,7 +61,6 @@ const HR_MODULES: HrModuleInfo[] = [
   {
     key: 'leave',
     href: '/leave',
-    Icon: LeaveSvg,
     icon: 'calendar-event',
     path: /^\/leave(\/|$)/,
     website: 'leave',
@@ -88,7 +71,6 @@ const HR_MODULES: HrModuleInfo[] = [
   {
     key: 'speakUp',
     href: '/speak-up',
-    Icon: SpeakUpSvg,
     icon: 'speakerphone',
     path: /^\/speak-up(\/|$)/,
     website: 'speakUp',
@@ -99,7 +81,6 @@ const HR_MODULES: HrModuleInfo[] = [
   {
     key: 'timeTracker',
     href: '/time-tracking',
-    Icon: TimeTrackingSvg,
     icon: 'clock',
     path: /^\/time-tracking(\/|$)/,
     website: 'timeTracking',
@@ -110,7 +91,6 @@ const HR_MODULES: HrModuleInfo[] = [
   {
     key: 'claims',
     href: '/claims',
-    Icon: ClaimsSvg,
     icon: 'cash',
     path: /^\/claims(\/|$)/,
     website: 'claims',
@@ -121,7 +101,6 @@ const HR_MODULES: HrModuleInfo[] = [
   {
     key: 'loans',
     href: '/staff-loans',
-    Icon: StaffLoansSvg,
     icon: 'coins',
     path: /^\/staff-loans(\/|$)/,
     website: 'staffLoans',
@@ -133,7 +112,6 @@ const HR_MODULES: HrModuleInfo[] = [
   {
     key: 'documents',
     href: '/employees/documents',
-    Icon: DocumentsSvg,
     icon: 'folder',
     path: /^\/employees\/(documents|letters)(\/|$)/,
     website: 'documents',
@@ -144,7 +122,6 @@ const HR_MODULES: HrModuleInfo[] = [
   {
     key: 'onboarding',
     href: '/employees/onboarding',
-    Icon: OnboardingSvg,
     icon: 'user-plus',
     path: /^\/employees\/onboarding(\/|$)/,
     website: 'onboarding',
@@ -156,7 +133,6 @@ const HR_MODULES: HrModuleInfo[] = [
     // sold with onboarding, so the same key
     key: 'onboarding',
     href: '/employees/exits',
-    Icon: LeavingSvg,
     icon: 'door-exit',
     path: /^\/employees\/exits(\/|$)/,
     website: 'exits',

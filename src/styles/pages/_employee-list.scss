@@ -71,7 +71,7 @@
     overflow-x: auto;
     white-space: nowrap;
     thead {
-      background: var(--canvas);
+      background: var(--table-head);
     }
 
     th {
@@ -80,7 +80,7 @@
     }
 
     td {
-      border-bottom: 1px solid var(--canvas);
+      border-bottom: 1px solid var(--table-head);
 
       &:first-child {
         padding-left: 1rem;
@@ -165,7 +165,7 @@
   }
   &__th {
     padding: 1rem;
-    background: var(--canvas);
+    background: var(--table-head);
     font-weight: 700;
     color: var(--text);
     height: 48px;
@@ -176,6 +176,6 @@
     font-weight: 400;
     color: var(--heading);
     height: 64px;
-    border-bottom: 1px solid var(--canvas);
+    border-bottom: 1px solid var(--table-head);
   }
 }

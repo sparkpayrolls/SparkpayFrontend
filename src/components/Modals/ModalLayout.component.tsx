@@ -45,19 +45,5 @@ const CloseModalSVG = () => (
   <LookIcon
     name="x"
     size={20}
-    old={
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 14 14"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M7 5.58623L11.95 0.63623L13.364 2.05023L8.414 7.00023L13.364 11.9502L11.95 13.3642L7 8.41423L2.05 13.3642L0.636002 11.9502L5.586 7.00023L0.636002 2.05023L2.05 0.63623L7 5.58623Z"
-          fill="var(--text)"
-        />
-      </svg>
-    }
   />
 );

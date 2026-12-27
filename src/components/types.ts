@@ -282,9 +282,7 @@ export type IDashboardNavigationListItem = {
   router: NextRouter;
   href: string;
   match: string;
-  // eslint-disable-next-line no-undef
-  Icon(): JSX.Element;
-  /** the menu icon in the new look */
+  /** the menu icon */
   icon: SparkIconName;
   title: string;
   badge?: {

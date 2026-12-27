@@ -1,19 +1,4 @@
 import {
-  AdminManagementSvg,
-  AuditTrailSvg,
-  DashboardSvg,
-  EmployeeSvg,
-  HrBillsSvg,
-  HrSuiteSvg,
-  MoreHrSvg,
-  OrganizationSettingsSvg,
-  PayrollSvg,
-  RemittancePaymentsSvg,
-  StaffViewSvg,
-  // RemittancesSvg,
-  TransactionsSvg,
-} from '@/components/svg';
-import {
   IAllowedPermissions,
   IDashboardNavigationListItem,
 } from '@/components/types';
@@ -40,10 +25,9 @@ import {
   STAFF_VIEW_PATH,
 } from 'src/helpers/hr-modules';
 
-type INavIcon = Pick<IDashboardNavigationListItem, 'Icon' | 'icon'>;
+type INavIcon = Pick<IDashboardNavigationListItem, 'icon'>;
 
-const NavIcon = ({ Icon, icon }: INavIcon) =>
-  isFeatureOn('newLook') ? <SparkIcon name={icon} /> : <Icon />;
+const NavIcon = ({ icon }: INavIcon) => <SparkIcon name={icon} />;
 
 type INavBadge = NonNullable<IDashboardNavigationListItem['badge']>;
 
@@ -94,7 +78,6 @@ export const navListItems = (
   administrator: Administrator | null,
 ): (IDashboardNavigationListItem & { permissions: IAllowedPermissions })[] => [
   {
-    Icon: DashboardSvg,
     icon: 'layout-dashboard',
     href: '/overview',
     match: '^\\/(overview|$)',
@@ -103,7 +86,6 @@ export const navListItems = (
     permissions: [['Overview', 'read']],
   },
   {
-    Icon: OrganizationSettingsSvg,
     icon: 'building',
     href: '/organisations',
     match: '/organisations',
@@ -112,7 +94,6 @@ export const navListItems = (
     permissions: administrator ? [['Company', 'read']] : [],
   },
   {
-    Icon: EmployeeSvg,
     icon: 'users',
     href: '/employees',
     // the HR Suite has some of its pages under here
@@ -122,7 +103,6 @@ export const navListItems = (
     permissions: [['Employee', 'read']],
   },
   {
-    Icon: PayrollSvg,
     icon: 'receipt-2',
     href: '/payroll',
     match: '/payroll',
@@ -131,7 +111,6 @@ export const navListItems = (
     permissions: [['Payroll', 'read']],
   },
   {
-    Icon: RemittancePaymentsSvg,
     icon: 'building-bank',
     href: '/remittance-payments',
     match: '/remittance-payment',
@@ -144,7 +123,6 @@ export const navListItems = (
     },
   },
   {
-    Icon: TransactionsSvg,
     icon: 'arrows-exchange',
     href: '/transactions',
     match: '/transactions',
@@ -153,7 +131,6 @@ export const navListItems = (
     permissions: [['Transaction', 'read']],
   },
   {
-    Icon: AdminManagementSvg,
     icon: 'user-cog',
     href: '/administrators',
     match: '/administrators',
@@ -170,7 +147,6 @@ export const navListItems = (
   //   permissions: [['Remittance', 'read']],
   // },
   {
-    Icon: AuditTrailSvg,
     icon: 'shield-check',
     href: '/audit',
     match: '/audit',
@@ -240,7 +216,7 @@ export const HrSuiteNav = () => {
   const seesSuite = Util.canActivate([['Employee', 'read']], administrator);
   const released = hrModulesFor(administrator);
   const modules = released.filter(({ key }) => open === null || open?.[key]);
-  const suite = { Icon: HrSuiteSvg, icon: 'briefcase' as const };
+  const suite = { icon: 'briefcase' as const };
 
   // only here for bills, and there are none
   if (!released.length && !hasBills) return null;
@@ -304,7 +280,6 @@ export const HrSuiteNav = () => {
           {seesSuite && isFeatureOn('staffView') && (
             <li>
               <HrSuiteLink
-                Icon={StaffViewSvg}
                 icon="eye"
                 href={STAFF_VIEW_PATH}
                 isHere={onStaffView}
@@ -316,7 +291,6 @@ export const HrSuiteNav = () => {
           {hasBills && (
             <li>
               <HrSuiteLink
-                Icon={HrBillsSvg}
                 icon="file-invoice"
                 href={HR_BILLS_PATH}
                 isHere={onBills}
@@ -328,7 +302,6 @@ export const HrSuiteNav = () => {
           {open && seesSuite && modules.length < released.length && (
             <li>
               <HrSuiteLink
-                Icon={MoreHrSvg}
                 icon="circle-plus"
                 href={HR_SUITE_PATH}
                 isHere={onSuitePage}

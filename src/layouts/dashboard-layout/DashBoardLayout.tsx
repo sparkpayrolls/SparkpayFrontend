@@ -13,11 +13,11 @@ import { Administrator, Company, Role } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { $api } from 'src/api';
 import { NavList } from './dashboard-navigation-list';
+import { ThemeSwitch } from '@/components/ThemeSwitch/theme-switch.component';
 import { useMyJobs } from 'src/helpers/hooks/use-my-jobs.hook';
 import { MenuOutlined } from '@ant-design/icons';
 import { Drawer } from 'antd';
 import Logo from '../../../public/svgs/logo.svg';
-import close from '../../../public/svgs/Close.svg';
 import classNames from 'classnames';
 import { getCurrentAdministrator } from 'src/redux/slices/administrator/administrator.slice';
 import { Title, useUrl } from '../default-layout/DefaultLayout';
@@ -179,6 +179,8 @@ const DashboardLayout: React.FC<Props> = ({
 
           {/* <div>Hello</div> */}
 
+          <ThemeSwitch className="dashboardLayout__theme-switch" />
+
           <OrganizationsMenu
             companies={companies}
             onSelect={handleSelect}
@@ -217,7 +219,7 @@ const DashboardLayout: React.FC<Props> = ({
 };
 
 const CustomClose = () => (
-  <LookIcon name="x" size={22} old={<Image src={close} alt="close icon" />} />
+  <LookIcon name="x" size={22} />
 );
 
 export default DashboardLayout;

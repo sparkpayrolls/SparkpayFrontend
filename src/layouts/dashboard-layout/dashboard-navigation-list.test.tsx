@@ -14,7 +14,6 @@ import { Administrator, HrModules, User } from 'src/api/types';
 import { config } from 'src/helpers/config';
 import { OpenModules, releasedHrModules } from 'src/helpers/hr-modules';
 import { renderWithStore } from '../../../test/render-with-store';
-import { HrBillsSvg } from '@/components/svg';
 import { NavList, navListItems } from './dashboard-navigation-list';
 
 jest.mock('src/api', () => ({
@@ -86,18 +85,15 @@ describe('the menu', () => {
   });
   afterEach(() => config.setEnv({}));
 
-  it('gives every item its own icon, in each look', () => {
+  it('gives every item its own icon', () => {
     const items = [
       ...navListItems({} as NextRouter, null),
       ...releasedHrModules(),
-      { Icon: HrBillsSvg, icon: 'file-invoice' as const },
+      { icon: 'file-invoice' as const },
     ];
     const unique = (drawings: string[]) => new Set(drawings).size;
 
     expect(items.length).toBe(19);
-    expect(
-      unique(items.map(({ Icon }) => render(<Icon />).container.innerHTML)),
-    ).toBe(19);
     expect(
       unique(
         items.map(

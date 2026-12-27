@@ -1,4 +1,4 @@
-import { chartColors, chartTheme, sliceColors } from 'src/helpers/chart-colors';
+import { chartColors, chartTheme } from 'src/helpers/chart-colors';
 import { useIsDark } from 'src/helpers/theme';
 import { ChartDataset } from 'chart.js';
 import React from 'react';
@@ -87,7 +87,7 @@ export const OrganizationDashboardPieChart = (
     data,
     angleField: 'value',
     colorField: 'type', // or seriesField in some cases
-    color: sliceColors(datasets[0].backgroundColor as string[]),
+    color: chartColors().slices,
     theme: chartTheme(),
     radius: 1,
     innerRadius: props.innerRadius || 0.7,

@@ -16,8 +16,10 @@
     border-radius: 8px;
   }
 
+  // a thin line under the headings, like every other table (V-18)
   .ag-header {
-    background: var(--canvas);
+    background: var(--table-head);
+    border-bottom: 1px solid var(--line);
     font-weight: 600;
   }
 

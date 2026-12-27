@@ -62,7 +62,8 @@ body {
 .dashboardLayout__top-bar {
   min-height: 70px;
   padding-block: 0;
-  background: var(--canvas);
+  // the page's own color, in both themes (V-18)
+  background: var(--surface);
 
   &--menu-btn {
     width: 44px;

@@ -17,9 +17,9 @@ import { $api } from 'src/api';
 import { useAppDispatch } from 'src/redux/hooks';
 import { useAppLogic } from 'src/helpers/hooks/use-app-logic.hook';
 import { config } from 'src/helpers/config';
-import { hasLookTabs, useNewLook } from 'src/helpers/new-look';
+import { useNewLook } from 'src/helpers/new-look';
 import { useTheme } from 'src/helpers/theme';
-import { LookTabs } from '@/components/LookTabs/look-tabs.component';
+import { ThemeSwitch } from '@/components/ThemeSwitch/theme-switch.component';
 import { ModuleGate } from '@/components/HrModule/module-gate.component';
 import { ErrorBoundary } from '@/components/CrashPage/error-boundary.component';
 
@@ -57,6 +57,11 @@ const MARKETING_API_ROUTES = new Set(['/book-a-demo']);
 export const isMarketingRoute = (pathname: string) =>
   MARKETING_ROUTES.has(pathname) ||
   MARKETING_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+// Dashboard pages with no top bar, before signing in. The Light and Dark
+// switch sits in their corner instead (V-18).
+const SIGNED_OUT_PAGES =
+  /^\/(login|logout|create-account|forgot-password|reset-password|check-inbox|verify-email|employees\/onboard)(\/|$)/;
 
 export const isMarketingApiRoute = (pathname: string) =>
   MARKETING_API_ROUTES.has(pathname);
@@ -118,7 +123,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       });
   }, []);
 
-  useNewLook(pathname, configReady);
+  useNewLook(pathname);
   useTheme(pathname, configReady);
 
   // land at the top of every new page (footer, nav, any link); animated unless
@@ -179,7 +184,9 @@ function MyApp({ Component, pageProps }: AppProps) {
                   </ModuleGate>
                 </AuthManager>
               )}
-              {configReady && hasLookTabs(pathname) && <LookTabs />}
+              {configReady && SIGNED_OUT_PAGES.test(pathname) && (
+                <ThemeSwitch className="theme-switch--corner" />
+              )}
               {typeof window !== 'undefined' && (
                 <ToastContainer hideProgressBar={true} autoClose={3000} />
               )}

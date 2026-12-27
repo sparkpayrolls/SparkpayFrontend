@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ThemeSetting } from '@/components/ThemeSetting/theme-setting.component';
-import { chartColors, chartTheme, sliceColors } from './chart-colors';
+import { ThemeSwitch } from '@/components/ThemeSwitch/theme-switch.component';
+import { chartColors, chartTheme } from './chart-colors';
 import { config } from './config';
 import {
   saveTheme,
   savedTheme,
-  THEME_SCRIPT,
+  themeScript,
   useIsDark,
   useTheme,
 } from './theme';
@@ -51,10 +52,12 @@ it('stays light, with no setting, while the switch is off', () => {
   localStorage.setItem('sparkpay-theme', 'dark');
   device(true);
   const { container } = render(<ThemeSetting />);
+  const top = render(<ThemeSwitch />);
   render(<Page />);
 
   expect(root.dataset.theme).toBeUndefined();
   expect(container.innerHTML).toBe('');
+  expect(top.container.innerHTML).toBe('');
 });
 
 it('follows the device until someone chooses, and as it changes', () => {
@@ -87,6 +90,48 @@ it('remembers the choice on this device, whatever the device says', () => {
   expect(root.dataset.theme).toBe('dark');
 });
 
+// V-18: Light and Dark in the top bar, the same choice as in Profile
+describe('the switch in the top bar', () => {
+  const pressed = (name: string) =>
+    screen.getByRole('button', { name }).getAttribute('aria-pressed');
+
+  it('shows what the device shows until someone picks', () => {
+    device(true);
+    render(
+      <>
+        <Page />
+        <ThemeSwitch />
+      </>,
+    );
+
+    expect(pressed('Dark')).toBe('true');
+    expect(pressed('Light')).toBe('false');
+    expect(savedTheme()).toBe('device');
+  });
+
+  it('changes the whole page at once, and Profile with it', () => {
+    render(
+      <>
+        <Page />
+        <ThemeSwitch />
+        <ThemeSetting />
+      </>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
+    expect(root.dataset.theme).toBe('dark');
+    expect(savedTheme()).toBe('dark');
+    expect(screen.getByText('drawn dark')).toBeTruthy();
+    expect((screen.getByLabelText('Dark') as HTMLInputElement).checked).toBe(
+      true,
+    );
+
+    fireEvent.click(screen.getByLabelText('Same as device'));
+    expect(root.dataset.theme).toBe('light');
+    expect(pressed('Light')).toBe('true');
+  });
+});
+
 it('leaves the public website alone', () => {
   saveTheme('dark');
   const { rerender } = render(<Page />);
@@ -100,7 +145,7 @@ describe('before the first paint', () => {
   const run = (path: string) => {
     window.history.pushState({}, '', path);
     // eslint-disable-next-line no-eval
-    window.eval(THEME_SCRIPT);
+    window.eval(themeScript(true));
 
     return root.dataset.theme;
   };
@@ -125,9 +170,13 @@ describe('before the first paint', () => {
     expect(run(path)).toBeUndefined();
   });
 
-  it('does nothing before the theme was ever switched on', () => {
+  it('follows the device on a first visit', () => {
     device(true);
-    expect(run('/overview')).toBeUndefined();
+    expect(run('/overview')).toBe('dark');
+  });
+
+  it('is left out while the switch is off', () => {
+    expect(themeScript(false)).toBe('');
   });
 });
 
@@ -136,6 +185,6 @@ it('draws charts in colors that show on dark', () => {
   root.dataset.theme = 'dark';
 
   expect(chartColors().line).not.toBe(light.line);
-  expect(sliceColors(['#0B2253'])).toEqual(chartColors().slices);
+  expect(new Set(chartColors().slices).size).toBe(6);
   expect(chartTheme().styleSheet).toHaveProperty('axisLabelFillColor');
 });
