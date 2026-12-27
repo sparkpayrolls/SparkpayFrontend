@@ -74,6 +74,9 @@ const MONTH_REASONS: Record<string, string> = {
   payroll_cycles: 'This payroll is paid in parts, so record it by hand',
 };
 
+export const missedReason = (reason: string | null) =>
+  MONTH_REASONS[reason ?? ''] ?? 'Not taken';
+
 /** One payroll month in words. Empty for a month still being worked out. */
 export const monthLabel = (month: StaffLoanMonth): string => {
   switch (month.state) {
@@ -92,7 +95,7 @@ export const monthLabel = (month: StaffLoanMonth): string => {
         ? 'Will be taken, lowered to fit the deduction limit'
         : 'Will be taken in this payroll';
     case 'missed':
-      return `Missed. ${MONTH_REASONS[month.reason ?? ''] ?? 'Not taken'}`;
+      return `Missed. ${missedReason(month.reason)}`;
     case 'held':
       return `Nothing will be taken. ${MONTH_REASONS.over_limit}`;
     case 'skipped':

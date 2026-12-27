@@ -9,15 +9,18 @@ import { HttpError } from 'src/api/repo/http.error';
 import { PaginationMeta, StaffLoan } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { isFeatureOn } from 'src/helpers/features';
+import { saveCsv } from 'src/helpers/save-csv';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
+import { EmployeeSelect } from '@/components/EmploymentProfile/employee-select.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { HrFilter } from '@/components/HrPage/hr-page.component';
 import { PageFrame } from '@/components/Onboarding/onboarding-frame.component';
 import { Pagination } from '@/components/Pagination/pagination.component';
+import { LoanFigures } from '@/components/StaffLoans/loan-figures.component';
 import {
   LOAN_CHIPS,
   loanMoney,
@@ -29,7 +32,12 @@ import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 
-type Params = { page: number; limit: number; status?: string };
+type Params = {
+  page: number;
+  limit: number;
+  status?: string;
+  employeeId?: string;
+};
 
 const StaffLoansPage: NextPage = () => {
   const enabled = isFeatureOn('staffLoans');
@@ -42,6 +50,7 @@ const StaffLoansPage: NextPage = () => {
   const [failed, setFailed] = useState(false);
   const [switchedOff, setSwitchedOff] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -75,6 +84,18 @@ const StaffLoansPage: NextPage = () => {
     };
   }, [enabled, params, attempt]);
 
+  const download = async () => {
+    setExporting(true);
+    try {
+      saveCsv(await $api.staffLoan.exportLoans());
+    } catch (error) {
+      notifyError(error, 'File not downloaded');
+    } finally {
+      setExporting(false);
+    }
+  };
+  const isFiltered = !!(params.status || params.employeeId);
+
   return (
     <DashboardLayout pageTitle="Staff Loans">
       <Head>
@@ -94,7 +115,21 @@ const StaffLoansPage: NextPage = () => {
             )
           }
         >
+          <LoanFigures />
           <div className="hr-filters">
+            <EmployeeSelect
+              label="Employee"
+              placeholder="All employees"
+              allowClear
+              value={params.employeeId ?? ''}
+              onChange={(employeeId) =>
+                setParams((now) => ({
+                  ...now,
+                  page: 1,
+                  employeeId: employeeId || undefined,
+                }))
+              }
+            />
             <HrFilter
               label="Status"
               all="All statuses"
@@ -104,6 +139,14 @@ const StaffLoansPage: NextPage = () => {
                 setParams((now) => ({ ...now, page: 1, status }))
               }
             />
+            <button
+              type="button"
+              className="onboarding-link"
+              disabled={exporting || (!isFiltered && !loans.length)}
+              onClick={download}
+            >
+              Download all loans (CSV)
+            </button>
           </div>
           <TableLayout>
             <TableV2 loading={loading}>
@@ -160,7 +203,7 @@ const StaffLoansPage: NextPage = () => {
           {!loading && !failed && loans.length === 0 && (
             <TableEmptyState
               text={
-                params.status ? 'No loans match this filter' : 'No loans yet'
+                isFiltered ? 'No loans match these filters' : 'No loans yet'
               }
             />
           )}

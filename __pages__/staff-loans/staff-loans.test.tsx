@@ -5,6 +5,7 @@ import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
 import { Administrator, StaffLoanDetails, User } from 'src/api/types';
 import { config } from 'src/helpers/config';
+import * as csvFile from 'src/helpers/save-csv';
 import { ImportLoanFile } from '@/components/StaffLoans/import-loan-file.component';
 import { ImportLoanForm } from '@/components/StaffLoans/import-loan-form.component';
 import { LeaverLoanCard } from '@/components/StaffLoans/leaver-loan-card.component';
@@ -28,6 +29,8 @@ jest.mock('src/api', () => ({
   $api: {
     staffLoan: {
       getLoans: jest.fn(),
+      getSummary: jest.fn(),
+      exportLoans: jest.fn(),
       getLoan: jest.fn(),
       getEntries: jest.fn(),
       getMonths: jest.fn(),
@@ -121,6 +124,27 @@ const month = {
   reason: null,
 };
 
+const summary = {
+  period: at('June'),
+  runningLoans: 2,
+  outstandingKobo: 90_000_000,
+  dueThisMonthKobo: 15_000_000,
+  takenThisMonthKobo: 0,
+  missed: {
+    months: 1,
+    amountKobo: 12_000_000,
+    latest: [
+      {
+        loanId: 'loan-2',
+        employee: { id: 'employee-2', firstname: 'Ada', lastname: 'Obi' },
+        period: at('May'),
+        amountKobo: 12_000_000,
+        reason: 'not_in_payroll',
+      },
+    ],
+  },
+};
+
 const show = (Page: typeof ListPage, administrator = admin('write')) =>
   renderWithStore(<Page />, { user, administrator });
 const type = (label: string, value: string) =>
@@ -148,6 +172,7 @@ describe('Staff loans (M16-05)', () => {
       events: { on: jest.fn(), off: jest.fn() },
     });
     api.getLoans.mockResolvedValue({ data: [loan] });
+    api.getSummary.mockResolvedValue(summary);
     api.getLoan.mockResolvedValue(loan);
     api.getEntries.mockResolvedValue([]);
     api.getMonths.mockResolvedValue([month]);
@@ -176,6 +201,54 @@ describe('Staff loans (M16-05)', () => {
     expect(within(row).getByText('₦ 300,000')).toBeInTheDocument();
     expect(within(row).getByText('₦ 100,000 in July 2027')).toBeInTheDocument();
     expect(within(row).getByText('Being repaid')).toBeInTheDocument();
+  });
+
+  it('shows what is owed, due and missed (M16-06)', async () => {
+    show(ListPage);
+
+    const figure = async (label: string) =>
+      (await screen.findByText(label)).nextElementSibling;
+    expect(await figure('Left to repay on 2 loans')).toHaveTextContent(
+      '₦ 900,000',
+    );
+    expect(await figure('Still to take in June 2027')).toHaveTextContent(
+      '₦ 150,000',
+    );
+    expect(await figure('Missed repayments')).toHaveTextContent(
+      '1 (₦ 120,000)',
+    );
+    const missed = screen.getByRole('link', { name: 'Ada Obi' });
+    expect(missed).toHaveAttribute('href', '/staff-loans/loan-2');
+    expect(
+      screen.getByText('They were not in that payroll'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the loans even when the totals do not load', async () => {
+    api.getSummary.mockRejectedValue(refused(500));
+    show(ListPage);
+
+    expect(
+      await screen.findByRole('link', { name: 'Tunde Bello' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows one employee, and downloads every loan (M16-06)', async () => {
+    const save = jest.spyOn(csvFile, 'saveCsv').mockImplementation(() => {});
+    const file = { filename: 'staff-loans-2027-06.csv', csv: 'Employee' };
+    api.exportLoans.mockResolvedValue(file);
+    show(ListPage);
+    fireEvent.click(await screen.findByText(/Pick Tunde/));
+    await waitFor(() =>
+      expect(api.getLoans).toHaveBeenLastCalledWith({
+        page: 1,
+        limit: 20,
+        employeeId: 'employee-1',
+      }),
+    );
+    press('Download all loans (CSV)');
+
+    await waitFor(() => expect(save).toHaveBeenCalledWith(file));
   });
 
   it('is off without the switch here, or on the server', async () => {

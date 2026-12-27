@@ -9,6 +9,7 @@ import {
   StaffLoanImportRow,
   StaffLoanMonth,
   StaffLoanOutstanding,
+  StaffLoanSummary,
 } from '../types';
 
 const BASE = '/hr/staff-loans';
@@ -17,6 +18,19 @@ const BASE = '/hr/staff-loans';
 export class StaffLoanModule extends HttpRepository {
   getLoans(params: Record<string, unknown>) {
     return this.get<StaffLoan[]>(BASE, { params });
+  }
+
+  async getSummary() {
+    return (await this.get<StaffLoanSummary>(`${BASE}/summary`)).data;
+  }
+
+  /** Every loan, one line each. */
+  async exportLoans() {
+    const { data } = await this.get<{ filename: string; csv: string }>(
+      `${BASE}/export`,
+    );
+
+    return data;
   }
 
   async getLoan(id: string) {

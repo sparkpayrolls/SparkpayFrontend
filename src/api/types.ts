@@ -1551,6 +1551,24 @@ export type StaffLoanEntry = {
   note: string | null;
   occurredAt: string;
 };
+export type StaffLoanSummary = {
+  period: LoanPeriod;
+  runningLoans: number;
+  outstandingKobo: number;
+  dueThisMonthKobo: number;
+  takenThisMonthKobo: number;
+  missed: {
+    months: number;
+    amountKobo: number;
+    latest: {
+      loanId: string;
+      employee: ProfilePerson;
+      period: LoanPeriod;
+      amountKobo: number;
+      reason: string | null;
+    }[];
+  };
+};
 /** What happened to one payroll month. */
 export type StaffLoanMonth = {
   period: LoanPeriod;
