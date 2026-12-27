@@ -1,6 +1,7 @@
+import { readdirSync } from 'fs';
 import { render } from '@testing-library/react';
 import { config } from './config';
-import { useNewLook } from './new-look';
+import { DASHBOARD_PAGES, useNewLook } from './new-look';
 
 const Page = ({ path, ready = true }: { path: string; ready?: boolean }) => {
   useNewLook(path, ready);
@@ -57,4 +58,25 @@ it('waits for the settings to load', () => {
   render(<Page path="/overview" ready={false} />);
 
   expect(isOn()).toBe(false);
+});
+
+// Claims and Leave were once left out, so they stayed light in the dark theme.
+it('knows every page as either dashboard or public website', () => {
+  const PUBLIC = [
+    'about-us',
+    'book-a-demo',
+    'features',
+    'legal',
+    'privacy-policy',
+    'request-access',
+    'request-received',
+    'terms&conditions',
+  ];
+  const folders = readdirSync('pages', { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== 'api')
+    .map((entry) => entry.name);
+
+  expect(folders.filter((name) => !DASHBOARD_PAGES.test(`/${name}`))).toEqual(
+    PUBLIC,
+  );
 });
