@@ -493,6 +493,24 @@ export const MoreHrSvg = () => (
   </svg>
 );
 
+/** A page with a turned corner: HR bills. Drawn to match the menu's other icons. */
+export const HrBillsSvg = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M4.6 2h7.2L16 6.2v10.3c0 .8-.7 1.5-1.5 1.5H4.6c-.8 0-1.5-.7-1.5-1.5v-13C3.1 2.7 3.8 2 4.6 2Zm6.4 1.4V7h3.6L11 3.4ZM5.6 9.2v1.4h8V9.2h-8Zm0 2.8v1.4h8V12h-8Zm4 2.8v1.4h4v-1.4h-4Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 /** An eye: what employees see. Drawn to match the menu's other icons. */
 export const StaffViewSvg = () => (
   <svg
