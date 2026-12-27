@@ -35,7 +35,7 @@ export const lineWords = (
 };
 
 /** The day in Nigeria a moment falls on, as YYYY-MM-DD. */
-const lagosDay = (date: Date) =>
+export const lagosDay = (date: Date) =>
   new Date(date.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10);
 
 /** How the bill is, or was, paid. Nothing while SparkPay takes none itself. */
