@@ -131,6 +131,8 @@ const letter = {
   viewedAt: null,
   remindedOn: null,
   declineReason: null as string | null,
+  signers: [] as { party: string; signedAt: string | null }[],
+  canSign: false,
 };
 const ngozi = { id: 'admin-2', firstname: 'Ngozi', lastname: 'Admin' };
 const sent = {
@@ -519,11 +521,29 @@ describe('a letter that was sent (M06-06)', () => {
     });
   });
 
+  it('lets the named signatory sign, and says who has signed (M06-04)', async () => {
+    api.getLetter.mockResolvedValue({
+      ...sent,
+      canSign: true,
+      signers: [
+        { party: 'employee', signedAt: '2026-03-03T12:00:00.000Z' },
+        { party: 'company', signedAt: null },
+      ],
+    });
+    show(<LetterPage />);
+
+    expect(await button('Sign for the company')).toBeVisible();
+    expect(screen.getByText('Signed by the employee')).toBeVisible();
+    expect(screen.queryByText('Signed by the company')).toBeNull();
+  });
+
   it('says when an email failed and sends it again', async () => {
     api.getLetter.mockResolvedValue({ ...sent, emailFailed: true });
     api.act.mockResolvedValue(sent);
     show(<LetterPage />);
-    fireEvent.click(await button('Send it again'));
+    const again = await button('Send it again');
+    api.getLetter.mockResolvedValue(sent);
+    fireEvent.click(again);
 
     await waitFor(() => expect(screen.queryByText(/was not sent/)).toBeNull());
     expect(api.act).toHaveBeenCalledWith('letter-1', 'resend-email');

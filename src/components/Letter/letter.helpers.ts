@@ -1,4 +1,5 @@
 import {
+  Letter,
   LetterBlock,
   LetterHistory,
   LetterStatus,
@@ -41,10 +42,28 @@ const EVENT_WORDS: Record<LetterHistory['events'][number]['type'], string> = {
   expired: 'Passed its deadline',
 };
 
-export const eventLabel = ({ type, by }: LetterHistory['events'][number]) =>
-  type === 'signed'
-    ? `Signed by the ${by === 'company' ? 'company' : 'employee'}`
-    : EVENT_WORDS[type];
+/** Who a letter is for: an employee, or the candidate of an offer. */
+export const recipientName = ({
+  employee,
+  candidate,
+}: Pick<Letter, 'employee' | 'candidate'>) =>
+  [employee || candidate]
+    .map((person) => person && `${person.firstname} ${person.lastname}`)
+    .join('');
+
+export const eventLabel = (
+  { type, by, party }: LetterHistory['events'][number],
+  recipient: 'employee' | 'candidate' = 'employee',
+) => {
+  if (type === 'signed') {
+    return `Signed by the ${(party || by) === 'company' ? 'company' : recipient}`;
+  }
+  if (type === 'sent' && party) {
+    return `Sent to the ${party === 'company' ? party : recipient} to sign`;
+  }
+
+  return EVENT_WORDS[type];
+};
 
 export const TEMPLATE_KINDS: { value: LetterTemplateKind; label: string }[] = [
   { value: 'offer', label: 'Offer' },

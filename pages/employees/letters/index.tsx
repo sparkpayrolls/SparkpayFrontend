@@ -28,6 +28,7 @@ import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component
 import { LetterTable } from '@/components/Letter/letter-table.component';
 import { LETTER_STATUSES } from '@/components/Letter/letter.helpers';
 import { NewLetterModal } from '@/components/Letter/new-letter-modal.component';
+import { OfferModal } from '@/components/Letter/offer-modal.component';
 import { SendManyModal } from '@/components/Letter/send-many-modal.component';
 
 const LettersPage: NextPage = () => {
@@ -82,6 +83,21 @@ const LettersPage: NextPage = () => {
       router.push(`/employees/letters/${(letter as LetterDetails).id}`),
     );
 
+  // offers have a switch of their own, on top of letters
+  const [offers, setOffers] = useState(false);
+  useEffect(() => {
+    if (!enabled || !canWrite) return;
+    $api.letter.getOptions().then(
+      (options) => setOffers(!!options.offers),
+      () => undefined,
+    );
+  }, [enabled, canWrite]);
+
+  const addOffer = () =>
+    NiceModal.show(OfferModal).then((letter) =>
+      router.push(`/employees/letters/${(letter as LetterDetails).id}`),
+    );
+
   const sendMany = () =>
     NiceModal.show(SendManyModal).then((batch) =>
       router.push(`/employees/letters/batches/${(batch as LetterBatch).id}`),
@@ -101,6 +117,7 @@ const LettersPage: NextPage = () => {
             canWrite && (
               <div className="hr-actions">
                 <Button label="Send to many" onClick={sendMany} />
+                {offers && <Button label="New offer" onClick={addOffer} />}
                 <Button label="New letter" primary onClick={add} />
               </div>
             )

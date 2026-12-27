@@ -10,12 +10,13 @@ import {
 export const APPROVAL_TYPE_OPTIONS: { value: ApprovalType; label: string }[] =
   [
     { value: 'leave', label: 'Leave' },
-    { value: 'claim', label: 'Expense claim' },
+    { value: 'claim', label: 'Claim' },
     { value: 'profile_change', label: 'Profile change' },
     { value: 'bank_change', label: 'Bank change' },
     { value: 'shift_swap', label: 'Shift swap' },
     { value: 'timesheet', label: 'Timesheet' },
     { value: 'advance', label: 'Salary advance' },
+    { value: 'staff_loan', label: 'Staff loan' },
   ];
 
 export const APPROVAL_STATUS_OPTIONS: {

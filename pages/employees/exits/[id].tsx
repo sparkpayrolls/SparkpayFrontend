@@ -19,6 +19,7 @@ import { ExitDetailsCard } from '@/components/Exits/exit-details-card.component'
 import { FinalPayCard } from '@/components/Exits/final-pay-card.component';
 import { ReferenceLetterCard } from '@/components/Exits/reference-letter-card.component';
 import { TasksCard } from '@/components/Exits/tasks-card.component';
+import { LeaverLoanCard } from '@/components/StaffLoans/leaver-loan-card.component';
 import { GiveStepModal } from '@/components/Exits/give-step-modal.component';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
 import { fullDay } from '@/components/Onboarding/onboarding.helpers';
@@ -185,7 +186,14 @@ const ExitPage: NextPage = () => {
                 canWrite={canWrite}
               />
             </div>
-            <ExitDetailsCard exit={exit} canWrite={canWrite} onSaved={setExit} />
+            <div className="onboarding__stack">
+              <ExitDetailsCard
+                exit={exit}
+                canWrite={canWrite}
+                onSaved={setExit}
+              />
+              <LeaverLoanCard employeeId={exit.employee.id} />
+            </div>
           </div>
         </OnboardingFrame>
       )}

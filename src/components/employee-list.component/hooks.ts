@@ -337,7 +337,7 @@ export const useEmployeeListContext = () => {
             mask: 'N #,##.00',
             decimal: '.',
           },
-          { type: 'text', title: 'Email (optioinal)', width: 165 },
+          { type: 'text', title: 'Email (optional)', width: 165 },
           {
             type: 'text',
             title: 'Phone (optional)',

@@ -14,6 +14,7 @@ jest.mock('src/api', () => ({
       approve: jest.fn(),
       reject: jest.fn(),
     },
+    profile: { getChange: jest.fn() },
   },
 }));
 jest.mock('next/router', () => ({ useRouter: jest.fn() }));
@@ -21,6 +22,7 @@ jest.mock('next/router', () => ({ useRouter: jest.fn() }));
 const getRequests = $api.approvals.getRequests as jest.Mock;
 const approve = $api.approvals.approve as jest.Mock;
 const reject = $api.approvals.reject as jest.Mock;
+const getChange = $api.profile.getChange as jest.Mock;
 
 const user = {
   id: 'user-1',
@@ -249,6 +251,76 @@ describe('Approvals page (F-04)', () => {
 
     await waitFor(() => expect(approve).toHaveBeenCalledWith('request-1', ''));
     expect(reject).not.toHaveBeenCalled();
+  });
+
+  describe('a profile change (M06-02)', () => {
+    const changeRequest: ApprovalRequest = {
+      ...leaveRequest,
+      type: 'profile_change',
+      subjectId: 'change-1',
+    };
+    const change = {
+      id: 'change-1',
+      status: 'pending',
+      changes: [
+        { field: 'lastname', from: 'Example', to: 'Adeyemi' },
+        { field: 'taxId', from: null, to: '1234567890' },
+      ],
+      comment: null,
+      createdAt: '2026-12-20T09:00:00.000Z',
+      decidedAt: null,
+    };
+    const open = async () => {
+      getRequests.mockResolvedValue(page([changeRequest]));
+      renderPage();
+      fireEvent.click(await screen.findByRole('button', { name: 'View' }));
+    };
+
+    it('shows the new values beside the old ones', async () => {
+      getChange.mockResolvedValue(change);
+      await open();
+
+      expect(await screen.findByText('Adeyemi')).toBeInTheDocument();
+      expect(getChange).toHaveBeenCalledWith('change-1');
+      expect(screen.getByText('Was Example')).toBeInTheDocument();
+      expect(screen.getByText('1234567890')).toBeInTheDocument();
+      expect(screen.getByText('Nothing on file before')).toBeInTheDocument();
+    });
+
+    it('shows only the masked values once it is approved', async () => {
+      getChange.mockResolvedValueOnce(change).mockResolvedValueOnce({
+        ...change,
+        status: 'approved',
+        changes: [{ field: 'taxId', from: null, to: '•••7890' }],
+      });
+      approve.mockResolvedValue({ ...changeRequest, status: 'approved' });
+      await open();
+      await screen.findByText('1234567890');
+      fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+
+      expect(await screen.findByText('•••7890')).toBeInTheDocument();
+      expect(screen.queryByText('1234567890')).not.toBeInTheDocument();
+    });
+
+    it('says when an approved change was not saved', async () => {
+      getChange.mockResolvedValue({ ...change, status: 'failed' });
+      await open();
+
+      expect(
+        await screen.findByText(/make the change on their page/),
+      ).toBeInTheDocument();
+    });
+
+    it('can load the changes again after a failure', async () => {
+      getChange
+        .mockRejectedValueOnce(new HttpError('E11000', 500, {}))
+        .mockResolvedValueOnce(change);
+      await open();
+
+      expect(await screen.findByText('Changes not loaded')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      expect(await screen.findByText('Adeyemi')).toBeInTheDocument();
+    });
   });
 
   it('needs a reason to decline', async () => {

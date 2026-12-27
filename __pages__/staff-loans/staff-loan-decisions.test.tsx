@@ -1,0 +1,528 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useRouter } from 'next/router';
+import { useState } from 'react';
+import { toast } from 'react-toastify';
+import { $api } from 'src/api';
+import { HttpError } from 'src/api/repo/http.error';
+import {
+  Administrator,
+  ApprovalRequest,
+  StaffLoanDetails,
+  StaffLoanReview,
+  User,
+} from 'src/api/types';
+import { config } from 'src/helpers/config';
+import { ApprovalDetails } from '@/components/Approvals/approval-details.component';
+import {
+  DeclineLoanForm,
+  PaidOutsideForm,
+  RequestTermsForm,
+} from '@/components/StaffLoans/loan-decision-modals.component';
+import { LoanNextStep } from '@/components/StaffLoans/loan-next-step.component';
+import {
+  monthChoices,
+  problemWords,
+  termWords,
+} from '@/components/StaffLoans/staff-loan.helpers';
+import NewLoanPage from '../../pages/staff-loans/new';
+import SettingsPage from '../../pages/staff-loans/settings';
+import { renderWithStore } from '../../test/render-with-store';
+
+jest.mock('src/api', () => ({
+  $api: {
+    staffLoan: {
+      getPolicy: jest.fn(),
+      savePolicy: jest.fn(),
+      createLoan: jest.fn(),
+      getReview: jest.fn(),
+      setRequestTerms: jest.fn(),
+      approve: jest.fn(),
+      decline: jest.fn(),
+      cancel: jest.fn(),
+      sendAgreement: jest.fn(),
+      getPayout: jest.fn(),
+      payInPayroll: jest.fn(),
+      paidOutside: jest.fn(),
+      cancelPayout: jest.fn(),
+    },
+  },
+}));
+jest.mock('next/router', () => ({ useRouter: jest.fn() }));
+jest.mock('@/components/EmploymentProfile/employee-select.component', () => ({
+  EmployeeSelect: ({
+    onChange,
+    error,
+  }: {
+    // eslint-disable-next-line no-unused-vars
+    onChange(id: string): void;
+    error?: string;
+  }) => (
+    <button type="button" onClick={() => onChange('employee-1')}>
+      Pick Tunde {error}
+    </button>
+  ),
+}));
+
+const api = $api.staffLoan as unknown as Record<string, jest.Mock>;
+const push = jest.fn();
+const user = { id: 'u1', firstname: 'Ada', emailVerified: true } as User;
+const admin = (level: 'read' | 'write', group = 'Payroll') =>
+  ({
+    id: 'a1',
+    isRoot: false,
+    user,
+    role: { name: 'Finance', permissions: [{ group, level }] },
+  } as unknown as Administrator);
+const [NEXT] = monthChoices();
+const loan: StaffLoanDetails = {
+  id: 'loan-1',
+  employeeId: 'employee-1',
+  employee: { id: 'employee-1', firstname: 'Tunde', lastname: 'Bello' },
+  status: 'requested',
+  origin: 'request',
+  principalKobo: 25_000_000,
+  instalmentKobo: 10_000_000,
+  startPeriod: NEXT,
+  expectedEndPeriod: NEXT,
+  reason: 'School fees',
+  imported: null,
+  proposedTerms: null,
+  agreement: null,
+  balanceKobo: 0,
+  paidOutKobo: 0,
+  repaidKobo: 0,
+  repaymentsMade: 0,
+  nextRepayment: null,
+  createdAt: '2027-03-01T10:00:00.000Z',
+  schedule: { planned: [], remaining: [] },
+};
+const review: StaffLoanReview = {
+  usualNetPayKobo: 60_000_000,
+  otherDeductionsKobo: 0,
+  limitKobo: 20_000_000,
+  shareOfPay: 17,
+  problems: [],
+  warnings: [],
+  earlierLoans: [{ id: 'l0', status: 'closed', principalKobo: 5_000_000 }],
+  needsSecondApprover: false,
+  approval: null,
+};
+const agreement = {
+  available: true,
+  requestId: null as string | null,
+  status: null as string | null,
+  signBy: null as string | null,
+  companySigned: false,
+};
+const policy = {
+  maxPrincipalKobo: null,
+  minTermMonths: 3,
+  maxTermMonths: 12,
+  deductionLimit: { numerator: 1, denominator: 3 },
+  minServiceMonths: 0,
+  oneOpenLoanPerEmployee: true,
+  secondApproverAboveKobo: null,
+};
+
+const onChange = jest.fn();
+const step = (changes: Partial<StaffLoanDetails> = {}, canWrite = true) =>
+  renderWithStore(
+    <LoanNextStep
+      loan={{ ...loan, ...changes }}
+      canWrite={canWrite}
+      onChange={onChange}
+    />,
+    { user, administrator: admin('write') },
+  );
+const show = (Page: typeof SettingsPage, administrator = admin('write')) =>
+  renderWithStore(<Page />, { user, administrator });
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const press = async (name: string) =>
+  fireEvent.click(await screen.findByRole('button', { name }));
+
+describe('Deciding a staff loan (M16-02)', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    config.setEnv({ NEXT_PUBLIC_FEATURE_STAFF_LOANS: 'true' });
+    (useRouter as jest.Mock).mockReturnValue({
+      pathname: '/staff-loans',
+      asPath: '/staff-loans',
+      query: {},
+      push,
+      replace: jest.fn(),
+      events: { on: jest.fn(), off: jest.fn() },
+    });
+    onChange.mockResolvedValue(undefined);
+    api.getReview.mockResolvedValue(review);
+    api.getPolicy.mockResolvedValue(policy);
+    api.getPayout.mockResolvedValue({ payout: null, waiting: null });
+  });
+  afterEach(() => config.setEnv({}));
+
+  it('shows their pay, the share taken and earlier loans', async () => {
+    step();
+
+    expect(await screen.findByText('17%')).toBeInTheDocument();
+    expect(screen.getByText('₦ 600,000')).toBeInTheDocument();
+    expect(screen.getByText('₦ 50,000 (Repaid)')).toBeInTheDocument();
+  });
+
+  it('approves once', async () => {
+    step();
+    await press('Approve');
+
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    // an older server gives no version, and refuses to be sent one
+    expect(api.approve).toHaveBeenCalledWith('loan-1', undefined);
+  });
+
+  describe('approves only the terms on the screen (M16-04)', () => {
+    const refusal = (status: number, body: Record<string, unknown>) =>
+      HttpError.parse({
+        isAxiosError: true,
+        response: { status, data: body },
+        config: { url: '/hr/staff-loans/loan-1/decision', method: 'post' },
+      } as never);
+    /** The page around the card: `latest` is what the server has now. */
+    const page = (shown: Partial<StaffLoanDetails>, latest = shown) => {
+      const Page = () => {
+        const [current, setCurrent] = useState({ ...loan, ...shown });
+        onChange.mockImplementation(async () =>
+          setCurrent({ ...loan, ...latest }),
+        );
+
+        return <LoanNextStep loan={current} canWrite onChange={onChange} />;
+      };
+      renderWithStore(<Page />, { user, administrator: admin('write') });
+    };
+    let failed: jest.SpyInstance;
+    let saved: jest.SpyInstance;
+    const said = () => {
+      const { container, unmount } = render(failed.mock.calls[0][0]);
+      const text = container.textContent;
+      unmount();
+
+      return text;
+    };
+    beforeEach(() => {
+      failed = jest.spyOn(toast, 'error').mockReturnValue('');
+      saved = jest.spyOn(toast, 'success').mockReturnValue('');
+    });
+    afterEach(() => {
+      failed.mockRestore();
+      saved.mockRestore();
+    });
+
+    it('says the terms changed, and shows the new ones', async () => {
+      api.approve.mockRejectedValueOnce(
+        // the server's error answer has the words only, not the code
+        refusal(409, {
+          message:
+            'The terms of this request have changed. Read them again, then decide.',
+        }),
+      );
+      page({ termsVersion: 1 }, { termsVersion: 2 });
+      await screen.findByText('17%');
+      api.getReview.mockResolvedValue({ ...review, shareOfPay: 31 });
+      await press('Approve');
+
+      expect(await screen.findByText('31%')).toBeInTheDocument();
+      expect(api.approve).toHaveBeenCalledWith('loan-1', 1);
+      expect(said()).toBe(
+        'Request not approvedThe terms changed after you opened this page. Read them again, then decide.',
+      );
+      expect(saved).not.toHaveBeenCalled();
+
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled(),
+      );
+      await press('Approve');
+      await waitFor(() =>
+        expect(api.approve).toHaveBeenLastCalledWith('loan-1', 2),
+      );
+    });
+
+    it('never offers Approve beside the pay check of older terms', async () => {
+      api.approve.mockRejectedValueOnce(refusal(409, {}));
+      page({ termsVersion: 1 }, { termsVersion: 2 });
+      await screen.findByText('17%');
+      api.getReview.mockReturnValue(new Promise(() => undefined));
+      await press('Approve');
+
+      await waitFor(() =>
+        expect(screen.queryByText('17%')).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('shows that two people are needed by now', async () => {
+      api.approve.mockRejectedValueOnce(
+        refusal(409, {
+          message:
+            'This loan now needs a second approver, so it has to be approved again by two people.',
+        }),
+      );
+      page({ termsVersion: 1 });
+      await screen.findByText('17%');
+      api.getReview.mockResolvedValue({ ...review, needsSecondApprover: true });
+      await press('Approve');
+
+      expect(
+        await screen.findByText('Two people must approve'),
+      ).toBeInTheDocument();
+      expect(said()).toMatch(/now needs two people to approve it/);
+    });
+
+    it('loads a page again that was opened before the server update', async () => {
+      api.approve.mockRejectedValueOnce(
+        refusal(422, {
+          message: 'Validation Error',
+          errors: { termsVersion: 'termsVersion must be an integer number' },
+        }),
+      );
+      page({}, { termsVersion: 1 });
+      await press('Approve');
+      await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(failed).toHaveBeenCalled());
+      expect(said()).toMatch(/This page was out of date/);
+
+      await press('Approve');
+      await waitFor(() =>
+        expect(api.approve).toHaveBeenLastCalledWith('loan-1', 1),
+      );
+    });
+
+    it('keeps the page as it is after any other failure', async () => {
+      api.approve.mockRejectedValueOnce(refusal(500, {}));
+      page({ termsVersion: 1 });
+      await press('Approve');
+
+      await waitFor(() => expect(failed).toHaveBeenCalled());
+      expect(onChange).not.toHaveBeenCalled();
+      expect(api.getReview).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('has words for an import row that is their own loan', () => {
+    expect(problemWords(['own_loan'])).toBe(
+      'This is your own loan. Ask another administrator to bring it in.',
+    );
+  });
+
+  it('says when a second person is needed', async () => {
+    api.getReview.mockResolvedValue({ ...review, needsSecondApprover: true });
+    step();
+
+    expect(
+      await screen.findByText('Two people must approve'),
+    ).toBeInTheDocument();
+  });
+
+  it('gives no buttons to someone who can only look', async () => {
+    step({}, false);
+    await screen.findByText('17%');
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('needs a reason to decline', async () => {
+    const onDone = jest.fn();
+    renderWithStore(<DeclineLoanForm loan={loan} onDone={onDone} />);
+    await press('Decline request');
+    expect(api.decline).not.toHaveBeenCalled();
+    type('Reason (the employee sees this)', ' Ask in June ');
+    await press('Decline request');
+
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(api.decline).toHaveBeenCalledWith('loan-1', 'Ask in June');
+  });
+
+  it('changes the terms, and says why the server refused them', async () => {
+    api.setRequestTerms.mockRejectedValueOnce(
+      HttpError.parse({
+        isAxiosError: true,
+        response: {
+          status: 422,
+          data: { message: 'no', problems: ['over_deduction_limit'] },
+        },
+      } as never),
+    );
+    const onDone = jest.fn();
+    renderWithStore(<RequestTermsForm loan={loan} onDone={onDone} />);
+    expect(
+      screen.getByText(/Repaid in 3 months, with ₦ 50,000 in the last one/),
+    ).toBeInTheDocument();
+    type('Amount', '900,000');
+    type('Monthly repayment', '450,000');
+    await press('Save terms');
+
+    expect(
+      await screen.findByText(termWords(['over_deduction_limit'])),
+    ).toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(api.setRequestTerms).toHaveBeenCalledWith('loan-1', {
+      principalKobo: 90_000_000,
+      instalmentKobo: 45_000_000,
+      startMonth: NEXT.month,
+      startYear: NEXT.year,
+    });
+  });
+
+  it('sends the agreement, then shows who has to sign', async () => {
+    const { unmount } = step({ status: 'approved', agreement });
+    await press('Send to sign');
+    await waitFor(() =>
+      expect(api.sendAgreement).toHaveBeenCalledWith('loan-1'),
+    );
+    unmount();
+
+    step({
+      status: 'approved',
+      agreement: { ...agreement, requestId: 'letter-1', status: 'sent' },
+    });
+    expect(
+      screen.getByRole('link', { name: 'Open the agreement' }),
+    ).toHaveAttribute('href', '/employees/letters/letter-1');
+    expect(
+      screen.getByText('Waiting for the person who signs for your company.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Send to sign' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('offers to send again after the employee declined', () => {
+    step({
+      status: 'approved',
+      agreement: { ...agreement, requestId: 'letter-1', status: 'declined' },
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Send it again' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Open the agreement' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says when signing is off', () => {
+    step({ status: 'approved', agreement: { ...agreement, available: false } });
+
+    expect(screen.getByText(/Signing is not switched on/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Send to sign' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('pays with payroll, and shows it waiting there', async () => {
+    step({ status: 'signed' });
+    api.getPayout.mockResolvedValue({
+      payout: { method: 'next_payroll', state: 'pending', period: NEXT },
+      waiting: 'not_in_payroll',
+    });
+    await press('Pay with the next payroll');
+
+    expect(
+      await screen.findByText(/They are not in that payroll/),
+    ).toBeInTheDocument();
+    expect(api.payInPayroll).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole('button', { name: 'Pay with the next payroll' }),
+    ).not.toBeInTheDocument();
+    await press('Take it out of payroll');
+    await waitFor(() =>
+      expect(api.cancelPayout).toHaveBeenCalledWith('loan-1'),
+    );
+  });
+
+  it('records a payment made outside SparkPay', async () => {
+    const onDone = jest.fn();
+    renderWithStore(<PaidOutsideForm loan={loan} onDone={onDone} />);
+    await press('Record payment');
+    expect(api.paidOutside).not.toHaveBeenCalled();
+    type('Date paid', '2027-03-02');
+    type('How you paid it', 'Bank transfer');
+    await press('Record payment');
+
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(api.paidOutside).toHaveBeenCalledWith('loan-1', {
+      paidOn: '2027-03-02',
+      outsideMethod: 'Bank transfer',
+      reference: undefined,
+    });
+  });
+
+  it('starts a loan for an employee', async () => {
+    api.createLoan.mockResolvedValue({ id: 'loan-9' });
+    show(NewLoanPage);
+    await press('Create loan');
+    expect(api.createLoan).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Pick Tunde/ }));
+    type('Amount', '500,000');
+    type('Monthly repayment', '100,000');
+    await press('Create loan');
+
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith('/staff-loans/loan-9'),
+    );
+    expect(api.createLoan).toHaveBeenCalledWith({
+      employeeId: 'employee-1',
+      principalKobo: 50_000_000,
+      instalmentKobo: 10_000_000,
+      startMonth: NEXT.month,
+      startYear: NEXT.year,
+      reason: undefined,
+    });
+  });
+
+  it('saves the rules, and an empty amount means no limit', async () => {
+    api.savePolicy.mockImplementation(async (saved) => saved);
+    show(SettingsPage);
+    const second = 'Two people approve loans above (empty for never)';
+    await screen.findByLabelText(second);
+    type(second, '1,000,000');
+    type('Most months to repay', '2');
+    await press('Save settings');
+    expect(
+      screen.getByText('This is less than the fewest months.'),
+    ).toBeInTheDocument();
+    type('Most months to repay', '24');
+    await press('Save settings');
+
+    await waitFor(() =>
+      expect(api.savePolicy).toHaveBeenCalledWith({
+        ...policy,
+        maxTermMonths: 24,
+        secondApproverAboveKobo: 100_000_000,
+      }),
+    );
+  });
+
+  it('shows loan amounts in Approvals only to people who see payroll', () => {
+    const request = {
+      id: 'r1',
+      type: 'staff_loan',
+      status: 'pending',
+      subjectId: 'loan-1',
+      employee: { firstname: 'Tunde', lastname: 'Bello' },
+      createdAt: '2027-03-01T10:00:00.000Z',
+      waitingOn: 'hr',
+      steps: [],
+    } as unknown as ApprovalRequest;
+    const details = (administrator: Administrator) =>
+      renderWithStore(
+        <ApprovalDetails request={request} canDecide onDecided={jest.fn()} />,
+        { user, administrator },
+      );
+    const { unmount } = details(admin('write', 'Employee'));
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    unmount();
+    details(admin('read'));
+
+    expect(screen.getByRole('link', { name: 'Open the loan' })).toHaveAttribute(
+      'href',
+      '/staff-loans/loan-1',
+    );
+  });
+});

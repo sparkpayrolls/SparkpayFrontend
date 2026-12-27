@@ -1,16 +1,21 @@
 import { HttpRepository } from '../repo/http.repo';
 import {
+  FingerprintCheck,
   Letter,
   LetterBatch,
   LetterCounts,
   LetterDetails,
   LetterHistory,
   LetterPerson,
+  LetterSignature,
   LetterTemplate,
   LetterTemplateInput,
   LetterTemplateOptions,
+  OfferCandidate,
   SendLetterInput,
   SendManyInput,
+  SigningCode,
+  StartOfferInput,
   UploadLetterInput,
 } from '../types';
 
@@ -84,6 +89,32 @@ export class LetterModule extends HttpRepository {
     return data;
   }
 
+  /** An offer to someone who is not an employee yet (M07-05). */
+  async startOffer(offer: StartOfferInput) {
+    const { data } = await this.post<LetterDetails>('/hr/offers', offer);
+
+    return data;
+  }
+
+  async saveCandidate(letterId: string, candidate: OfferCandidate) {
+    const { data } = await this.put<LetterDetails>(
+      `/hr/offers/${letterId}/candidate`,
+      candidate,
+    );
+
+    return data;
+  }
+
+  /** Adds the candidate as an employee and invites them, once. */
+  async hire(letterId: string) {
+    const { data } = await this.post<LetterDetails>(
+      `/hr/offers/${letterId}/hire`,
+      {},
+    );
+
+    return data;
+  }
+
   async saveLetter(
     letterId: string,
     change: Partial<Pick<LetterDetails, 'title' | 'blocks'>>,
@@ -124,6 +155,43 @@ export class LetterModule extends HttpRepository {
     const { data } = await this.post<LetterDetails>(
       `/hr/letters/${letterId}/send`,
       input,
+    );
+
+    return data;
+  }
+
+  /** Who signed, when and how, as a separate PDF (M06-07). */
+  async getCertificate(letterId: string) {
+    const file = await this.get(`/hr/letters/${letterId}/certificate`, {
+      responseType: 'blob',
+    });
+
+    return file as unknown as Blob;
+  }
+
+  async checkCopy(letterId: string, data: string) {
+    const { data: result } = await this.post<FingerprintCheck>(
+      `/hr/letters/${letterId}/check`,
+      { data },
+    );
+
+    return result;
+  }
+
+  /** Emails you a one-time code (M06-04). The answer never holds it. */
+  async sendSigningCode(letterId: string) {
+    const { data } = await this.post<SigningCode>(
+      `/hr/letters/${letterId}/signing-code`,
+      {},
+    );
+
+    return data;
+  }
+
+  async sign(letterId: string, { code, ...signature }: LetterSignature) {
+    const { data } = await this.post<LetterDetails>(
+      `/hr/letters/${letterId}/sign`,
+      { ...signature, signingCode: code },
     );
 
     return data;
