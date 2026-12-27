@@ -818,7 +818,8 @@ export type ApprovalType =
   | 'bank_change'
   | 'shift_swap'
   | 'timesheet'
-  | 'advance';
+  | 'advance'
+  | 'staff_loan';
 
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
@@ -851,6 +852,30 @@ export type ApprovalRequest = {
   steps: ApprovalStep[];
   createdAt: string;
   updatedAt: string;
+};
+
+/** Someone an employee named, on their own profile (M06-01) */
+export type ContactPerson = {
+  name: string;
+  relationship: string;
+  phone: string;
+};
+
+export type PersonalDetails = {
+  address: string | null;
+  nextOfKin: ContactPerson[];
+  emergencyContact: ContactPerson | null;
+};
+
+/** What an employee asked HR to change on their record (M06-02) */
+export type ProfileChange = {
+  id: string;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'failed';
+  /** in full while it has to be decided, masked after */
+  changes: { field: string; from: string | null; to: string }[];
+  comment: string | null;
+  createdAt: string;
+  decidedAt: string | null;
 };
 
 /** Letters and policies (M06-03) */
@@ -942,6 +967,8 @@ export type LetterField = { field: string; label: string };
 export type LetterTemplateOptions = {
   fields: LetterField[];
   starters: LetterTemplateInput[];
+  /** Whether offers can be sent to people outside the company (M07-05) */
+  offers?: boolean;
 };
 
 export type LetterStatus =
@@ -964,6 +991,8 @@ export type Letter = {
   status: LetterStatus;
   source: 'written' | 'upload';
   employee: ProfilePerson | null;
+  /** Who an offer is for; they may not be an employee yet (M07-05) */
+  candidate?: Pick<ProfilePerson, 'firstname' | 'lastname'> | null;
   version: number;
   /** YYYY-MM-DD, the last day to sign */
   signBy: string | null;
@@ -998,6 +1027,54 @@ export type LetterDetails = Letter & {
   /** YYYY-MM-DD */
   remindedOn: string | null;
   declineReason: string | null;
+  signers: { party: LetterParty; signedAt: string | null }[];
+  /** You are the one who signs it for the company now (M06-04) */
+  canSign: boolean;
+  offer?: Offer | null;
+};
+
+export type LetterParty = 'company' | 'employee';
+
+/** Where the one-time code went, and what the signer agrees to */
+export type SigningCode = {
+  sentTo: string;
+  expiresAt: string;
+  consent: string;
+};
+
+export type LetterSignature = { name: string; consent: boolean; code: string };
+
+/** Whether a copy is, byte for byte, the letter everyone signed (M06-07) */
+export type FingerprintCheck = { matches: boolean; sha256: string };
+
+/** What an offer says about the candidate. The new hire is made from it. */
+export type OfferCandidate = {
+  firstname: string;
+  lastname: string;
+  email: string;
+  /** Naira a month */
+  salary: number;
+  jobTitle?: string;
+  department?: string;
+  location?: string;
+  employmentType?: EmploymentType;
+  /** YYYY-MM-DD */
+  startDate?: string;
+};
+
+export type Offer = OfferCandidate & {
+  /** Signed by both, and nobody has been added from it yet */
+  canHire: boolean;
+  hired: boolean;
+};
+
+/** From a template, or a finished PDF with a title */
+export type StartOfferInput = {
+  candidate: OfferCandidate;
+  templateId?: string;
+  title?: string;
+  filename?: string;
+  data?: string;
 };
 
 export type LetterPerson = { id: string; firstname: string; lastname: string };
@@ -1052,6 +1129,8 @@ export type LetterHistory = {
       | 'replaced'
       | 'expired';
     by: 'company' | 'employee' | 'system';
+    /** Who it was sent to, or whose code or signature it is */
+    party: LetterParty | null;
     at: string;
   }[];
 };
@@ -1236,6 +1315,142 @@ export type TimeReport = {
 
 type TimeReportProject = Omit<TimeProject, 'archived'>;
 
+/** M03-01: what one unit of a claim is, and so how it is priced. */
+export type ClaimBasis = 'hourly' | 'per_day' | 'per_night' | 'per_km';
+/** The dates a claim type can be used on. */
+export type ClaimDayRule = 'any' | 'working_day' | 'rest_day' | 'public_holiday';
+
+/** Who can use a claim type. */
+export type ClaimAppliesTo = {
+  scope: 'all' | 'groups' | 'named';
+  departments: string[];
+  locations: string[];
+  employmentTypes: EmploymentType[];
+  employeeIds: string[];
+};
+
+export type ClaimTypeInput = {
+  name: string;
+  /** hourly only: 2 is twice the hourly rate */
+  multiplier?: number;
+  /** every other basis */
+  rateKobo?: number;
+  days: ClaimDayRule;
+  taxable: boolean;
+  monthlyCapKobo: number | null;
+  appliesTo: ClaimAppliesTo;
+};
+
+export type ClaimType = Required<
+  Omit<ClaimTypeInput, 'multiplier' | 'rateKobo'>
+> & {
+  id: string;
+  basis: ClaimBasis;
+  multiplier: number | null;
+  rateKobo: number | null;
+  status: 'active' | 'archived';
+  /** the people named in `appliesTo` */
+  people: { id: string; firstname: string | null; lastname: string | null }[];
+};
+
+/** M03-02: something staff can claim back. Never taxable. */
+export type ExpenseCategoryInput = {
+  name: string;
+  claimLimitKobo: number | null;
+  /** for one person */
+  monthlyLimitKobo: number | null;
+  /** above this a receipt is needed; 0 is always */
+  receiptAboveKobo: number;
+};
+
+export type ExpenseCategory = ExpenseCategoryInput & {
+  id: string;
+  status: 'active' | 'archived';
+};
+
+/** M03-04 */
+export type ClaimState = 'submitted' | 'approved' | 'rejected' | 'withdrawn';
+
+/** What whoever decides must look at. */
+export type ClaimFlag =
+  | 'over_monthly_limit'
+  | 'over_claim_limit'
+  | 'duplicate_receipt'
+  | 'duplicate_details';
+
+/** M03-05: where an approved claim is on its way to pay. */
+export type ClaimPay =
+  | { state: 'waiting'; month: null; year: null }
+  /** `month` in words: December */
+  | { state: 'posted' | 'paid'; month: string; year: number };
+
+type ClaimTotals = {
+  people: number;
+  workKobo: number;
+  expensesKobo: number;
+  paidKobo: number;
+};
+
+/** Approved claims of one month, by department (M03-05). */
+export type ClaimReport = ClaimTotals & {
+  /** YYYY-MM */
+  month: string;
+  departments: (ClaimTotals & { department: string | null })[];
+};
+
+/** One claim an employee sent, priced on that day. */
+export type EmployeeClaim = {
+  id: string;
+  kind: 'work' | 'expense';
+  /** of the claim type or the expense category */
+  name: string;
+  /** null for an expense */
+  basis: ClaimBasis | null;
+  lines: {
+    /** YYYY-MM-DD */
+    date: string;
+    quantity: number;
+    amountKobo: number;
+    holiday: string | null;
+  }[];
+  amountKobo: number;
+  /** one hour before the multiplier */
+  hourlyRateKobo: number | null;
+  multiplier: number | null;
+  rateKobo: number | null;
+  note: string;
+  file: { id: string; filename: string } | null;
+  /** sent without a receipt, with their word for it */
+  declared: boolean;
+  flags: ClaimFlag[];
+  status: ClaimState;
+  createdAt: string;
+  decidedAt: string | null;
+  comment: string | null;
+  employee: ApprovalPerson | null;
+  taxable: boolean;
+  monthlyLimitKobo: number | null;
+  claimLimitKobo: number | null;
+  /** null until it is approved */
+  pay: ClaimPay | null;
+};
+
+export type EmployeeClaimDetails = EmployeeClaim & {
+  waitingOn: ApprovalStepKind | null;
+  /** the line manager who sent it for them */
+  sentBy: ApprovalPerson | null;
+  /** the claims the duplicate flags are about */
+  duplicates: EmployeeClaim[];
+};
+
+export type ClaimSettings = {
+  /** null until the employer sets it */
+  monthlyHours: number | null;
+};
+
+/** A company holiday (F-08b). */
+export type CompanyHoliday = { id: string; date: string; name: string };
+
 export type TicketSettings = {
   /** Working days */
   responseDays: number;
@@ -1284,6 +1499,162 @@ export type TicketReplyInput = {
   status: TicketReplyStatus;
   /** The file as a data URI */
   file?: { filename: string; data: string };
+};
+
+// M04-01 leave policies
+
+export type LeaveType =
+  | 'annual'
+  | 'sick'
+  | 'maternity'
+  | 'paternity'
+  | 'compassionate'
+  | 'study'
+  | 'unpaid'
+  | 'custom';
+
+export type LeavePolicyRules = {
+  name: string;
+  type: LeaveType;
+  paid: boolean;
+  /** Whole or half days */
+  daysPerYear: number;
+  /** How the days are earned; the sums are done by balances (M04-02) */
+  earning: 'upfront' | 'monthly';
+  newJoiners: 'prorate' | 'full';
+  carryOver: { maxDays: number; expiresAfterMonths: number | null };
+  countDays: 'working' | 'calendar';
+  minNoticeDays: number;
+  /** Null means no limit */
+  maxConsecutiveDays: number | null;
+  halfDays: boolean;
+  needsApproval: boolean;
+  minServiceMonths: number;
+  appliesTo: {
+    scope: 'all' | 'groups' | 'named';
+    departments: string[];
+    locations: string[];
+    employmentTypes: EmploymentType[];
+    employeeIds: string[];
+  };
+};
+
+export type LeavePolicy = LeavePolicyRules & {
+  id: string;
+  status: 'active' | 'archived';
+  /** Used by a balance: it can be archived but not deleted */
+  inUse: boolean;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type LeavePolicyStatusFilter = 'active' | 'archived' | 'all';
+
+export type LeavePolicyEmployee = {
+  id: string;
+  firstname: string;
+  lastname: string;
+  eligibility: {
+    minServiceMonths: number;
+    eligibleFrom: string | null;
+    startDateMissing: boolean;
+  };
+};
+
+// M04-02 to M04-04 leave requests, balances and the calendar
+
+export type LeaveDates = {
+  /** YYYY-MM-DD, both included */
+  from: string;
+  to: string;
+  /** Only the afternoon of the first day */
+  startsMidday: boolean;
+  /** Only the morning of the last day */
+  endsMidday: boolean;
+};
+
+export type LeaveRequestStatus =
+  'pending' | 'approved' | 'rejected' | 'cancelled';
+
+export type LeaveRequest = LeaveDates & {
+  id: string;
+  policyId: string;
+  policyName: string;
+  type: LeaveType;
+  paid: boolean;
+  days: number;
+  note: string | null;
+  status: LeaveRequestStatus;
+  onBehalf: boolean;
+  comment: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+  employee: ApprovalPerson | null;
+};
+
+export type RecordLeavePayload = LeaveDates & {
+  employeeId: string;
+  policyId: string;
+  note?: string;
+};
+
+export type LeaveRequestPreview = {
+  days: number;
+  holidays: { date: string; name: string }[];
+  available: number;
+  /** Why it cannot be saved, or null */
+  problem: string | null;
+  teammatesAway: number;
+  /** Unpaid leave only */
+  pay: {
+    months: {
+      month: string;
+      days: number;
+      daysInMonth: number;
+      amountKobo: number;
+    }[];
+    totalKobo: number;
+    /** False: you take it off by hand */
+    comesOffPay: boolean;
+  } | null;
+};
+
+export type LeaveBalance = {
+  policyId: string;
+  name: string;
+  type: LeaveType;
+  paid: boolean;
+  year: number;
+  yearly: number;
+  earned: number;
+  carriedOver: number;
+  carryExpiresOn: string | null;
+  lapsed: number;
+  adjusted: number;
+  approved: number;
+  pending: number;
+  available: number;
+};
+
+export type EmployeeLeaveBalances = {
+  employee: { id: string; firstname: string; lastname: string };
+  balances: LeaveBalance[];
+};
+
+export type LeaveCalendar = {
+  from: string;
+  to: string;
+  holidays: { date: string; name: string }[];
+  /** 1 is Monday */
+  workDays: number[];
+  leave: (LeaveDates & {
+    id: string;
+    person: ApprovalPerson & { id: string };
+    waiting: boolean;
+    policyName: string;
+    days: number;
+  })[];
 };
 
 /** Onboarding (M07-01) */
@@ -1492,6 +1863,183 @@ export type Exit = {
 };
 export type ExitPerson = { id: string; name: string };
 
+/** Staff loans (M16). Every amount is in kobo. */
+export type StaffLoanStatus =
+  | 'requested'
+  | 'approved'
+  | 'signed'
+  | 'active'
+  | 'paused'
+  | 'closed'
+  | 'written_off'
+  | 'declined'
+  | 'cancelled';
+/** A payroll month: { month: 'April', year: 2027 } */
+export type LoanPeriod = { month: string; year: number };
+export type LoanScheduleLine = {
+  number: number;
+  period: LoanPeriod;
+  amountKobo: number;
+  balanceAfterKobo: number;
+};
+export type StaffLoan = {
+  id: string;
+  employeeId: string;
+  employee: ProfilePerson;
+  status: StaffLoanStatus;
+  origin: 'request' | 'hr' | 'import';
+  principalKobo: number;
+  instalmentKobo: number;
+  startPeriod: LoanPeriod;
+  /** null when nothing is left to repay */
+  expectedEndPeriod: LoanPeriod | null;
+  reason: string | null;
+  imported: { originalKobo: number; startedOn: string } | null;
+  /** waiting for the employee's signature */
+  proposedTerms: {
+    id: string;
+    instalmentKobo: number;
+    months: number;
+    note: string | null;
+  } | null;
+  balanceKobo: number;
+  paidOutKobo: number;
+  repaidKobo: number;
+  repaymentsMade: number;
+  nextRepayment: LoanScheduleLine | null;
+  createdAt: string;
+};
+export type StaffLoanDetails = StaffLoan & {
+  schedule: { planned: LoanScheduleLine[]; remaining: LoanScheduleLine[] };
+  /** null when nothing waits for a signature */
+  agreement: StaffLoanAgreement | null;
+};
+export type StaffLoanAgreement = {
+  /** false while signing is off for the company */
+  available: boolean;
+  /** the letter to sign; null until it is sent */
+  requestId: string | null;
+  status: string | null;
+  signBy: string | null;
+  companySigned: boolean;
+};
+export type StaffLoanTerms = {
+  principalKobo: number;
+  instalmentKobo: number;
+  startMonth: string;
+  startYear: number;
+};
+/** What HR sees beside a request. */
+export type StaffLoanReview = {
+  usualNetPayKobo: number | null;
+  otherDeductionsKobo: number;
+  limitKobo: number;
+  shareOfPay: number | null;
+  problems: string[];
+  warnings: string[];
+  earlierLoans: {
+    id: string;
+    status: StaffLoanStatus;
+    principalKobo: number;
+  }[];
+  needsSecondApprover: boolean;
+  approval: ApprovalRequest | null;
+};
+export type StaffLoanPolicy = {
+  maxPrincipalKobo: number | null;
+  minTermMonths: number;
+  maxTermMonths: number;
+  deductionLimit: { numerator: number; denominator: number };
+  minServiceMonths: number;
+  oneOpenLoanPerEmployee: boolean;
+  secondApproverAboveKobo: number | null;
+};
+export type StaffLoanPayout = {
+  payout: {
+    method: 'next_payroll' | 'outside';
+    state: 'pending' | 'releasing' | 'paid' | 'cancelled' | 'released';
+    period: LoanPeriod | null;
+    endedReason: string | null;
+  } | null;
+  /** why a payroll payout is not paid yet */
+  waiting: string | null;
+};
+export type StaffLoanEntry = {
+  id: string;
+  type: 'payout' | 'repayment' | 'early_repayment' | 'adjustment' | 'write_off';
+  /** negative when it lowers the balance */
+  deltaKobo: number;
+  balanceAfterKobo: number;
+  period: LoanPeriod | null;
+  note: string | null;
+  occurredAt: string;
+};
+export type StaffLoanSummary = {
+  period: LoanPeriod;
+  runningLoans: number;
+  outstandingKobo: number;
+  dueThisMonthKobo: number;
+  takenThisMonthKobo: number;
+  missed: {
+    months: number;
+    amountKobo: number;
+    latest: {
+      loanId: string;
+      employee: ProfilePerson;
+      period: LoanPeriod;
+      amountKobo: number;
+      reason: string | null;
+    }[];
+  };
+};
+/** What happened to one payroll month. */
+export type StaffLoanMonth = {
+  period: LoanPeriod;
+  state:
+    | 'posting'
+    | 'posted'
+    | 'held'
+    | 'releasing'
+    | 'released'
+    | 'taken'
+    | 'missed'
+    | 'skipped';
+  amountKobo: number;
+  wantedKobo: number;
+  takenKobo: number | null;
+  overtakenKobo: number;
+  takenMoreThanOnce: boolean;
+  reason: string | null;
+};
+export type StaffLoanChange = {
+  loan: StaffLoan;
+  /** payrolls that already hold a repayment, so it will be taken */
+  stillInPayroll: LoanPeriod[];
+};
+export type StaffLoanImportRow = {
+  email?: string;
+  employeeId?: string;
+  originalKobo: number;
+  balanceKobo: number;
+  instalmentKobo: number;
+  startMonth: string;
+  startYear: number;
+  /** YYYY-MM-DD */
+  startedOn: string;
+};
+export type StaffLoanImportResult = {
+  row: number;
+  ok: boolean;
+  loanId: string | null;
+  problems: string[];
+  warnings: string[];
+};
+export type StaffLoanOutstanding = {
+  totalKobo: number;
+  inPayrollKobo: number;
+  loans: { loanId: string; balanceKobo: number }[];
+};
+
 /** What a person can open after logging in. */
 export type Workspaces = {
   employer: {
@@ -1511,12 +2059,24 @@ export type HrModuleKey =
   | 'approvals'
   | 'askHr'
   | 'documents'
+  | 'loans'
+  | 'leave'
   | 'onboarding'
   | 'speakUp'
-  | 'timeTracker';
+  | 'timeTracker'
+  | 'claims';
 
 /** True for the modules this company can open. */
 export type HrModules = Partial<Record<HrModuleKey, boolean>>;
+
+/** L-05: which staff see a feature. `off` is nobody. */
+export type FeatureAudience = 'everyone' | 'groups' | 'off';
+
+export type StaffFeature = {
+  feature: string;
+  audience: FeatureAudience;
+  groups: { id: string; name: string }[];
+};
 
 /** When the company asked for the HR Suite, while that waits for an answer. */
 export type HrSuiteRequest = { requestedAt: string | null };

@@ -1,9 +1,11 @@
 import { LookIcon } from '@/components/Icon/look-icon.component';
 import { EmployeeDetail } from '@/components/Employee/employee-detail.component';
+import { DirectorySetting } from '@/components/Employee/directory-setting.component';
 import { Tab } from '@/components/Tab/tab.component';
 import { NextPage } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/router';
 import { useState } from 'react';
 import withAuth from 'src/helpers/HOC/withAuth';
 import DashboardLayout from 'src/layouts/dashboard-layout/DashBoardLayout';
@@ -30,6 +32,7 @@ const EditDetailsButtonWithPermission = withPermission(EditDetailsButton, [
 ]);
 
 const EmployeeDetailPage: NextPage = () => {
+  const router = useRouter();
   const [showEditGroupModal, setShowEditGroupModal] = useState(false);
   const [showCreateAddonModal, setShowCreateAddonModal] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
@@ -84,6 +87,7 @@ const EmployeeDetailPage: NextPage = () => {
                 setEdit: setShowEditGroupModal,
               }}
             />
+            <DirectorySetting employeeId={router.query.id as string} />
           </Tab.TabPane>
 
           <Tab.TabPane tab="Addons" key="addons">

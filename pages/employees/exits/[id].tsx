@@ -17,6 +17,7 @@ import { TableEmptyState } from '@/components/EmptyState/table-emptystate.compon
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { ExitDetailsCard } from '@/components/Exits/exit-details-card.component';
 import { TasksCard } from '@/components/Exits/tasks-card.component';
+import { LeaverLoanCard } from '@/components/StaffLoans/leaver-loan-card.component';
 import { GiveStepModal } from '@/components/Exits/give-step-modal.component';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
 import { fullDay } from '@/components/Onboarding/onboarding.helpers';
@@ -165,7 +166,14 @@ const ExitPage: NextPage = () => {
                 actions={actions}
               />
             </div>
-            <ExitDetailsCard exit={exit} canWrite={canWrite} onSaved={setExit} />
+            <div className="onboarding__stack">
+              <ExitDetailsCard
+                exit={exit}
+                canWrite={canWrite}
+                onSaved={setExit}
+              />
+              <LeaverLoanCard employeeId={exit.employee.id} />
+            </div>
           </div>
         </OnboardingFrame>
       )}

@@ -177,11 +177,37 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^choose groups from the list$/,
     'A group has changed since you opened this page. Refresh the page and try again.',
   ],
+  // L-05
+  [
+    /^group not found$/,
+    'A group has changed since you opened this page. Refresh the page and try again.',
+  ],
   [
     /^the last day is before the first day$/,
     'The last day must not be before the first day.',
   ],
   [/^choose up to 3 months at a time$/, 'Choose up to 3 months at a time.'],
+  // M03-01 claims
+  [
+    /^a claim type with this name exists$/,
+    'You already have a claim type with this name.',
+  ],
+  [
+    /^an expense category with this name exists$/,
+    'You already have an expense category with this name.',
+  ],
+  [
+    /^set the monthly hours first$/,
+    'To pay by the hour, first set the monthly hours in Settings.',
+  ],
+  [
+    /^bring this back before changing it$/,
+    'This was archived since you opened the page. Bring it back before you change it.',
+  ],
+  [
+    /^a holiday already exists on that day$/,
+    'You already have a public holiday on that day.',
+  ],
   [
     /^only an approved week can be reopened$/,
     'This week is not approved any more. Refresh the page to see where it stands.',
@@ -277,6 +303,51 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^the independent contact cannot be the account owner or handle grievances$/,
     'Choose someone who does not handle grievances, so they can be independent.',
   ],
+  // signing a letter
+  [
+    /^that code is not right, check it and try again$/,
+    'That code is not right. Check the email and try again.',
+  ],
+  [
+    /^that code no longer works, ask for a new one$/,
+    'That code no longer works. Send a new one.',
+  ],
+  [
+    /^we sent you a code a moment ago, /,
+    'We sent you a code a moment ago. Check your email, or wait a minute and send a new one.',
+  ],
+  [
+    /^type your full name as it is on your record$/,
+    'Type your own full name, as it is on your account.',
+  ],
+  [
+    /^only the person named to sign for the company can sign this letter$/,
+    'Only the person named to sign for the company can sign this letter.',
+  ],
+  [
+    /^this letter does not match the one that was sent, /,
+    'This PDF is not the one that was sent. Replace the letter and send it again.',
+  ],
+  [
+    /^this letter (is .*, so that cannot be done|was changed a moment ago, open it again)$/,
+    'This letter has changed. Refresh the page to see where it is now.',
+  ],
+  [
+    /^this letter was made by sparkpay for something else, /,
+    'This letter belongs to another page, such as a loan. Cancel it here, then send it again from there.',
+  ],
+  [
+    /^an employee with this email already exists, /,
+    'An employee with this email already exists. Send them a letter instead.',
+  ],
+  [
+    /^this person is being added now, /,
+    'This person is being added now. Refresh the page in a minute.',
+  ],
+  [
+    /^choose someone else to sign for the company, not the candidate$/,
+    'Choose someone else to sign for the company, not the candidate.',
+  ],
   // probation
   [
     /^this probation was already decided$/,
@@ -316,6 +387,11 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^their first 30 days are already over$/,
     'Their first 30 days are over, so they no longer need a buddy.',
   ],
+  // M06-02
+  [
+    /^request not found$/,
+    'We could not find this request. It may have been removed.',
+  ],
   // exits
   [
     /^this employee already has an exit checklist$/,
@@ -342,6 +418,51 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'The person leaving cannot confirm this. Choose someone else.',
   ],
   [/^this step is already done$/, 'This step is already done.'],
+  // staff loans
+  [
+    /^the [a-z]+ \d{4} payroll has already been created/,
+    'The payroll for this month has already been created, so it can no longer be changed.',
+  ],
+  [
+    /^a repayment for this loan is already in a payroll/,
+    'A repayment for this loan is already in a payroll. Write the loan off after that payroll is paid, or reject the payroll first.',
+  ],
+  [
+    /^this is more than is owed/,
+    'This is more than is left to repay. Check the amount.',
+  ],
+  [
+    /of this loan is already in a payroll\. record up to/,
+    'Part of this loan is already in a payroll. Record a smaller amount, or wait until that payroll is paid.',
+  ],
+  [
+    /^this repayment is more than the share of pay that can be deducted\.$/,
+    'This is more than the share of their pay that can be deducted. Enter a smaller amount.',
+  ],
+  [
+    /^(this loan changed\. refresh and try again\.|this month is not skipped\.|only a running loan can .*|a [a-z ]+ loan cannot be moved to .*)$/,
+    'This loan has changed since you opened it. Refresh the page and try again.',
+  ],
+  [
+    /^(this request|this loan) (has already been decided|has nothing to sign)\.?$/,
+    'This loan has changed since you opened it. Refresh the page and try again.',
+  ],
+  [
+    /^this loan needs a second approver\. switch on approvals first\.$/,
+    'A loan this large needs two people to approve it. Ask us to switch on Approvals for your company, or lower the amount.',
+  ],
+  [
+    /^signing is not switched on$/,
+    'Signing is not switched on for your company yet.',
+  ],
+  [
+    /^you cannot decide your own request$/,
+    'You cannot decide your own request. Ask another administrator.',
+  ],
+  [
+    /^the payment date cannot be in the future$/,
+    'The payment date cannot be in the future.',
+  ],
   [
     /^this report cannot take more messages$/,
     'This report has reached its limit.',
@@ -353,6 +474,37 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
   [
     /^a holiday already exists on that day$/,
     'There is already a holiday on that day.',
+  ],
+  // M04-01 leave policies
+  [
+    /^a leave policy with this name exists$/,
+    'There is already a leave policy with this name.',
+  ],
+  [
+    /^restore this policy before changing it$/,
+    'Restore this policy before you change it.',
+  ],
+  [
+    /^this policy has been used, so archive it instead$/,
+    'This policy has been used, so archive it instead.',
+  ],
+  [/^unpaid leave cannot be paid$/, 'Unpaid leave cannot be paid.'],
+  [
+    /^choose at least one department, location or employment type$/,
+    'Choose at least one department, location or employment type.',
+  ],
+  [/^choose at least one employee$/, 'Choose at least one employee.'],
+  [
+    /^carryover\.maxdays cannot be more than daysperyear$/,
+    'Days carried over cannot be more than the days per year.',
+  ],
+  [
+    /^maxconsecutivedays cannot be more than daysperyear$/,
+    'The longest single request cannot be more than the days per year.',
+  ],
+  [
+    /^leave policy not found$/,
+    'We could not find this leave policy. It may have been removed.',
   ],
 ];
 

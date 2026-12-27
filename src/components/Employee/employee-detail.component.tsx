@@ -13,6 +13,7 @@ import { useAppSelector } from 'src/redux/hooks';
 import { IF } from '../Misc/if.component';
 import { NotFound } from '../Misc/not-found.component';
 import { EditEmployeeDetailsModal } from '../Modals/EditDetailsModal.component';
+import { PersonalDetailsSection } from './personal-details.component';
 import { SingleDetail } from './single-detail.component';
 
 interface IEmployeeDetails {
@@ -133,6 +134,7 @@ export const EmployeeDetail = (props: IEmployeeDetails) => {
             </div>
           </div>
           <hr />
+          <PersonalDetailsSection employeeId={employeeId} />
         </div>
       </IF>
     </>

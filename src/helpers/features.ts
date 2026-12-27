@@ -12,10 +12,16 @@ export type WebsiteFeature =
   | 'approvals'
   | 'documents'
   | 'askHr'
+  | 'leave'
   | 'speakUp'
+  | 'staffView'
   | 'onboarding'
+  | 'profiles'
   | 'exits'
   | 'timeTracking'
+  | 'claims'
+  | 'people'
+  | 'staffLoans'
   | 'sharedLogin'
   | 'newLook'
   | 'lookTabs'
@@ -31,14 +37,26 @@ export const isFeatureOn = (feature: WebsiteFeature): boolean => {
       return config().featureDocuments;
     case 'askHr':
       return config().featureAskHr;
+    case 'leave':
+      return config().featureLeave;
     case 'speakUp':
       return config().featureSpeakUp;
+    case 'staffView':
+      return config().featureStaffView;
     case 'onboarding':
       return config().featureOnboarding;
+    case 'profiles':
+      return config().featureProfiles;
     case 'exits':
       return config().featureExits;
     case 'timeTracking':
       return config().featureTimeTracking;
+    case 'claims':
+      return config().featureClaims;
+    case 'people':
+      return config().featurePeople;
+    case 'staffLoans':
+      return config().featureStaffLoans;
     case 'sharedLogin':
       return config().featureSharedLogin && !!employeeAppUrl();
     case 'newLook': {

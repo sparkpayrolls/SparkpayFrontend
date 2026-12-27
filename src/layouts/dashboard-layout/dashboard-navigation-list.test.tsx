@@ -13,8 +13,11 @@ jest.mock('next/router', () => ({ useRouter: jest.fn() }));
 const EVERY_MODULE = {
   NEXT_PUBLIC_FEATURE_APPROVALS: 'true',
   NEXT_PUBLIC_FEATURE_ASK_HR: 'true',
+  NEXT_PUBLIC_FEATURE_LEAVE: 'true',
   NEXT_PUBLIC_FEATURE_SPEAK_UP: 'true',
   NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true',
+  NEXT_PUBLIC_FEATURE_CLAIMS: 'true',
+  NEXT_PUBLIC_FEATURE_STAFF_LOANS: 'true',
   NEXT_PUBLIC_FEATURE_DOCUMENTS: 'true',
   NEXT_PUBLIC_FEATURE_ONBOARDING: 'true',
   NEXT_PUBLIC_FEATURE_EXITS: 'true',
@@ -22,8 +25,11 @@ const EVERY_MODULE = {
 const ALL_ON = {
   approvals: true,
   askHr: true,
+  leave: true,
   speakUp: true,
   timeTracker: true,
+  claims: true,
+  loans: true,
   documents: true,
   onboarding: true,
 };
@@ -63,17 +69,17 @@ describe('the menu', () => {
     ];
     const unique = (drawings: string[]) => new Set(drawings).size;
 
-    expect(items.length).toBe(15);
+    expect(items.length).toBe(18);
     expect(
       unique(items.map(({ Icon }) => render(<Icon />).container.innerHTML)),
-    ).toBe(15);
+    ).toBe(18);
     expect(
       unique(
         items.map(
           ({ icon }) => render(<SparkIcon name={icon} />).container.innerHTML,
         ),
       ),
-    ).toBe(15);
+    ).toBe(18);
   });
 
   it('keeps the HR features under one heading that opens and closes', () => {
@@ -92,8 +98,10 @@ describe('the menu', () => {
     ).toEqual([
       ['Approvals', '/approvals'],
       ['Ask HR', '/ask-hr'],
+      ['Leave', '/leave'],
       ['Speak Up', '/speak-up'],
       ['Time Tracking', '/time-tracking'],
+      ['Claims', '/claims'],
       ['Documents', '/employees/documents'],
       ['Onboarding', '/employees/onboarding'],
       ['Leaving', '/employees/exits'],
@@ -117,6 +125,34 @@ describe('the menu', () => {
 
     fireEvent.click(heading());
     expect(heading()).toHaveClass('active');
+  });
+
+  it('ends with what employees see, with an icon of its own (L-05)', () => {
+    config.setEnv({ ...EVERY_MODULE, NEXT_PUBLIC_FEATURE_STAFF_VIEW: 'true' });
+    show('/hr-suite/employees-see', ALL_ON);
+    const link = screen.getByRole('link', { name: 'What employees see' });
+
+    expect(link).toHaveAttribute('aria-current', 'page');
+    const icons = Array.from(
+      document.querySelectorAll('li a svg'),
+      ({ innerHTML }) => innerHTML,
+    );
+    expect(new Set(icons).size).toBe(icons.length);
+  });
+
+  it('shows Staff Loans only to people who can see payroll', () => {
+    const { unmount } = show('/staff-loans', ALL_ON, 'Payroll');
+    const suite = screen.getByRole('list', { name: 'HR Suite' });
+    expect(
+      within(suite)
+        .getAllByRole('link')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Staff Loans']);
+    unmount();
+
+    // not switched on: nothing, as the page to ask for it is not theirs
+    show('/payroll', {}, 'Payroll');
+    expect(screen.queryByText('HR Suite')).toBeNull();
   });
 
   it('is one link for a company with none of it', () => {
