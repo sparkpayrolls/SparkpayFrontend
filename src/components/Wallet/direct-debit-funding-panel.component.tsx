@@ -3,6 +3,7 @@ import { Formik, FormikProps } from 'formik';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { DirectDebitAuthorization, DirectDebitBank } from 'src/api/types';
+import { notifyError } from 'src/helpers/errors/notify-error';
 import {
   directDebitSetupValidationSchema,
   withoutSpaces,
@@ -93,8 +94,8 @@ export const DirectDebitFundingPanel = ({
         setSettingUp(
           !list.some((item) => reusableStatuses.includes(item.status)),
         );
-      } catch (error: any) {
-        toast.error(error.message);
+      } catch (error) {
+        notifyError(error, 'Direct debit not loaded');
       } finally {
         setLoading(false);
       }
@@ -120,8 +121,8 @@ export const DirectDebitFundingPanel = ({
           ? 'Direct debit is active'
           : 'Direct debit status updated',
       );
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      notifyError(error, 'Direct debit status not refreshed');
     } finally {
       setRefreshing(false);
     }
@@ -205,8 +206,8 @@ export const DirectDebitFundingPanel = ({
               toast.success('Wallet funding started');
               helpers.resetForm();
               onFunded?.();
-            } catch (error: any) {
-              toast.error(error.message);
+            } catch (error) {
+              notifyError(error, 'Wallet not funded');
             } finally {
               helpers.setSubmitting(false);
             }
@@ -271,8 +272,8 @@ export const DirectDebitFundingPanel = ({
               setSelectedId(created.id);
               setSettingUp(false);
               toast.success('Direct debit setup started');
-            } catch (error: any) {
-              toast.error(error.message);
+            } catch (error) {
+              notifyError(error, 'Direct debit not set up');
             } finally {
               helpers.setSubmitting(false);
             }
