@@ -1,13 +1,25 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { NextRouter, useRouter } from 'next/router';
 import { SparkIcon } from '@/components/Icon/spark-icon.component';
+import { $api } from 'src/api';
+import { HttpError } from 'src/api/repo/http.error';
 import { Administrator, HrModules, User } from 'src/api/types';
 import { config } from 'src/helpers/config';
 import { OpenModules, releasedHrModules } from 'src/helpers/hr-modules';
 import { renderWithStore } from '../../../test/render-with-store';
+import { HrBillsSvg } from '@/components/svg';
 import { NavList, navListItems } from './dashboard-navigation-list';
 
-jest.mock('src/api', () => ({ $api: {} }));
+jest.mock('src/api', () => ({
+  $api: { hrModules: { getBills: jest.fn() } },
+}));
 jest.mock('next/router', () => ({ useRouter: jest.fn() }));
 
 const EVERY_MODULE = {
@@ -36,7 +48,7 @@ const ALL_ON = {
 const show = (
   pathname: string,
   open: HrModules | null | undefined,
-  group = 'Employee',
+  group: string | string[] = 'Employee',
 ) => {
   (useRouter as jest.Mock).mockReturnValue({ pathname });
   return renderWithStore(
@@ -48,16 +60,28 @@ const show = (
       administrator: {
         id: 'a1',
         isRoot: false,
-        role: { name: 'HR', permissions: [{ group, level: 'read' }] },
+        company: { id: `company-${company}` },
+        role: {
+          name: 'HR',
+          permissions: [group].flat().map((one) => ({
+            group: one,
+            level: 'read',
+          })),
+        },
       } as unknown as Administrator,
     },
   );
 };
+const getBills = $api.hrModules.getBills as jest.Mock;
+// each test is another company, as the answer about bills is kept between pages
+let company = 0;
 const heading = () => screen.getByRole('button', { name: /^HR Suite/ });
 
 describe('the menu', () => {
   beforeEach(() => {
     localStorage.clear();
+    company += 1;
+    getBills.mockReset().mockResolvedValue([]);
     config.setEnv(EVERY_MODULE);
   });
   afterEach(() => config.setEnv({}));
@@ -66,20 +90,21 @@ describe('the menu', () => {
     const items = [
       ...navListItems({} as NextRouter, null),
       ...releasedHrModules(),
+      { Icon: HrBillsSvg, icon: 'file-invoice' as const },
     ];
     const unique = (drawings: string[]) => new Set(drawings).size;
 
-    expect(items.length).toBe(18);
+    expect(items.length).toBe(19);
     expect(
       unique(items.map(({ Icon }) => render(<Icon />).container.innerHTML)),
-    ).toBe(18);
+    ).toBe(19);
     expect(
       unique(
         items.map(
           ({ icon }) => render(<SparkIcon name={icon} />).container.innerHTML,
         ),
       ),
-    ).toBe(18);
+    ).toBe(19);
   });
 
   it('keeps the HR features under one heading that opens and closes', () => {
@@ -197,5 +222,62 @@ describe('the menu', () => {
     expect(screen.getByRole('link', { name: 'Employees' })).toHaveClass(
       'active',
     );
+  });
+
+  it('shows Bills only to people who see payroll, and only when there are any', async () => {
+    getBills.mockResolvedValue([{ id: 'b1' }]);
+    const { unmount } = show('/hr-suite/bills', ALL_ON, [
+      'Employee',
+      'Payroll',
+    ]);
+    const link = await screen.findByRole('link', { name: 'Bills' });
+    expect(link).toHaveAttribute('href', '/hr-suite/bills');
+    expect(link).toHaveAttribute('aria-current', 'page');
+    unmount();
+
+    // kept: the next page does not ask again
+    const next = show('/payroll', ALL_ON, ['Employee', 'Payroll']);
+    expect(screen.getByRole('button', { name: /^HR Suite/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(getBills).toHaveBeenCalledTimes(1);
+    next.unmount();
+
+    show('/ask-hr', ALL_ON);
+    expect(screen.queryByRole('link', { name: 'Bills' })).toBeNull();
+    expect(getBills).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['there are none', () => getBills.mockResolvedValue([])],
+    [
+      'the server has none yet',
+      () => getBills.mockRejectedValue(new HttpError('Not found', 404, {})),
+    ],
+    [
+      'nobody can say',
+      () => getBills.mockRejectedValue(new HttpError('Later', 500, {})),
+    ],
+  ])('shows no way to bills when %s', async (_when, answer) => {
+    answer();
+    show('/ask-hr', ALL_ON, ['Employee', 'Payroll']);
+    await waitFor(() => expect(getBills).toHaveBeenCalled());
+    // let the answer arrive
+    await act(async () => undefined);
+
+    expect(screen.queryByRole('link', { name: 'Bills' })).toBeNull();
+  });
+
+  it('takes someone with only payroll to the bills', async () => {
+    config.setEnv({ NEXT_PUBLIC_FEATURE_ASK_HR: 'true' });
+    getBills.mockResolvedValue([{ id: 'b1' }]);
+    // nothing asked what is open for them, as no HR page is theirs
+    show('/hr-suite/bills', undefined, 'Payroll');
+
+    expect(
+      await screen.findByRole('link', { name: 'Bills' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ask HR' })).toBeNull();
   });
 });
