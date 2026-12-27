@@ -69,17 +69,17 @@ describe('the menu', () => {
     ];
     const unique = (drawings: string[]) => new Set(drawings).size;
 
-    expect(items.length).toBe(16);
+    expect(items.length).toBe(18);
     expect(
       unique(items.map(({ Icon }) => render(<Icon />).container.innerHTML)),
-    ).toBe(16);
+    ).toBe(18);
     expect(
       unique(
         items.map(
           ({ icon }) => render(<SparkIcon name={icon} />).container.innerHTML,
         ),
       ),
-    ).toBe(16);
+    ).toBe(18);
   });
 
   it('keeps the HR features under one heading that opens and closes', () => {
