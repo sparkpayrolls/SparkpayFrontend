@@ -5,7 +5,7 @@ import { TableV2 } from '@/components/Table/Table.component';
 import { StatusChip } from '../StatusChip/status-chip.component';
 import { KebabMenu } from '../KebabMenu/KebabMenu.component';
 import { Pagination } from '../Pagination/pagination.component';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Company, Country, Invite, PaginationMeta, Role } from 'src/api/types';
 import { HttpError } from 'src/api/repo/http.error';
 import { toast } from 'react-toastify';
@@ -28,6 +28,7 @@ const InvitationTab: NextPage = () => {
   const [params, setParams] = useState({} as Record<string, any>);
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const answeredToken = useRef<string>();
   const tableClassName = classNames('organisation__invitation-table', {
     'invitation-table--lock': lockTableHeight,
   });
@@ -101,7 +102,13 @@ const InvitationTab: NextPage = () => {
   useEffect(() => {
     if (router.isReady) {
       const { action, inviteToken: token, ...others } = router.query;
-      if (['accept', 'reject'].includes(action as string)) {
+      // this can run again before the address changes, and an invite can be
+      // answered only once
+      if (
+        ['accept', 'reject'].includes(action as string) &&
+        answeredToken.current !== token
+      ) {
+        answeredToken.current = token as string;
         const url = stringifyUrl({
           url: router.pathname,
           query: others,
@@ -132,23 +139,24 @@ const InvitationTab: NextPage = () => {
               </thead>
               <tbody>
                 {invites.map((invite) => {
-                  const company = invite.company as Company;
-                  const role = invite.role as Role;
-                  const country = company.country as Country;
+                  // a company or role that was deleted since comes back empty
+                  const company = invite.company as Company | null;
+                  const role = invite.role as Role | null;
+                  const country = company?.country as Country | undefined;
 
                   return (
                     <tr key={invite.id}>
                       <td>
                         <Identity
-                          image={company.logo}
-                          name={company.name}
-                          initial={company.name[0]}
+                          image={company?.logo}
+                          name={company?.name || 'N/A'}
+                          initial={(company?.name || 'N/A')[0]}
                           className="company-identity"
                         />
                       </td>
-                      <td>{role.name || 'N/A'}</td>
-                      <td>{company.email}</td>
-                      <td>{country.name}</td>
+                      <td>{role?.name || 'N/A'}</td>
+                      <td>{company?.email || 'N/A'}</td>
+                      <td>{country?.name || 'N/A'}</td>
                       <td>
                         <span className="d-flex justify-content-space-between align-items-center">
                           {invite.status && (
