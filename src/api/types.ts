@@ -2080,5 +2080,38 @@ export type StaffFeature = {
   groups: { id: string; name: string }[];
 };
 
-/** When the company asked for the HR Suite, while that waits for an answer. */
-export type HrSuiteRequest = { requestedAt: string | null };
+/** What the company asked SparkPay for, while that waits for an answer. */
+export type HrSuiteRequest = {
+  requestedAt: string | null;
+  /** Left out by a server that can only be asked for the whole HR Suite. */
+  features?: string[];
+  /** The price agreed for each feature the company added. */
+  prices?: { feature: string; priceLabel: string }[];
+};
+
+/** B-03: one month of HR, in whole kobo. */
+export type HrBill = {
+  id: string;
+  /** YYYY-MM */
+  month: string;
+  activeEmployees: number;
+  lines: {
+    kind: 'plan' | 'addon';
+    name: string;
+    feature: string | null;
+    priceModel: 'per_employee' | 'flat';
+    amountKobo: number;
+    days: number;
+    daysInMonth: number;
+    totalKobo: number;
+  }[];
+  totalKobo: number;
+  status: 'due' | 'charging' | 'paid' | 'cancelled';
+  paidOn: string | null;
+  // the next three are missing from a server that cannot charge a wallet
+  paidFrom?: 'wallet' | 'manual' | null;
+  /** The day it is taken from the wallet. null: not by itself. */
+  chargeOn?: string | null;
+  problem?: 'wallet_short' | 'payroll_first' | null;
+  createdAt: string;
+};

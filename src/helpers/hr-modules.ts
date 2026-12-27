@@ -16,10 +16,19 @@ import { Administrator, HrModuleKey, HrModules } from 'src/api/types';
 import { isFeatureOn, WebsiteFeature } from './features';
 import { Util } from './util';
 
+/** "Leave", "Leave and Claims", "Leave, Claims and Documents". */
+export const listWords = (words: string[]) =>
+  words.length < 2
+    ? words.join('')
+    : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+
 export const HR_SUITE_PATH = '/hr-suite';
 
 /** Where the employer chooses what employees see (L-05). */
 export const STAFF_VIEW_PATH = '/hr-suite/employees-see';
+
+/** The company's own HR bills (B-03). */
+export const HR_BILLS_PATH = '/hr-suite/bills';
 
 export type HrModuleInfo = {
   key: HrModuleKey;
@@ -160,6 +169,30 @@ const HR_MODULES: HrModuleInfo[] = [
 /** The parts we have released. None: the HR Suite does not exist yet. */
 export const releasedHrModules = (): HrModuleInfo[] =>
   HR_MODULES.filter(({ website }) => isFeatureOn(website));
+
+/** What is asked for and paid for as one: every page that shares a key. */
+export type HrFeatureInfo = {
+  key: HrModuleKey;
+  title: string;
+  modules: HrModuleInfo[];
+};
+
+/** The released parts, once for each feature. "Onboarding and Leaving" is one. */
+export const releasedHrFeatures = (): HrFeatureInfo[] =>
+  releasedHrModules().reduce((all, hrModule) => {
+    const same = all.find(({ key }) => key === hrModule.key);
+    if (!same) {
+      return all.concat({
+        key: hrModule.key,
+        title: hrModule.title,
+        modules: [hrModule],
+      });
+    }
+    same.modules.push(hrModule);
+    same.title = listWords(same.modules.map(({ title }) => title));
+
+    return all;
+  }, [] as HrFeatureInfo[]);
 
 export const canOpenHrModule = (
   { group = 'Employee' }: Pick<HrModuleInfo, 'group'>,

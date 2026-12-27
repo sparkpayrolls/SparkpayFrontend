@@ -120,6 +120,14 @@ const ACCOUNT_ENDPOINTS = /^\/?(payouts\/validate|payments\/resolve-account|empl
 
 /** API messages we know, matched whole and without regard to case. */
 const KNOWN_MESSAGES: [RegExp, string][] = [
+  [
+    /^someone is answering this request right now\. try again in a minute\.$/,
+    'Someone at SparkPay is answering your request right now. Try again in a minute.',
+  ],
+  [
+    /^.{1,200} (is|are) already switched on for you\.$/,
+    'Some of these features are already switched on. Refresh the page to see them.',
+  ],
   [/^invalid bank selected$/, 'Choose a bank from the list.'],
   [/^invalid bvn$/, ERROR_TEXT.bankDetails],
   [
