@@ -25,7 +25,7 @@ export const DeclineLoanForm = ({ loan, onDone }: IDecision) => {
       submit="Decline request"
       failed="Request not declined"
       check={check}
-      send={() => $api.staffLoan.decide(loan.id, false, comment.trim())}
+      send={() => $api.staffLoan.decline(loan.id, comment.trim())}
       onDone={onDone}
     >
       <InputV2
