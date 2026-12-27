@@ -1,5 +1,5 @@
 import { HttpRepository } from '../repo/http.repo';
-import { ApprovalRequest } from '../types';
+import { ApprovalRequest, BankChange } from '../types';
 
 /** Employer endpoints for the Approvals inbox (F-04). */
 export class ApprovalsModule extends HttpRepository {
@@ -29,6 +29,25 @@ export class ApprovalsModule extends HttpRepository {
     const { data } = await this.post<ApprovalRequest>(
       `/hr/approvals/${requestId}/reject`,
       { comment },
+    );
+
+    return data;
+  }
+
+  /** The accounts behind a bank change request (M01-06), masked. */
+  async getBankChange(changeId: string) {
+    const { data } = await this.get<BankChange>(
+      `/hr/bank-changes/${changeId}`,
+    );
+
+    return data;
+  }
+
+  /** Stops an approved change before its 24 hours are over. */
+  async stopBankChange(changeId: string, reason: string) {
+    const { data } = await this.post<BankChange>(
+      `/hr/bank-changes/${changeId}/cancel`,
+      { reason },
     );
 
     return data;

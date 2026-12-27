@@ -211,6 +211,10 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'You already have a public holiday on that day.',
   ],
   [
+    /^this change can no longer be cancelled$/,
+    'This change can no longer be stopped. Check the account on the employee\'s page.',
+  ],
+  [
     /^only an approved week can be reopened$/,
     'This week is not approved any more. Refresh the page to see where it stands.',
   ],
