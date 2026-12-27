@@ -140,9 +140,23 @@ export class StaffLoanModule extends HttpRepository {
     await this.put(`${BASE}/${id}/request`, terms);
   }
 
-  async decide(id: string, approve: boolean, comment?: string) {
+  /**
+   * `termsVersion` is that of the terms on the screen, so nobody approves
+   * terms that changed. An older server refuses the field and never gives one.
+   */
+  async approve(id: string, termsVersion?: number) {
     const { data } = await this.post<StaffLoan>(`${BASE}/${id}/decision`, {
-      approve,
+      approve: true,
+      ...(termsVersion === undefined ? {} : { termsVersion }),
+    });
+
+    return data;
+  }
+
+  /** The employee sees the comment. */
+  async decline(id: string, comment: string) {
+    const { data } = await this.post<StaffLoan>(`${BASE}/${id}/decision`, {
+      approve: false,
       comment,
     });
 

@@ -452,6 +452,14 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'A loan this large needs two people to approve it. Ask us to switch on Approvals for your company, or lower the amount.',
   ],
   [
+    /^the terms of this request have changed\./,
+    'The terms changed after you opened this page. Read them again, then decide.',
+  ],
+  [
+    /^this loan now needs a second approver, so it has to be approved again/,
+    'This loan now needs two people to approve it, so the approvals start again.',
+  ],
+  [
     /^signing is not switched on$/,
     'Signing is not switched on for your company yet.',
   ],
