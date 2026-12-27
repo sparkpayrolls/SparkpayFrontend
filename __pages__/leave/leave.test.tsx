@@ -273,9 +273,9 @@ describe('Leave requests page (M04-04)', () => {
     ['payroll_started', /put it right yourself in the next payroll/],
     ['payroll_waiting', /reject that payroll and make it again/],
     ['paid_in_parts', /take it off yourself/],
-    ['not_all_taken', /SparkPay takes off what it can/],
+    ['not_all_taken', /or for their pay up to their last day/],
     ['below_zero', /Take a deduction out/],
-    ['outside_paid_days', /Nothing comes off their pay for those days/],
+    ['outside_paid_days', /If they are staying, cancel their exit/],
     ['not_saved', /Payroll is not up to date with this leave yet/],
   ] as const)('says what to do when pay is %s', async (problem, words) => {
     api.getRequest.mockResolvedValue({
