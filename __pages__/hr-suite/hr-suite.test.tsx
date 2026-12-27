@@ -1,8 +1,13 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
-import { Administrator, HrModules, User } from 'src/api/types';
+import {
+  Administrator,
+  HrModules,
+  HrSuiteRequest,
+  User,
+} from 'src/api/types';
 import { config } from 'src/helpers/config';
 import { OpenModules } from 'src/helpers/hr-modules';
 import HrSuitePage from '../../pages/hr-suite';
@@ -51,34 +56,163 @@ describe('HR Suite', () => {
   });
   afterEach(() => config.setEnv({}));
 
-  it('says what is in it, and asks for access', async () => {
-    requestSuite.mockResolvedValue({ requestedAt: '2026-12-26T09:00:00.000Z' });
+  const answer = (extra: Partial<HrSuiteRequest> = {}) => ({
+    requestedAt: null,
+    features: [],
+    prices: [],
+    ...extra,
+  });
+
+  it('asks for the features that are ticked, with a note', async () => {
+    getSuiteRequest.mockResolvedValue(answer());
+    requestSuite.mockResolvedValue(
+      answer({
+        requestedAt: '2026-12-27T09:00:00.000Z',
+        features: ['askHr', 'speakUp'],
+      }),
+    );
     show({});
-    expect(screen.getByRole('heading', { name: 'Ask HR' })).toBeInTheDocument();
-    expect(screen.getAllByText('Not switched on')).toHaveLength(2);
     expect(screen.getByText('Coming soon')).toBeInTheDocument();
+    fireEvent.click(await screen.findByLabelText('Ask for Ask HR'));
+    fireEvent.click(screen.getByLabelText('Ask for Speak Up'));
+    expect(screen.getByText('You ticked Ask HR and Speak Up.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Anything we should know/), {
+      target: { value: ' We start in May ' },
+    });
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Request access' }),
+      screen.getByRole('button', { name: 'Ask for these features' }),
     );
 
     expect(
-      await screen.findByText(/You asked for access on December 26, 2026/),
+      await screen.findByText(
+        /^You asked for Ask HR and Speak Up\. We will email everyone who asked/,
+      ),
     ).toBeInTheDocument();
-    expect(requestSuite).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('button', { name: 'Request access' })).toBeNull();
+    expect(requestSuite).toHaveBeenCalledWith({
+      features: ['askHr', 'speakUp'],
+      note: 'We start in May',
+    });
+    expect(screen.getAllByText('Asked for on December 27, 2026')).toHaveLength(
+      2,
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Ask for these features' }),
+    ).toBeNull();
   });
 
-  it('shows a request a colleague already made', async () => {
-    getSuiteRequest.mockResolvedValue({
-      requestedAt: '2026-12-20T09:00:00.000Z',
-    });
+  it('needs a tick first, and says the price comes before the charge', async () => {
+    getSuiteRequest.mockResolvedValue(answer());
+    show({});
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Ask for these features' }),
+    );
+    expect(
+      screen.getByText('Tick at least one feature first.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/tell you the price before you are charged/),
+    ).toBeInTheDocument();
+    // only a bill with a day to take it speaks of the wallet
+    expect(screen.queryByText(/wallet/i)).toBeNull();
+    expect(requestSuite).not.toHaveBeenCalled();
+  });
+
+  it('can add more while a request waits', async () => {
+    getSuiteRequest.mockResolvedValue(
+      answer({
+        requestedAt: '2026-12-20T09:00:00.000Z',
+        features: ['askHr'],
+      }),
+    );
     show({});
     expect(
-      await screen.findByText(/You asked for access on December 20, 2026/),
+      await screen.findByText('Asked for on December 20, 2026'),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('Ask for Ask HR')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Ask for Speak Up'));
+    requestSuite.mockResolvedValue(
+      answer({
+        requestedAt: '2026-12-20T09:00:00.000Z',
+        features: ['askHr', 'speakUp'],
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ask for these features' }),
+    );
+    await screen.findByText(/^You asked for Speak Up\./);
+    expect(requestSuite).toHaveBeenCalledWith({
+      features: ['speakUp'],
+      note: undefined,
+    });
+  });
+
+  it('covers Onboarding and Leaving with one tick, and says so', async () => {
+    config.setEnv({
+      NEXT_PUBLIC_FEATURE_ONBOARDING: 'true',
+      NEXT_PUBLIC_FEATURE_EXITS: 'true',
+    });
+    getSuiteRequest.mockResolvedValue(answer());
+    show({});
+
+    expect(
+      await screen.findByLabelText('Ask for Onboarding and Leaving'),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(
+      screen.getByText(
+        'One feature: Onboarding and Leaving are switched on together.',
+      ),
     ).toBeInTheDocument();
   });
 
-  it('explains a request that did not go, and can send it again', async () => {
+  it('shows the agreed price beside what is on, and nothing to ask for', async () => {
+    getSuiteRequest.mockResolvedValue(
+      answer({
+        prices: [
+          { feature: 'askHr', priceLabel: '₦200.00 per employee per month' },
+        ],
+      }),
+    );
+    show({ askHr: true, speakUp: true });
+
+    expect(
+      await screen.findByText('₦200.00 per employee per month'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open Ask HR' })).toHaveAttribute(
+      'href',
+      '/ask-hr',
+    );
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Ask for these features' }),
+    ).toBeNull();
+  });
+
+  it('says when one was switched on in the meantime', async () => {
+    getSuiteRequest.mockResolvedValue(answer());
+    requestSuite.mockRejectedValue(
+      HttpError.parse({
+        isAxiosError: true,
+        response: {
+          status: 422,
+          data: {
+            message: 'Validation failed',
+            errors: { features: 'Ask HR is already switched on for you.' },
+          },
+        },
+      } as never),
+    );
+    show({});
+    fireEvent.click(await screen.findByLabelText('Ask for Ask HR'));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ask for these features' }),
+    );
+    expect(
+      await screen.findByText(/already switched on\. Refresh the page/),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the ticks when the request did not go', async () => {
     getSuiteRequest.mockRejectedValue(new Error('Network Error'));
     requestSuite.mockRejectedValue(
       HttpError.parse({
@@ -87,21 +221,50 @@ describe('HR Suite', () => {
       } as never),
     );
     show({ askHr: true });
+    fireEvent.click(await screen.findByLabelText('Ask for Speak Up'));
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Request access' }),
+      screen.getByRole('button', { name: 'Ask for these features' }),
     );
     expect(await screen.findByText('Request not sent')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Request access' }),
-    ).toBeEnabled();
+    expect(screen.getByLabelText('Ask for Speak Up')).toBeChecked();
   });
 
-  it('only lists it for a company that has everything', () => {
-    show({ askHr: true, speakUp: true });
-    expect(screen.getByRole('link', { name: 'Open Ask HR' })).toHaveAttribute(
-      'href',
-      '/ask-hr',
-    );
-    expect(getSuiteRequest).not.toHaveBeenCalled();
+  describe('with an older server, which takes no choice', () => {
+    it('asks for all of it', async () => {
+      requestSuite.mockResolvedValue({
+        requestedAt: '2026-12-26T09:00:00.000Z',
+      });
+      show({});
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Request access' }),
+      );
+
+      expect(
+        await screen.findByText(/You asked for access on December 26, 2026/),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('checkbox')).toBeNull();
+      expect(screen.getAllByText('Not switched on')).toHaveLength(2);
+    });
+
+    it('shows a request a colleague already made', async () => {
+      getSuiteRequest.mockResolvedValue({
+        requestedAt: '2026-12-20T09:00:00.000Z',
+      });
+      show({});
+      expect(
+        await screen.findByText(/You asked for access on December 20, 2026/),
+      ).toBeInTheDocument();
+    });
+
+    it('only lists it for a company that has everything', async () => {
+      show({ askHr: true, speakUp: true });
+      await waitFor(() => expect(getSuiteRequest).toHaveBeenCalled());
+      expect(
+        screen.getByRole('link', { name: 'Open Speak Up' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Request access' }),
+      ).toBeNull();
+    });
   });
 });

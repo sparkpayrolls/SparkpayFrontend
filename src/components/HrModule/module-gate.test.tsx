@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { Administrator, User } from 'src/api/types';
@@ -59,6 +59,8 @@ describe('ModuleGate (B-04)', () => {
     company += 1;
     ($api.hrModules.getSuiteRequest as jest.Mock).mockResolvedValue({
       requestedAt: null,
+      features: [],
+      prices: [],
     });
     config.setEnv({
       NEXT_PUBLIC_FEATURE_APPROVALS: 'true',
@@ -107,6 +109,61 @@ describe('ModuleGate (B-04)', () => {
     expect(pageLoaded).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['/leave', ['leave'], null],
+    ['/employees/exits/[id]', ['onboarding'], /Onboarding and Leaving come together/],
+  ])('asks only for the module of %s', async (pathname, features, words) => {
+    const requestSuite = $api.hrModules.requestSuite as jest.Mock;
+    requestSuite.mockResolvedValue({
+      requestedAt: '2026-12-27T09:00:00.000Z',
+      features,
+      prices: [],
+    });
+    getOpenModules.mockResolvedValue({});
+    open(pathname);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Request access' }),
+    );
+    if (words) expect(screen.getByText(words)).toBeInTheDocument();
+
+    expect(
+      await screen.findByText(/^Asked for on December 27, 2026/),
+    ).toBeInTheDocument();
+    expect(requestSuite).toHaveBeenCalledWith({ features });
+  });
+
+  it('can still ask while another feature waits', async () => {
+    ($api.hrModules.getSuiteRequest as jest.Mock).mockResolvedValue({
+      requestedAt: '2026-12-26T09:00:00.000Z',
+      features: ['claims'],
+      prices: [],
+    });
+    getOpenModules.mockResolvedValue({});
+    open('/leave');
+
+    expect(
+      await screen.findByRole('button', { name: 'Request access' }),
+    ).toBeInTheDocument();
+  });
+
+  it('asks an older server for the whole HR Suite', async () => {
+    ($api.hrModules.getSuiteRequest as jest.Mock).mockResolvedValue({
+      requestedAt: null,
+    });
+    const requestSuite = $api.hrModules.requestSuite as jest.Mock;
+    requestSuite.mockResolvedValue({ requestedAt: '2026-12-27T09:00:00.000Z' });
+    getOpenModules.mockResolvedValue({});
+    open('/leave');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Request access' }),
+    );
+
+    expect(
+      await screen.findByText(/You asked for access on December 27, 2026/),
+    ).toBeInTheDocument();
+    expect(requestSuite).toHaveBeenCalledWith(undefined);
+  });
+
   it('explains Staff Loans to people who can see payroll', async () => {
     getOpenModules.mockResolvedValue({});
     open('/staff-loans', adminWith('Payroll'));
@@ -114,6 +171,11 @@ describe('ModuleGate (B-04)', () => {
     expect(
       await screen.findByRole('heading', { name: 'Staff Loans' }),
     ).toBeInTheDocument();
+    // asking needs the Employee permission
+    expect(
+      screen.getByText(/administrator who can see employees can ask/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Request access' })).toBeNull();
     expect(pageLoaded).not.toHaveBeenCalled();
   });
 

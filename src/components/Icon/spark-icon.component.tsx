@@ -97,6 +97,11 @@ export const sparkIcons = {
     soft: 'M5.6 3.4h15l-2.4 17.2h-15z',
     line: 'M12.6 7.8l-1.2 8.4M7.8 12h8.4',
   },
+  'file-invoice': {
+    solid: 'M15.6 2.6l5.4 5h-6.2z',
+    soft: 'M5.6 2.6h8.2l-1 6.8h8l-1.7 12H2.8z',
+    line: 'M7.2 13h8.8M6.7 16.8h5',
+  },
 } as const;
 
 export type SparkIconName = keyof typeof sparkIcons;

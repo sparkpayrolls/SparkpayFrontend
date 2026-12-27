@@ -3,6 +3,7 @@ import {
   AuditTrailSvg,
   DashboardSvg,
   EmployeeSvg,
+  HrBillsSvg,
   HrSuiteSvg,
   MoreHrSvg,
   OrganizationSettingsSvg,
@@ -27,12 +28,15 @@ import withPermission from 'src/helpers/HOC/withPermission';
 import { useAppSelector } from 'src/redux/hooks';
 import { isFeatureOn } from 'src/helpers/features';
 import { Util } from 'src/helpers/util';
+import { useHasHrBills } from 'src/helpers/hooks/use-hr-bills.hook';
 import {
+  HR_BILLS_PATH,
   HR_SUITE_PATH,
   hrModuleFor,
   HrModuleInfo,
   hrModulesFor,
   OpenModules,
+  releasedHrModules,
   STAFF_VIEW_PATH,
 } from 'src/helpers/hr-modules';
 
@@ -226,8 +230,10 @@ export const HrSuiteNav = () => {
   const here = hrModuleFor(pathname);
   const onSuitePage = pathname === HR_SUITE_PATH;
   const onStaffView = pathname === STAFF_VIEW_PATH;
+  const onBills = pathname === HR_BILLS_PATH;
+  const hasBills = useHasHrBills();
   const [expanded, setExpanded] = useState(() =>
-    startsOpen(!!here || onSuitePage || onStaffView),
+    startsOpen(!!here || onSuitePage || onStaffView || onBills),
   );
   const administrator = useAppSelector((state) => state.administrator);
   // the page about the whole suite is for those who see employees
@@ -236,7 +242,10 @@ export const HrSuiteNav = () => {
   const modules = released.filter(({ key }) => open === null || open?.[key]);
   const suite = { Icon: HrSuiteSvg, icon: 'briefcase' as const };
 
-  if (open && !modules.length) {
+  // only here for bills, and there are none
+  if (!released.length && !hasBills) return null;
+
+  if (open && !modules.length && !hasBills) {
     if (!seesSuite) return null;
 
     return (
@@ -269,7 +278,7 @@ export const HrSuiteNav = () => {
         className={classNames(
           'dashboard-navigation__link dashboard-navigation__toggle',
           // closed, the heading says where you are
-          { active: !expanded && (!!here || onSuitePage || onStaffView) },
+          { active: !expanded && (!!here || onSuitePage || onStaffView || onBills) },
         )}
         aria-expanded={expanded}
         onClick={toggle}
@@ -304,6 +313,18 @@ export const HrSuiteNav = () => {
               </HrSuiteLink>
             </li>
           )}
+          {hasBills && (
+            <li>
+              <HrSuiteLink
+                Icon={HrBillsSvg}
+                icon="file-invoice"
+                href={HR_BILLS_PATH}
+                isHere={onBills}
+              >
+                Bills
+              </HrSuiteLink>
+            </li>
+          )}
           {open && seesSuite && modules.length < released.length && (
             <li>
               <HrSuiteLink
@@ -325,7 +346,11 @@ export const HrSuiteNav = () => {
 export const NavList = () => {
   const router = useRouter();
   const administrator = useAppSelector((state) => state.administrator);
-  const hasSuite = hrModulesFor(administrator).length > 0;
+  // bills are for people who see payroll, who may have no HR page at all
+  const hasSuite =
+    hrModulesFor(administrator).length > 0 ||
+    (releasedHrModules().length > 0 &&
+      Util.canActivate([['Payroll', 'read']], administrator));
 
   return (
     <ul className="dashboard-navigation__list">

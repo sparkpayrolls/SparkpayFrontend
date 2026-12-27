@@ -120,6 +120,16 @@ describe('translateError: never raw', () => {
     ).toBe('This account number is already used by another organisation.');
   });
 
+  it.each([
+    [
+      'Someone is answering this request right now. Try again in a minute.',
+      /answering your request right now/,
+    ],
+    ['Claims and Leave are already switched on for you.', /Refresh the page/],
+  ])('says why HR features could not be asked for: %s', (rawMessage, words) => {
+    expect(say({ status: 409, rawMessage })).toMatch(words);
+  });
+
   it('gives a 404 and a 422 their own words', () => {
     // the API answers 400 here, not 404
     expect(say({ status: 400, rawMessage: 'payroll not found' })).toBe(

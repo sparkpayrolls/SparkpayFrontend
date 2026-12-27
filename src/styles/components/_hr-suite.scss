@@ -77,6 +77,12 @@
     color: var(--text);
   }
 
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
   &__ask {
     display: grid;
     justify-items: start;
@@ -92,5 +98,43 @@
     margin: 0;
     line-height: 24px;
     color: var(--heading);
+  }
+}
+
+// A monthly bill: what it is for on the left, the amount on the right
+.hr-bill {
+  margin: 0;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--line-strong);
+    line-height: 24px;
+    color: var(--heading);
+  }
+
+  dt {
+    min-width: 0;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+
+    span {
+      display: block;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text);
+    }
+  }
+
+  dd {
+    flex: none;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .is-total > * {
+    font-weight: 700;
   }
 }
