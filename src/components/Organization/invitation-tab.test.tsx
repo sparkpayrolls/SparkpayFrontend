@@ -1,0 +1,46 @@
+import { render, waitFor } from '@testing-library/react';
+import { useRouter } from 'next/router';
+import { StrictMode } from 'react';
+import { $api } from 'src/api';
+import InvitationTab from './invitation-tab';
+
+jest.mock('next/router', () => ({ useRouter: jest.fn() }));
+jest.mock('src/redux/hooks', () => ({ useAppDispatch: () => jest.fn() }));
+jest.mock('src/redux/slices/companies/companies.slice', () => ({
+  refreshCompanies: jest.fn(),
+}));
+jest.mock('src/api', () => ({
+  $api: {
+    admin: {
+      getInvites: jest.fn().mockResolvedValue({ data: [], meta: { total: 0 } }),
+      acceptInvitation: jest.fn().mockResolvedValue({}),
+      rejectInvitation: jest.fn().mockResolvedValue({}),
+    },
+  },
+}));
+
+describe('opening an emailed invite', () => {
+  it('answers it once, even when the page renders again', async () => {
+    const open = () => {
+      // a new router object on each render, like Next gives
+      (useRouter as jest.Mock).mockImplementation(() => ({
+        isReady: true,
+        pathname: '/organisations',
+        query: { tab: 'invitations', action: 'accept', inviteToken: 'CODE1' },
+        push: jest.fn(),
+      }));
+      return (
+        <StrictMode>
+          <InvitationTab />
+        </StrictMode>
+      );
+    };
+    const { rerender } = render(open());
+    rerender(open());
+
+    await waitFor(() => expect($api.admin.getInvites).toHaveBeenCalled());
+    expect($api.admin.acceptInvitation).toHaveBeenCalledTimes(1);
+    expect($api.admin.acceptInvitation).toHaveBeenCalledWith('CODE1');
+    expect($api.admin.rejectInvitation).not.toHaveBeenCalled();
+  });
+});
