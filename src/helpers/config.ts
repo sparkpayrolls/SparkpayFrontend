@@ -15,14 +15,25 @@ export const config = () => ({
   featureDocuments: _env.NEXT_PUBLIC_FEATURE_DOCUMENTS === 'true',
   // M12-01: shows Ask HR; the server's switch still decides
   featureAskHr: _env.NEXT_PUBLIC_FEATURE_ASK_HR === 'true',
+  // M04-01: shows Leave policies; the server's switch still decides
+  featureLeave: _env.NEXT_PUBLIC_FEATURE_LEAVE === 'true',
   // M12-02: shows Speak up; the server's switch still decides
   featureSpeakUp: _env.NEXT_PUBLIC_FEATURE_SPEAK_UP === 'true',
+  // L-05: shows What employees see. Nothing changes until something is saved
+  featureStaffView: _env.NEXT_PUBLIC_FEATURE_STAFF_VIEW === 'true',
   // M07-01: shows Onboarding; the server's switch still decides
   featureOnboarding: _env.NEXT_PUBLIC_FEATURE_ONBOARDING === 'true',
+  featureProfiles: _env.NEXT_PUBLIC_FEATURE_PROFILES === 'true',
   // M07-03: shows Leaving; the server's onboarding switch still decides
   featureExits: _env.NEXT_PUBLIC_FEATURE_EXITS === 'true',
   // M05-07: shows Time tracking; the server's switch still decides
   featureTimeTracking: _env.NEXT_PUBLIC_FEATURE_TIME_TRACKING === 'true',
+  // M03-01: shows Claims; the server's switch still decides
+  featureClaims: _env.NEXT_PUBLIC_FEATURE_CLAIMS === 'true',
+  // M11-01: hiding someone from the directory; the server's switch still decides
+  featurePeople: _env.NEXT_PUBLIC_FEATURE_PEOPLE === 'true',
+  // M16-05: shows Staff Loans; the server's switch still decides
+  featureStaffLoans: _env.NEXT_PUBLIC_FEATURE_STAFF_LOANS === 'true',
   // L-03: one login page for employers and employees. Needs the address below
   // and the employee app's side (L-04); the server's switches still decide
   featureSharedLogin: _env.NEXT_PUBLIC_FEATURE_SHARED_LOGIN === 'true',

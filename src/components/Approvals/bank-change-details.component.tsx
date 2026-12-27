@@ -9,9 +9,18 @@ import { formatDate } from './approvals.helpers';
 const accountWords = ({ bank, ending }: MaskedAccount) =>
   `${bank ?? 'Bank not known'}, ending in ${ending ?? '----'}`;
 
-const standing = ({ status, appliesAt, closedAt, reason }: BankChange) => {
+const standing = ({
+  status,
+  appliesAt,
+  closedAt,
+  reason,
+  employeeTold,
+}: BankChange) => {
   switch (status) {
     case 'approved':
+      if (!employeeTold) {
+        return 'Approved, but we could not email the employee yet. Call them to check that they asked for this. Pay stays with the old account until 24 hours after an email goes out.';
+      }
       return `Approved. Pay moves to the new account after ${formatDate(
         appliesAt,
       )}, and goes to the old one until then.`;
@@ -24,7 +33,7 @@ const standing = ({ status, appliesAt, closedAt, reason }: BankChange) => {
     case 'rejected':
       return 'Declined. Pay stays with the old account.';
     default:
-      return 'If you approve this, pay moves to the new account 24 hours later. Ask the employee in person or by phone that they sent it. The name on the account matches theirs.';
+      return 'If you approve this, pay moves to the new account 24 hours later. Before you do, ask the employee in person or by phone that they sent it.';
   }
 };
 
@@ -95,7 +104,16 @@ export const BankChangeDetails = ({
         <dd>{accountWords(change.from)}</dd>
         <dt>New account</dt>
         <dd>{accountWords(change.to)}</dd>
+        <dt>Name the bank has for it</dt>
+        <dd>{change.accountName ?? 'Not known'}</dd>
       </dl>
+      {change.nameChangedAt && (
+        <p role="note" className="text__danger">
+          Their name on SparkPay was changed on{' '}
+          {formatDate(change.nameChangedAt)}. Check that the account is really
+          theirs.
+        </p>
+      )}
       <p>{standing(change)}</p>
       {canStop && change.status === 'approved' && (
         <form onSubmit={stop} className="onboarding-fields">

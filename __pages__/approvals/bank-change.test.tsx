@@ -26,6 +26,9 @@ const change: BankChange = {
   appliesAt: null,
   closedAt: null,
   reason: null,
+  accountName: 'BOLA EXAMPLE',
+  nameChangedAt: null,
+  employeeTold: true,
 };
 const approved: BankChange = {
   ...change,
@@ -65,6 +68,32 @@ describe('Bank change in Approvals (M01-06)', () => {
     expect(screen.getByText('Old Bank, ending in 4433')).toBeInTheDocument();
     expect(getBankChange).toHaveBeenCalledWith('change-1');
     expect(screen.queryByText('Stop this change')).not.toBeInTheDocument();
+  });
+
+  it('shows the name the bank has, and warns when their name changed', async () => {
+    getBankChange.mockResolvedValue(change);
+    const { unmount } = show('pending');
+    expect(await screen.findByText('BOLA EXAMPLE')).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    unmount();
+
+    getBankChange.mockResolvedValue({
+      ...change,
+      nameChangedAt: '2027-01-02T09:00:00.000Z',
+    });
+    show('pending');
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      /^Their name on SparkPay was changed on .*2027.*Check that the account is really theirs/,
+    );
+  });
+
+  it('asks HR to call when no email went out', async () => {
+    getBankChange.mockResolvedValue({ ...approved, employeeTold: false });
+    show('approved');
+    expect(
+      await screen.findByText(/we could not email the employee yet\. Call them/),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Stop this change')).toBeInTheDocument();
   });
 
   it('can be stopped after approval, with a reason', async () => {

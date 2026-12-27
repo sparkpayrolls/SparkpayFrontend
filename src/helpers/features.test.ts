@@ -36,6 +36,25 @@ describe('isFeatureOn (F-03 stand-in for F-02 feature switches)', () => {
     config.setEnv({ NEXT_PUBLIC_FEATURE_TIME_TRACKING: 'true' });
     expect(isFeatureOn('timeTracking')).toBe(true);
     expect(isFeatureOn('approvals')).toBe(false);
+
+    expect(isFeatureOn('staffLoans')).toBe(false);
+    config.setEnv({ NEXT_PUBLIC_FEATURE_STAFF_LOANS: 'true' });
+    expect(isFeatureOn('staffLoans')).toBe(true);
+  });
+
+  it('switches claims on its own', () => {
+    config.setEnv({});
+    expect(isFeatureOn('claims')).toBe(false);
+    config.setEnv({ NEXT_PUBLIC_FEATURE_CLAIMS: 'true' });
+    expect(isFeatureOn('claims')).toBe(true);
+  });
+
+  it('switches leave on its own', () => {
+    config.setEnv({});
+    expect(isFeatureOn('leave')).toBe(false);
+    config.setEnv({ NEXT_PUBLIC_FEATURE_LEAVE: 'true' });
+    expect(isFeatureOn('leave')).toBe(true);
+    expect(isFeatureOn('askHr')).toBe(false);
   });
 
   it('is off for anything but "true"', () => {

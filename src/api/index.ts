@@ -31,6 +31,7 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import { RemittanceModule } from './modules/remittance.module';
 import { DemoBookingModule } from './modules/demo-booking.module';
+import { DirectoryModule } from './modules/directory.module';
 import { EmploymentProfileModule } from './modules/employment-profile.module';
 import { ApprovalsModule } from './modules/approvals.module';
 import { HrDocumentModule } from './modules/hr-document.module';
@@ -39,9 +40,14 @@ import { HrModulesModule } from './modules/hr-modules.module';
 import { LetterModule } from './modules/letter.module';
 import { ExitModule } from './modules/exit.module';
 import { OnboardingModule } from './modules/onboarding.module';
+import { ProfileModule } from './modules/profile.module';
 import { SessionModule } from './modules/session.module';
 import { SpeakUpModule } from './modules/speak-up.module';
+import { StaffViewModule } from './modules/staff-view.module';
+import { StaffLoanModule } from './modules/staff-loan.module';
 import { TicketModule } from './modules/ticket.module';
+import { ClaimModule } from './modules/claim.module';
+import { LeaveModule } from './modules/leave.module';
 import { TimeTrackingModule } from './modules/time-tracking.module';
 
 let authToken: string;
@@ -190,6 +196,9 @@ export class $api {
   // F-03
   static employmentProfile = new EmploymentProfileModule(this.$axios);
 
+  // M11-01
+  static directory = new DirectoryModule(this.$axios);
+
   // L-03
   static session = new SessionModule(this.$axios);
 
@@ -204,15 +213,25 @@ export class $api {
   // B-04
   static hrModules = new HrModulesModule(this.$axios);
 
+  // L-05
+  static staffView = new StaffViewModule(this.$axios);
+
   // M06-05
   static letter = new LetterModule(this.$axios);
 
   // M12-01
   static ticket = new TicketModule(this.$axios);
   static onboarding = new OnboardingModule(this.$axios);
+  static profile = new ProfileModule(this.$axios);
   static exit = new ExitModule(this.$axios);
+  static staffLoan = new StaffLoanModule(this.$axios);
   static speakUp = new SpeakUpModule(this.$axios);
+  // M03-01
+  static claims = new ClaimModule(this.$axios);
   static timeTracking = new TimeTrackingModule(this.$axios);
+
+  // M04-01
+  static leave = new LeaveModule(this.$axios);
 
   static async joinWaitList(email: string, name: string) {
     await $api.$axios().post('/join-wait-list', { email, name });

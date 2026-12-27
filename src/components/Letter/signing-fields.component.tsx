@@ -9,7 +9,7 @@ import { InputV2 } from '../Input/Input.component';
 const DAYS_TO_SIGN = 14;
 const ORDERS: { value: LetterOrder; label: string }[] = [
   { value: 'company_first', label: 'The company' },
-  { value: 'employee_first', label: 'The employee' },
+  { value: 'employee_first', label: 'The person it is for' },
 ];
 
 export type SigningErrors = { signatory?: string; date?: string };
