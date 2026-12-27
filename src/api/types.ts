@@ -818,7 +818,8 @@ export type ApprovalType =
   | 'bank_change'
   | 'shift_swap'
   | 'timesheet'
-  | 'advance';
+  | 'advance'
+  | 'staff_loan';
 
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
@@ -1540,6 +1541,58 @@ export type StaffLoan = {
 };
 export type StaffLoanDetails = StaffLoan & {
   schedule: { planned: LoanScheduleLine[]; remaining: LoanScheduleLine[] };
+  /** null when nothing waits for a signature */
+  agreement: StaffLoanAgreement | null;
+};
+export type StaffLoanAgreement = {
+  /** false while signing is off for the company */
+  available: boolean;
+  /** the letter to sign; null until it is sent */
+  requestId: string | null;
+  status: string | null;
+  signBy: string | null;
+  companySigned: boolean;
+};
+export type StaffLoanTerms = {
+  principalKobo: number;
+  instalmentKobo: number;
+  startMonth: string;
+  startYear: number;
+};
+/** What HR sees beside a request. */
+export type StaffLoanReview = {
+  usualNetPayKobo: number | null;
+  otherDeductionsKobo: number;
+  limitKobo: number;
+  shareOfPay: number | null;
+  problems: string[];
+  warnings: string[];
+  earlierLoans: {
+    id: string;
+    status: StaffLoanStatus;
+    principalKobo: number;
+  }[];
+  needsSecondApprover: boolean;
+  approval: ApprovalRequest | null;
+};
+export type StaffLoanPolicy = {
+  maxPrincipalKobo: number | null;
+  minTermMonths: number;
+  maxTermMonths: number;
+  deductionLimit: { numerator: number; denominator: number };
+  minServiceMonths: number;
+  oneOpenLoanPerEmployee: boolean;
+  secondApproverAboveKobo: number | null;
+};
+export type StaffLoanPayout = {
+  payout: {
+    method: 'next_payroll' | 'outside';
+    state: 'pending' | 'releasing' | 'paid' | 'cancelled' | 'released';
+    period: LoanPeriod | null;
+    endedReason: string | null;
+  } | null;
+  /** why a payroll payout is not paid yet */
+  waiting: string | null;
 };
 export type StaffLoanEntry = {
   id: string;

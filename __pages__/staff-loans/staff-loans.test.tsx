@@ -98,6 +98,7 @@ const loan: StaffLoanDetails = {
   reason: null,
   imported: null,
   proposedTerms: null,
+  agreement: null,
   balanceKobo: 30_000_000,
   paidOutKobo: 50_000_000,
   repaidKobo: 20_000_000,

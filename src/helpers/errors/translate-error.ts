@@ -368,6 +368,22 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'This loan has changed since you opened it. Refresh the page and try again.',
   ],
   [
+    /^(this request|this loan) (has already been decided|has nothing to sign)\.?$/,
+    'This loan has changed since you opened it. Refresh the page and try again.',
+  ],
+  [
+    /^this loan needs a second approver\. switch on approvals first\.$/,
+    'A loan this large needs two people to approve it. Ask us to switch on Approvals for your company, or lower the amount.',
+  ],
+  [
+    /^signing is not switched on$/,
+    'Signing is not switched on for your company yet.',
+  ],
+  [
+    /^you cannot decide your own request$/,
+    'You cannot decide your own request. Ask another administrator.',
+  ],
+  [
     /^the payment date cannot be in the future$/,
     'The payment date cannot be in the future.',
   ],

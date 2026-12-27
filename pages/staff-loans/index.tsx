@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import type { NextPage } from 'next';
+import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
@@ -17,13 +18,16 @@ import { TableEmptyState } from '@/components/EmptyState/table-emptystate.compon
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { EmployeeSelect } from '@/components/EmploymentProfile/employee-select.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
-import { HrFilter } from '@/components/HrPage/hr-page.component';
-import { PageFrame } from '@/components/Onboarding/onboarding-frame.component';
+import {
+  HrFilter,
+  StaffLoansFrame,
+} from '@/components/HrPage/hr-page.component';
 import { Pagination } from '@/components/Pagination/pagination.component';
 import { LoanFigures } from '@/components/StaffLoans/loan-figures.component';
 import {
   LOAN_CHIPS,
   loanMoney,
+  loanSize,
   periodLabel,
   STATUS_OPTIONS,
   statusLabel,
@@ -40,6 +44,7 @@ type Params = {
 };
 
 const StaffLoansPage: NextPage = () => {
+  const router = useRouter();
   const enabled = isFeatureOn('staffLoans');
   const administrator = useAppSelector((state) => state.administrator);
   const canWrite = Util.canActivate([['Payroll', 'write']], administrator);
@@ -104,14 +109,21 @@ const StaffLoansPage: NextPage = () => {
       {!enabled || switchedOff ? (
         <FeatureOff />
       ) : (
-        <PageFrame
-          title="Staff Loans"
+        <StaffLoansFrame
+          tab="loans"
           note="Repayments are taken from salary in each payroll."
           action={
             canWrite && (
-              <Link href="/staff-loans/import">
-                <a className="onboarding-link">Bring in existing loans</a>
-              </Link>
+              <div className="flex items-center gap-4">
+                <Link href="/staff-loans/import">
+                  <a className="onboarding-link">Bring in existing loans</a>
+                </Link>
+                <Button
+                  label="New loan"
+                  primary
+                  onClick={() => router.push('/staff-loans/new')}
+                />
+              </div>
             )
           }
         >
@@ -166,10 +178,7 @@ const StaffLoansPage: NextPage = () => {
                         <a>{personName(loan.employee)}</a>
                       </Link>
                       <span className="onboarding-table__note">
-                        Borrowed{' '}
-                        {loanMoney(
-                          loan.imported?.originalKobo ?? loan.principalKobo,
-                        )}
+                        {loanSize(loan)}
                       </span>
                     </td>
                     <td>
@@ -218,7 +227,7 @@ const StaffLoansPage: NextPage = () => {
               }))
             }
           />
-        </PageFrame>
+        </StaffLoansFrame>
       )}
     </DashboardLayout>
   );

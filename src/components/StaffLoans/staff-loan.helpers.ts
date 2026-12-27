@@ -2,6 +2,7 @@ import moment from 'moment';
 import * as XLSX from 'xlsx';
 import {
   LoanPeriod,
+  StaffLoan,
   StaffLoanEntry,
   StaffLoanImportRow,
   StaffLoanMonth,
@@ -263,3 +264,70 @@ export const warningWords = (codes: string[]) =>
     .map((code) => WARNINGS[code])
     .filter(Boolean)
     .join(' ');
+
+/** "Borrowed" only once the employee has had the money. */
+export const loanSize = (loan: StaffLoan) =>
+  loan.paidOutKobo > 0 || loan.imported
+    ? `Borrowed ${loanMoney(loan.imported?.originalKobo ?? loan.principalKobo)}`
+    : `Loan of ${loanMoney(loan.principalKobo)}`;
+
+// ------------------------------------------------------- terms of a new loan
+
+const TERM_PROBLEMS: Record<string, string> = {
+  employee_not_active: 'This employee is not active.',
+  service_unknown:
+    'We do not know when they started. Add a start date to their profile.',
+  service_too_short: 'They have not worked here long enough for a loan.',
+  over_max_principal: 'This is more than your largest loan.',
+  under_min_term: 'This is repaid in fewer months than you allow.',
+  over_max_term: 'This takes more months to repay than you allow.',
+  open_loan_exists: 'They already have an open loan.',
+  no_net_pay:
+    'They have no payslip yet, so we cannot work out what they can repay.',
+  over_deduction_limit:
+    'The repayment passes the share of their pay that can be deducted.',
+  start_in_past: 'The first repayment month has already passed.',
+};
+const TERM_WARNINGS: Record<string, string> = {
+  over_one_month_pay: 'This is more than one month of their pay.',
+};
+
+/** Why terms are refused. Empty when no code is one we know. */
+export const termWords = (codes: string[]) =>
+  codes
+    .map((code) => TERM_PROBLEMS[code])
+    .filter(Boolean)
+    .join(' ');
+
+export const termWarnings = (codes: string[]) =>
+  codes
+    .map((code) => TERM_WARNINGS[code])
+    .filter(Boolean)
+    .join(' ');
+
+/** The next twelve payroll months, starting with next month. */
+export const monthChoices = (from = moment()): LoanPeriod[] =>
+  Array.from({ length: 12 }, (_, index) => {
+    const at = moment(from)
+      .startOf('month')
+      .add(index + 1, 'months');
+    return { month: MONTHS[at.month()], year: at.year() };
+  });
+
+/** How many months an amount takes, the last one being what is left. */
+export const monthsToRepay = (principalKobo: number, instalmentKobo: number) =>
+  Math.ceil(principalKobo / instalmentKobo);
+
+const PAYOUT_WAITS: Record<string, string> = {
+  in_two_payrolls:
+    'It is in two payrolls. Remove it from one of them before you pay.',
+  payroll_in_progress: 'That payroll is being paid now.',
+  transfer_not_successful: 'The transfer has not gone through yet.',
+  bonus_not_paid_in_payroll: 'The payroll was paid without it.',
+  amount_differs: 'The amount in the payroll is not the loan amount.',
+  not_in_payroll: 'They are not in that payroll.',
+  month_passed: 'That month has passed and it was not paid.',
+};
+
+export const payoutWait = (code: string | null) =>
+  PAYOUT_WAITS[code ?? ''] ?? '';

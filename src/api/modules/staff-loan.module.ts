@@ -2,6 +2,7 @@ import { HttpRepository } from '../repo/http.repo';
 import {
   LoanPeriod,
   StaffLoan,
+  StaffLoanAgreement,
   StaffLoanChange,
   StaffLoanDetails,
   StaffLoanEntry,
@@ -9,7 +10,11 @@ import {
   StaffLoanImportRow,
   StaffLoanMonth,
   StaffLoanOutstanding,
+  StaffLoanPayout,
+  StaffLoanPolicy,
+  StaffLoanReview,
   StaffLoanSummary,
+  StaffLoanTerms,
 } from '../types';
 
 const BASE = '/hr/staff-loans';
@@ -108,6 +113,73 @@ export class StaffLoanModule extends HttpRepository {
     );
 
     return data;
+  }
+
+  // ------------------------------------------ asking, deciding, paying out
+
+  async getPolicy() {
+    return (await this.get<StaffLoanPolicy>(`${BASE}/policy`)).data;
+  }
+
+  async savePolicy(policy: StaffLoanPolicy) {
+    return (await this.put<StaffLoanPolicy>(`${BASE}/policy`, policy)).data;
+  }
+
+  async createLoan(
+    loan: StaffLoanTerms & { employeeId: string; reason?: string },
+  ) {
+    return (await this.post<StaffLoan>(BASE, loan)).data;
+  }
+
+  /** Only while the loan is requested. */
+  async getReview(id: string) {
+    return (await this.get<StaffLoanReview>(`${BASE}/${id}/review`)).data;
+  }
+
+  async setRequestTerms(id: string, terms: StaffLoanTerms) {
+    await this.put(`${BASE}/${id}/request`, terms);
+  }
+
+  async decide(id: string, approve: boolean, comment?: string) {
+    const { data } = await this.post<StaffLoan>(`${BASE}/${id}/decision`, {
+      approve,
+      comment,
+    });
+
+    return data;
+  }
+
+  async cancel(id: string, note?: string) {
+    await this.post(`${BASE}/${id}/cancel`, { note });
+  }
+
+  /** The agreement, or new terms. Pressing twice sends one. */
+  async sendAgreement(id: string) {
+    const { data } = await this.post<StaffLoanAgreement>(
+      `${BASE}/${id}/agreement`,
+      {},
+    );
+
+    return data;
+  }
+
+  async getPayout(id: string) {
+    return (await this.get<StaffLoanPayout>(`${BASE}/${id}/payout`)).data;
+  }
+
+  async payInPayroll(id: string) {
+    await this.post(`${BASE}/${id}/payout`, { method: 'next_payroll' });
+  }
+
+  async paidOutside(
+    id: string,
+    payment: { paidOn: string; outsideMethod: string; reference?: string },
+  ) {
+    await this.post(`${BASE}/${id}/payout`, { method: 'outside', ...payment });
+  }
+
+  async cancelPayout(id: string) {
+    await this.post(`${BASE}/${id}/payout/cancel`, {});
   }
 
   private async change(id: string, action: string, body?: object) {

@@ -9,6 +9,7 @@ interface HttpErrorExtras {
   rawMessage?: string;
   kind?: ErrorKind;
   title?: string;
+  problems?: string[];
 }
 
 interface ApiErrorBody {
@@ -16,6 +17,7 @@ interface ApiErrorBody {
   code?: unknown;
   requestId?: unknown;
   errors?: unknown;
+  problems?: unknown;
 }
 
 const asText = (value: unknown) =>
@@ -29,6 +31,8 @@ export class HttpError extends Error {
   public rawMessage?: string;
   public kind: ErrorKind;
   public title?: string;
+  /** Short codes, such as `over_max_term`. Turn them into words to show. */
+  public problems: string[];
 
   constructor(
     /** Safe to show to a client. */
@@ -43,6 +47,7 @@ export class HttpError extends Error {
     this.rawMessage = extras.rawMessage;
     this.kind = extras.kind || 'request';
     this.title = extras.title;
+    this.problems = extras.problems ?? [];
   }
 
   /** Every API error passes through here, so nothing raw gets past it. */
@@ -56,16 +61,21 @@ export class HttpError extends Error {
       // a bug in our own code, not an answer from the API
       const { message, kind } = translateError({ status: 500 });
 
-      return new HttpError(message, 0, {}, {
-        kind,
-        rawMessage: asText(axiosError?.message),
-      });
+      return new HttpError(
+        message,
+        0,
+        {},
+        {
+          kind,
+          rawMessage: asText(axiosError?.message),
+        },
+      );
     }
 
     const { response, config, code } = axiosError;
-    const data = (response?.data && typeof response.data === 'object'
-      ? response.data
-      : {}) as ApiErrorBody;
+    const data = (
+      response?.data && typeof response.data === 'object' ? response.data : {}
+    ) as ApiErrorBody;
     const status = response?.status || 0;
     const rawMessage = asText(data.message) || axiosError.message;
     const { message, kind, title } = translateError({
@@ -83,7 +93,14 @@ export class HttpError extends Error {
       message,
       status,
       translateFieldErrors(data.errors) as Record<string, string>,
-      { rawMessage, kind, title },
+      {
+        rawMessage,
+        kind,
+        title,
+        problems: Array.isArray(data.problems)
+          ? data.problems.filter((code) => typeof code === 'string')
+          : [],
+      },
     );
   }
 }

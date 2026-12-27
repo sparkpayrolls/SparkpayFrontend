@@ -31,6 +31,7 @@ import {
   OnboardingCard,
   PageFrame,
 } from '@/components/Onboarding/onboarding-frame.component';
+import { LoanNextStep } from '@/components/StaffLoans/loan-next-step.component';
 import {
   LoanAction,
   LoanActionModal,
@@ -39,6 +40,7 @@ import {
   entryLabel,
   isRunning,
   loanMoney,
+  loanSize,
   monthLabel,
   periodLabel,
   samePeriod,
@@ -119,7 +121,6 @@ const StaffLoanPage: NextPage = () => {
     });
 
   const running = !!loan && isRunning(loan.status);
-  const borrowed = loan ? loan.imported?.originalKobo ?? loan.principalKobo : 0;
 
   return (
     <DashboardLayout pageTitle="Staff loan">
@@ -137,7 +138,7 @@ const StaffLoanPage: NextPage = () => {
         <PageFrame
           back={{ href: '/staff-loans', label: 'Staff Loans' }}
           title={personName(loan.employee)}
-          note={`${statusLabel(loan.status)} · Borrowed ${loanMoney(borrowed)}`}
+          note={`${statusLabel(loan.status)} · ${loanSize(loan)}`}
         >
           {loan.proposedTerms && (
             <HrNotice
@@ -288,16 +289,25 @@ const StaffLoanPage: NextPage = () => {
               </HrSection>
             </div>
             <div className="onboarding__stack is-side">
+              <LoanNextStep loan={loan} canWrite={canWrite} onChange={load} />
               <OnboardingCard title="Loan">
                 <HrFacts
                   items={[
                     {
                       label: 'Left to repay',
-                      value: loanMoney(loan.balanceKobo),
+                      value:
+                        loan.paidOutKobo > 0 && loanMoney(loan.balanceKobo),
                     },
                     {
                       label: 'Monthly repayment',
                       value: loanMoney(loan.instalmentKobo),
+                    },
+                    {
+                      label: 'First repayment',
+                      value:
+                        ['requested', 'approved', 'signed'].includes(
+                          loan.status,
+                        ) && periodLabel(loan.startPeriod),
                     },
                     {
                       label: 'Last repayment',

@@ -1,12 +1,11 @@
 import NiceModal from '@ebay/nice-modal-react';
-import { FormEvent, PropsWithChildren, useState } from 'react';
+import { useState } from 'react';
 import { $api } from 'src/api';
 import { LoanPeriod, StaffLoan } from 'src/api/types';
 import { Options } from '../AskHr/options.component';
-import { Button } from '../Button/Button.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
-import { FormError } from '../Shared/form-error.component';
+import { LoanForm } from './loan-form.component';
 import {
   loanMoney,
   newRequestId,
@@ -16,55 +15,6 @@ import {
 
 type IDone = { onDone(): void };
 type IAction = IDone & { loan: StaffLoan };
-
-type ILoanForm = IDone & {
-  submit: string;
-  failed: string;
-  /** False when a box needs fixing first. */
-  check?(): boolean;
-  send(): Promise<unknown>;
-};
-
-/** The parts every form here shares: one try at a time, and what went wrong. */
-const LoanForm = ({
-  submit,
-  failed,
-  check,
-  send,
-  onDone,
-  children,
-}: PropsWithChildren<ILoanForm>) => {
-  const [failure, setFailure] = useState<unknown>(null);
-  const [saving, setSaving] = useState(false);
-
-  const onSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    setFailure(null);
-    if (check && !check()) return;
-    setSaving(true);
-    try {
-      await send();
-      onDone();
-    } catch (error) {
-      setFailure(error);
-      setSaving(false);
-    }
-  };
-
-  return (
-    <form className="onboarding-fields" onSubmit={onSubmit} noValidate>
-      {children}
-      <FormError error={failure} title={failed} />
-      <Button
-        label={submit}
-        type="submit"
-        primary
-        showSpinner={saving}
-        disabled={saving}
-      />
-    </form>
-  );
-};
 
 export const PauseLoanForm = ({ loan, onDone }: IAction) => {
   const [note, setNote] = useState('');
