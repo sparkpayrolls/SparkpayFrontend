@@ -58,6 +58,8 @@ export const ERROR_TEXT = {
     'We could not check your details because of a problem on our side. Your details are safe. Try again later or contact support.',
   accountDetails:
     'We could not confirm these details. Check the bank and the account number.',
+  accountNotConfirmed:
+    'We could not confirm this account. Check the bank and the account number. If they are right, try again in a few minutes.',
   bankingPartnerDown:
     'Our banking partner is not responding. Your details are safe. Try again in a few minutes.',
   pendingMoney:
@@ -516,6 +518,38 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
   ],
 ];
 
+/**
+ * Codes the API sends with a bank or BVN check that failed (E-05). They come
+ * before the text, which no longer says what the provider answered.
+ * BANK_DETAILS_REFUSED is left to the rules for each request below.
+ */
+const BANK_CODES: Record<string, { kind: ErrorKind; message: string }> = {
+  BANK_PARTNER_UNAVAILABLE: {
+    kind: 'server',
+    message: ERROR_TEXT.bankingPartnerDown,
+  },
+  BANK_DETAILS_NOT_CHECKED: { kind: 'server', message: ERROR_TEXT.ourSetup },
+  BANK_ACCOUNT_NOT_CONFIRMED: {
+    kind: 'request',
+    message: ERROR_TEXT.accountNotConfirmed,
+  },
+  ACCOUNT_REFUSED: { kind: 'request', message: ERROR_TEXT.accountDetails },
+  BVN_REFUSED: { kind: 'request', message: ERROR_TEXT.bankDetails },
+  BVN_NAME_MISMATCH: {
+    kind: 'request',
+    message: 'The name on the BVN does not match the name on the account.',
+  },
+  BANK_NOT_SUPPORTED: {
+    kind: 'request',
+    message: 'This bank is not available. Use another bank.',
+  },
+  BANK_INVALID: { kind: 'request', message: 'Choose a bank from the list.' },
+  ACCOUNT_NUMBER_TOO_SHORT: {
+    kind: 'request',
+    message: 'Enter the full account number.',
+  },
+};
+
 const pathOf = (url = '') =>
   url
     .replace(/^https?:\/\/[^/]+/, '')
@@ -643,6 +677,21 @@ export const translateError = (details: ErrorDetails): TranslatedError => {
         requestId,
       ),
     };
+  }
+
+  const coded = BANK_CODES[details.apiCode || ''];
+  if (coded) {
+    return {
+      kind: coded.kind,
+      message:
+        coded.kind === 'server'
+          ? withReference(coded.message, requestId)
+          : coded.message,
+    };
+  }
+
+  if (details.apiCode === 'BANK_DETAILS_REFUSED' && !isBankCheck) {
+    return { kind: 'request', message: ERROR_TEXT.accountDetails };
   }
 
   const known = knownMessage(rawMessage);
