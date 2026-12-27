@@ -40,6 +40,9 @@ export const ModuleGate = ({ children }: PropsWithChildren<unknown>) => {
         <DashboardLayout pageTitle={hrModule.title} loading={!open}>
           {open && (
             <NotInPlan
+              // another module's page asks for that module
+              key={hrModule.key}
+              feature={hrModule.key}
               title={hrModule.title}
               description={hrModule.description}
             />
