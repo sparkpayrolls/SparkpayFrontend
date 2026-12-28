@@ -43,6 +43,7 @@ jest.mock('src/api', () => ({
       sendAgreement: jest.fn(),
       getPayout: jest.fn(),
       payInPayroll: jest.fn(),
+      payFromWallet: jest.fn(),
       paidOutside: jest.fn(),
       cancelPayout: jest.fn(),
     },
@@ -436,6 +437,133 @@ describe('Deciding a staff loan (M16-02)', () => {
     await waitFor(() =>
       expect(api.cancelPayout).toHaveBeenCalledWith('loan-1'),
     );
+  });
+
+  describe('paid from the SparkPay wallet', () => {
+    const WALLET = 'Pay from your SparkPay wallet';
+    const wallet = (
+      state: string | null,
+      waiting: string | null = null,
+      endedReason: string | null = null,
+    ) => ({
+      payout: state && { method: 'wallet', state, period: null, endedReason },
+      waiting,
+      paysFromWallet: true,
+    });
+    const button = (name: string) => screen.queryByRole('button', { name });
+
+    it('says before signing that the money then leaves the wallet', async () => {
+      api.getPayout.mockResolvedValue(wallet(null));
+      step({ status: 'approved', agreement });
+
+      expect(
+        await screen.findByText(/250,000 goes from your SparkPay wallet/),
+      ).toBeInTheDocument();
+    });
+
+    it('does not say so for a loan from before SparkPay', async () => {
+      api.getPayout.mockResolvedValue(wallet(null));
+      step({ status: 'approved', agreement, origin: 'import' });
+      await waitFor(() => expect(button('Send to sign')).toBeInTheDocument());
+
+      expect(api.getPayout).not.toHaveBeenCalled();
+      expect(screen.queryByText(/SparkPay wallet/)).not.toBeInTheDocument();
+    });
+
+    it('offers only the wallet, and shows the loan again after paying', async () => {
+      api.getPayout.mockResolvedValue(wallet(null));
+      api.payFromWallet.mockResolvedValue(wallet('pending', 'sending'));
+      step({ status: 'signed' });
+      await screen.findByRole('button', { name: WALLET });
+      expect(button('Pay with the next payroll')).not.toBeInTheDocument();
+      expect(button('I have already paid it')).not.toBeInTheDocument();
+
+      api.getPayout.mockResolvedValue(wallet('pending', 'sending'));
+      await press(WALLET);
+      expect(
+        await screen.findByText(/on its way to the employee/),
+      ).toBeInTheDocument();
+      expect(api.payFromWallet).toHaveBeenCalledWith('loan-1');
+      expect(onChange).toHaveBeenCalledTimes(1);
+      // money has left the wallet, so nothing here can stop or repeat it
+      expect(button(WALLET)).not.toBeInTheDocument();
+      expect(button('Take it out of payroll')).not.toBeInTheDocument();
+      expect(button('Cancel this loan')).not.toBeInTheDocument();
+
+      await press('Check again');
+      expect(onChange).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ['wallet_short', /not enough money in your SparkPay wallet/],
+      ['no_bank_details', /do not have the employee’s bank details/],
+      ['employee_inactive', /not active/],
+    ])('says why it waits: %s', async (reason, words) => {
+      api.getPayout.mockResolvedValue(wallet('waiting', reason, reason));
+      step({ status: 'signed' });
+
+      expect(await screen.findByText(words)).toBeInTheDocument();
+      expect(button(WALLET)).toBeInTheDocument();
+      expect(button('Cancel this loan')).toBeInTheDocument();
+    });
+
+    it('does not say it was paid when it still waits', async () => {
+      const saved = jest.spyOn(toast, 'success').mockReturnValue('');
+      const failed = jest.spyOn(toast, 'error').mockReturnValue('');
+      const short = wallet('waiting', 'wallet_short', 'wallet_short');
+      api.getPayout.mockResolvedValue(short);
+      api.payFromWallet.mockResolvedValue(short);
+      step({ status: 'signed' });
+      await press(WALLET);
+
+      await waitFor(() => expect(failed).toHaveBeenCalled());
+      expect(saved).not.toHaveBeenCalled();
+      saved.mockRestore();
+      failed.mockRestore();
+    });
+
+    it('says the money is back after a failure, and can try again', async () => {
+      api.getPayout.mockResolvedValue(wallet('released', null, 'bank_failed'));
+      step({ status: 'signed' });
+
+      expect(
+        await screen.findByText(/The money is back in your wallet/),
+      ).toBeInTheDocument();
+      expect(button(WALLET)).toBeInTheDocument();
+    });
+
+    it('lets HR record a loan that is too big for one transfer', async () => {
+      api.getPayout.mockResolvedValue(wallet('waiting', 'over_bank_limit'));
+      step({ status: 'signed' });
+
+      expect(await screen.findByText(/₦10,000,000/)).toBeInTheDocument();
+      expect(button(WALLET)).not.toBeInTheDocument();
+      expect(button('I have already paid it')).toBeInTheDocument();
+    });
+
+    it('still takes a loan out of payroll that was put there before', async () => {
+      api.getPayout.mockResolvedValue({
+        payout: { method: 'next_payroll', state: 'pending', period: NEXT },
+        waiting: 'waiting_for_payroll',
+        paysFromWallet: true,
+      });
+      step({ status: 'signed' });
+
+      expect(
+        await screen.findByText(/It will be paid with the/),
+      ).toBeInTheDocument();
+      expect(button('Take it out of payroll')).toBeInTheDocument();
+      expect(button(WALLET)).not.toBeInTheDocument();
+    });
+
+    it('shows no button to somebody who can only look', async () => {
+      api.getPayout.mockResolvedValue(wallet('waiting', 'wallet_short'));
+      step({ status: 'signed' }, false);
+      await screen.findByText(/not enough money/);
+
+      expect(button(WALLET)).not.toBeInTheDocument();
+      expect(button('Cancel this loan')).not.toBeInTheDocument();
+    });
   });
 
   it('records a payment made outside SparkPay', async () => {

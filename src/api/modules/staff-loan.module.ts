@@ -187,6 +187,14 @@ export class StaffLoanModule extends HttpRepository {
     return (await this.get<StaffLoanPayout>(`${BASE}/${id}/payout`)).data;
   }
 
+  async payFromWallet(id: string) {
+    return (
+      await this.post<StaffLoanPayout>(`${BASE}/${id}/payout`, {
+        method: 'wallet',
+      })
+    ).data;
+  }
+
   async payInPayroll(id: string) {
     await this.post(`${BASE}/${id}/payout`, { method: 'next_payroll' });
   }

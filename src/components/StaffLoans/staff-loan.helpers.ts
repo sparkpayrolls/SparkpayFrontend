@@ -6,6 +6,7 @@ import {
   StaffLoanEntry,
   StaffLoanImportRow,
   StaffLoanMonth,
+  StaffLoanPayout,
   StaffLoanStatus,
 } from 'src/api/types';
 import { Util } from 'src/helpers/util';
@@ -329,6 +330,33 @@ const PAYOUT_WAITS: Record<string, string> = {
   amount_differs: 'The amount in the payroll is not the loan amount.',
   not_in_payroll: 'They are not in that payroll.',
   month_passed: 'That month has passed and it was not paid.',
+};
+
+const WALLET_WAITS: Record<string, string> = {
+  wallet_short:
+    'There is not enough money in your SparkPay wallet. Add money and we will pay it.',
+  no_bank_details:
+    'We do not have the employee\u2019s bank details. Add them and we will pay it.',
+  employee_inactive:
+    'This employee is not active, so we have not paid it. Make them active, or cancel the loan.',
+  over_bank_limit:
+    'It is above \u20a610,000,000, the most we can send at once. Pay it yourself, then record it here.',
+  sending:
+    'The money has left your wallet and is on its way to the employee. Repayments start once the bank confirms it.',
+  being_checked:
+    'We are checking this payment with the bank. You do not need to do anything.',
+};
+
+/** Where a loan paid from the SparkPay wallet is now. */
+export const walletPayoutWords = ({ payout, waiting }: StaffLoanPayout) => {
+  if (waiting && WALLET_WAITS[waiting]) return WALLET_WAITS[waiting];
+  if (payout?.method === 'wallet' && payout.state === 'released') {
+    return payout.endedReason === 'not_charged'
+      ? 'It was not paid, and nothing left your wallet. You can try again.'
+      : 'The bank did not pay it. The money is back in your wallet. Check the employee\u2019s bank details, then try again.';
+  }
+
+  return 'The money goes from your SparkPay wallet to the employee\u2019s salary account.';
 };
 
 export const payoutWait = (code: string | null) =>

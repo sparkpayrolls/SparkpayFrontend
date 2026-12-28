@@ -2130,13 +2130,21 @@ export type StaffLoanPolicy = {
 };
 export type StaffLoanPayout = {
   payout: {
-    method: 'next_payroll' | 'outside';
-    state: 'pending' | 'releasing' | 'paid' | 'cancelled' | 'released';
+    method: 'next_payroll' | 'outside' | 'wallet';
+    state:
+      | 'waiting'
+      | 'pending'
+      | 'releasing'
+      | 'paid'
+      | 'cancelled'
+      | 'released';
     period: LoanPeriod | null;
     endedReason: string | null;
   } | null;
-  /** why a payroll payout is not paid yet */
+  /** why it is not paid yet */
   waiting: string | null;
+  /** loans are paid from the SparkPay wallet, the only way to offer */
+  paysFromWallet?: boolean;
 };
 export type StaffLoanEntry = {
   id: string;
