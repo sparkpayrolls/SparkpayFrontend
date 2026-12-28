@@ -41,9 +41,13 @@ export const isDark = () =>
 
 /**
  * Runs before the first paint (pages/_document), so a dark page never flashes
- * white. A saved choice means the theme was on at the last visit.
+ * white. `on` is the dark theme switch as the site was built; with it off the
+ * script does nothing. With no choice yet it follows the device.
  */
-export const THEME_SCRIPT = `(function(){try{var c=localStorage.getItem('${KEY}');if(c&&${DASHBOARD_PAGES}.test(location.pathname)&&(c==='dark'||(c==='device'&&matchMedia('${DEVICE_DARK}').matches))){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();`;
+export const themeScript = (on: boolean) =>
+  on
+    ? `(function(){try{var c=localStorage.getItem('${KEY}')||'device';if(${DASHBOARD_PAGES}.test(location.pathname)&&(c==='dark'||(c==='device'&&matchMedia('${DEVICE_DARK}').matches))){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();`
+    : '';
 
 const useBrowserLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -83,6 +87,28 @@ export const useTheme = (pathname: string, configReady: boolean) => {
       device?.removeEventListener?.('change', show);
     };
   }, [on, configReady]);
+};
+
+/**
+ * V-18: the person's choice, kept the same in every place that shows it (the
+ * top bar and Profile).
+ */
+export const useThemeChoice = () => {
+  const [choice, setChoice] = useState<ThemeChoice>(savedTheme);
+
+  useEffect(() => {
+    const update = () => setChoice(savedTheme());
+    update();
+    window.addEventListener(CHANGED, update);
+    window.addEventListener('storage', update);
+
+    return () => {
+      window.removeEventListener(CHANGED, update);
+      window.removeEventListener('storage', update);
+    };
+  }, []);
+
+  return [choice, saveTheme] as const;
 };
 
 /** Draws a chart again when the theme changes. */

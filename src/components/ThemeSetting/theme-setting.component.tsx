@@ -1,7 +1,6 @@
 import { Radio } from 'antd';
-import { useState } from 'react';
 import { isFeatureOn } from 'src/helpers/features';
-import { saveTheme, savedTheme, ThemeChoice } from 'src/helpers/theme';
+import { ThemeChoice, useThemeChoice } from 'src/helpers/theme';
 
 const CHOICES: { value: ThemeChoice; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -9,9 +8,12 @@ const CHOICES: { value: ThemeChoice; label: string }[] = [
   { value: 'device', label: 'Same as device' },
 ];
 
-/** T-02: Light, Dark or Same as device, remembered in this browser. */
+/**
+ * T-02: Light, Dark or Same as device, remembered in this browser. The switch
+ * in the top bar (V-18) saves to the same place, so the two always agree.
+ */
 export const ThemeSetting = () => {
-  const [choice, setChoice] = useState(savedTheme);
+  const [choice, setChoice] = useThemeChoice();
 
   if (!isFeatureOn('darkTheme')) return null;
 
@@ -24,10 +26,7 @@ export const ThemeSetting = () => {
         aria-labelledby="theme-setting"
         value={choice}
         options={CHOICES}
-        onChange={({ target }) => {
-          setChoice(target.value);
-          saveTheme(target.value);
-        }}
+        onChange={({ target }) => setChoice(target.value)}
       />
     </section>
   );

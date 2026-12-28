@@ -1,7 +1,5 @@
 import { LookIcon } from '@/components/Icon/look-icon.component';
-import Image from 'next/image';
 import { ChangeEventHandler, FormEventHandler } from 'react';
-import search_icon from '../../../public/svgs/search-icon.svg';
 import { InputV2 } from '../Input/Input.component';
 
 interface ISearchForm {
@@ -32,9 +30,6 @@ export const SearchForm = (props: ISearchForm) => {
         name="search"
         size={18}
         className="search-icon"
-        old={
-          <Image src={search_icon} alt="search icon" className="search-icon" />
-        }
       />
     </form>
   );

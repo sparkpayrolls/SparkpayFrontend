@@ -1,6 +1,6 @@
 // eslint-disable-next-line @next/next/no-document-import-in-page
 import Document, { Html, Head, Main, NextScript } from 'next/document';
-import { THEME_SCRIPT } from 'src/helpers/theme';
+import { themeScript } from 'src/helpers/theme';
 
 class MyDocument extends Document {
   render() {
@@ -36,7 +36,11 @@ class MyDocument extends Document {
           {/* the dashboard's own theme, for the same reason (T-02) */}
           <script
             // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+            dangerouslySetInnerHTML={{
+              __html: themeScript(
+                process.env.NEXT_PUBLIC_FEATURE_DARK_THEME === 'true',
+              ),
+            }}
           />
           <Main />
           <NextScript />

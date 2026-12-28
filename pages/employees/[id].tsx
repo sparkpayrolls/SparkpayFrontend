@@ -4,12 +4,10 @@ import { DirectorySetting } from '@/components/Employee/directory-setting.compon
 import { Tab } from '@/components/Tab/tab.component';
 import { NextPage } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import withAuth from 'src/helpers/HOC/withAuth';
 import DashboardLayout from 'src/layouts/dashboard-layout/DashBoardLayout';
-import BackIcon from '../../public/svgs/backicon.svg';
 import { Addon } from '@/components/Employee/addon.component';
 import { IF } from '@/components/Misc/if.component';
 import { EmployeePayrollHistory } from '@/components/Employee/payroll-history.component/payroll-history.component';
@@ -48,13 +46,6 @@ const EmployeeDetailPage: NextPage = () => {
                   name="chevron-left"
                   size={22}
                   className="employee-details__back-icon"
-                  old={
-                    <Image
-                      src={BackIcon}
-                      alt="back-icon"
-                      className="employee-details__back-icon"
-                    />
-                  }
                 />
               </a>
             </Link>

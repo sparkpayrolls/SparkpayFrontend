@@ -38,11 +38,7 @@ export const config = () => ({
   // and the employee app's side (L-04); the server's switches still decide
   featureSharedLogin: _env.NEXT_PUBLIC_FEATURE_SHARED_LOGIN === 'true',
   employeeAppUrl: _env.NEXT_PUBLIC_EMPLOYEE_APP_URL,
-  // V-10: the dashboard's new look, off until every page is done
-  featureNewLook: _env.NEXT_PUBLIC_FEATURE_NEW_LOOK === 'true',
-  // V-15: Legacy and Modern tabs for comparing the looks, staging only
-  featureLookTabs: _env.NEXT_PUBLIC_FEATURE_LOOK_TABS === 'true',
-  // T-02: Light, Dark or Same as device, chosen in Profile
+  // T-02: Light, Dark or Same as device, chosen in Profile or the top bar
   featureDarkTheme: _env.NEXT_PUBLIC_FEATURE_DARK_THEME === 'true',
 });
 

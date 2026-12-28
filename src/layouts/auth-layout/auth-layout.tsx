@@ -2,7 +2,6 @@ import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PropsWithChildren } from 'react';
-import { isFeatureOn } from 'src/helpers/features';
 import { useTawkto } from 'src/helpers/hooks/use-tawkto';
 import auth_frame from '../../../public/svgs/auth-frame.svg';
 import logo_white from '../../../public/svgs/logo-white.svg';
@@ -63,8 +62,6 @@ export const AuthLayout = (props: PropsWithChildren<IAuthLayout>) => {
     return <AuthHead />;
   }
 
-  const modern = isFeatureOn('newLook');
-
   return (
     <div className="login">
       <AuthHead />
@@ -81,14 +78,11 @@ export const AuthLayout = (props: PropsWithChildren<IAuthLayout>) => {
 
         <div className="login__side-info--txt-area">
           <h3 className="login__side-info--text">
-            {modern
-              ? 'Everyone paid, every deduction worked out.'
-              : 'Simple and Effective Payroll Management'}
+            Everyone paid, every deduction worked out.
           </h3>
           <p className="login__side-info--subtext">
-            {modern
-              ? 'SparkPay works out tax, pension and NHF for each employee, then pays them from your wallet.'
-              : 'Ease from payroll stress and manual computation through a synchronised and automated payroll system.'}
+            SparkPay works out tax, pension and NHF for each employee, then
+            pays them from your wallet.
           </p>
         </div>
         <div className="login__side-info--gradient"></div>

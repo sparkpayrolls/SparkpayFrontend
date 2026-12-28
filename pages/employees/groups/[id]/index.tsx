@@ -1,8 +1,6 @@
 import { LookIcon } from '@/components/Icon/look-icon.component';
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import backicon from '../../../../public/svgs/back-icon.svg';
 import DashboardLayout from 'src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { Tab } from '@/components/Tab/tab.component';
@@ -29,13 +27,6 @@ const GroupDetailsPage = () => {
                     name="chevron-left"
                     size={22}
                     className="group-details__prev-icon"
-                    old={
-                      <Image
-                        src={backicon}
-                        alt="group-details-image"
-                        className="group-details__prev-icon"
-                      />
-                    }
                   />
                 </a>
               </Link>

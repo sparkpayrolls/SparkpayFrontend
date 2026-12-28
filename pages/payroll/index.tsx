@@ -1,10 +1,8 @@
 import { LookIcon } from '@/components/Icon/look-icon.component';
 import type { NextPage } from 'next';
-import Image from 'next/image';
 import Head from 'next/head';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
 import { Button } from '../../src/components/Button/Button.component';
-import Plus from '../../public/svgs/add-fill.svg';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { PayrollTable } from '@/components/Table/payroll-table.component';
 
@@ -26,7 +24,6 @@ const PayrollDetails: NextPage = () => {
                     <LookIcon
                       name="plus"
                       size={18}
-                      old={<Image src={Plus} alt="plus icon"></Image>}
                     />{' '}
                     {'Create Payroll'}
                   </>

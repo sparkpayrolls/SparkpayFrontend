@@ -109,7 +109,7 @@
   td {
     text-align: left;
     padding: 17px;
-    border-bottom: 1px solid var(--canvas);
+    border-bottom: 1px solid var(--table-head);
     padding-top: 30px;
     font-weight: 500;
     font-size: 14px;
@@ -118,7 +118,7 @@
   }
 
   &__employeeTitle {
-    background-color: var(--canvas);
+    background-color: var(--table-head);
     font-style: normal;
     font-size: 14px;
     line-height: 16px;

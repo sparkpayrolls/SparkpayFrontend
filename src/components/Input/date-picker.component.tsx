@@ -5,9 +5,7 @@ import Multi, {
   DatePickerProps as DatePickerPropsMulti,
 } from 'react-multi-date-picker';
 import classNames from 'classnames';
-import Image from 'next/image';
 import { FocusEvent, useState } from 'react';
-import calendar from '../../../public/svgs/Calendar.svg';
 import { Spinner } from '../Spinner/Spinner.component';
 import { IDatePicker } from '../types';
 import { Text } from '../Typography/Text';
@@ -54,7 +52,6 @@ export const DatePicker = (props: IDatePicker & DatePickerProps) => {
             <LookIcon
               name="calendar-event"
               size={20}
-              old={<Image src={calendar} alt="calendar-icon" />}
             />
           )}
         </span>
@@ -122,7 +119,6 @@ const Multiple = (props: IMultiple & CalendarProps & DatePickerPropsMulti) => {
             <LookIcon
               name="calendar-event"
               size={20}
-              old={<Image src={calendar} alt="calendar-icon" />}
             />
           )}
         </span>
@@ -185,7 +181,6 @@ const RangePicker = (props: IDatePicker & RangePickerProps) => {
             <LookIcon
               name="calendar-event"
               size={20}
-              old={<Image src={calendar} alt="calendar-icon" />}
             />
           )}
         </span>

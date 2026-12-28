@@ -1,5 +1,6 @@
 import { Container } from '@/components/Shared/container.component';
 import { BackSVG } from '@/components/svg';
+import { ThemeSwitch } from '@/components/ThemeSwitch/theme-switch.component';
 import Head from 'next/head';
 import Link from 'next/link';
 import { PropsWithChildren, ReactNode } from 'react';
@@ -96,6 +97,8 @@ const DashboardLayoutV2 = (
             </div>
 
             <div style={{ width: '100%' }}>{props.rightTitleContent}</div>
+
+            <ThemeSwitch className="dashboard-layout-v2__theme-switch" />
           </Container>
           <div className="dashboard-layout-v2__content">{props.children}</div>
         </div>

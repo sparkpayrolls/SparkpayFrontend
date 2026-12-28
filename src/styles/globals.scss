@@ -58,7 +58,7 @@
 @import './components/tax-pane';
 @import './components/chart';
 @import './components/app-loader';
-@import './components/look-tabs';
+@import './components/theme-switch';
 @import './components/success-message';
 @import './components/organization-settings';
 @import './components/org-info';
@@ -93,6 +93,6 @@
 @import './pages/tax-group-details';
 @import './pages/pricing';
 
-// Last, so it wins while the new look is on
+// Last, so the dashboard's look wins over the older styles above
 @import './new-look/index';
 @import './dark';

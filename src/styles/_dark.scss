@@ -72,7 +72,7 @@
     --ag-foreground-color: var(--heading);
     --ag-secondary-foreground-color: var(--text);
     --ag-disabled-foreground-color: var(--muted);
-    --ag-header-background-color: var(--canvas);
+    --ag-header-background-color: var(--table-head);
     --ag-header-foreground-color: var(--text);
     --ag-odd-row-background-color: var(--surface);
     --ag-row-hover-color: var(--hover);
@@ -169,4 +169,16 @@
   .letter-preview {
     color-scheme: light;
   }
+}
+
+// V-18: menu icons, easy to see on the dark menu. The lighter half of each
+// icon is drawn see-through, which almost disappears on navy.
+[data-theme='dark'] .dashboard-navigation svg path[opacity] {
+  opacity: 0.6;
+}
+
+// the main total on the payroll page is navy in light, which is the color of
+// words in dark, so it takes the brand blue instead
+[data-theme='dark'] .total-card--primary .total-card__content {
+  background: var(--brand);
 }

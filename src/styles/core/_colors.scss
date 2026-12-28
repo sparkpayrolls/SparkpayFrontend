@@ -7,6 +7,12 @@
   // Only the modern look uses these two
   --panel: #f8f9fb;
   --underline: #c2ccda;
+  // V-18: Legacy's number cards and table heading rows (and the thin lines
+  // between rows), which used canvas before the page turned white
+  --card-muted: #f7f9fb;
+  --table-head: #f7f9fb;
+  // V-18: menu icons
+  --nav-icon: #b9c8d4;
   --app-font:
     'Karla', 'Helvetica Neue', 'Helvetica', 'Arial', system-ui, sans-serif;
   --surface: #ffffff;
@@ -136,10 +142,11 @@
   --shadow-raised: 0px 2px 8px rgba(205, 217, 229, 0.52);
 }
 
-// V-10: the new look, from prd/v-design-refresh.md in sparkpay-planning. On only
-// while NEXT_PUBLIC_FEATURE_NEW_LOOK is true; see helpers/new-look.
+// V-10 and V-18: the dashboard's look, on every dashboard page (the public
+// website keeps its own); see helpers/new-look.
 .new-look {
   --panel: #eff3f9;
+  --nav-icon: #0b2253;
   --underline: #9aa8bd;
   --app-font: 'Karla', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --text: #526079;
@@ -182,7 +189,6 @@
   --error-wash: #fdecea;
   --success-text: #0a7050;
   --success-bright: #0a7050;
-  --success-icon: #0a7050;
   --success-background: #e3f8f0;
   --warning-text: #8a5200;
   --warning-background: #fef3df;
@@ -195,7 +201,7 @@
   --shadow-raised: var(--shadow-popup);
 }
 
-// T-02: the dark theme, for both looks, so it comes last. On only while
+// T-02: the dark theme, so it comes last. On only while
 // NEXT_PUBLIC_FEATURE_DARK_THEME is true and the person's choice is dark; see
 // helpers/theme.
 [data-theme='dark'] {
@@ -240,6 +246,11 @@
 
   // names only this website has, from the same dark set
   --panel: #1a2033;
+  // V-18: raised navy, so cards and table headings show on the page
+  --card-muted: #212941;
+  --table-head: #212941;
+  // V-18: menu icons that are easy to see on the dark menu
+  --nav-icon: #a9b4cc;
   --underline: #66718f;
   --text-black: #eef2fb;
   --brand-bright: #8fb1ff;
