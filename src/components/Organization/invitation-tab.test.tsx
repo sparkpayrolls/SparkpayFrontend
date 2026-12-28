@@ -55,3 +55,17 @@ it('lists an old invite whose company and role were deleted', async () => {
 
   expect(await screen.findByText('Accepted')).toBeInTheDocument();
 });
+
+it('sends people to their email to answer an invite', async () => {
+  (useRouter as jest.Mock).mockReturnValue({ isReady: true, query: {} });
+  ($api.admin.getInvites as jest.Mock).mockResolvedValueOnce({
+    data: [{ id: 'i1', company: null, role: null, status: 'Pending' }],
+    meta: { total: 1 },
+  });
+  render(<InvitationTab />);
+
+  expect(
+    await screen.findByText('Open the link in your email to answer'),
+  ).toBeInTheDocument();
+  expect(screen.queryByText('Accept')).toBeNull();
+});

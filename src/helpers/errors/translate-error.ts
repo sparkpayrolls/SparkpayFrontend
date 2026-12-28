@@ -168,6 +168,14 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'This invitation is no longer valid. Ask for a new one.',
   ],
   [
+    /^invitation was sent a moment ago$/,
+    'This invitation was sent a moment ago. Try again in five minutes.',
+  ],
+  [
+    /^this invite is for another account$/,
+    'This invitation is for a different account. Sign in with the email it was sent to.',
+  ],
+  [
     /^open the link in the invitation email to accept or decline it\.$/,
     'Open the link in the invitation email to accept or decline it.',
   ],

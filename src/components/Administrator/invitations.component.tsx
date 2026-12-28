@@ -74,6 +74,20 @@ export const Invitations = (props: IInvitations) => {
     };
   };
 
+  const onSendAgain = (id: string) => {
+    return async () => {
+      try {
+        setLoading(true);
+        await $api.admin.sendInvitationAgain(id);
+        toast.success('Invitation sent again');
+      } catch (error) {
+        notifyError(error, 'Invitation not sent');
+      } finally {
+        setLoading(false);
+      }
+    };
+  };
+
   const onWithdraw = (id: string) => {
     return async () => {
       try {
@@ -132,10 +146,10 @@ export const Invitations = (props: IInvitations) => {
                   action: onDelete(invitation.id),
                 });
               } else {
-                items.push({
-                  value: 'Withdraw',
-                  action: onWithdraw(invitation.id),
-                });
+                items.push(
+                  { value: 'Send again', action: onSendAgain(invitation.id) },
+                  { value: 'Withdraw', action: onWithdraw(invitation.id) },
+                );
               }
 
               return (

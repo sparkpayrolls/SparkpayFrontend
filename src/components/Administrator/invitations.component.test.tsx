@@ -11,6 +11,7 @@ jest.mock('src/api', () => ({
       getInvitations: jest.fn(),
       deleteInvitation: jest.fn(),
       withdrawInvitation: jest.fn(),
+      sendInvitationAgain: jest.fn(),
     },
   },
 }));
@@ -77,6 +78,24 @@ describe('Invitations', () => {
       ),
     );
     expect(screen.getByText('Withdraw')).toBeInTheDocument();
+  });
+
+  it('sends a pending invitation again', async () => {
+    admin.sendInvitationAgain.mockResolvedValue(undefined);
+    await show('Pending');
+
+    fireEvent.click(screen.getByText('Send again'));
+
+    await waitFor(() =>
+      expect(admin.sendInvitationAgain).toHaveBeenCalledWith('invite-1'),
+    );
+    expect(notifyError).not.toHaveBeenCalled();
+  });
+
+  it('does not offer it once the invitation is answered', async () => {
+    await show('Accepted');
+
+    expect(screen.queryByText('Send again')).not.toBeInTheDocument();
   });
 
   it('takes it off the list when the delete works', async () => {
