@@ -15,6 +15,7 @@ import { useCreatePayrollFormContext } from 'src/helpers/hooks/use-payroll-creat
 import { FormikError } from '@/components/Shared/formik-error.component';
 import { usePayrollSummaryPageLogic } from 'src/helpers/hooks/use-payroll-summary-page-logic.hook';
 import { Checkbox } from 'antd';
+import { MissingBankDetails } from '@/components/Payroll/missing-bank-details.component';
 
 const PayrollSummaryPage: NextPage = () => {
   const {
@@ -38,6 +39,7 @@ const PayrollSummaryPage: NextPage = () => {
   return (
     <DashboardLayoutV2 title="Payroll Summary" href={createUrl}>
       <div className="payroll-summary">
+        <MissingBankDetails employeeIds={params.checked} />
         <div className="payroll-summary__button">
           <Button
             onClick={getSaveClickHandler()}
