@@ -2145,6 +2145,14 @@ export type StaffLoanPayout = {
   waiting: string | null;
   /** loans are paid from the SparkPay wallet, the only way to offer */
   paysFromWallet?: boolean;
+  /** SparkPay's charge on top: for this payout, or for the next one */
+  feeKobo?: number;
+  /** what to add to the wallet first, when that is known */
+  shortKobo?: number | null;
+  /** of a big loan sent in parts: what arrived, and what was refused */
+  partPaidKobo?: number;
+  partRefusedKobo?: number;
+  paidOut?: boolean;
 };
 export type StaffLoanEntry = {
   id: string;

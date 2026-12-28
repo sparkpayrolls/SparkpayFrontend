@@ -18,10 +18,11 @@ import {
 import { LoanForm } from '@/components/StaffLoans/loan-form.component';
 import { LoanSigningNotice } from '@/components/StaffLoans/loan-signing-notice.component';
 import { useLoanTerms } from '@/components/StaffLoans/loan-terms-fields.component';
+import { LoanWalletNotice } from '@/components/StaffLoans/loan-wallet-cost.component';
 
 const NewLoanForm = () => {
   const router = useRouter();
-  const { read, fields } = useLoanTerms();
+  const { read, fields, principalKobo } = useLoanTerms();
   const [employeeId, setEmployeeId] = useState('');
   const [who, setWho] = useState('');
   const [reason, setReason] = useState('');
@@ -57,6 +58,7 @@ const NewLoanForm = () => {
         onChange={setEmployeeId}
       />
       {fields}
+      <LoanWalletNotice principalKobo={principalKobo} />
       <InputV2
         label="Reason (optional)"
         id="new_loan_reason"

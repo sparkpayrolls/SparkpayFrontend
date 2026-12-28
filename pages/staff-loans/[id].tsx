@@ -284,7 +284,7 @@ const StaffLoanPage: NextPage = () => {
                     </tbody>
                   </TableV2>
                 ) : (
-                  <TableEmptyState text="No money has moved yet" />
+                  <TableEmptyState text="This starts once the employee has been paid" />
                 )}
               </HrSection>
             </div>

@@ -19,6 +19,7 @@ import {
   LoanDecision,
   LoanDecisionModal,
 } from './loan-decision-modals.component';
+import { LoanWalletCost } from './loan-wallet-cost.component';
 import {
   loanMoney,
   payoutWait,
@@ -38,15 +39,16 @@ type IStep = {
 /** Runs one button at a time, and shows the loan again after it. */
 const useSteps = ({ loan, onChange }: IStep) => {
   const [busy, setBusy] = useState(false);
-  const run = async (
-    work: () => Promise<unknown>,
-    saved: string,
+  const run = async <T,>(
+    work: () => Promise<T>,
+    // eslint-disable-next-line no-unused-vars
+    saved: string | ((result: T) => string),
     failure: string,
   ) => {
     setBusy(true);
     try {
-      await work();
-      toast.success(saved);
+      const result = await work();
+      toast.success(typeof saved === 'string' ? saved : saved(result));
       await onChange();
     } catch (error) {
       notifyError(error, failure);
@@ -267,10 +269,16 @@ export const LoanSignatureCard = (props: IStep) => {
       <div className="onboarding__stack">
         <p>{words()}</p>
         {payout?.paysFromWallet && (
-          <p>
-            Once both sides sign, {loanMoney(loan.principalKobo)} goes from your
-            SparkPay wallet to the employee.
-          </p>
+          <>
+            <p>
+              Once both sides sign, {loanMoney(loan.principalKobo)} goes from
+              your SparkPay wallet to the employee.
+            </p>
+            <LoanWalletCost
+              principalKobo={loan.principalKobo}
+              feeKobo={payout.feeKobo ?? 0}
+            />
+          </>
         )}
         {isOpen && agreement.signBy && (
           <p>Sign by {formatDay(agreement.signBy)}</p>
@@ -340,15 +348,24 @@ export const LoanPayoutCard = (props: IStep) => {
   const state = status?.payout?.state;
   const isInWallet = status?.payout?.method === 'wallet';
   const fromWallet = !!status?.paysFromWallet;
-  const isTooMuch = status?.waiting === 'over_bank_limit';
+  const isPartRefused = status?.waiting === 'part_refused';
   const isWaiting = state === 'pending' || state === 'releasing';
   const payFromWallet = async () => {
-    const { payout, waiting } = await $api.staffLoan.payFromWallet(loan.id);
+    const now = await $api.staffLoan.payFromWallet(loan.id);
     retry();
-    if (payout?.state === 'waiting') {
-      throw new HttpError(walletPayoutWords({ payout, waiting }), 409, {});
+    const isUnderWay = ['charging', 'sending'].includes(now.waiting ?? '');
+    if (!now.paidOut && !isUnderWay) {
+      throw new HttpError(walletPayoutWords(now), 409, {});
     }
+
+    return now;
   };
+  const pay = () =>
+    run(
+      payFromWallet,
+      ({ paidOut }) => (paidOut ? 'Loan paid' : 'Payment started'),
+      'Loan not paid yet',
+    );
   const then = (work: () => Promise<void>) => async () => {
     await work();
     retry();
@@ -362,6 +379,20 @@ export const LoanPayoutCard = (props: IStep) => {
       {status && (
         <div className="onboarding__stack">
           <p>{payoutWords(status)}</p>
+          {(isInWallet ? isWaiting || fromWallet : fromWallet && !isWaiting) && (
+            <LoanWalletCost
+              principalKobo={loan.principalKobo}
+              feeKobo={status.feeKobo ?? 0}
+            />
+          )}
+          {canWrite && isPartRefused && (
+            <Button
+              label="Send the rest again"
+              primary
+              disabled={busy}
+              onClick={pay}
+            />
+          )}
           {isWaiting && isInWallet && (
             <Button
               label="Check again"
@@ -387,14 +418,12 @@ export const LoanPayoutCard = (props: IStep) => {
           )}
           {canWrite && !isWaiting && (
             <>
-              {fromWallet && !isTooMuch && (
+              {fromWallet && (
                 <Button
                   label="Pay from your SparkPay wallet"
                   primary
                   disabled={busy}
-                  onClick={() =>
-                    run(payFromWallet, 'Payment started', 'Loan not paid yet')
-                  }
+                  onClick={pay}
                 />
               )}
               {!fromWallet && (
@@ -411,7 +440,7 @@ export const LoanPayoutCard = (props: IStep) => {
                   }
                 />
               )}
-              {(!fromWallet || isTooMuch) && (
+              {!fromWallet && (
                 <Button
                   label="I have already paid it"
                   disabled={busy}
@@ -432,11 +461,47 @@ export const LoanPayoutCard = (props: IStep) => {
   );
 };
 
-/** What this loan waits for now. Nothing once it is running or over. */
+/** A running loan that was paid from the wallet: what it cost. */
+const LoanPaidCard = ({ loan }: { loan: StaffLoanDetails }) => {
+  const { data: status } = useCard(
+    () => $api.staffLoan.getPayout(loan.id),
+    loan.id,
+  );
+  if (status?.payout?.method !== 'wallet') return null;
+
+  return (
+    <OnboardingCard title="Paid from your wallet">
+      <div className="onboarding__stack">
+        {status.waiting === 'reversed' && (
+          <p role="status">
+            The bank returned {loanMoney(status.partRefusedKobo ?? 0)} of this
+            loan after it was paid. No repayment is taken while SparkPay checks
+            it.
+          </p>
+        )}
+        <LoanWalletCost
+          principalKobo={loan.principalKobo}
+          feeKobo={status.feeKobo ?? 0}
+        />
+      </div>
+    </OnboardingCard>
+  );
+};
+
+/** What this loan waits for now, and what a running one cost to pay. */
 export const LoanNextStep = (props: IStep) => {
   const { status, agreement } = props.loan;
   if (status === 'requested') return <LoanRequestCard {...props} />;
   if (status === 'signed') return <LoanPayoutCard {...props} />;
 
-  return agreement ? <LoanSignatureCard {...props} /> : null;
+  const isRunning = ['active', 'paused'].includes(status);
+
+  return (
+    <>
+      {agreement && <LoanSignatureCard {...props} />}
+      {isRunning && props.loan.origin !== 'import' && (
+        <LoanPaidCard loan={props.loan} />
+      )}
+    </>
+  );
 };
