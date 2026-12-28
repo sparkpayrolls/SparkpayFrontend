@@ -35,6 +35,16 @@ export class StaffLoanModule extends HttpRepository {
       .available;
   }
 
+  /** What a loan paid from the SparkPay wallet costs. Null when it is not. */
+  async walletFee(): Promise<number | null> {
+    const { data } = await this.get<{
+      paysFromWallet?: boolean;
+      feeKobo?: number;
+    }>(`${BASE}/signing`);
+
+    return data.paysFromWallet ? data.feeKobo ?? 0 : null;
+  }
+
   /** Every loan, one line each. */
   async exportLoans() {
     const { data } = await this.get<{ filename: string; csv: string }>(
@@ -185,6 +195,14 @@ export class StaffLoanModule extends HttpRepository {
 
   async getPayout(id: string) {
     return (await this.get<StaffLoanPayout>(`${BASE}/${id}/payout`)).data;
+  }
+
+  async payFromWallet(id: string) {
+    return (
+      await this.post<StaffLoanPayout>(`${BASE}/${id}/payout`, {
+        method: 'wallet',
+      })
+    ).data;
   }
 
   async payInPayroll(id: string) {

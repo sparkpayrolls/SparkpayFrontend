@@ -108,11 +108,11 @@ export const useLoanTerms = (start?: Start) => {
           {last !== instalmentKobo && count > 1
             ? `, with ${loanMoney(last)} in the last one`
             : ''}
-          . No interest and no fee.
+          . The employee pays no interest and no fee.
         </p>
       )}
     </>
   );
 
-  return { read, fields };
+  return { read, fields, principalKobo };
 };

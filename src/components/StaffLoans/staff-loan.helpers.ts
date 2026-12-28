@@ -6,6 +6,7 @@ import {
   StaffLoanEntry,
   StaffLoanImportRow,
   StaffLoanMonth,
+  StaffLoanPayout,
   StaffLoanStatus,
 } from 'src/api/types';
 import { Util } from 'src/helpers/util';
@@ -329,6 +330,70 @@ const PAYOUT_WAITS: Record<string, string> = {
   amount_differs: 'The amount in the payroll is not the loan amount.',
   not_in_payroll: 'They are not in that payroll.',
   month_passed: 'That month has passed and it was not paid.',
+};
+
+// eslint-disable-next-line no-unused-vars
+type WalletWords = (status: StaffLoanPayout) => string;
+
+const addMoney = (shortKobo?: number | null) =>
+  shortKobo ? `Add ${loanMoney(shortKobo)}` : 'Add money';
+
+/** Waiting to be paid. Only these end in a promise. */
+const BEFORE_PAYING: Record<string, WalletWords | undefined> = {
+  wallet_short: ({ shortKobo }) =>
+    `There is not enough money in your SparkPay wallet. ${addMoney(
+      shortKobo,
+    )} and we will pay it.`,
+  payroll_first: ({ shortKobo }) =>
+    shortKobo
+      ? `The money in your SparkPay wallet is being kept for payroll, which comes first. ${addMoney(
+          shortKobo,
+        )} and we will pay this loan too.`
+      : 'A payroll is waiting for money in your SparkPay wallet, and payroll comes first. We will pay this loan once there is enough for both.',
+  no_bank_details: () =>
+    'We do not have the employee\u2019s bank details. Add them and we will pay it.',
+  employee_inactive: () =>
+    'This employee is not active, so we have not paid it. Make them active, or cancel the loan.',
+  in_line: () =>
+    'Another loan is being paid right now. We will pay this one next.',
+  try_again: () =>
+    'Something went wrong before we could pay it. Nothing left your wallet, and we will try again shortly.',
+};
+const WHILE_PAYING: Record<string, WalletWords | undefined> = {
+  charging: () => 'We are taking the money from your SparkPay wallet.',
+  sending: () =>
+    'The money has left your wallet and is on its way to the employee. Repayments start once the bank confirms it.',
+  refunding: () =>
+    'The bank did not pay it. We are putting the money back into your wallet.',
+  part_refused: ({ partPaidKobo, partRefusedKobo }) =>
+    `The employee has ${loanMoney(
+      partPaidKobo ?? 0,
+    )} of this loan. The bank refused the other ${loanMoney(
+      partRefusedKobo ?? 0,
+    )}. Check the employee\u2019s bank details, then send the rest again. Your wallet is not charged again.`,
+  being_checked: () =>
+    'We are checking this payment. You do not need to do anything.',
+};
+
+/** Where a loan paid from the SparkPay wallet is now. */
+export const walletPayoutWords = (status: StaffLoanPayout) => {
+  const { payout, waiting, paysFromWallet } = status;
+  const before = BEFORE_PAYING[waiting ?? ''];
+  if (before && !paysFromWallet) {
+    return 'It has not been paid. Paying from the SparkPay wallet is switched off, so choose how to pay it.';
+  }
+  const words = before ?? WHILE_PAYING[waiting ?? ''];
+  if (words) return words(status);
+  if (payout?.method === 'wallet' && payout.state === 'released') {
+    if (payout.endedReason === 'not_charged') {
+      return 'It was not paid, and nothing left your wallet. You can try again.';
+    }
+    return payout.endedReason === 'no_bank_details'
+      ? 'We could not send it without bank details. The money is back in your wallet. Add the bank details, then try again.'
+      : 'The bank did not pay it. The money is back in your wallet. Check the employee\u2019s bank details, then try again.';
+  }
+
+  return 'The money goes from your SparkPay wallet to the employee\u2019s salary account.';
 };
 
 export const payoutWait = (code: string | null) =>

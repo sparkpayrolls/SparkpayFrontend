@@ -44,6 +44,7 @@ jest.mock('src/api', () => ({
       cancelTerms: jest.fn(),
       importLoans: jest.fn(),
       getOutstanding: jest.fn(),
+      getPayout: jest.fn(),
     },
   },
 }));
@@ -163,6 +164,7 @@ beforeAll(() => {
 describe('Staff loans (M16-05)', () => {
   beforeEach(() => {
     jest.resetAllMocks();
+    api.getPayout.mockResolvedValue({ payout: null, waiting: null });
     config.setEnv({ NEXT_PUBLIC_FEATURE_STAFF_LOANS: 'true' });
     (useRouter as jest.Mock).mockReturnValue({
       pathname: '/staff-loans',
