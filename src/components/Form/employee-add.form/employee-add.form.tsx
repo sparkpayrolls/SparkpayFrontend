@@ -9,17 +9,14 @@ import { AddEmployee, IEmployeeAddForm } from '../../types';
 import { $api } from 'src/api';
 import { PayoutDetails } from '../../Employee/payout-details.component';
 
-const emailExists = Util.debounce(
-  // eslint-disable-next-line no-unused-vars
-  (email: string, callback: (_exists: boolean) => any) => {
-    $api.employee
-      .findEmployeeByEmail(email)
-      .then(() => callback(true))
-      .catch(() => callback(false));
-  },
-  500,
-);
-const lastEmail: string[] = [];
+const sameEmail = (a?: string, b?: string) =>
+  (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
+
+const emailExists = (email: string) =>
+  $api.employee.findEmployeeByEmail(email).then(
+    () => true,
+    () => false,
+  );
 
 export const EmployeeAddForm = (props: IEmployeeAddForm) => {
   const { initialValues, onSubmit, currency, country } = props;
@@ -30,11 +27,26 @@ export const EmployeeAddForm = (props: IEmployeeAddForm) => {
     initialValues.salary;
   const [showPayoutDetails, setShowPayoutDetails] = useState(false);
 
+  // Checked on saving. Checking on leaving the field switched the button off
+  // just as it was clicked, so the first click did nothing.
+  const save: typeof onSubmit = async (values, helpers) => {
+    if (
+      values.email &&
+      !sameEmail(values.email, initialValues.email) &&
+      (await emailExists(values.email))
+    ) {
+      helpers.setFieldError('email', 'Employee with email already exists.');
+      return;
+    }
+
+    await onSubmit(values, helpers);
+  };
+
   return (
     <Formik
       initialValues={initialValues}
       validationSchema={singleEmployeeUploadValidationSchema}
-      onSubmit={onSubmit}
+      onSubmit={save}
     >
       {(props: FormikProps<AddEmployee>) => {
         const {
@@ -45,29 +57,9 @@ export const EmployeeAddForm = (props: IEmployeeAddForm) => {
           errors,
           touched,
           isSubmitting,
-          setErrors,
-          setSubmitting,
           setTouched,
           setValues,
         } = props;
-        if (
-          !errors.email &&
-          touched.email &&
-          values.email &&
-          !isSubmitting &&
-          !lastEmail.includes(values.email)
-        ) {
-          setSubmitting(true);
-          emailExists(values.email, (exists) => {
-            setSubmitting(false);
-            if (exists) {
-              setErrors({
-                ...errors,
-                email: 'Employee with email already exists.',
-              });
-            } else lastEmail.push(values.email);
-          });
-        }
 
         return (
           <form
@@ -174,7 +166,6 @@ export const EmployeeAddForm = (props: IEmployeeAddForm) => {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 error={touched.email && errors.email}
-                loading={isSubmitting}
               />
             </div>
 
