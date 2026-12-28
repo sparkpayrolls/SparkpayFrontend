@@ -31,6 +31,7 @@ import { renderWithStore } from '../../test/render-with-store';
 jest.mock('src/api', () => ({
   $api: {
     staffLoan: {
+      canSign: jest.fn(),
       getPolicy: jest.fn(),
       savePolicy: jest.fn(),
       createLoan: jest.fn(),
@@ -155,6 +156,7 @@ describe('Deciding a staff loan (M16-02)', () => {
     });
     onChange.mockResolvedValue(undefined);
     api.getReview.mockResolvedValue(review);
+    api.canSign.mockResolvedValue(true);
     api.getPolicy.mockResolvedValue(policy);
     api.getPayout.mockResolvedValue({ payout: null, waiting: null });
   });
@@ -474,6 +476,19 @@ describe('Deciding a staff loan (M16-02)', () => {
       startYear: NEXT.year,
       reason: undefined,
     });
+  });
+
+  it('warns before a loan is made that nobody can sign it', async () => {
+    const words = /Loan agreements cannot be signed for your company yet/;
+    const { unmount } = show(NewLoanPage);
+    await waitFor(() => expect(api.canSign).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(words)).toBeNull();
+    unmount();
+
+    api.canSign.mockResolvedValue(false);
+    show(NewLoanPage);
+    expect(await screen.findByText(words)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create loan' })).toBeEnabled();
   });
 
   it('saves the rules, and an empty amount means no limit', async () => {

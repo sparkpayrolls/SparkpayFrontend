@@ -29,6 +29,12 @@ export class StaffLoanModule extends HttpRepository {
     return (await this.get<StaffLoanSummary>(`${BASE}/summary`)).data;
   }
 
+  /** False while a loan agreement cannot be sent to sign. */
+  async canSign() {
+    return (await this.get<{ available: boolean }>(`${BASE}/signing`)).data
+      .available;
+  }
+
   /** Every loan, one line each. */
   async exportLoans() {
     const { data } = await this.get<{ filename: string; csv: string }>(

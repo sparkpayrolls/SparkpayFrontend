@@ -16,6 +16,7 @@ import {
   PageFrame,
 } from '@/components/Onboarding/onboarding-frame.component';
 import { LoanForm } from '@/components/StaffLoans/loan-form.component';
+import { LoanSigningNotice } from '@/components/StaffLoans/loan-signing-notice.component';
 import { useLoanTerms } from '@/components/StaffLoans/loan-terms-fields.component';
 
 const NewLoanForm = () => {
@@ -80,6 +81,7 @@ const NewStaffLoanPage: NextPage = () => (
         title="New staff loan"
         note="The employee signs before anything is paid or taken from their salary."
       >
+        <LoanSigningNotice />
         <OnboardingCard title="The loan">
           <NewLoanForm />
         </OnboardingCard>

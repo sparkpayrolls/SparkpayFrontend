@@ -7,6 +7,7 @@ import DashboardLayoutV2 from 'src/layouts/dashboard-layout-v2/DashboardLayoutV2
 import { WalletBalanceChip } from '@/components/WalletBalanceChip/wallet-balance-chip.component';
 import { StatusChip } from '@/components/StatusChip/status-chip.component';
 import { DateTimeChip } from '@/components/DateTimeChip/date-time-chip';
+import { MissingBankDetails } from '@/components/Payroll/missing-bank-details.component';
 import { SinglePayrollDetail } from '@/components/Payroll/single-payroll-detail.component';
 import { $api } from 'src/api';
 import { TotalPayrollChip } from '@/components/Payroll/total-payroll-chip.component';
@@ -122,6 +123,11 @@ const PayDetails: NextPage = () => {
       };
     });
   }, [employees?.data]);
+
+  // people this payroll has not paid yet
+  const waiting = (employees?.data || [])
+    .filter(({ payoutStatus }) => payoutStatus === 'pending')
+    .map(({ employee }) => (employee as Employee).id);
 
   const downloadPayslips = async (params: {
     shouldDownloadOnly: boolean;
@@ -313,6 +319,12 @@ const PayDetails: NextPage = () => {
       {payrollNotFound && <NotFound message={`Payroll not found`} />}
       {!payrollNotFound && (
         <>
+          {payroll?.status && (
+            <MissingBankDetails
+              status={payroll.status}
+              employeeIds={waiting}
+            />
+          )}
           <div className=" payroll-details-section">
             <div className=" payroll-details-section__back-icon">
               <div className="payroll-details-section__payroll-details-header">
