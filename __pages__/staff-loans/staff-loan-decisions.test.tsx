@@ -506,6 +506,7 @@ describe('Deciding a staff loan (M16-02)', () => {
       ['employee_inactive', /not active/],
       ['payroll_first', /payroll comes first/],
       ['in_line', /pay this one next/],
+      ['try_again', /Nothing left your wallet/],
     ])('says why it waits: %s', async (reason, words) => {
       api.getPayout.mockResolvedValue(wallet('waiting', reason, reason));
       step({ status: 'signed' });

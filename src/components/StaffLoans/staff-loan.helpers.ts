@@ -356,6 +356,8 @@ const BEFORE_PAYING: Record<string, WalletWords | undefined> = {
     'This employee is not active, so we have not paid it. Make them active, or cancel the loan.',
   in_line: () =>
     'Another loan is being paid right now. We will pay this one next.',
+  try_again: () =>
+    'Something went wrong before we could pay it. Nothing left your wallet, and we will try again shortly.',
 };
 const WHILE_PAYING: Record<string, WalletWords | undefined> = {
   charging: () => 'We are taking the money from your SparkPay wallet.',
