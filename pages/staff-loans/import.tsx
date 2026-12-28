@@ -21,7 +21,7 @@ const ImportStaffLoansPage: NextPage = () => (
         title="Bring in existing loans"
         note="Each employee signs before anything is taken from their salary."
       >
-        <LoanSigningNotice />
+        <LoanSigningNotice isOlder />
         <div className="onboarding__stack">
           <ImportLoanFile />
           <ImportLoanForm />

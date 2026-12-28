@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { $api } from 'src/api';
 
 /** Says before a loan is made that nobody could sign it. */
-export const LoanSigningNotice = () => {
+export const LoanSigningNotice = ({ isOlder }: { isOlder?: boolean }) => {
   const [canSign, setCanSign] = useState(true);
 
   useEffect(() => {
@@ -23,9 +23,11 @@ export const LoanSigningNotice = () => {
   return (
     <div className="hr-notice is-problem" role="status">
       <p>
-        Loan agreements cannot be signed for your company yet. You can still
-        create a loan, but it cannot be paid out, and nothing is taken from
-        salary, until signing is switched on. Ask SparkPay to switch it on.
+        Loan agreements cannot be signed for your company yet.{' '}
+        {isOlder
+          ? 'You can still bring in loans, but nothing is taken from salary until signing is switched on.'
+          : 'You can still create a loan, but it cannot be paid out, and nothing is taken from salary, until signing is switched on.'}{' '}
+        Ask SparkPay to switch it on.
       </p>
     </div>
   );

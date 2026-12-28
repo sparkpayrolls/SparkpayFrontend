@@ -319,7 +319,12 @@ const PayDetails: NextPage = () => {
       {payrollNotFound && <NotFound message={`Payroll not found`} />}
       {!payrollNotFound && (
         <>
-          <MissingBankDetails isMade employeeIds={waiting} />
+          {payroll?.status && (
+            <MissingBankDetails
+              status={payroll.status}
+              employeeIds={waiting}
+            />
+          )}
           <div className=" payroll-details-section">
             <div className=" payroll-details-section__back-icon">
               <div className="payroll-details-section__payroll-details-header">
