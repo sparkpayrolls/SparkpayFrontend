@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import type { NextPage } from 'next';
-import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
@@ -9,6 +10,7 @@ import { HttpError } from 'src/api/repo/http.error';
 import {
   LeavePolicy,
   LeavePolicyRules,
+  LeavePolicySuggestion,
   LeavePolicyStatusFilter,
 } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
@@ -26,6 +28,8 @@ import {
   newSuggestions,
 } from '@/components/Leave/leave-policy.helpers';
 import { LeaveFrame } from '@/components/HrPage/hr-page.component';
+import { Glyph } from '@/components/Onboarding/onboarding-frame.component';
+import { LeavePolicyAbout } from '@/components/Leave/leave-policy-about.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 
@@ -47,8 +51,43 @@ const LeavePoliciesPage: NextPage = () => {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [switchedOff, setSwitchedOff] = useState(false);
-  const [editing, setEditing] = useState<Editing>(null);
-  const [suggestions, setSuggestions] = useState<LeavePolicyRules[] | null>(
+  const router = useRouter();
+  // the open form lives in the address, so the browser's back closes it
+  const open = router.query.policy as string | undefined;
+  const openedHere = useRef(false);
+  const openPolicy =
+    open && open !== 'new'
+      ? policies.find(({ id }) => id === open)
+      : undefined;
+  // a policy that is not in the list yet shows the list until it is
+  const editing: Editing =
+    open === 'new' ? {} : openPolicy ? { policy: openPolicy } : null;
+  const setEditing = (next: Editing) => {
+    const query = Object.fromEntries(
+      Object.entries(router.query).filter(([key]) => key !== 'policy'),
+    );
+    if (!next) {
+      if (openedHere.current) {
+        openedHere.current = false;
+        router.back();
+      } else {
+        router.replace({ pathname: router.pathname, query }, undefined, {
+          shallow: true,
+        });
+      }
+      return;
+    }
+    openedHere.current = true;
+    router.push(
+      {
+        pathname: router.pathname,
+        query: { ...query, policy: next.policy?.id || 'new' },
+      },
+      undefined,
+      { shallow: true },
+    );
+  };
+  const [suggestions, setSuggestions] = useState<LeavePolicySuggestion[] | null>(
     null,
   );
   const [chosen, setChosen] = useState<string[]>([]);
@@ -163,7 +202,15 @@ const LeavePoliciesPage: NextPage = () => {
       </Head>
       {off && <FeatureOff />}
       {!off && editing && (
-        <div className="leave">
+        <div className="leave onboarding">
+          <button
+            type="button"
+            className="onboarding__back"
+            onClick={() => setEditing(null)}
+          >
+            <Glyph name="back" />
+            Leave policies
+          </button>
           <LeavePolicyForm
             policy={editing.policy}
             onSave={save}
@@ -219,7 +266,8 @@ const LeavePoliciesPage: NextPage = () => {
                   <p>You already have every suggested policy.</p>
                 )}
                 {suggestions.map((suggestion) => (
-                  <label key={suggestion.name} className="leave__choice">
+                  <div key={suggestion.name}>
+                  <label className="leave__choice">
                     <input
                       type="checkbox"
                       checked={chosen.includes(suggestion.name)}
@@ -234,6 +282,11 @@ const LeavePoliciesPage: NextPage = () => {
                     {suggestion.name}: {daysLabel(suggestion.daysPerYear)} a
                     year, {suggestion.paid ? 'paid' : 'unpaid'}
                   </label>
+                  <LeavePolicyAbout
+                    name={suggestion.name}
+                    description={suggestion.description}
+                  />
+                  </div>
                 ))}
                 <div className="leave__actions">
                   <Button
@@ -267,7 +320,13 @@ const LeavePoliciesPage: NextPage = () => {
                 <tbody>
                   {policies.map((policy) => (
                     <tr key={policy.id}>
-                      <td>{policy.name}</td>
+                      <td>
+                        {policy.name}
+                        <LeavePolicyAbout
+                          name={policy.name}
+                          description={policy.description}
+                        />
+                      </td>
                       <td>{leaveTypeLabel(policy.type)}</td>
                       <td>{daysLabel(policy.daysPerYear)}</td>
                       <td>{policy.paid ? 'Paid' : 'Unpaid'}</td>

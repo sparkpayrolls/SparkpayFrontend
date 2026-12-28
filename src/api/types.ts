@@ -1589,8 +1589,32 @@ export type LeavePolicyRules = {
   };
 };
 
+/** A leave policy in plain words, as employees read it (M04-06). */
+export type LeavePolicyDescription = {
+  /** What the leave is for; null when its name says it */
+  about: string | null;
+  rules: string[];
+};
+
+/** A suggested policy, with its plain words */
+export type LeavePolicySuggestion = LeavePolicyRules & {
+  description?: LeavePolicyDescription;
+};
+
+/** Where leave from a first day uses up the days left (M04-06) */
+export type LeaveEnd = {
+  /** null when no days are left */
+  lastDay: string | null;
+  days: number;
+  endsMidday: boolean;
+  notCounted: string[];
+  available: number;
+  limit: 'available' | 'longest';
+};
+
 export type LeavePolicy = LeavePolicyRules & {
   id: string;
+  description?: LeavePolicyDescription;
   status: 'active' | 'archived';
   /** Used by a balance: it can be archived but not deleted */
   inUse: boolean;

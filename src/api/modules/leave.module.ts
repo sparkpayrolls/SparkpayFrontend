@@ -3,10 +3,12 @@ import {
   EmployeeLeaveBalances,
   LeaveBalance,
   LeaveCalendar,
+  LeaveEnd,
   LeavePayWarning,
   LeavePolicy,
   LeavePolicyEmployee,
   LeavePolicyRules,
+  LeavePolicySuggestion,
   LeavePolicyStatusFilter,
   LeaveRequest,
   LeaveRequestPreview,
@@ -25,7 +27,9 @@ export class LeaveModule extends HttpRepository {
 
   /** Starting points to review. Nothing is saved until one is added. */
   async getSuggested() {
-    return (await this.get<LeavePolicyRules[]>('/hr/leave/policies/suggested'))
+    return (await this.get<LeavePolicySuggestion[]>(
+        '/hr/leave/policies/suggested',
+      ))
       .data;
   }
 
@@ -78,6 +82,17 @@ export class LeaveModule extends HttpRepository {
     return (
       await this.post<LeaveRequestPreview>('/hr/leave/requests/preview', leave)
     ).data;
+  }
+
+  /** Where leave from a first day uses up the days left. Saves nothing. */
+  async suggestEnd(leave: {
+    employeeId: string;
+    policyId: string;
+    from: string;
+    startsMidday: boolean;
+  }) {
+    return (await this.post<LeaveEnd>('/hr/leave/requests/suggest-end', leave))
+      .data;
   }
 
   async recordLeave(leave: RecordLeavePayload) {
