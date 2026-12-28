@@ -40,6 +40,7 @@ jest.mock('src/api', () => ({
       getRequests: jest.fn(),
       getRequest: jest.fn(),
       previewRequest: jest.fn(),
+      suggestEnd: jest.fn(),
       recordLeave: jest.fn(),
       cancelRequest: jest.fn(),
       getCalendar: jest.fn(),
@@ -157,6 +158,14 @@ beforeEach(() => {
   );
   api.getEmployeeBalances.mockResolvedValue([balance]);
   api.previewRequest.mockResolvedValue(preview);
+  api.suggestEnd.mockResolvedValue({
+    lastDay: null,
+    days: 0,
+    endsMidday: false,
+    notCounted: [],
+    available: 0,
+    limit: 'available',
+  });
 });
 
 describe('leave words', () => {
@@ -385,10 +394,50 @@ describe('Recording leave for someone', () => {
     render(<RecordLeaveForm onDone={jest.fn()} />);
     await fill();
     expect(
-      await screen.findByText('Unpaid in May 2027: 3 of 22 days, ₦40,909.09.'),
+      await screen.findByText(
+        'Unpaid in May 2027: 3 of 22 days, ₦40,909.09. One day is worth ₦13,636.36: their monthly salary shared over the 22 days it pays for that month.',
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Payroll does not take this off for you yet/),
+    ).toBeInTheDocument();
+  });
+
+  it('says where their days run out, and uses them all (M04-06)', async () => {
+    api.suggestEnd.mockResolvedValue({
+      lastDay: '2027-05-07',
+      days: 4.5,
+      endsMidday: true,
+      notCounted: [],
+      available: 4.5,
+      limit: 'available',
+    });
+    render(<RecordLeaveForm onDone={jest.fn()} />);
+    await fill();
+    expect(
+      await screen.findByText(
+        'Their 4.5 days left end on Friday, 7 May 2027 at midday.',
+      ),
+    ).toBeInTheDocument();
+    expect(api.suggestEnd).toHaveBeenLastCalledWith({
+      employeeId: 'employee-1',
+      policyId: 'policy-1',
+      from: '2027-05-03',
+      startsMidday: false,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Use all 4.5 days' }));
+    expect(screen.getByLabelText('Last day')).toHaveValue('May 7, 2027');
+    expect(screen.getByLabelText('On the last day')).toHaveValue('morning');
+    expect(
+      screen.queryByRole('button', { name: 'Use all 4.5 days' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says when they have no days of this leave left', async () => {
+    render(<RecordLeaveForm onDone={jest.fn()} />);
+    await fill();
+    expect(
+      await screen.findByText('They have no days of this leave left.'),
     ).toBeInTheDocument();
   });
 

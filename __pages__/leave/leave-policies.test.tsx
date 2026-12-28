@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useRouter } from 'next/router';
+import { useState } from 'react';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
 import {
@@ -89,6 +90,28 @@ const policy = (rest: Partial<LeavePolicy> = {}): LeavePolicy => ({
   ...rest,
 });
 
+/** A router that moves between addresses on this page, as Next.js would. */
+const pushed: Record<string, string>[] = [];
+function useFakeRouter() {
+  const [query, setQuery] = useState<Record<string, string>>({});
+  const go = ({ query: next }: { query: Record<string, string> }) => {
+    pushed.push(next);
+    setQuery(next);
+  };
+  return {
+    pathname: '/leave/policies',
+    asPath: '/leave/policies',
+    query,
+    push: go,
+    replace: go,
+    back: () => {
+      pushed.push({});
+      setQuery({});
+    },
+    events: { on: jest.fn(), off: jest.fn() },
+  };
+}
+
 const show = (administrator = withLevel('write')) =>
   renderWithStore(<LeavePoliciesPage />, { user, administrator });
 const row = async (name: string) =>
@@ -100,14 +123,8 @@ describe('Leave policies page (M04-01)', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     config.setEnv({ NEXT_PUBLIC_FEATURE_LEAVE: 'true' });
-    (useRouter as jest.Mock).mockReturnValue({
-      pathname: '/leave/policies',
-      asPath: '/leave/policies',
-      query: {},
-      push: jest.fn(),
-      replace: jest.fn(),
-      events: { on: jest.fn(), off: jest.fn() },
-    });
+    // M04-06: the open form is in the address, so the router keeps it
+    (useRouter as jest.Mock).mockImplementation(useFakeRouter);
     api.getPolicies.mockResolvedValue([policy()]);
     api.createPolicy.mockImplementation(async (body) =>
       policy({ ...body, id: 'policy-new' }),
@@ -352,6 +369,55 @@ describe('Leave policies page (M04-01)', () => {
       ).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
       expect(api.createPolicy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('in plain words, and the way back (M04-06)', () => {
+    const description = {
+      about: 'Time off to rest, travel or take care of personal things.',
+      rules: ['You are paid as normal while you are away.'],
+    };
+
+    it('says how each policy works, as employees read it', async () => {
+      api.getPolicies.mockResolvedValue([policy({ description })]);
+      show();
+      const about = (await screen.findByLabelText('How Annual leave works'))
+        .closest('details') as HTMLElement;
+      expect(about).toHaveTextContent(description.about);
+      expect(about).toHaveTextContent(description.rules[0]);
+    });
+
+    it('says how each suggested policy works before it is added', async () => {
+      api.getPolicies.mockResolvedValue([]);
+      api.getSuggested.mockResolvedValue([
+        { ...rules, name: 'Sick leave', type: 'sick', description },
+      ]);
+      show();
+      await screen.findByText(/No leave policies yet/);
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Start with suggested policies' }),
+      );
+      expect(
+        await screen.findByLabelText('How Sick leave works'),
+      ).toBeInTheDocument();
+    });
+
+    it('goes back to the list from the form, by the link or the browser', async () => {
+      show();
+      await row('Annual leave');
+      fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
+      expect(pushed[pushed.length - 1]).toEqual({ policy: 'new' });
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Leave policies' }),
+      );
+      expect(await row('Annual leave')).toBeInTheDocument();
+      expect(pushed[pushed.length - 1]).toEqual({});
+
+      fireEvent.click(
+        within(await row('Annual leave')).getByRole('button', { name: 'Edit' }),
+      );
+      expect(pushed[pushed.length - 1]).toEqual({ policy: 'policy-1' });
+      expect(await screen.findByText('Change Annual leave')).toBeInTheDocument();
     });
   });
 

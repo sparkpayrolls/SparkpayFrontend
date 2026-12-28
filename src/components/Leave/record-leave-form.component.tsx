@@ -3,6 +3,7 @@ import { Dispatch, FormEvent, useEffect, useState } from 'react';
 import { $api } from 'src/api';
 import {
   LeaveBalance,
+  LeaveEnd,
   LeaveRequest,
   LeaveRequestPreview,
   RecordLeavePayload,
@@ -25,6 +26,22 @@ type Errors = Partial<
   Record<'employeeId' | 'policyId' | 'from' | 'to', string>
 >;
 
+/** "Their 15 days left end on 16 January 2027." */
+const endText = (end: LeaveEnd) => {
+  const day = `${new Date(end.lastDay as string).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })}${end.endsMidday ? ' at midday' : ''}`;
+  return end.limit === 'longest'
+    ? `The longest they can take in one go is ${daysText(
+        end.days,
+      ).toLowerCase()}. From this first day, that ends on ${day}.`
+    : `Their ${daysText(end.days).toLowerCase()} left end on ${day}.`;
+};
+
 const Preview = ({ preview }: { preview: LeaveRequestPreview }) => (
   <section aria-label="What this uses" className="leave__card">
     <p>
@@ -40,7 +57,9 @@ const Preview = ({ preview }: { preview: LeaveRequestPreview }) => (
       <p key={month}>
         {`Unpaid in ${monthLabel(month)}: ${days} of ${daysInMonth} days, ${naira(
           amountKobo,
-        )}.`}
+        )}. One day is worth ${naira(
+          Math.round(amountKobo / days),
+        )}: their monthly salary shared over the ${daysInMonth} days it pays for that month.`}
       </p>
     ))}
     {!!preview.pay?.months.length && (
@@ -102,6 +121,31 @@ export const RecordLeaveForm = ({
         }
       : null;
   const key = leave && JSON.stringify(leave);
+  const [end, setEnd] = useState<LeaveEnd | null>(null);
+  const endKey =
+    employeeId && policyId && from
+      ? JSON.stringify({
+          employeeId,
+          policyId,
+          from,
+          startsMidday: first === 'afternoon',
+        })
+      : null;
+
+  // where their days run out (M04-06); extra help, so it fails quietly
+  useEffect(() => {
+    setEnd(null);
+    if (!endKey) return;
+    let isCurrent = true;
+    $api.leave
+      .suggestEnd(JSON.parse(endKey))
+      .then((answer) => isCurrent && setEnd(answer))
+      .catch(() => {});
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [endKey]);
 
   useEffect(() => {
     if (!employeeId) return;
@@ -186,11 +230,16 @@ export const RecordLeaveForm = ({
   );
   const morning = { value: 'morning' as const, label: 'Morning only' };
   const afternoon = { value: 'afternoon' as const, label: 'Afternoon only' };
-  const chooseDates = (start: string, end: string) => {
+  const chooseDates = (start: string, finish: string) => {
     setFrom(start);
-    setTo(end);
+    setTo(finish);
     // a morning can only end leave, not start it
-    if (start !== end && first === 'morning') setFirst('all');
+    if (start !== finish && first === 'morning') setFirst('all');
+  };
+  const useAll = () => {
+    if (!end?.lastDay) return;
+    chooseDates(from, end.lastDay);
+    setLast(end.endsMidday ? 'morning' : 'all');
   };
 
   return (
@@ -250,6 +299,22 @@ export const RecordLeaveForm = ({
         error={errors.to}
         onChange={(e) => chooseDates(from, e.target.value)}
       />
+      {end?.lastDay && (
+        <div className="leave__hint" aria-live="polite">
+          <p>{endText(end)}</p>
+          {(to !== end.lastDay ||
+            (end.endsMidday && last !== 'morning')) && (
+            <Button
+              label={`Use all ${daysText(end.days).toLowerCase()}`}
+              type="button"
+              onClick={useAll}
+            />
+          )}
+        </div>
+      )}
+      {end && !end.lastDay && (
+        <p className="leave__hint">They have no days of this leave left.</p>
+      )}
       {from &&
         to &&
         partSelect(

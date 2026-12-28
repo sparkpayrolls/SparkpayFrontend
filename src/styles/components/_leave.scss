@@ -79,6 +79,37 @@
     min-height: 44px;
     cursor: pointer;
   }
+
+  // M04-06 a policy in plain words, as employees read it
+  &__about {
+    min-width: 16rem;
+    max-width: 36rem;
+    white-space: normal;
+    font-size: 0.875rem;
+    color: var(--text);
+
+    summary {
+      min-height: 32px;
+      color: var(--link);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    p {
+      margin: 0.5rem 0 0;
+      color: var(--heading);
+    }
+
+    ul {
+      margin: 0.25rem 0 0;
+      padding-left: 1.25rem;
+      list-style: disc;
+    }
+
+    li + li {
+      margin-top: 0.25rem;
+    }
+  }
 }
 
 // M04-04 the leave calendar
