@@ -261,6 +261,7 @@ export enum PayrollStatusEnum {
   completed = 'completed',
   paused = 'paused',
   PendingApproval = 'pending-approval',
+  rejected = 'rejected',
 }
 
 export type PayrollStatus = PayrollStatusEnum | keyof typeof PayrollStatusEnum;

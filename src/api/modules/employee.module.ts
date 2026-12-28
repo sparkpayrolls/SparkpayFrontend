@@ -17,6 +17,15 @@ export class EmployeeModule extends HttpRepository {
     return res;
   }
 
+  /** Active people that payroll cannot pay yet. */
+  async getWithoutBankDetails() {
+    const { data } = await this.get<
+      Pick<Employee, 'id' | 'firstname' | 'lastname'>[]
+    >('/employees/without-bank-details');
+
+    return data;
+  }
+
   async addSingleEmployee(
     employee: Pick<Employee, 'firstname' | 'lastname' | 'salary' | 'email'>,
   ) {
