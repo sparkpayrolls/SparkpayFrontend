@@ -10,6 +10,12 @@
   }
 
   &__back {
+    // also a button, where going back closes something on the same page
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 0.125rem;
