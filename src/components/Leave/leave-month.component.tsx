@@ -93,7 +93,18 @@ export const LeaveMonth = ({
         aria-label={label}
         tabIndex={0}
       >
-        <table>
+        {/* every day column the same width, so bars span exact days and the
+            last day is never cut off (fixed layout reads these widths) */}
+        <table
+          className={classNames({ 'is-week': days.length <= 7 })}
+          style={{ minWidth: `calc(var(--leave-names) + ${days.length} * var(--leave-day))` }}
+        >
+          <colgroup>
+            <col className="leave-month__names-col" />
+            {days.map((day) => (
+              <col key={day.date} className="leave-month__day-col" />
+            ))}
+          </colgroup>
           <thead>
             <tr>
               <th scope="col">Employee</th>

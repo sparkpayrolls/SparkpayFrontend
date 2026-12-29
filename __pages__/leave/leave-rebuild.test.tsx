@@ -1212,6 +1212,10 @@ describe('Calendar (M04-10, redrawn)', () => {
     const bar = adaRow.querySelector('.leave-month__bar.is-waiting');
     expect(bar?.closest('td')).toHaveAttribute('colspan', '3');
     expect(adaRow).toHaveTextContent('Annual (Waiting)');
+    // one column a day, all the same width, so the 31st is never cut off
+    const table = screen.getByRole('region', { name: 'People with leave' }).querySelector('table');
+    expect(table?.querySelectorAll('col.leave-month__day-col')).toHaveLength(31);
+    expect(table?.style.minWidth).toBe('calc(var(--leave-names) + 31 * var(--leave-day))');
     // the order the server sends: waiting first
     const rows = screen.getAllByRole('row').slice(2);
     expect(rows[0]).toHaveTextContent('Ada Obi');
