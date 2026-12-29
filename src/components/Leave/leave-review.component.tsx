@@ -33,32 +33,56 @@ export const LeaveAvatar = ({ person }: { person?: ApprovalPerson | null }) => (
 );
 
 /** "Waiting for you", or the phase, with a dot so it is not colour alone. */
+/**
+ * The waiting step is the viewer's to decide: the server says so with
+ * waitingFor.you (a line manager) or canDecide (HR, or the administrator
+ * the step names).
+ */
+const isYourStep = (request: LeaveRequest) =>
+  request.status === 'pending' &&
+  (!!request.waitingFor?.you || !!request.canDecide);
+
 export const LeaveProgressWords = ({ request }: { request: LeaveRequest }) => {
   const phase = phaseOf(request);
   const waiting = phase === 'waiting' && request.waitingFor;
+  const you = isYourStep(request);
   const tone = waiting
-    ? request.waitingFor?.you
+    ? you
       ? 'info'
       : 'warning'
     : LEAVE_PHASES[phase].tone;
 
   return (
     <span className={`leave-progress is-${tone}`}>
-      {waiting ? request.waitingFor?.text : LEAVE_PHASES[phase].label}
+      {waiting
+        ? you
+          ? 'Waiting for you'
+          : request.waitingFor?.text
+        : LEAVE_PHASES[phase].label}
     </span>
   );
 };
 
 const STEP_DONE = ['done', 'approved'];
 
-const Step = ({ step, index }: { step: LeaveProgressStep; index: number }) => {
+const Step = ({
+  step,
+  index,
+  you,
+}: {
+  step: LeaveProgressStep;
+  index: number;
+  /** The waiting step is the viewer's to decide */
+  you?: boolean;
+}) => {
+  const label = you && step.status === 'waiting' ? 'Waiting for you' : step.label;
   const when = step.at ? longDate(step.at) : null;
   const under = [step.role, when].filter(Boolean).join(', ');
 
   return (
     <li
       className={classNames('leave-steps__step', `is-${step.status}`)}
-      aria-label={step.label}
+      aria-label={label}
     >
       <span className="leave-steps__mark" aria-hidden="true">
         {STEP_DONE.includes(step.status)
@@ -68,7 +92,7 @@ const Step = ({ step, index }: { step: LeaveProgressStep; index: number }) => {
           : index + 1}
       </span>
       <div>
-        <p className="leave-steps__label">{step.label}</p>
+        <p className="leave-steps__label">{label}</p>
         {under && <p className="leave__hint">{under}</p>}
         {step.hint && <p className="leave__hint">{step.hint}</p>}
         {step.comment && <p className="leave-steps__comment">{step.comment}</p>}
@@ -378,7 +402,12 @@ export const LeaveReview = ({
           <p className="leave-review__heading">Progress</p>
           <ol className="leave-steps">
             {request.progress.map((step, index) => (
-              <Step key={`${step.kind} ${index}`} step={step} index={index} />
+              <Step
+                key={`${step.kind} ${index}`}
+                step={step}
+                index={index}
+                you={isYourStep(request)}
+              />
             ))}
           </ol>
         </div>

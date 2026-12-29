@@ -209,7 +209,8 @@ const annual: LeaveRequest = {
   backText: 'Back on January 18, 2027.',
   cover: bola,
   document,
-  waitingFor: { kind: 'hr', person: null, you: true, text: 'Waiting for you' },
+  // as the server sends it to HR: canDecide says the step is theirs
+  waitingFor: { kind: 'hr', person: null, you: false, text: 'Waiting for HR' },
   approvedSteps: 1,
   totalSteps: 2,
   canDecide: true,
@@ -241,7 +242,7 @@ const annual: LeaveRequest = {
     {
       kind: 'hr',
       status: 'waiting',
-      label: 'Waiting for you',
+      label: 'Waiting for HR',
       role: 'HR, the last step',
       hint: null,
       at: null,
@@ -632,7 +633,7 @@ describe('Requests (M04-09)', () => {
     expect(within(cards).getByText('Going on leave in 14 days')).toBeInTheDocument();
 
     const adaRow = (await screen.findByText('Ada Obi')).closest('tr') as HTMLElement;
-    expect(within(adaRow).getByText('Waiting for you')).toBeInTheDocument();
+    expect(within(adaRow).getByText('Waiting for you')).toHaveClass('is-info');
     expect(within(adaRow).getByText('1 of 2 approved')).toBeInTheDocument();
     expect(within(adaRow).getByText('11 to 15 January 2027')).toBeInTheDocument();
     expect(within(adaRow).getByText('1 document')).toBeInTheDocument();
@@ -691,6 +692,20 @@ describe('Requests (M04-09)', () => {
 });
 
 describe('The review panel (M04-09)', () => {
+  it('says Waiting for you on the step HR may decide, and Waiting for HR otherwise', async () => {
+    const { unmount } = render(<LeaveReview requestId="leave-1" canWrite />);
+    const header = await screen.findByText('Waiting for you', { selector: '.leave-progress' });
+    expect(header).toHaveClass('is-info');
+    expect(screen.getByRole('listitem', { name: 'Waiting for you' })).toBeInTheDocument();
+    unmount();
+
+    api.getRequest.mockResolvedValue({ ...annual, canDecide: false });
+    render(<LeaveReview requestId="leave-1" canWrite />);
+    const words = await screen.findByText('Waiting for HR', { selector: '.leave-progress' });
+    expect(words).toHaveClass('is-warning');
+    expect(screen.getByRole('listitem', { name: 'Waiting for HR' })).toBeInTheDocument();
+  });
+
   it('shows the facts as the design does', async () => {
     render(<LeaveReview requestId="leave-1" canWrite />);
     expect(await screen.findByText('5 working days')).toBeInTheDocument();

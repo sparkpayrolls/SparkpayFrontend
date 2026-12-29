@@ -826,7 +826,7 @@
       top: 28px;
       bottom: 0;
       left: 13px;
-      width: 1px;
+      width: 2px;
       background: var(--line-strong);
     }
   }
@@ -836,13 +836,14 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
-    background: var(--canvas);
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--text);
+    // a step not reached yet: a grey circle, as in 02-review
+    background: var(--neutral-background);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--neutral-text);
 
     .is-done &,
     .is-approved & {
