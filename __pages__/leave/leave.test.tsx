@@ -208,7 +208,7 @@ describe('Leave requests page (M04-04)', () => {
     await waitFor(() =>
       expect(api.getRequests).toHaveBeenLastCalledWith({
         page: 1,
-        status: 'approved',
+        phase: 'approved',
       }),
     );
   });
@@ -460,18 +460,18 @@ describe('Leave balances page', () => {
     const file = { filename: 'leave.csv', csv: 'Name' };
     api.exportBalances.mockResolvedValue(file);
     show(<BalancesPage />, 'read');
-    expect(await screen.findByText('16.5')).toBeInTheDocument();
+    expect(await screen.findByText('16.5 of 23')).toBeInTheDocument();
     expect(screen.getByText('6.5')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /^Adjust/ }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download' }));
     await waitFor(() => expect(saveCsv).toHaveBeenCalledWith(file));
   });
 
   it('searches once they stop typing', async () => {
     show(<BalancesPage />);
-    await screen.findByText('16.5');
+    await screen.findByText('16.5 of 23');
     fireEvent.change(screen.getByLabelText('Find an employee'), {
       target: { value: 'Tobi' },
     });
@@ -539,9 +539,12 @@ describe('Leave calendar page', () => {
     show(<CalendarPage />);
     const row = await screen.findByRole('row', { name: /Tobi Test/ });
     expect(row).toHaveTextContent('Annual leave (Waiting)');
-    expect(row.querySelectorAll('.is-waiting')).toHaveLength(2);
+    // one bar over both days, outlined while it waits
+    expect(row.querySelectorAll('.leave-month__bar.is-waiting')).toHaveLength(
+      1,
+    );
     expect(
-      screen.getByText('Holidays: Company day (2)'),
+      screen.getByText('Holiday: Company day (2)'),
     ).toBeInTheDocument();
   });
 
