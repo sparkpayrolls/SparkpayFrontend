@@ -182,7 +182,9 @@ const InvitationTab: NextPage = () => {
             />
           )}
           <div className="invitation-table--lock__pagination">
-            <Pagination meta={meta} refresh={setParams} />
+            <Pagination
+            noun="invitations"
+            nounOne="invitation" meta={meta} refresh={setParams} />
           </div>
         </div>
       </div>

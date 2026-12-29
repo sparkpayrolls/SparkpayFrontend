@@ -266,6 +266,8 @@ const DocumentPage: NextPage = () => {
                 <TableEmptyState text="Nobody to show here" />
               )}
               <Pagination
+            noun="people"
+            nounOne="person"
                 meta={meta}
                 perPageItems={['20', '50', '100']}
                 refresh={({ page, perPage }) =>

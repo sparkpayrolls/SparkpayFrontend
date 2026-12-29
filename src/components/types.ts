@@ -74,6 +74,14 @@ export interface ITable {
     disabled?: boolean;
   }[];
   selectAllNoun?: string;
+  /** V-19: what the rows are, under the table ("of 124 employees") */
+  pageNoun?: string;
+  /** V-19: the list could not load; the table says so with Try again */
+  loadFailed?: boolean;
+  onRetry?(): void;
+  /** V-19: a search or filter is on, so an empty table says nobody matches */
+  isFiltered?: boolean;
+  onClearFilters?(): void;
   onSelectAll?: MouseEventHandler<HTMLButtonElement>;
   onClearSelection?: MouseEventHandler<HTMLButtonElement>;
   shouldClearSelection?: boolean;
@@ -413,6 +421,10 @@ export type IMenuTableColumn = {
 
 export type IPagination = {
   perPageItems?: string[];
+  /** What the rows are, for "Showing 1 to 10 of 124 employees" */
+  noun?: string;
+  /** Used when there is only one */
+  nounOne?: string;
   refresh?(query: Record<string, any>): any;
   meta?: Partial<
     Pick<

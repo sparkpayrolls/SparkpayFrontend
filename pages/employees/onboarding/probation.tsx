@@ -197,6 +197,8 @@ const ProbationPage: NextPage = () => {
             />
           )}
           <Pagination
+            noun="people"
+            nounOne="person"
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>

@@ -89,6 +89,7 @@ const RemittancePaymentsTable = (props: RemittancePaymentTableProps) => {
   return (
     <div>
       <Table
+        pageNoun="payments"
         headerRow={headerRow}
         title={title}
         emptyStateText="No remittance payments yet"

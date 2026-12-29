@@ -189,6 +189,8 @@ const ClaimsPage: NextPage = () => {
             />
           )}
           <Pagination
+            noun="claims"
+            nounOne="claim"
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>

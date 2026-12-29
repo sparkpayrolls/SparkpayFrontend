@@ -180,7 +180,9 @@ export const EmployeesNHISViewTab = () => {
         />
       )}
 
-      <Pagination refresh={setParams} meta={data?.meta} />
+      <Pagination
+            noun="employees"
+            nounOne="employee" refresh={setParams} meta={data?.meta} />
     </div>
   );
 };

@@ -82,7 +82,9 @@ export const Approvers = () => {
       )}
 
       <div className="administrators__pagination">
-        <Pagination meta={meta} refresh={setParams} />
+        <Pagination
+            noun="approvers"
+            nounOne="approver" meta={meta} refresh={setParams} />
       </div>
     </div>
   );

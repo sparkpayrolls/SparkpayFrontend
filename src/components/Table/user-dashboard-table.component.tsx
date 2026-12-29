@@ -14,6 +14,7 @@ export const UserDashboardTable = ({
 }) => {
   return (
     <Table
+        pageNoun="payrolls"
       headerRow={['Organisation', 'Amount', 'Size', 'Status', 'Paydate']}
       isNotSelectable
       isNotSearchable
