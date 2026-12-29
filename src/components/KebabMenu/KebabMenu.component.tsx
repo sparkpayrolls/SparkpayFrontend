@@ -19,7 +19,7 @@ export type IKebabMenu = {
 };
 
 /** Words that remove something: these go last, in red. */
-const REMOVES = /^(delete|remove|deactivate|cancel)\b/i;
+const REMOVES = /^(delete|remove)\b/i;
 
 /**
  * V-19: the shared three-dot menu. Each item does what it did before: its

@@ -82,7 +82,10 @@
       }
     }
 
+    // the approved menu (side-menu.png) has no NEW labels, and the one on
+    // Remittance Payments was cut off at the menu's edge
     &__badge {
+      display: none;
       position: static;
       margin-left: 5px;
       padding: 0;

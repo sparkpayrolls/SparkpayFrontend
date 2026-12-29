@@ -165,7 +165,6 @@ export const Table = (props: ITable) => {
             <IF condition={props.kebabMenuItems?.length}>
               <div
                 style={{
-                  padding: '0.2rem',
                   border: '1px solid var(--field)',
                   borderRadius: '4px',
                 }}
