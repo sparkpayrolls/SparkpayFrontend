@@ -1,8 +1,9 @@
 import NiceModal from '@ebay/nice-modal-react';
-import { Dispatch, FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, Dispatch, FormEvent, useEffect, useState } from 'react';
 import { $api } from 'src/api';
 import {
   LeaveBalance,
+  LeaveColleague,
   LeaveEnd,
   LeaveRequest,
   LeaveRequestPreview,
@@ -14,14 +15,36 @@ import { EmployeeSelect } from '../EmploymentProfile/employee-select.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
+import { personName } from '../Approvals/approvals.helpers';
+import { readAsDataUri } from '../HrDocument/hr-document.helpers';
 import {
   daysText,
+  fileSize,
+  longDay,
   monthLabel,
   naira,
   sentence,
 } from './leave-request.helpers';
 
 type Part = 'all' | 'morning' | 'afternoon';
+
+const DOCUMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
+const DOCUMENT_BYTES = 5 * 1024 * 1024;
+const DOCUMENT_FILES = 5;
+
+/** A problem with the chosen documents, in words, or nothing. */
+export const documentsProblem = (files: File[]) => {
+  if (files.length > DOCUMENT_FILES) return 'Add at most 5 files.';
+  if (files.some((file) => !DOCUMENT_TYPES.includes(file.type))) {
+    return 'Choose PDF, PNG or JPG files.';
+  }
+  if (files.some((file) => file.size > DOCUMENT_BYTES)) {
+    return 'Each file must be 5 MB or smaller.';
+  }
+  if (files.some((file) => !file.size)) return 'A file is empty.';
+
+  return undefined;
+};
 type Errors = Partial<
   Record<'employeeId' | 'policyId' | 'from' | 'to', string>
 >;
@@ -69,6 +92,8 @@ const Preview = ({ preview }: { preview: LeaveRequestPreview }) => (
           : 'Payroll does not take this off for you yet. Add it to their salary changes yourself.'}
       </p>
     )}
+    {preview.words?.back && <p>{preview.words.back}</p>}
+    {preview.leftAfter && <p>{preview.leftAfter.text}</p>}
     {preview.problem && (
       <p className="text__danger">{sentence(preview.problem)}</p>
     )}
@@ -107,6 +132,13 @@ export const RecordLeaveForm = ({
   const [preview, setPreview] = useState<LeaveRequestPreview | null>(null);
   const [failure, setFailure] = useState<{ error: unknown; title: string }>();
   const [saving, setSaving] = useState(false);
+  // M04-09: the cover person and the document
+  const [coverId, setCoverId] = useState('');
+  const [colleagues, setColleagues] = useState<LeaveColleague[] | null>(null);
+  const [find, setFind] = useState('');
+  const [files, setFiles] = useState<File[]>([]);
+  const [filesProblem, setFilesProblem] = useState<string | undefined>();
+  const [later, setLater] = useState(false);
 
   const isOneDay = !!from && from === to;
   const leave: RecordLeavePayload | null =
@@ -118,6 +150,7 @@ export const RecordLeaveForm = ({
           to,
           startsMidday: first === 'afternoon',
           endsMidday: isOneDay ? first === 'morning' : last === 'morning',
+          ...(coverId ? { coverEmployeeId: coverId } : {}),
         }
       : null;
   const key = leave && JSON.stringify(leave);
@@ -183,6 +216,48 @@ export const RecordLeaveForm = ({
     };
   }, [key]);
 
+  const asksCover = !!preview?.askCover && preview.askCover !== 'no';
+  const search = find.trim().length >= 2 ? find.trim() : '';
+  const colleaguesKey =
+    asksCover && employeeId
+      ? JSON.stringify({
+          employeeId,
+          ...(from && to ? { from, to } : {}),
+          ...(search ? { search } : {}),
+        })
+      : null;
+  useEffect(() => {
+    if (!colleaguesKey) return undefined;
+    let isCurrent = true;
+    const timer = setTimeout(() => {
+      $api.leave
+        .getColleagues(JSON.parse(colleaguesKey))
+        .then((found) => isCurrent && setColleagues(found))
+        .catch((error) => {
+          if (!isCurrent) return;
+          setColleagues([]);
+          setFailure({ error, title: 'Colleagues not loaded' });
+        });
+    }, 300);
+
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
+  }, [colleaguesKey]);
+  // a policy that does not ask for cover takes none
+  useEffect(() => {
+    if (preview && !asksCover && coverId) setCoverId('');
+  }, [preview, asksCover, coverId]);
+
+  const chooseFiles = (event: ChangeEvent<HTMLInputElement>) => {
+    const chosen = Array.from(event.target.files || []);
+    setFiles(chosen);
+    setFilesProblem(documentsProblem(chosen));
+  };
+  const document = preview?.document;
+  const canLater = !!document?.required && document.allowLater;
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const problems: Errors = {
@@ -194,14 +269,31 @@ export const RecordLeaveForm = ({
         : { to: 'Choose a last day on or after the first day.' }),
     };
     setErrors(problems);
-    if (!leave || Object.keys(problems).length || preview?.problem) return;
+    if (
+      !leave ||
+      Object.keys(problems).length ||
+      preview?.problem ||
+      filesProblem
+    ) {
+      return;
+    }
     setFailure(undefined);
     setSaving(true);
     try {
+      const documents = await Promise.all(
+        files.map(async (file) => ({
+          filename: file.name,
+          data: await readAsDataUri(file),
+        })),
+      );
       onDone(
         await $api.leave.recordLeave({
           ...leave,
           ...(note.trim() ? { note: note.trim() } : {}),
+          ...(documents.length ? { documents } : {}),
+          ...(!documents.length && later && canLater
+            ? { documentLater: true }
+            : {}),
         }),
       );
     } catch (error) {
@@ -336,6 +428,87 @@ export const RecordLeaveForm = ({
           onChange={(e) => setNote(e.target.value)}
         />
       </label>
+      {asksCover && (
+        <div className="flex flex-col gap-2">
+          <label className="ask-hr__field">
+            {preview?.askCover === 'required'
+              ? 'Who will cover'
+              : 'Who will cover (optional)'}
+            <select
+              value={coverId}
+              onChange={(e) => setCoverId(e.target.value)}
+            >
+              <option value="">Nobody</option>
+              <Options
+                options={(colleagues || []).map((one) => ({
+                  value: one.id,
+                  label: `${personName(one)}${
+                    one.atWork ? '' : ' (away on some of these days)'
+                  }`,
+                }))}
+              />
+            </select>
+          </label>
+          <InputV2
+            label="Find a colleague"
+            id="leave_cover_find"
+            labelFor="leave_cover_find"
+            type="text"
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+          />
+          {preview?.cover?.text && (
+            <p className="leave__hint">{preview.cover.text}</p>
+          )}
+        </div>
+      )}
+      {document && (
+        <div className="flex flex-col gap-2">
+          <label className="ask-hr__field">
+            {document.words.label}
+            {document.words.hint && (
+              <span className="leave__hint">{document.words.hint}</span>
+            )}
+            <input
+              type="file"
+              multiple
+              accept="application/pdf,image/png,image/jpeg"
+              aria-invalid={!!filesProblem}
+              onChange={chooseFiles}
+            />
+          </label>
+          <p className="leave__hint">
+            {`PDF, JPG or PNG, up to 5 MB each and 5 files. ${document.words.who}`}
+          </p>
+          {files.map((file) => (
+            <p key={file.name} className="leave__hint">
+              {`${file.name}, ${fileSize(file.size)}, saved when you record the leave`}
+            </p>
+          ))}
+          {filesProblem && (
+            <p className="text__danger" role="alert">
+              {filesProblem}
+            </p>
+          )}
+          {canLater && !files.length && (
+            <label className="leave__choice">
+              <input
+                type="checkbox"
+                checked={later}
+                onChange={(e) => setLater(e.target.checked)}
+              />
+              They do not have it yet
+            </label>
+          )}
+          {canLater && later && !files.length && document.dueOnIfLater && (
+            <p className="leave__hint">
+              {`They have until ${longDay(
+                document.dueOnIfLater,
+              )} to add it. We will remind them.`}
+            </p>
+          )}
+        </div>
+      )}
       <p className="text__text-sm">
         The employee sees this leave and the note. It is approved straight
         away.
