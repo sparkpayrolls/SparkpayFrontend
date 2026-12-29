@@ -9,7 +9,7 @@ import {
   LeaveRequestPreview,
   RecordLeavePayload,
 } from 'src/api/types';
-import { Options } from '../AskHr/options.component';
+import { Dropdown } from '../Controls';
 import { Button } from '../Button/Button.component';
 import { EmployeeSelect } from '../EmploymentProfile/employee-select.component';
 import { InputV2 } from '../Input/Input.component';
@@ -308,17 +308,13 @@ export const RecordLeaveForm = ({
     onChange: Dispatch<Part>,
     parts: { value: Part; label: string }[],
   ) => (
-    <label className="ask-hr__field">
-      {label}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as Part)}
-      >
-        <Options
-          options={[{ value: 'all', label: 'Whole day' }, ...parts]}
-        />
-      </select>
-    </label>
+    <Dropdown
+      size="form"
+      label={label}
+      value={value}
+      options={[{ value: 'all' as Part, label: 'Whole day' }, ...parts]}
+      onChange={onChange}
+    />
   );
   const morning = { value: 'morning' as const, label: 'Morning only' };
   const afternoon = { value: 'afternoon' as const, label: 'Afternoon only' };
@@ -343,29 +339,18 @@ export const RecordLeaveForm = ({
         onChange={setEmployeeId}
       />
       <div>
-        <label className="ask-hr__field">
-          Leave
-          <select
-            value={policyId}
-            disabled={!balances}
-            aria-invalid={!!errors.policyId}
-            aria-describedby="leave_policy_error"
-            onChange={(e) => setPolicyId(e.target.value)}
-          >
-            <option value="">Choose one</option>
-            <Options
-              options={(balances || []).map(
-                ({ policyId: id, name, available }) => ({
-                  value: id,
-                  label: `${name} (${daysText(available).toLowerCase()} left)`,
-                }),
-              )}
-            />
-          </select>
-        </label>
-        <p id="leave_policy_error" className="text__text-sm text__danger">
-          {errors.policyId}
-        </p>
+        <Dropdown
+          size="form"
+          label="Leave"
+          value={policyId}
+          disabled={!balances}
+          error={errors.policyId}
+          options={(balances || []).map(({ policyId: id, name, available }) => ({
+            value: id,
+            label: `${name} (${daysText(available).toLowerCase()} left)`,
+          }))}
+          onChange={setPolicyId}
+        />
         {balances?.length === 0 && <p>No leave policy covers this person.</p>}
       </div>
       <InputV2
@@ -430,25 +415,25 @@ export const RecordLeaveForm = ({
       </label>
       {asksCover && (
         <div className="flex flex-col gap-2">
-          <label className="ask-hr__field">
-            {preview?.askCover === 'required'
-              ? 'Who will cover'
-              : 'Who will cover (optional)'}
-            <select
-              value={coverId}
-              onChange={(e) => setCoverId(e.target.value)}
-            >
-              <option value="">Nobody</option>
-              <Options
-                options={(colleagues || []).map((one) => ({
-                  value: one.id,
-                  label: `${personName(one)}${
-                    one.atWork ? '' : ' (away on some of these days)'
-                  }`,
-                }))}
-              />
-            </select>
-          </label>
+          <Dropdown
+            size="form"
+            label={
+              preview?.askCover === 'required'
+                ? 'Who will cover'
+                : 'Who will cover (optional)'
+            }
+            value={coverId}
+            options={[
+              { value: '', label: 'Nobody' },
+              ...(colleagues || []).map((one) => ({
+                value: one.id,
+                label: `${personName(one)}${
+                  one.atWork ? '' : ' (away on some of these days)'
+                }`,
+              })),
+            ]}
+            onChange={setCoverId}
+          />
           <InputV2
             label="Find a colleague"
             id="leave_cover_find"

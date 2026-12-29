@@ -1,7 +1,6 @@
 import NiceModal from '@ebay/nice-modal-react';
 import { Drawer } from 'antd';
 import Head from 'next/head';
-import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -23,7 +22,14 @@ import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
 import { personName } from '@/components/Approvals/approvals.helpers';
 import { Button } from '@/components/Button/Button.component';
-import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
+import {
+  Dropdown,
+  IconButton,
+  Pages,
+  SearchBox,
+  TableMessage,
+} from '@/components/Controls';
+import { Icon } from '@/components/Icon/icon.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { HrNotice, LeaveFrame } from '@/components/HrPage/hr-page.component';
 import { LEAVE_TYPE_OPTIONS } from '@/components/Leave/leave-policy.helpers';
@@ -44,7 +50,6 @@ import {
   StandInModal,
   StandInsModal,
 } from '@/components/Leave/stand-in.component';
-import { Pagination } from '@/components/Pagination/pagination.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 
@@ -73,10 +78,12 @@ const LeavePage: NextPage = () => {
   const [managersAway, setManagersAway] = useState<LeaveManagerAwayRow[]>([]);
   const [name, setName] = useState('');
   const [search, setSearch] = useState('');
-  const [phase, setPhase] = useState('');
+  // the list opens on the ones waiting for an answer
+  const [phase, setPhase] = useState('waiting');
   const [department, setDepartment] = useState('');
   const [type, setType] = useState('');
-  const [page, setPage] = useState<Record<string, unknown>>({});
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
   const [version, setVersion] = useState(0);
   const [open, setOpen] = useState<LeaveRequest | null>(null);
   const reload = useCallback(() => setVersion((count) => count + 1), []);
@@ -87,7 +94,7 @@ const LeavePage: NextPage = () => {
       const next = name.trim().length >= 2 ? name.trim() : '';
       if (next === search) return;
       setSearch(next);
-      setPage({ page: 1 });
+      setPage(1);
     }, 400);
 
     return () => clearTimeout(timer);
@@ -100,7 +107,8 @@ const LeavePage: NextPage = () => {
     setView('loading');
     $api.leave
       .getRequests({
-        ...page,
+        page,
+        perPage,
         ...(phase ? { phase } : {}),
         ...(search ? { search } : {}),
         ...(department ? { department } : {}),
@@ -127,7 +135,7 @@ const LeavePage: NextPage = () => {
     return () => {
       isCurrent = false;
     };
-  }, [enabled, phase, search, department, type, page, version]);
+  }, [enabled, phase, search, department, type, page, perPage, version]);
 
   // the cards, the department list and managers away help; they fail quietly
   useEffect(() => {
@@ -173,6 +181,19 @@ const LeavePage: NextPage = () => {
     NiceModal.show(StandInModal, { manager, until }).then(reload);
 
   const filtered = !!(phase || search || department || type);
+  const total = meta?.total ?? 0;
+  const filterBy = (set: (_value: string) => void) => (value: string) => {
+    set(value);
+    setPage(1);
+  };
+  const clearFilters = () => {
+    setName('');
+    setSearch('');
+    setPhase('');
+    setDepartment('');
+    setType('');
+    setPage(1);
+  };
 
   return (
     <DashboardLayout pageTitle="Leave">
@@ -187,8 +208,16 @@ const LeavePage: NextPage = () => {
           action={
             canWrite && (
               <div className="leave-actions">
-                <Button label="Upload leave" onClick={upload} />
-                <Button label="Record leave" primary onClick={record} />
+                <IconButton
+                  icon="users"
+                  label="Stand-ins"
+                  onClick={() => NiceModal.show(StandInsModal, { canWrite })}
+                />
+                <IconButton icon="upload" label="Upload leave" onClick={upload} />
+                <Button primary onClick={record}>
+                  <Icon name="plus" size={18} />
+                  Record leave
+                </Button>
               </div>
             )
           }
@@ -232,73 +261,47 @@ const LeavePage: NextPage = () => {
             </HrNotice>
           ))}
           <div className="leave-tools">
-            <label className="leave-tools__search">
-              <span className="sr-only">Find an employee</span>
-              <input
-                type="search"
-                placeholder="Find an employee"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <label className="leave-tools__select">
-              <span className="sr-only">Status</span>
-              <select
-                value={phase}
-                onChange={(e) => {
-                  setPhase(e.target.value);
-                  setPage({ page: 1 });
-                }}
-              >
-                <option value="">All statuses</option>
-                {LEAVE_PHASE_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="leave-tools__select">
-              <span className="sr-only">Department</span>
-              <select
-                value={department}
-                onChange={(e) => {
-                  setDepartment(e.target.value);
-                  setPage({ page: 1 });
-                }}
-              >
-                <option value="">All departments</option>
-                {departments.map((one) => (
-                  <option key={one} value={one}>
-                    {one}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="leave-tools__select">
-              <span className="sr-only">Leave type</span>
-              <select
-                value={type}
-                onChange={(e) => {
-                  setType(e.target.value);
-                  setPage({ page: 1 });
-                }}
-              >
-                <option value="">All leave types</option>
-                {LEAVE_TYPE_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              className="onboarding-link"
-              onClick={() => NiceModal.show(StandInsModal, { canWrite })}
-            >
-              Stand-ins
-            </button>
+            <h2 className="leave-tools__count" aria-live="polite">
+              {view === 'loading' && !meta
+                ? 'Loading'
+                : `${total} ${total === 1 ? 'request' : 'requests'}`}
+            </h2>
+            <SearchBox
+              placeholder="Find an employee"
+              value={name}
+              onChange={setName}
+            />
+            <Dropdown
+              label="Status"
+              hideLabel
+              value={phase}
+              options={[
+                { value: '', label: 'All statuses' },
+                ...LEAVE_PHASE_OPTIONS,
+              ]}
+              onChange={filterBy(setPhase)}
+            />
+            <Dropdown
+              label="Department"
+              hideLabel
+              value={department}
+              options={[
+                { value: '', label: 'All departments' },
+                ...departments.map((one) => ({ value: one, label: one })),
+              ]}
+              onChange={filterBy(setDepartment)}
+            />
+            <Dropdown
+              label="Leave type"
+              hideLabel
+              value={type}
+              options={[
+                { value: '', label: 'All leave types' },
+                ...LEAVE_TYPE_OPTIONS,
+              ]}
+              onChange={filterBy(setType)}
+              alignRight
+            />
           </div>
           <TableLayout>
             <TableV2 loading={view === 'loading'}>
@@ -354,16 +357,14 @@ const LeavePage: NextPage = () => {
                         )}
                       </td>
                       <td className="onboarding-table__action">
-                        <button
-                          type="button"
-                          className="onboarding-link"
-                          aria-label={`${review ? 'Review' : 'View'} ${personName(
+                        <IconButton
+                          icon="eye"
+                          bare
+                          label={`${review ? 'Review' : 'View'} ${personName(
                             request.employee,
                           )}`}
                           onClick={() => setOpen(request)}
-                        >
-                          {review ? 'Review' : 'View'}
-                        </button>
+                        />
                       </td>
                     </tr>
                   );
@@ -372,35 +373,42 @@ const LeavePage: NextPage = () => {
             </TableV2>
           </TableLayout>
           {view === 'failed' && (
-            <div className="flex flex-col items-center gap-2">
-              <TableEmptyState text="We could not load the leave." />
-              <Button label="Try again" onClick={reload} />
-            </div>
+            <TableMessage
+              alert
+              title="We could not load the leave"
+              text="Check your internet and try again."
+              action={<Button label="Try again" onClick={reload} />}
+            />
           )}
           {view === 'ready' && requests.length === 0 && (
-            <TableEmptyState
+            <TableMessage
+              title={filtered ? 'Nothing matches' : 'No leave yet'}
               text={
                 filtered
-                  ? 'No leave matches these filters'
-                  : 'Nobody has asked for leave yet'
+                  ? 'No leave matches these filters.'
+                  : 'Nobody has asked for leave yet.'
+              }
+              action={
+                filtered && (
+                  <Button label="Clear the filters" onClick={clearFilters} />
+                )
               }
             />
           )}
-          {view === 'ready' && !!meta?.total && (
-            <p className="leave__hint">
-              {`Showing ${requests.length} of ${meta.total} ${
-                meta.total === 1 ? 'request' : 'requests'
-              }`}
-            </p>
+          {view !== 'failed' && (
+            <Pages
+              page={page}
+              perPage={perPage}
+              total={total}
+              noun="requests"
+              nounOne="request"
+              onPage={setPage}
+              onPerPage={(next) => {
+                setPerPage(next);
+                setPage(1);
+              }}
+            />
           )}
-          {requests.some((request) => request.status === 'pending') && (
-            <Link href="/approvals">
-              <a className="onboarding-link">
-                Decide the ones that are waiting
-              </a>
-            </Link>
-          )}
-          <Pagination meta={meta} refresh={(next) => setPage(next)} />
           <Drawer
             visible={!!open}
             onClose={() => setOpen(null)}

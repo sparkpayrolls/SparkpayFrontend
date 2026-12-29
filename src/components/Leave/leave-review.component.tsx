@@ -13,6 +13,7 @@ import { personName } from '../Approvals/approvals.helpers';
 import { Button } from '../Button/Button.component';
 import { openInNewTab } from '../HrDocument/hr-document.helpers';
 import { FormError } from '../Shared/form-error.component';
+import { ChangeDatesForm } from './change-dates-form.component';
 import { CancelLeaveForm, UnpaidPay } from './leave-details.component';
 import {
   daysText,
@@ -425,6 +426,19 @@ export const LeaveReview = ({
             />
           </div>
         </form>
+      )}
+
+      {canWrite && isOpen && request.canChangeDates !== false && (
+        <ChangeDatesForm
+          key={`${request.from} ${request.to}`}
+          request={request}
+          onChanged={(changed) => {
+            setRequest({ ...request, ...changed });
+            toast.success('Dates changed');
+            onChanged?.();
+            load();
+          }}
+        />
       )}
 
       {canWrite && isOpen && !canDecide && (
