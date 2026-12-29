@@ -42,8 +42,7 @@ export const StandInForm = ({
 }: {
   manager?: ApprovalPerson;
   until?: string;
-  // eslint-disable-next-line no-unused-vars
-  onSaved(standIn: LeaveStandIn): void;
+  onSaved(_standIn: LeaveStandIn): void;
 }) => {
   const today = dayOf(new Date());
   const [managerId, setManagerId] = useState(manager?.id || '');

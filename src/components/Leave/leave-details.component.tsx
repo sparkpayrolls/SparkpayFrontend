@@ -56,8 +56,7 @@ export const CancelLeaveForm = ({
   onCancelled,
 }: {
   requestId: string;
-  // eslint-disable-next-line no-unused-vars
-  onCancelled(request: LeaveRequest): void;
+  onCancelled(_request: LeaveRequest): void;
 }) => {
   const [reason, setReason] = useState('');
   const [missingReason, setMissingReason] = useState(false);

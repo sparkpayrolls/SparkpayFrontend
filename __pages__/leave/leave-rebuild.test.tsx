@@ -104,8 +104,7 @@ jest.mock('@/components/EmploymentProfile/employee-select.component', () => ({
     error,
   }: {
     label: string;
-    // eslint-disable-next-line no-unused-vars
-    onChange(id: string): void;
+    onChange(_id: string): void;
     error?: string;
   }) => (
     <button

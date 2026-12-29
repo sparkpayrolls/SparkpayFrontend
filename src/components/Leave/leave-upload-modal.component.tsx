@@ -73,8 +73,7 @@ export const LeaveUpload = ({
   onSaved,
 }: {
   kind: LeaveUploadKind;
-  // eslint-disable-next-line no-unused-vars
-  onSaved(check: LeaveUploadCheck): void;
+  onSaved(_check: LeaveUploadCheck): void;
 }) => {
   const [file, setFile] = useState<UploadFile | null>(null);
   const [problem, setProblem] = useState<string | undefined>();

@@ -47,8 +47,7 @@ const Toggle = ({
   label: string;
   hint: string;
   checked: boolean;
-  // eslint-disable-next-line no-unused-vars
-  onChange(on: boolean): void;
+  onChange(_on: boolean): void;
   children?: ReactNode;
 }) => (
   <div className="leave-toggle">
