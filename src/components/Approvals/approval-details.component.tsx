@@ -19,8 +19,7 @@ import {
   personName,
   stepKindLabel,
   stepNoteLabel,
-  stepStatusLabel,
-  stepWho,
+  stepDecision,
 } from './approvals.helpers';
 
 /** Amounts are only on the loan, for people who can see payroll. */
@@ -134,7 +133,7 @@ export const ApprovalDetails = ({
           <li key={index}>
             <p>
               <strong>{stepKindLabel(step.kind)}</strong>:{' '}
-              {stepStatusLabel(step.status)} ({stepWho(step)})
+              {stepDecision(step)}
             </p>
             {step.decidedAt && <p>{formatDate(step.decidedAt)}</p>}
             {step.comment && <p>&ldquo;{step.comment}&rdquo;</p>}
