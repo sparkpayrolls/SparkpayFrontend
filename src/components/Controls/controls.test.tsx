@@ -158,9 +158,10 @@ describe('Dropdown', () => {
 describe('Pages', () => {
   it('shows the first, the last and the pages around this one', () => {
     expect(pageNumbers(1, 3)).toEqual([1, 2, 3]);
-    expect(pageNumbers(1, 13)).toEqual([1, 2, 3, 4, 'gap', 13]);
-    expect(pageNumbers(6, 13)).toEqual([1, 'gap', 5, 6, 7, 'gap', 13]);
-    expect(pageNumbers(13, 13)).toEqual([1, 'gap', 10, 11, 12, 13]);
+    // as drawn in 04-balances and 04a-balances-last-page
+    expect(pageNumbers(1, 13)).toEqual([1, 2, 3, 'gap', 13]);
+    expect(pageNumbers(13, 13)).toEqual([1, 2, 'gap', 12, 13]);
+    expect(pageNumbers(6, 13)).toEqual([1, 2, 'gap', 5, 6, 7, 'gap', 13]);
     expect(pageNumbers(4, 13)).toEqual([1, 2, 3, 4, 5, 'gap', 13]);
   });
 

@@ -1,4 +1,3 @@
-import { Switch } from 'antd';
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { $api } from 'src/api';
 import {
@@ -25,6 +24,7 @@ import {
   WhoChoice,
   whoChoiceOf,
 } from './leave-policy.helpers';
+import { Dropdown, Switch } from '@/components/Controls';
 
 type Props = {
   /** The policy being changed; empty for a new one. */
@@ -56,7 +56,7 @@ const Toggle = ({
         <p className="leave-toggle__label">{label}</p>
         <p className="leave__hint">{hint}</p>
       </div>
-      <Switch checked={checked} aria-label={label} onChange={onChange} />
+      <Switch checked={checked} label={label} onChange={onChange} />
     </div>
     {checked && children && (
       <div className="leave-toggle__more">{children}</div>
@@ -192,56 +192,42 @@ export const LeavePolicyForm = ({ policy, onSave, onCancel }: Props) => {
           <h2 className="leave-box__title">The basics</h2>
           <div className="leave-box__grid">
             {field('name', 'Name', undefined, 'text')}
-            <label className="leave__field">
-              Type
-              <select
-                name="type"
-                value={form.type}
-                onChange={(e) => {
-                  const type = e.target.value as FormState['type'];
-                  setForm((now) => ({
-                    ...now,
-                    type,
-                    paid: type === 'unpaid' ? false : now.paid,
-                  }));
-                }}
-              >
-                {LEAVE_TYPE_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="leave__field">
-              Pay
-              <select
-                name="paid"
-                value={!unpaid && form.paid ? 'paid' : 'unpaid'}
-                disabled={unpaid}
-                onChange={(e) => set('paid', e.target.value === 'paid')}
-              >
-                <option value="paid">Paid as normal</option>
-                <option value="unpaid">Unpaid</option>
-              </select>
-            </label>
-            <label className="leave__field">
-              Who can take it
-              <select
-                name="who"
-                value={who}
-                onChange={(e) => chooseWho(e.target.value as WhoChoice)}
-              >
-                {WHO_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-                {who === 'mixed' && (
-                  <option value="mixed">Set under More rules</option>
-                )}
-              </select>
-            </label>
+            <Dropdown
+              size="form"
+              label="Type"
+              value={form.type}
+              options={LEAVE_TYPE_OPTIONS}
+              onChange={(type) =>
+                setForm((now) => ({
+                  ...now,
+                  type,
+                  paid: type === 'unpaid' ? false : now.paid,
+                }))
+              }
+            />
+            <Dropdown
+              size="form"
+              label="Pay"
+              value={!unpaid && form.paid ? 'paid' : 'unpaid'}
+              disabled={unpaid}
+              options={[
+                { value: 'paid', label: 'Paid as normal' },
+                { value: 'unpaid', label: 'Unpaid' },
+              ]}
+              onChange={(value) => set('paid', value === 'paid')}
+            />
+            <Dropdown
+              size="form"
+              label="Who can take it"
+              value={who}
+              options={[
+                ...WHO_OPTIONS,
+                ...(who === 'mixed'
+                  ? [{ value: 'mixed' as WhoChoice, label: 'Set under More rules' }]
+                  : []),
+              ]}
+              onChange={chooseWho}
+            />
           </div>
           {(unpaid || !form.paid) && (
             <p className="leave__hint">
@@ -318,45 +304,40 @@ export const LeavePolicyForm = ({ policy, onSave, onCancel }: Props) => {
           <h2 className="leave-box__title">Days</h2>
           <div className="leave-box__grid">
             {field('daysPerYear', 'Days a year', 'Whole or half days.', 'decimal')}
-            <label className="leave__field">
-              How they are earned
-              <select
-                name="earning"
-                value={form.earning}
-                onChange={(e) =>
-                  set('earning', e.target.value as FormState['earning'])
-                }
-              >
-                <option value="upfront">All at the start of the year</option>
-                <option value="monthly">A share each month</option>
-              </select>
-            </label>
-            <label className="leave__field">
-              Unused days
-              <select
-                name="carry"
-                value={moves ? 'move' : 'end'}
-                onChange={(e) =>
-                  set('carryOverDays', e.target.value === 'move' ? '1' : '0')
-                }
-              >
-                <option value="end">End with the year</option>
-                <option value="move">Move to next year</option>
-              </select>
-            </label>
-            <label className="leave__field">
-              Days that count
-              <select
-                name="countDays"
-                value={form.countDays}
-                onChange={(e) =>
-                  set('countDays', e.target.value as FormState['countDays'])
-                }
-              >
-                <option value="working">Work days only</option>
-                <option value="calendar">Every day</option>
-              </select>
-            </label>
+            <Dropdown
+              size="form"
+              label="How they are earned"
+              value={form.earning}
+              options={[
+                { value: 'upfront', label: 'All at the start of the year' },
+                { value: 'monthly', label: 'A share each month' },
+              ]}
+              onChange={(value) => set('earning', value as FormState['earning'])}
+            />
+            <Dropdown
+              size="form"
+              label="Unused days"
+              value={moves ? 'move' : 'end'}
+              options={[
+                { value: 'end', label: 'End with the year' },
+                { value: 'move', label: 'Move to next year' },
+              ]}
+              onChange={(value) =>
+                set('carryOverDays', value === 'move' ? '1' : '0')
+              }
+            />
+            <Dropdown
+              size="form"
+              label="Days that count"
+              value={form.countDays}
+              options={[
+                { value: 'working', label: 'Work days only' },
+                { value: 'calendar', label: 'Every day' },
+              ]}
+              onChange={(value) =>
+                set('countDays', value as FormState['countDays'])
+              }
+            />
             {moves &&
               field(
                 'carryOverDays',
@@ -406,17 +387,16 @@ export const LeavePolicyForm = ({ policy, onSave, onCancel }: Props) => {
             checked={form.askCover !== 'no'}
             onChange={(on) => set('askCover', on ? 'optional' : 'no')}
           >
-            <label className="leave__field">
-              Cover person
-              <select
-                name="askCover"
-                value={form.askCover}
-                onChange={(e) => set('askCover', e.target.value as CoverAsk)}
-              >
-                <option value="optional">They may choose one</option>
-                <option value="required">They must choose one</option>
-              </select>
-            </label>
+            <Dropdown
+              size="form"
+              label="Cover person"
+              value={form.askCover}
+              options={[
+                { value: 'optional', label: 'They may choose one' },
+                { value: 'required', label: 'They must choose one' },
+              ]}
+              onChange={(value) => set('askCover', value as CoverAsk)}
+            />
           </Toggle>
           <Toggle
             label="Ask for a document"
@@ -483,36 +463,33 @@ export const LeavePolicyForm = ({ policy, onSave, onCancel }: Props) => {
               'Months of service before it can be used',
               'Counted from the start date in staff records. 0 means no wait.',
             )}
-            <label className="leave__field">
-              Gender
-              <select
-                name="whoGender"
-                value={form.whoGender}
-                onChange={(e) =>
-                  set('whoGender', e.target.value as FormState['whoGender'])
-                }
-              >
-                <option value="everyone">Everyone</option>
-                <option value="women">Women only</option>
-                <option value="men">Men only</option>
-              </select>
-            </label>
-            <label className="leave__field">
-              Staff it is for
-              <select
-                name="scope"
-                value={form.scope}
-                onChange={(e) =>
-                  set('scope', e.target.value as FormState['scope'])
-                }
-              >
-                <option value="all">All staff</option>
-                <option value="groups">
-                  By department, location or employment type
-                </option>
-                <option value="named">Chosen people</option>
-              </select>
-            </label>
+            <Dropdown
+              size="form"
+              label="Gender"
+              value={form.whoGender}
+              options={[
+                { value: 'everyone', label: 'Everyone' },
+                { value: 'women', label: 'Women only' },
+                { value: 'men', label: 'Men only' },
+              ]}
+              onChange={(value) =>
+                set('whoGender', value as FormState['whoGender'])
+              }
+            />
+            <Dropdown
+              size="form"
+              label="Staff it is for"
+              value={form.scope}
+              options={[
+                { value: 'all', label: 'All staff' },
+                {
+                  value: 'groups',
+                  label: 'By department, location or employment type',
+                },
+                { value: 'named', label: 'Chosen people' },
+              ]}
+              onChange={(value) => set('scope', value as FormState['scope'])}
+            />
           </div>
           <label className="leave__choice">
             <input

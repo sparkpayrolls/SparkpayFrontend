@@ -8,6 +8,7 @@ import { personName } from '../Approvals/approvals.helpers';
 import { Button } from '../Button/Button.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
+import { Dropdown } from '../Controls';
 
 export const MissingGenderModal = NiceModal.create(
   (props: { policyId: string; policyName: string; canChange: boolean }) => (
@@ -101,18 +102,19 @@ export const MissingGenderList = ({
             <span>{personName(person)}</span>
             {canChange && (
               <span className="leave-people__set">
-                <select
-                  aria-label={`Gender for ${personName(person)}`}
+                <Dropdown
+                  label={`Gender for ${personName(person)}`}
+                  hideLabel
+                  placeholder="Choose"
                   value={chosen[person.id] || ''}
-                  onChange={(e) => {
-                    const value = e.target.value as Gender | '';
-                    setChosen((now) => ({ ...now, [person.id]: value }));
-                  }}
-                >
-                  <option value="">Choose</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                </select>
+                  options={[
+                    { value: 'female' as Gender, label: 'Female' },
+                    { value: 'male' as Gender, label: 'Male' },
+                  ]}
+                  onChange={(value) =>
+                    setChosen((now) => ({ ...now, [person.id]: value }))
+                  }
+                />
                 <Button
                   label="Save"
                   disabled={!chosen[person.id] || busy === person.id}

@@ -19,14 +19,14 @@ type Props = {
 };
 
 /**
- * Which page numbers to show: the first, the last, the pages next to this one,
- * and "..." for each gap. Seven pages or fewer show every number.
+ * Which page numbers to show, as drawn: 1 and 2, the last page, the pages
+ * next to this one (and 3 near the start), with "..." for each gap. A gap of
+ * one page shows that page instead. Seven pages or fewer show every number.
  */
 export const pageNumbers = (page: number, count: number) => {
   if (count <= 7) return Array.from({ length: count }, (_x, i) => i + 1);
-  const keep = new Set([1, count, page - 1, page, page + 1]);
-  if (page <= 3) [2, 3, 4].forEach((one) => keep.add(one));
-  if (page >= count - 2) [count - 3, count - 2, count - 1].forEach((one) => keep.add(one));
+  const keep = new Set([1, 2, count, page - 1, page, page + 1]);
+  if (page <= 2) keep.add(3);
   const sorted = Array.from(keep)
     .filter((one) => one >= 1 && one <= count)
     .sort((a, b) => a - b);
@@ -68,12 +68,14 @@ export const Pages = ({
       className={classNames('sp-pages', className)}
       aria-label={`Pages of ${noun}`}
     >
-      <p className="sp-pages__count">
-        Showing <b>{from.toLocaleString('en-NG')}</b> to{' '}
-        <b>{to.toLocaleString('en-NG')}</b> of{' '}
-        <b>{total.toLocaleString('en-NG')}</b> {name}
-      </p>
-      <div className="sp-pages__right">
+      <div className="sp-pages__left">
+        <p className="sp-pages__count">
+          Showing <b>{from.toLocaleString('en-NG')}</b> to{' '}
+          <b>{to.toLocaleString('en-NG')}</b> of{' '}
+          <b>
+            {total.toLocaleString('en-NG')} {name}
+          </b>
+        </p>
         {onPerPage && (
           <Dropdown
             label="Rows a page"
@@ -84,9 +86,9 @@ export const Pages = ({
               label: `${one} a page`,
             }))}
             onChange={(next) => onPerPage(Number(next))}
-            alignRight
           />
         )}
+      </div>
         <div className="sp-pages__numbers">
           <button
             type="button"
@@ -123,7 +125,6 @@ export const Pages = ({
             Next
           </button>
         </div>
-      </div>
     </nav>
   );
 };

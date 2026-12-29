@@ -12,6 +12,7 @@ import {
 import { config } from 'src/helpers/config';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import LeavePoliciesPage from '../../pages/leave/policies';
+import { dropdown, pick } from '../../test/dropdown';
 import { renderWithStore } from '../../test/render-with-store';
 
 jest.mock('src/api', () => ({
@@ -181,9 +182,7 @@ describe('Leave policies page (M04-01)', () => {
       show();
 
       expect(
-        await screen.findByText(
-          'No leave policies yet. Add one, or start with the suggested policies.',
-        ),
+        await screen.findByText('Add one, or start with the suggested policies.'),
       ).toBeInTheDocument();
     });
 
@@ -192,7 +191,7 @@ describe('Leave policies page (M04-01)', () => {
       show();
 
       expect(
-        await screen.findByText('We could not load the leave policies.'),
+        await screen.findByText('We could not load the leave policies'),
       ).toBeInTheDocument();
       expect(notifyError).toHaveBeenCalledWith(
         expect.anything(),
@@ -205,9 +204,7 @@ describe('Leave policies page (M04-01)', () => {
     it('shows archived policies when asked', async () => {
       show();
       await row('Annual leave');
-      fireEvent.change(screen.getByLabelText('Show'), {
-        target: { value: 'archived' },
-      });
+      await pick('Show', 'Archived');
 
       await waitFor(() =>
         expect(api.getPolicies).toHaveBeenLastCalledWith('archived'),
@@ -245,13 +242,9 @@ describe('Leave policies page (M04-01)', () => {
       await row('Annual leave');
       fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
       typeInto(/^Name/, 'Finance study');
-      fireEvent.change(screen.getByLabelText('Type'), {
-        target: { value: 'study' },
-      });
+      await pick('Type', 'Study');
       typeInto(/^Days a year/, '5');
-      fireEvent.change(screen.getByLabelText('Who can take it'), {
-        target: { value: 'groups' },
-      });
+      await pick('Who can take it', 'Some departments');
       typeInto(/^Departments/, 'Finance');
       fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
 
@@ -277,9 +270,7 @@ describe('Leave policies page (M04-01)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
       typeInto(/^Name/, 'Special');
       typeInto(/^Days a year/, '2');
-      fireEvent.change(screen.getByLabelText('Who can take it'), {
-        target: { value: 'named' },
-      });
+      await pick('Who can take it', 'Chosen people');
       fireEvent.click(await screen.findByLabelText('Bola Obi'));
       fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
 
@@ -328,10 +319,8 @@ describe('Leave policies page (M04-01)', () => {
       await row('Annual leave');
       fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
       typeInto(/^Name/, 'Unpaid leave');
-      fireEvent.change(screen.getByLabelText('Type'), {
-        target: { value: 'unpaid' },
-      });
-      expect(screen.getByLabelText('Pay')).toBeDisabled();
+      await pick('Type', 'Unpaid');
+      expect(dropdown('Pay')).toBeDisabled();
       typeInto(/^Days a year/, '30');
       fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
 
@@ -369,7 +358,7 @@ describe('Leave policies page (M04-01)', () => {
       show();
       await row('Annual leave');
       fireEvent.click(
-        screen.getByRole('button', { name: 'Start with suggested policies' }),
+        screen.getByRole('button', { name: 'Add suggested policies' }),
       );
 
       // the company already has Annual leave

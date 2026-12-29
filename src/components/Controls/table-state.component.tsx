@@ -4,16 +4,26 @@ import { ReactNode } from 'react';
 export const SkeletonRows = ({
   rows = 5,
   columns,
+  avatar,
 }: {
   rows?: number;
   columns: number;
+  /** A round spot before the first bar, for a person column */
+  avatar?: boolean;
 }) => (
   <>
     {Array.from({ length: rows }, (_row, r) => (
       <tr key={`skeleton-${r}`} className="sp-skeleton-row" aria-hidden="true">
         {Array.from({ length: columns }, (_cell, c) => (
           <td key={`skeleton-${r}-${c}`}>
-            <span className="sp-skeleton" />
+            {avatar && c === 0 ? (
+              <span className="sp-skeleton-person">
+                <span className="sp-skeleton is-round" />
+                <span className="sp-skeleton" />
+              </span>
+            ) : (
+              <span className="sp-skeleton" />
+            )}
           </td>
         ))}
       </tr>

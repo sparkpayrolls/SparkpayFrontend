@@ -92,7 +92,7 @@ export const RowMenu = ({ label, items, className }: Props) => {
     <div ref={root} className={classNames('sp-row-menu', className)}>
       <IconButton
         ref={trigger}
-        icon="dots-vertical"
+        icon="dots"
         label={label}
         bare
         aria-haspopup="menu"

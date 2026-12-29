@@ -438,7 +438,7 @@
     }
   }
 
-  &__right,
+  &__left,
   &__numbers {
     display: flex;
     flex-wrap: wrap;
@@ -446,7 +446,7 @@
     gap: 4px;
   }
 
-  &__right {
+  &__left {
     gap: 16px;
   }
 
@@ -496,6 +496,27 @@
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+}
+
+.sp-skeleton.is-round {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.sp-skeleton-person {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  .sp-skeleton:not(.is-round) {
+    flex: 1;
+  }
+}
+
+.sp-skeleton-row td {
+  height: 68px;
 }
 
 @keyframes sp-skeleton {
