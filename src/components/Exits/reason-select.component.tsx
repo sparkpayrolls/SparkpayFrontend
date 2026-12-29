@@ -1,6 +1,6 @@
 import { ExitReason } from 'src/api/types';
-import { Options } from '../AskHr/options.component';
 import { REASONS } from './exit.helpers';
+import { Dropdown } from '@/components/Controls';
 
 type IReasonSelect = {
   value: ExitReason;
@@ -9,13 +9,13 @@ type IReasonSelect = {
 };
 
 export const ReasonSelect = ({ value, onChange }: IReasonSelect) => (
-  <label className="ask-hr__field">
-    Reason (only administrators see this)
-    <select
+  <div className="ask-hr__field">
+    <Dropdown
+      label="Reason (only administrators see this)"
+      size="form"
       value={value}
-      onChange={(e) => onChange(e.target.value as ExitReason)}
-    >
-      <Options options={REASONS} />
-    </select>
-  </label>
+      options={REASONS}
+      onChange={(next) => onChange(next as ExitReason)}
+    />
+  </div>
 );

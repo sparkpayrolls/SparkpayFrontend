@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { setField } from '../../test/dropdown';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -75,7 +76,7 @@ const show = (
   level: 'read' | 'write' = 'write',
 ) => renderWithStore(<Page />, { user, administrator: withLevel(level) });
 const write = (label: string, value: string) =>
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  setField(label, value);
 
 describe('Time tracking (M05-07)', () => {
   beforeEach(() => {

@@ -8,7 +8,6 @@ import {
   OnboardingCard,
   PageFrame,
 } from '@/components/Onboarding/onboarding-frame.component';
-import { Options } from '@/components/AskHr/options.component';
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import {
@@ -31,6 +30,7 @@ import {
 import { hasWording, TEMPLATE_KINDS } from '@/components/Letter/letter.helpers';
 import { confirmation } from '@/components/Modals/ConfirmationModal.component';
 import { FormError } from '@/components/Shared/form-error.component';
+import { Dropdown } from '@/components/Controls';
 
 const EMPTY: LetterTemplateInput = {
   kind: 'offer',
@@ -165,26 +165,24 @@ const LetterTemplatePage: NextPage = () => {
                   disabled={!canWrite}
                   onChange={(e) => set({ name: e.target.value })}
                 />
-                <label className="ask-hr__field">
-                  Type
-                  <select
+                <div className="ask-hr__field">
+                  <Dropdown
+                    label="Type"
+                    size="form"
                     value={template.kind}
                     disabled={!canWrite}
-                    onChange={(e) =>
-                      set({ kind: e.target.value as LetterTemplateKind })
+                    options={TEMPLATE_KINDS.filter(
+                      ({ value }) =>
+                        // offered only while it is switched on (M07-04)
+                        value !== 'reference' ||
+                        template.kind === value ||
+                        options.starters.some(({ kind }) => kind === value),
+                    )}
+                    onChange={(next) =>
+                      set({ kind: next as LetterTemplateKind })
                     }
-                  >
-                    <Options
-                      options={TEMPLATE_KINDS.filter(
-                        ({ value }) =>
-                          // offered only while it is switched on (M07-04)
-                          value !== 'reference' ||
-                          template.kind === value ||
-                          options.starters.some(({ kind }) => kind === value),
-                      )}
-                    />
-                  </select>
-                </label>
+                  />
+                </div>
               </div>
             </OnboardingCard>
             <OnboardingCard title="Wording" note={WORDING_HELP}>

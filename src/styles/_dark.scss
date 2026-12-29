@@ -171,12 +171,6 @@
   }
 }
 
-// V-18: menu icons, easy to see on the dark menu. The lighter half of each
-// icon is drawn see-through, which almost disappears on navy.
-[data-theme='dark'] .dashboard-navigation svg path[opacity] {
-  opacity: 0.6;
-}
-
 // the main total on the payroll page is navy in light, which is the color of
 // words in dark, so it takes the brand blue instead
 [data-theme='dark'] .total-card--primary .total-card__content {

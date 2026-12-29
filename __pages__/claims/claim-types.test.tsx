@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { openDropdown, setField } from '../../test/dropdown';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -62,7 +63,7 @@ const show = (
     } as unknown as Administrator,
   });
 const write = (label: string | RegExp, value: string) =>
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  setField(label, value);
 
 const everyone = {
   scope: 'all' as const,
@@ -168,7 +169,11 @@ describe('Claim types and rates (M03-01)', () => {
       ).toHaveAttribute('href', '/claims/settings');
       fireEvent.click(screen.getByText('Add claim type'));
 
-      expect(screen.getByText('By the hour')).toBeDisabled();
+      openDropdown('How it is paid');
+      expect(screen.getByRole('option', { name: 'By the hour' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
       write('Name', 'Night allowance');
       write('How it is paid', 'per_night');
       write('Amount a night (₦)', '3,000');

@@ -4,8 +4,8 @@ import {
   fireEvent,
   screen,
   waitFor,
-  within,
 } from '@testing-library/react';
+import { openDropdown, setField } from '../../test/dropdown';
 import moment from 'moment';
 import { useRouter } from 'next/router';
 import { ReactElement, useState } from 'react';
@@ -285,9 +285,7 @@ describe('one letter', () => {
     const save = await screen.findByRole('button', { name: 'Save' });
     expect(save).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText('Part 1: wording'), {
-      target: { value: 'Hello' },
-    });
+    setField('Part 1: wording', 'Hello');
     // the PDF would be the old wording
     expect(screen.getByRole('button', { name: 'Open PDF' })).toBeDisabled();
     fireEvent.click(save);
@@ -326,7 +324,7 @@ describe('one letter', () => {
     api.saveLetter.mockRejectedValue(new HttpError('x', 500, {}));
     show(<LetterPage />);
     const box = await screen.findByLabelText('Part 1: wording');
-    fireEvent.change(box, { target: { value: 'My words' } });
+    setField(box, 'My words');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(api.saveLetter).toHaveBeenCalled());
@@ -377,14 +375,13 @@ describe('sending a letter (M06-06)', () => {
   it('needs a signatory, and has the company sign first within 14 days', async () => {
     api.send.mockResolvedValue(sent);
     renderWithStore(<SendLetterForm letterId="letter-1" onDone={onDone} />);
-    await screen.findByText('Ngozi Admin');
+    openDropdown('Who signs for the company?');
+    await screen.findByRole('option', { name: 'Ngozi Admin' });
     press('Send');
     expect(screen.getByText('Choose who signs.')).toBeInTheDocument();
     expect(api.send).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText('Who signs for the company?'), {
-      target: { value: 'admin-2' },
-    });
+    setField('Who signs for the company?', 'admin-2');
     press('Send');
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(sent));
     expect(api.send).toHaveBeenCalledWith('letter-1', {
@@ -397,18 +394,17 @@ describe('sending a letter (M06-06)', () => {
   it('refuses a past date and explains a failure', async () => {
     api.send.mockRejectedValue(new HttpError('x', 500, {}));
     renderWithStore(<SendLetterForm letterId="letter-1" onDone={onDone} />);
-    await screen.findByText('Ngozi Admin');
-    fireEvent.change(screen.getByLabelText('Who signs for the company?'), {
-      target: { value: 'admin-2' },
-    });
+    openDropdown('Who signs for the company?');
+    await screen.findByRole('option', { name: 'Ngozi Admin' });
+    setField('Who signs for the company?', 'admin-2');
     const date = screen.getByLabelText('Sign by');
-    fireEvent.change(date, { target: { value: '2020-01-01' } });
+    setField(date, '2020-01-01');
     press('Send');
     expect(
       screen.getByText('Choose today or a later date.'),
     ).toBeInTheDocument();
 
-    fireEvent.change(date, { target: { value: '2999-01-01' } });
+    setField(date, '2999-01-01');
     press('Send');
     expect(await screen.findByText('Letter not sent')).toBeInTheDocument();
     expect(onDone).not.toHaveBeenCalled();
@@ -553,9 +549,7 @@ describe('a letter that was sent (M06-06)', () => {
     at();
     show(<LettersPage />);
     await screen.findByRole('link', { name: 'Promotion letter' });
-    fireEvent.change(screen.getByLabelText('Show'), {
-      target: { value: 'declined' },
-    });
+    setField('Show', 'declined');
 
     await waitFor(() =>
       expect(api.getLetters).toHaveBeenLastCalledWith({
@@ -593,9 +587,7 @@ describe('letters sent to many people (M06-08)', () => {
     );
     at();
     show(<LettersPage />);
-    fireEvent.change(screen.getByLabelText('Show'), {
-      target: { value: 'draft' },
-    });
+    setField('Show', 'draft');
     await screen.findByRole('link', { name: 'Promotion letter' });
     await act(async () => answerAll());
 
@@ -658,9 +650,7 @@ describe('one template', () => {
     at('template-1');
     api.saveTemplate.mockRejectedValue(new HttpError('Try later.', 500, {}));
     show(<TemplatePage />);
-    fireEvent.change(await screen.findByLabelText('Name'), {
-      target: { value: 'Promotion 2027' },
-    });
+    setField(await screen.findByLabelText('Name'), 'Promotion 2027');
     fireEvent.click(screen.getByRole('button', { name: 'Save template' }));
 
     expect(await screen.findByText('Template not saved')).toBeInTheDocument();
@@ -694,14 +684,10 @@ describe('the editor', () => {
     renderWithStore(<Harness />);
     const box = screen.getByLabelText('Part 1: wording') as HTMLTextAreaElement;
     box.setSelectionRange(0, 0);
-    fireEvent.change(screen.getByLabelText('Part 1: insert a field'), {
-      target: { value: 'job_title' },
-    });
+    setField('Part 1: insert a field', 'job_title');
     expect(latest[0]).toEqual({ type: 'heading', text: '{{job_title}}One' });
 
-    fireEvent.change(screen.getByLabelText(/^Part 2: wording/), {
-      target: { value: 'a\nb\nc' },
-    });
+    setField(/^Part 2: wording/, 'a\nb\nc');
     expect(latest[1]).toEqual({ type: 'list', items: ['a', 'b', 'c'] });
 
     fireEvent.click(screen.getByLabelText('Part 2: move up'));
@@ -722,13 +708,14 @@ describe('new letter', () => {
     api.start.mockResolvedValue(letter);
     renderWithStore(<NewLetterForm onDone={onDone} />);
     const select = await screen.findByLabelText('Template');
-    await within(select).findByText('Promotion letter');
+    openDropdown(select);
+    await screen.findByRole('option', { name: 'Promotion letter' });
     submit();
     expect(screen.getByText('Choose a template.')).toBeInTheDocument();
     expect(api.start).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Pick Bola' }));
-    fireEvent.change(select, { target: { value: 'template-1' } });
+    setField(select, 'template-1');
     submit();
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(letter));
     expect(api.start).toHaveBeenCalledWith({
@@ -740,12 +727,11 @@ describe('new letter', () => {
   it('uploads a finished PDF and refuses anything else', async () => {
     api.upload.mockResolvedValue(letter);
     renderWithStore(<NewLetterForm onDone={onDone} />);
-    await screen.findByText('Promotion letter');
+    openDropdown(await screen.findByLabelText('Template'));
+    await screen.findByRole('option', { name: 'Promotion letter' });
     fireEvent.click(screen.getByRole('button', { name: 'Pick Bola' }));
     fireEvent.click(screen.getByLabelText('A finished PDF'));
-    fireEvent.change(screen.getByLabelText('Title'), {
-      target: { value: 'Offer' },
-    });
+    setField('Title', 'Offer');
     const choose = (type: string) =>
       fireEvent.change(screen.getByLabelText(/^PDF/), {
         target: { files: [new File(['%PDF'], 'offer.pdf', { type })] },

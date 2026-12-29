@@ -1,5 +1,6 @@
 /** M06-03: sharing letters and policies, and who has confirmed them. */
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { setField } from '../../test/dropdown';
 import { useRouter } from 'next/router';
 import { ReactElement } from 'react';
 import { $api } from 'src/api';
@@ -163,9 +164,7 @@ describe('one document', () => {
     expect(screen.getByText('No department')).toBeInTheDocument();
     expect(await screen.findByText('Not opened yet')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('Show'), {
-      target: { value: 'outstanding' },
-    });
+    setField('Show', 'outstanding');
     await waitFor(() =>
       expect(api.getPeople).toHaveBeenLastCalledWith('document-1', {
         page: 1,
@@ -217,9 +216,7 @@ describe('share form', () => {
   const onDone = jest.fn();
   const fill = () => {
     renderWithStore(<ShareDocumentForm onDone={onDone} />);
-    fireEvent.change(screen.getByLabelText('Title'), {
-      target: { value: ' Code of Conduct ' },
-    });
+    setField('Title', ' Code of Conduct ');
     fireEvent.change(screen.getByLabelText(/^File/), {
       target: {
         files: [new File(['%PDF'], 'c.pdf', { type: 'application/pdf' })],

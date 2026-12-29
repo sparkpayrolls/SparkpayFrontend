@@ -17,6 +17,7 @@ import {
   SigningErrors,
   SigningFields,
 } from './signing-fields.component';
+import { Dropdown } from '@/components/Controls';
 
 type Errors = SigningErrors & { template?: string; people?: string };
 
@@ -120,29 +121,21 @@ export const SendManyForm = ({
         something is missing for one person, only their letter is held back.
       </p>
       <div>
-        <label className="input-v2__label" htmlFor="many_template">
-          Template
-        </label>
-        <select
-          id="many_template"
+        <Dropdown
+          label="Template"
+          size="form"
           value={templateId}
-          aria-invalid={!!errors.template}
-          aria-describedby="many_template_error"
-          onChange={(e) => {
-            setTemplateId(e.target.value);
+          placeholder="Choose a template"
+          error={errors.template || undefined}
+          options={(templates || []).map((template) => ({
+            value: template.id,
+            label: template.name,
+          }))}
+          onChange={(next) => {
+            setTemplateId(next);
             setErrors({ ...errors, template: undefined });
           }}
-        >
-          <option value="">Choose a template</option>
-          {(templates || []).map((template) => (
-            <option key={template.id} value={template.id}>
-              {template.name}
-            </option>
-          ))}
-        </select>
-        <p id="many_template_error" className="text__text-sm text__danger">
-          {errors.template}
-        </p>
+        />
         {templates?.length === 0 && (
           <p>
             You have no templates yet.{' '}

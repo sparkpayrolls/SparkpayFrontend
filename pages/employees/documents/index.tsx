@@ -116,6 +116,8 @@ const DocumentsPage: NextPage = () => {
           )}
           {status === 'failed' && <Button label="Try again" onClick={load} />}
           <Pagination
+            noun="documents"
+            nounOne="document"
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>

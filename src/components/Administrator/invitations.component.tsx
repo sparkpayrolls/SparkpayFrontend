@@ -194,7 +194,9 @@ export const Invitations = (props: IInvitations) => {
       )}
 
       <div className="roles__pagination">
-        <Pagination meta={meta} refresh={setParams} />
+        <Pagination
+            noun="invitations"
+            nounOne="invitation" meta={meta} refresh={setParams} />
       </div>
     </div>
   );

@@ -1,11 +1,11 @@
 import { FormEvent, useState } from 'react';
 import { $api } from 'src/api';
 import { SpeakUpReplyStatus, SpeakUpReportDetails } from 'src/api/types';
-import { Options } from '../AskHr/options.component';
 import { Button } from '../Button/Button.component';
 import { HrChoice } from '../HrPage/hr-page.component';
 import { FormError } from '../Shared/form-error.component';
 import { REPLY_OPTIONS } from './speak-up.helpers';
+import { Dropdown } from '@/components/Controls';
 
 interface ReportReplyProps {
   reportId: string;
@@ -73,15 +73,15 @@ export const ReportReply = ({ reportId, onSaved }: ReportReplyProps) => {
       </label>
       {!isNote && (
         <>
-          <label className="ask-hr__field">
-            After this reply
-            <select
+          <div className="ask-hr__field">
+            <Dropdown
+              label="After this reply"
+              size="form"
               value={status}
-              onChange={(e) => setStatus(e.target.value as SpeakUpReplyStatus)}
-            >
-              <Options options={REPLY_OPTIONS} />
-            </select>
-          </label>
+              options={REPLY_OPTIONS}
+              onChange={(next) => setStatus(next as SpeakUpReplyStatus)}
+            />
+          </div>
           <p className="hr-hint">
             They see it when they next use their follow-up code. We cannot alert
             them. Your name is not shown.

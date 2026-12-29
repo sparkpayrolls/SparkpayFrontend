@@ -1,7 +1,9 @@
 import { LookIcon } from '@/components/Icon/look-icon.component';
-import { Switch, Dropdown } from 'antd';
+import { Dropdown } from 'antd';
+import { RowMenu, Switch } from '@/components/Controls';
 import classNames from 'classnames';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Company } from 'src/api/types';
 import { ImageLoader } from 'src/layouts/dashboard-layout/DashBoardLayout';
@@ -16,9 +18,35 @@ export type IKebabMenu = {
   icon?(): JSX.Element;
 };
 
+/** Words that remove something: these go last, in red. */
+const REMOVES = /^(delete|remove)\b/i;
+
+/**
+ * V-19: the shared three-dot menu. Each item does what it did before: its
+ * action, then its link when it has one. Delete goes last and is red.
+ */
 export const KebabMenu = (props: IKebabMenu) => {
   const { items, icon: Icon } = props;
+  const router = useRouter();
 
+  if (!Icon) {
+    return (
+      <RowMenu
+        label="More actions"
+        items={items.map((item, i) => ({
+          key: `kebabmenu-${i}`,
+          label: item.value,
+          danger: REMOVES.test(item.value),
+          onSelect: () => {
+            item.action && item.action();
+            if (item.href && item.href !== '#') router.push(item.href);
+          },
+        }))}
+      />
+    );
+  }
+
+  // a card with its own drawn trigger keeps it
   const menu = (
     <ul className="kebabmenu__dropdown">
       {items.map((item, i) => {
@@ -39,7 +67,7 @@ export const KebabMenu = (props: IKebabMenu) => {
         className="kebabmenu__trigger"
         onClick={(e) => e.preventDefault()}
       >
-        {Icon ? <Icon /> : <KebabMenuSVG />}
+        <Icon />
       </button>
     </Dropdown>
   );
@@ -131,9 +159,10 @@ export const OrganizationsMenu = ({
               />
 
               <Switch
-                loading={loading === company?.id || (!!loading && selected)}
+                label={`Use ${company?.name || 'this organisation'}`}
+                disabled={loading === company?.id || (!!loading && selected)}
                 checked={selected}
-                onClick={() => onSelect(a, () => setIsActive(false))}
+                onChange={() => onSelect(a, () => setIsActive(false))}
                 className="organization-menu__dropdown__item__switch"
               />
             </li>
@@ -236,9 +265,3 @@ export const ProfileMenu = (props: IProfileMenu) => {
   );
 };
 
-const KebabMenuSVG = () => (
-  <LookIcon
-    name="dots-vertical"
-    size={20}
-  />
-);

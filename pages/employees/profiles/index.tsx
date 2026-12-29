@@ -108,6 +108,8 @@ const EmploymentProfilesPage: NextPage = () => {
             <TableEmptyState text="Add job titles, departments and line managers, or import them from a file." />
           )}
           <Pagination
+            noun="employees"
+            nounOne="employee"
             meta={meta}
             refresh={(page) => setParams((p) => ({ ...p, ...page }))}
           />

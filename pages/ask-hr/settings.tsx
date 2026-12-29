@@ -17,6 +17,7 @@ import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { FormError } from '@/components/Shared/form-error.component';
+import { Dropdown } from '@/components/Controls';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -97,26 +98,24 @@ const AskHrSettingsPage: NextPage = () => {
                   note="Employees see this date. A change applies to new requests only."
                 >
                   <div className="onboarding-fields">
-                    <label className="ask-hr__field">
-                      Reply to a new request within
-                      <select
-                        value={settings.responseDays}
-                        onChange={(e) =>
+                    <div className="ask-hr__field">
+                      <Dropdown
+                        label="Reply to a new request within"
+                        size="form"
+                        value={String(settings.responseDays)}
+                        options={DAYS.map((days) => ({
+                          value: String(days),
+                          label:
+                            days === 1 ? '1 working day' : `${days} working days`,
+                        }))}
+                        onChange={(next) =>
                           setSettings({
                             ...settings,
-                            responseDays: Number(e.target.value),
+                            responseDays: Number(next),
                           })
                         }
-                      >
-                        {DAYS.map((days) => (
-                          <option key={days} value={days}>
-                            {days === 1
-                              ? '1 working day'
-                              : `${days} working days`}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                      />
+                    </div>
                   </div>
                 </OnboardingCard>
                 <OnboardingCard

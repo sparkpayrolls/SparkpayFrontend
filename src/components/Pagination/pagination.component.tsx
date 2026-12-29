@@ -1,109 +1,41 @@
-import { ChangeEvent } from 'react';
-import { SelectInput } from '../Input/seletct-input';
+import { Pages, PER_PAGE_CHOICES } from '../Controls';
 import { IPagination } from '../types';
 
+/**
+ * The rows a page that can be chosen: the page's own list, or the design
+ * system's 10, 25, 50 and 100, always with the size in use now.
+ */
+export const perPageChoices = (perPage: number, items?: string[]) => {
+  const given = (items || [])
+    .map(Number)
+    .filter((one) => Number.isFinite(one) && one > 0);
+  const choices = given.length ? given : PER_PAGE_CHOICES;
+
+  return Array.from(new Set([...choices, perPage])).sort((a, b) => a - b);
+};
+
+/**
+ * V-19: the shared Pages under a list. Callers keep their own refresh, which
+ * gets { page, perPage } as before.
+ */
 export const Pagination = (props: IPagination) => {
-  const {
-    perPage = 10,
-    total = 0,
-    page = 1,
-    pageCount = 1,
-    hasPrevPage = false,
-    hasNextPage = false,
-    previousPage = null,
-    nextPage = null,
-  } = props.meta || {};
-  if (total < 11) {
-    return null;
-  }
-
-  const {
-    refresh = () => {},
-    perPageItems = ['10', '100', '1000', 'all'],
-  } = props;
-
-  const handlePerPageSelect = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    if (value === 'all') {
-      return refresh({ page: 1, perPage, all: true });
-    }
-    const numberOfPages = Math.ceil(total / +value);
-    const newPage = page > numberOfPages ? numberOfPages : page;
-
-    refresh({ page: newPage, perPage: value });
-  };
+  const { perPage = 10, total = 0, page = 1 } = props.meta || {};
+  const { refresh = () => {}, perPageItems, noun = 'results', nounOne } = props;
 
   return (
-    <div className="pagination">
-      <div className="pagination__summary">
-        <span>Showing</span> Page {page} of {pageCount}
-      </div>
-
-      <div className="pagination__per-page d-flex align-items-center">
-        <span>Items per page: </span>
-        <SelectInput
-          options={perPageItems.map((value) => ({ value }))}
-          displayValue="value"
-          actualValue="value"
-          onChange={handlePerPageSelect}
-          selected={{ value: String(perPage) }}
-          dropTop
-        />
-      </div>
-
-      <div className="pagination__buttons">
-        <button
-          disabled={!hasPrevPage}
-          onClick={() => refresh({ page: previousPage, perPage })}
-          className="prev"
-        >
-          Prev
-        </button>
-        <button
-          onClick={() => refresh({ page: 1, perPage })}
-          disabled={page === 1}
-        >
-          1
-        </button>
-        {page - 3 > 0 && <button>...</button>}
-        {page === pageCount && pageCount > 3 && (
-          <button onClick={() => refresh({ page: page - 2, perPage })}>
-            {page - 2}
-          </button>
-        )}
-        {page - 2 > 0 && page !== pageCount - 2 && (
-          <button onClick={() => refresh({ page: page - 1, perPage })}>
-            {page - 1}
-          </button>
-        )}
-        {page - 1 > 0 && page + 1 <= pageCount && (
-          <button disabled>{page}</button>
-        )}
-        {page + 2 <= pageCount && page !== 3 && (
-          <button onClick={() => refresh({ page: page + 1, perPage })}>
-            {page + 1}
-          </button>
-        )}
-        {page === 1 && pageCount > 3 && (
-          <button onClick={() => refresh({ page: 3, perPage })}>3</button>
-        )}
-        {page + 3 <= pageCount && <button>...</button>}
-        {pageCount !== 1 && (
-          <button
-            onClick={() => refresh({ page: pageCount, perPage })}
-            disabled={page === pageCount}
-          >
-            {pageCount}
-          </button>
-        )}
-        <button
-          className="next"
-          onClick={() => refresh({ page: nextPage, perPage })}
-          disabled={!hasNextPage}
-        >
-          Next
-        </button>
-      </div>
-    </div>
+    <Pages
+      className="pagination"
+      page={page}
+      perPage={perPage}
+      total={total}
+      noun={noun}
+      nounOne={nounOne}
+      perPageChoices={perPageChoices(perPage, perPageItems)}
+      onPage={(next) => refresh({ page: next, perPage })}
+      onPerPage={(next) => {
+        const numberOfPages = Math.max(1, Math.ceil(total / next));
+        refresh({ page: Math.min(page, numberOfPages), perPage: String(next) });
+      }}
+    />
   );
 };

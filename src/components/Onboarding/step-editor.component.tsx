@@ -1,8 +1,8 @@
 import { HrDocument, LetterTemplate, OnboardingOwner } from 'src/api/types';
-import { Options } from '../AskHr/options.component';
 import { InputV2 } from '../Input/Input.component';
 import { GlyphButton } from './onboarding-frame.component';
 import { KINDS, StepDraft } from './onboarding.helpers';
+import { Dropdown } from '@/components/Controls';
 
 type IStepEditor = {
   step: StepDraft;
@@ -78,50 +78,48 @@ export const StepEditor = ({
         error={error}
         onChange={(e) => onChange({ title: e.target.value })}
       />
-      <label className="ask-hr__field">
-        Type
-        <select
+      <div className="ask-hr__field">
+        <Dropdown
+          label="Type"
+          size="form"
           value={step.kind}
-          onChange={(e) =>
+          options={KINDS.filter(
+            ({ documents, value }) =>
+              hasDocuments || !documents || value === step.kind,
+          ).map(({ value, label }) => ({ value, label }))}
+          onChange={(next) =>
             onChange({
-              kind: e.target.value as StepDraft['kind'],
+              kind: next as StepDraft['kind'],
               source: '',
             })
           }
-        >
-          <Options
-            options={KINDS.filter(
-              ({ documents, value }) =>
-                hasDocuments || !documents || value === step.kind,
-            )}
-          />
-        </select>
-      </label>
+        />
+      </div>
       {step.kind === 'todo' && (
-        <label className="ask-hr__field">
-          Who does it
-          <select
+        <div className="ask-hr__field">
+          <Dropdown
+            label="Who does it"
+            size="form"
             value={step.owner}
-            onChange={(e) =>
-              onChange({ owner: e.target.value as OnboardingOwner })
-            }
-          >
-            <option value="employee">The new hire</option>
-            <option value="company">HR only (hidden from the new hire)</option>
-          </select>
-        </label>
+            options={[
+              { value: 'employee', label: 'The new hire' },
+              { value: 'company', label: 'HR only (hidden from the new hire)' },
+            ]}
+            onChange={(next) => onChange({ owner: next as OnboardingOwner })}
+          />
+        </div>
       )}
       {(step.kind === 'sign' || step.kind === 'read') && (
-        <label className="ask-hr__field">
-          {step.kind === 'sign' ? 'Letter template' : 'Policy'}
-          <select
+        <div className="ask-hr__field">
+          <Dropdown
+            label={step.kind === 'sign' ? 'Letter template' : 'Policy'}
+            size="form"
             value={step.source}
-            onChange={(e) => onChange({ source: e.target.value })}
-          >
-            <option value="">Choose one</option>
-            <Options options={sources} />
-          </select>
-        </label>
+            placeholder="Choose one"
+            options={sources}
+            onChange={(next) => onChange({ source: next })}
+          />
+        </div>
       )}
       <div className="onboarding-step__due">
         <label className="ask-hr__field">
@@ -134,18 +132,18 @@ export const StepEditor = ({
             onChange={(e) => onChange({ days: e.target.value.trim() })}
           />
         </label>
-        <label className="ask-hr__field">
-          When
-          <select
+        <div className="ask-hr__field">
+          <Dropdown
+            label="When"
+            size="form"
             value={step.when}
-            onChange={(e) =>
-              onChange({ when: e.target.value as StepDraft['when'] })
-            }
-          >
-            <option value="before">before the start date</option>
-            <option value="after">after the start date</option>
-          </select>
-        </label>
+            options={[
+              { value: 'before', label: 'before the start date' },
+              { value: 'after', label: 'after the start date' },
+            ]}
+            onChange={(next) => onChange({ when: next as StepDraft['when'] })}
+          />
+        </div>
       </div>
       <InputV2
         label="Note (optional)"

@@ -31,6 +31,7 @@ export const TransactionTable = () => {
   return (
     <div className="transaction-table">
       <Table
+        pageNoun="transactions"
         headerRow={[
           'Transaction ID',
           'Amount',

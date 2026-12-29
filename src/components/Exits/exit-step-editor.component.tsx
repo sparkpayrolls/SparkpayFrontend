@@ -3,6 +3,7 @@ import { InputV2 } from '../Input/Input.component';
 import { GlyphButton } from '../Onboarding/onboarding-frame.component';
 import { ExitStepDraft } from './exit.helpers';
 import { OwnerSelect } from './owner-select.component';
+import { Dropdown } from '@/components/Controls';
 
 type IExitStepEditor = {
   step: ExitStepDraft;
@@ -88,18 +89,20 @@ export const ExitStepEditor = ({
             onChange={(e) => onChange({ days: e.target.value.trim() })}
           />
         </label>
-        <label className="ask-hr__field">
-          When
-          <select
+        <div className="ask-hr__field">
+          <Dropdown
+            label="When"
+            size="form"
             value={step.when}
-            onChange={(e) =>
-              onChange({ when: e.target.value as ExitStepDraft['when'] })
+            options={[
+              { value: 'before', label: 'before the last day' },
+              { value: 'after', label: 'after the last day' },
+            ]}
+            onChange={(next) =>
+              onChange({ when: next as ExitStepDraft['when'] })
             }
-          >
-            <option value="before">before the last day</option>
-            <option value="after">after the last day</option>
-          </select>
-        </label>
+          />
+        </div>
       </div>
       {isAccess && (
         <label className="ask-hr__field">

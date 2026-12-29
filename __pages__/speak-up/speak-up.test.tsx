@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { openDropdown, setField } from '../../test/dropdown';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -119,9 +120,7 @@ describe('Speak up (M12-02)', () => {
     show(SpeakUpPage);
     await screen.findByText('December 14, 2026');
     api.getReports.mockResolvedValue({ data: [] });
-    fireEvent.change(screen.getByLabelText('Status'), {
-      target: { value: 'closed' },
-    });
+    setField('Status', 'closed');
     expect(
       await screen.findByText('No reports match this status'),
     ).toBeInTheDocument();
@@ -158,9 +157,7 @@ describe('Speak up (M12-02)', () => {
 
     fireEvent.click(screen.getByText('Send reply'));
     expect(screen.getByText('Write your reply.')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Reply'), {
-      target: { value: ' Which branch? ' },
-    });
+    setField('Reply', ' Which branch? ');
     fireEvent.click(screen.getByText('Send reply'));
     expect(
       await screen.findByText('Waiting for the reporter'),
@@ -177,9 +174,7 @@ describe('Speak up (M12-02)', () => {
     );
     show(ReportPage);
     fireEvent.click(await screen.findByLabelText(/A private note/));
-    fireEvent.change(screen.getByLabelText('Private note'), {
-      target: { value: 'Ask security' },
-    });
+    setField('Private note', 'Ask security');
     fireEvent.click(screen.getByText('Save note'));
     expect(await screen.findByText('Note not saved')).toBeInTheDocument();
     expect(
@@ -209,10 +204,11 @@ describe('Speak up (M12-02)', () => {
     );
     show(SettingsPage, root);
     const select = await screen.findByLabelText('Who is it?');
+    openDropdown(select);
     await screen.findByRole('option', { name: 'Ngozi Test' });
     // the owner cannot be independent of themselves
     expect(screen.queryByRole('option', { name: 'Ada Test' })).toBeNull();
-    fireEvent.change(select, { target: { value: 'admin-2' } });
+    setField(select, 'admin-2');
     fireEvent.click(screen.getByText('Save'));
     expect(
       await screen.findByText(/Choose someone who does not handle grievances/),

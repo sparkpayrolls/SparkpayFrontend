@@ -2,7 +2,6 @@ import NiceModal from '@ebay/nice-modal-react';
 import { useState } from 'react';
 import { $api } from 'src/api';
 import { LoanPeriod, StaffLoan } from 'src/api/types';
-import { Options } from '../AskHr/options.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { LoanForm } from './loan-form.component';
@@ -12,6 +11,7 @@ import {
   periodLabel,
   toKobo,
 } from './staff-loan.helpers';
+import { Dropdown } from '@/components/Controls';
 
 type IDone = { onDone(): void };
 type IAction = IDone & { loan: StaffLoan };
@@ -57,20 +57,18 @@ export const SkipMonthForm = ({
       send={() => $api.staffLoan.skip(loan.id, months[chosen])}
       onDone={onDone}
     >
-      <label className="ask-hr__field">
-        Month to skip
-        <select
-          value={chosen}
-          onChange={(e) => setChosen(Number(e.target.value))}
-        >
-          <Options
-            options={months.map((month, index) => ({
-              value: String(index),
-              label: periodLabel(month),
-            }))}
-          />
-        </select>
-      </label>
+      <div className="ask-hr__field">
+        <Dropdown
+          label="Month to skip"
+          size="form"
+          value={String(chosen)}
+          options={months.map((month, index) => ({
+            value: String(index),
+            label: periodLabel(month),
+          }))}
+          onChange={(next) => setChosen(Number(next))}
+        />
+      </div>
       <p>
         Nothing is taken that month, and the loan ends one month later. You can
         undo this until you create that month&apos;s payroll.

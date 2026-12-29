@@ -22,6 +22,7 @@ import { InputV2 } from '@/components/Input/Input.component';
 import { OnboardingCard } from '@/components/Onboarding/onboarding-frame.component';
 import { FormError } from '@/components/Shared/form-error.component';
 import { toKobo } from '@/components/StaffLoans/staff-loan.helpers';
+import { Dropdown } from '@/components/Controls';
 
 /** One third is the most the Labour Act allows, so only less is offered. */
 const SHARES = [
@@ -204,21 +205,17 @@ const StaffLoanSettingsPage: NextPage = () => {
                   </OnboardingCard>
                   <OnboardingCard title="Your checks">
                     <div className="onboarding-fields">
-                      <label className="ask-hr__field">
-                        Most that can be taken from a month&apos;s pay
-                        <select
+                      <div className="ask-hr__field">
+                        <Dropdown
+                          label="Most that can be taken from a month's pay"
+                          size="form"
                           value={draft.share}
-                          onChange={(e) =>
-                            setDraft({ ...draft, share: e.target.value })
+                          options={shares}
+                          onChange={(next) =>
+                            setDraft({ ...draft, share: next })
                           }
-                        >
-                          {shares.map(({ value, label }) => (
-                            <option key={value} value={value}>
-                              {label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                        />
+                      </div>
                       {box(
                         'second',
                         'Two people approve loans above (empty for never)',

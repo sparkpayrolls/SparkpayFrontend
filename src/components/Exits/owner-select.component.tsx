@@ -1,5 +1,5 @@
 import { ExitPerson } from 'src/api/types';
-import { Options } from '../AskHr/options.component';
+import { Dropdown } from '@/components/Controls';
 
 type IOwnerSelect = {
   value: string;
@@ -17,17 +17,21 @@ export const OwnerSelect = ({
   withoutLeaver,
   onChange,
 }: IOwnerSelect) => (
-  <label className="ask-hr__field">
-    Who confirms it
-    <select value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Choose someone</option>
-      {!withoutLeaver && <option value="leaver">The person leaving</option>}
-      <option value="manager">Their line manager</option>
-      <optgroup label="Administrators">
-        <Options
-          options={people.map(({ id, name }) => ({ value: id, label: name }))}
-        />
-      </optgroup>
-    </select>
-  </label>
+  <div className="ask-hr__field">
+    <Dropdown
+      label="Who confirms it"
+      size="form"
+      value={value}
+      placeholder="Choose someone"
+      options={[
+        ...(withoutLeaver
+          ? []
+          : [{ value: 'leaver', label: 'The person leaving' }]),
+        { value: 'manager', label: 'Their line manager' },
+        // administrators, by name
+        ...people.map(({ id, name }) => ({ value: id, label: name })),
+      ]}
+      onChange={onChange}
+    />
+  </div>
 );

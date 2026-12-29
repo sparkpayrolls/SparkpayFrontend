@@ -207,6 +207,8 @@ const AskHrPage: NextPage = () => {
             />
           )}
           <Pagination
+            noun="requests"
+            nounOne="request"
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>

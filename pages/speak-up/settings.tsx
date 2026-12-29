@@ -11,7 +11,6 @@ import { notifyError } from 'src/helpers/errors/notify-error';
 import { isFeatureOn } from 'src/helpers/features';
 import { useAppSelector } from 'src/redux/hooks';
 import { administratorName } from '@/components/AskHr/ask-hr.helpers';
-import { Options } from '@/components/AskHr/options.component';
 import { useAdministrators } from '@/components/AskHr/use-administrators';
 import { Button } from '@/components/Button/Button.component';
 import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
@@ -19,6 +18,7 @@ import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component
 import { SpeakUpFrame } from '@/components/HrPage/hr-page.component';
 import { OnboardingCard } from '@/components/Onboarding/onboarding-frame.component';
 import { FormError } from '@/components/Shared/form-error.component';
+import { Dropdown } from '@/components/Controls';
 
 const SpeakUpSettingsPage: NextPage = () => {
   const enabled = isFeatureOn('speakUp');
@@ -83,25 +83,25 @@ const SpeakUpSettingsPage: NextPage = () => {
                   note="For reports about HR or a leader. Only this person sees them, not you. Employees see the name."
                 >
                   <div className="onboarding-fields">
-                    <label className="ask-hr__field">
-                      Who is it?
-                      <select
+                    <div className="ask-hr__field">
+                      <Dropdown
+                        label="Who is it?"
+                        size="form"
                         value={settings.contact || ''}
-                        onChange={(e) =>
-                          setSettings({ contact: e.target.value || null })
-                        }
-                      >
-                        <option value="">Nobody</option>
-                        <Options
-                          options={administrators
+                        options={[
+                          { value: '', label: 'Nobody' },
+                          ...administrators
                             .filter(({ isRoot }) => !isRoot)
                             .map((person) => ({
                               value: person.id,
                               label: administratorName(person),
-                            }))}
-                        />
-                      </select>
-                    </label>
+                            })),
+                        ]}
+                        onChange={(next) =>
+                          setSettings({ contact: next || null })
+                        }
+                      />
+                    </div>
                     <p className="hr-hint">
                       Choose someone outside HR, such as a board member. Their
                       role must let them change employees, and they must not

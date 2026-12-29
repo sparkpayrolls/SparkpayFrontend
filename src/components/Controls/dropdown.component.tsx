@@ -173,6 +173,8 @@ export const Dropdown = <T extends string>({
         ref={button}
         id={buttonId}
         type="button"
+        // what is chosen, for tests and tools that read a field's value
+        value={value}
         className="sp-dropdown__button"
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -233,6 +235,7 @@ export const Dropdown = <T extends string>({
                 key={option.value}
                 id={`${id}-option-${index}`}
                 data-index={index}
+                data-value={option.value}
                 role="option"
                 aria-selected={option.value === value}
                 aria-disabled={option.disabled || undefined}

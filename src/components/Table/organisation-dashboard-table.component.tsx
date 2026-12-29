@@ -11,6 +11,7 @@ export const OrganisationDashboardTable = (props: {
 }) => {
   return (
     <Table
+        pageNoun="transactions"
       headerRow={[
         'Transaction\xa0ID',
         `Amount`,

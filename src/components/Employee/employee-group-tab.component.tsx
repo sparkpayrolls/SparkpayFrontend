@@ -206,7 +206,9 @@ export const EmployeeGroup = (props: IEmployeeGroup) => {
         })}
 
         <div className="employee-group-tab__cards__pagination">
-          <Pagination refresh={setParams} meta={meta} />
+          <Pagination
+            noun="groups"
+            nounOne="group" refresh={setParams} meta={meta} />
         </div>
       </Container>
     </div>

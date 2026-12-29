@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { openDropdown, setField } from '../../../test/dropdown';
 import { $api } from 'src/api';
 import { LetterDetails } from 'src/api/types';
 import * as confirm from '../Modals/ConfirmationModal.component';
@@ -14,7 +15,7 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 const type = (label: string, value: string) =>
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  setField(label, value);
 
 const offer = {
   firstname: 'Tobi',
@@ -40,7 +41,8 @@ it('starts an offer with only what was filled in', async () => {
     .mockResolvedValue({ id: 'new' } as never);
   const onDone = jest.fn();
   render(<OfferForm onDone={onDone} />);
-  await screen.findByText('Offer');
+  openDropdown('Template');
+  await screen.findByRole('option', { name: 'Offer' });
   fireEvent.click(screen.getByText('Continue'));
   expect(screen.getByText('Enter a first name.')).toBeTruthy();
   expect(screen.getByText('Choose a template.')).toBeTruthy();

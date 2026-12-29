@@ -7,7 +7,7 @@ import { TableEmptyState } from '../EmptyState/table-emptystate.component';
 import { Pagination } from '../Pagination/pagination.component';
 import { InputV2 } from '../Input/Input.component';
 import { StatusChip } from '../StatusChip/status-chip.component';
-import { Switch } from 'antd';
+import { Switch } from '@/components/Controls';
 import { useRemittanceEmployeesTabContext } from './organization-hooks';
 
 export const EmployeesNHFViewTab = () => {
@@ -156,12 +156,10 @@ export const EmployeesNHFViewTab = () => {
 
                       <Switch
                         className="organization-menu__dropdown__item__switch"
+                        label={`NHF for ${employee.firstname} ${employee.lastname}`}
                         checked={(employee.nhf?.amount || 0) > 0}
-                        loading={
-                          employeeLoading[`${employee.id}_statutoryDeductions`]
-                        }
                         disabled={
-                          employeeLoading[`${employee.id}_statutoryDeductions`]
+                          !!employeeLoading[`${employee.id}_statutoryDeductions`]
                         }
                         onChange={updateStatus(employee, 'nhf')}
                       />
@@ -184,7 +182,9 @@ export const EmployeesNHFViewTab = () => {
         />
       )}
 
-      <Pagination refresh={setParams} meta={data?.meta} />
+      <Pagination
+            noun="employees"
+            nounOne="employee" refresh={setParams} meta={data?.meta} />
     </div>
   );
 };

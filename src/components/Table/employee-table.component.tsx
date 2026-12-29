@@ -134,6 +134,7 @@ export const EmployeeTable = (props: IEmployeeTable) => {
   return (
     <div className="employee-table">
       <Table
+        pageNoun="employees"
         headerRow={[
           'Name',
           'Email\xa0Address',
