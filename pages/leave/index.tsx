@@ -108,7 +108,8 @@ const LeavePage: NextPage = () => {
     $api.leave
       .getRequests({
         page,
-        perPage,
+        // the server names the page size limit
+        limit: perPage,
         ...(phase ? { phase } : {}),
         ...(search ? { search } : {}),
         ...(department ? { department } : {}),
@@ -155,11 +156,17 @@ const LeavePage: NextPage = () => {
   }, [enabled, version]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) return undefined;
+    // nothing is set once the page has closed
+    let isCurrent = true;
     Promise.resolve()
       .then(() => $api.leave.getDepartments())
-      .then(setDepartments)
+      .then((loaded) => isCurrent && setDepartments(loaded))
       .catch(() => {});
+
+    return () => {
+      isCurrent = false;
+    };
   }, [enabled]);
 
   const record = () =>

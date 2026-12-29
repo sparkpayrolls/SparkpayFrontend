@@ -32,8 +32,7 @@ import { RecordLeaveForm } from '@/components/Leave/record-leave-form.component'
 import LeavePage from '../../pages/leave';
 import BalancesPage from '../../pages/leave/balances';
 import CalendarPage from '../../pages/leave/calendar';
-import { calendarFromOld } from 'src/api/modules/leave-shapes';
-import { chosen, pick } from '../../test/dropdown';
+import { chosen, pick, settle } from '../../test/dropdown';
 import { renderWithStore } from '../../test/render-with-store';
 
 jest.mock('src/api', () => ({
@@ -215,7 +214,7 @@ describe('Leave requests page (M04-04)', () => {
     // the list opens on the ones waiting for an answer
     expect(api.getRequests).toHaveBeenCalledWith({
       page: 1,
-      perPage: 10,
+      limit: 10,
       phase: 'waiting',
     });
 
@@ -223,7 +222,7 @@ describe('Leave requests page (M04-04)', () => {
     await waitFor(() =>
       expect(api.getRequests).toHaveBeenLastCalledWith({
         page: 1,
-        perPage: 10,
+        limit: 10,
         phase: 'approved',
       }),
     );
@@ -362,6 +361,7 @@ describe('Recording leave for someone', () => {
     fireEvent.change(screen.getByLabelText('Last day'), {
       target: { value: '2027-05-05' },
     });
+    await settle();
   };
 
   it('says what is missing', () => {
@@ -389,6 +389,7 @@ describe('Recording leave for someone', () => {
       startsMidday: false,
       endsMidday: true,
     });
+    await settle();
   });
 
   it('shows what unpaid days cost and who takes it off', async () => {
@@ -437,6 +438,7 @@ describe('Recording leave for someone', () => {
       startsMidday: false,
     });
     fireEvent.click(screen.getByRole('button', { name: 'Use all 4.5 days' }));
+    await settle();
     expect(screen.getByLabelText('Last day')).toHaveValue('May 7, 2027');
     expect(chosen('On the last day')).toBe('Morning only');
     expect(
@@ -526,27 +528,39 @@ describe('Leave balances page', () => {
 
 describe('Leave calendar page', () => {
   const month = new Date().toISOString().slice(0, 7);
-  const calendar = (first = `${month}-01`) => ({
-    from: first,
-    to: `${first.slice(0, 7)}-28`,
-    holidays: [{ date: `${month}-02`, name: 'Company day' }],
-    workDays: [1, 2, 3, 4, 5],
-    leave: [
-      {
-        id: 'leave-1',
-        person: tobi,
-        from: `${month}-03`,
-        to: `${month}-04`,
-        startsMidday: false,
-        endsMidday: false,
-        waiting: true,
-        policyName: 'Annual leave',
-        days: 2,
-      },
-    ],
-  });
+  // the page of people the server sends with view=people
+  const answer = (first = `${month}-01`, withLeave = true) => ({
+    days: Array.from({ length: 28 }, (_, index) => {
+      const date = `${first.slice(0, 7)}-${String(index + 1).padStart(2, '0')}`;
+      const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
 
-  const answer = (first?: string) => calendarFromOld(calendar(first), 1, 25);
+      return {
+        date,
+        ...(date === `${month}-02` ? { holiday: 'Company day' } : {}),
+        workDay: weekday !== 0 && weekday !== 6,
+        awayApproved: 0,
+      };
+    }),
+    people: withLeave
+      ? [
+          {
+            employee: tobi,
+            entries: [
+              {
+                id: 'leave-1',
+                from: `${month}-03`,
+                to: `${month}-04`,
+                startsMidday: false,
+                endsMidday: false,
+                status: 'pending' as const,
+                label: 'Annual leave',
+              },
+            ],
+          },
+        ]
+      : [],
+    total: withLeave ? 1 : 0,
+  });
 
   it('gives each person a row, in words as well as colours', async () => {
     api.getCalendarPage.mockResolvedValue(answer());
@@ -567,9 +581,7 @@ describe('Leave calendar page', () => {
     show(<CalendarPage />);
     await screen.findByRole('row', { name: /Tobi Test/ });
     const next = monthBeside(month, 1);
-    api.getCalendarPage.mockResolvedValueOnce(
-      calendarFromOld({ ...calendar(`${next}-01`), leave: [] }, 1, 25),
-    );
+    api.getCalendarPage.mockResolvedValueOnce(answer(`${next}-01`, false));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Month after' }));
     });

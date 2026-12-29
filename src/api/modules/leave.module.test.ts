@@ -1,0 +1,74 @@
+import { LeaveModule } from './leave.module';
+
+describe('What the leave screens ask the server for (M04-08 to M04-10)', () => {
+  const get = jest.fn();
+  const post = jest.fn();
+  const leave = new LeaveModule(() => ({ get, post } as never));
+
+  beforeEach(() => {
+    get.mockReset();
+    post.mockReset().mockResolvedValue({ data: { data: {} } });
+  });
+
+  it('asks for the calendar page of people', async () => {
+    get.mockResolvedValue({
+      data: { data: { days: [], people: [] }, meta: { total: 60 } },
+    });
+    const page = await leave.getCalendarPage({
+      from: '2027-01-01',
+      to: '2027-01-31',
+      page: 2,
+      perPage: 25,
+    });
+
+    expect(get).toHaveBeenCalledWith('/hr/leave/calendar', {
+      params: {
+        from: '2027-01-01',
+        to: '2027-01-31',
+        page: 2,
+        perPage: 25,
+        view: 'people',
+      },
+    });
+    expect(page).toEqual({ days: [], people: [], total: 60 });
+  });
+
+  it('asks for balance rows, and every leave type as rows', async () => {
+    get.mockResolvedValue({ data: { data: [], meta: { total: 3 } } });
+    expect(
+      await leave.getBalanceRows({ year: 2027, page: 1, perPage: 10 }),
+    ).toEqual({ rows: [], total: 3 });
+    expect(get).toHaveBeenLastCalledWith('/hr/leave/balances', {
+      params: { year: 2027, page: 1, perPage: 10, view: 'rows' },
+    });
+
+    await leave.getEmployeeBalanceRows('ada', 2027);
+    expect(get).toHaveBeenLastCalledWith('/hr/leave/employees/ada/balances', {
+      params: { year: 2027, view: 'rows' },
+    });
+  });
+
+  it('asks for the extra columns in the download', async () => {
+    get.mockResolvedValue({ data: { data: { filename: 'a.csv', csv: '' } } });
+    await leave.exportBalances({ year: 2027 });
+
+    expect(get).toHaveBeenCalledWith('/hr/leave/balances/export', {
+      params: { year: 2027, details: 'true' },
+    });
+  });
+
+  it('asks for the preview details', async () => {
+    await leave.previewRequest({
+      employeeId: 'ada',
+      policyId: 'policy-annual',
+      from: '2027-01-11',
+      to: '2027-01-15',
+      startsMidday: false,
+      endsMidday: false,
+    });
+
+    expect(post.mock.calls[0][1]).toEqual(
+      expect.objectContaining({ employeeId: 'ada', details: true }),
+    );
+  });
+});

@@ -1,18 +1,12 @@
 import { HttpError } from '../repo/http.error';
 import { HttpRepository } from '../repo/http.repo';
 import {
-  balanceItems,
-  balanceRows,
-  calendarPage,
-  LeaveBalanceItem,
-} from './leave-shapes';
-import {
-  EmployeeLeaveBalances,
   LeaveBalance,
   LeaveBalanceChange,
   LeaveBalanceSummary,
-  LeaveCalendar,
+  LeaveBalanceRow,
   LeaveCalendarPage,
+  LeaveTypeBalance,
   LeaveDates,
   LeaveColleague,
   LeaveFileLink,
@@ -107,7 +101,11 @@ export class LeaveModule extends HttpRepository {
   /** Days it would use, and what unpaid days cost. Saves nothing. */
   async previewRequest(leave: RecordLeavePayload) {
     return (
-      await this.post<LeaveRequestPreview>('/hr/leave/requests/preview', leave)
+      // details: cover, document, the words and what is left after (M04-08)
+      await this.post<LeaveRequestPreview>('/hr/leave/requests/preview', {
+        ...leave,
+        details: true,
+      })
     ).data;
   }
 
@@ -140,19 +138,10 @@ export class LeaveModule extends HttpRepository {
       .data;
   }
 
-  async getCalendar(params: {
-    from: string;
-    to: string;
-    department?: string;
-    search?: string;
-  }) {
-    return (await this.get<LeaveCalendar>('/hr/leave/calendar', { params }))
-      .data;
-  }
-
   /**
-   * M04-10 round 2: one row per person for one leave type, paged on the
-   * server. `policyId` left out means annual leave. Either answer works.
+   * One row per person for one leave type (view=rows), paged on the server.
+   * `policyId` left out means annual leave. `value` is kobo, annual leave
+   * only, and only for administrators who can see pay.
    */
   async getBalanceRows(params: {
     policyId?: string;
@@ -162,21 +151,14 @@ export class LeaveModule extends HttpRepository {
     page: number;
     perPage: number;
   }) {
-    const res = await this.get<unknown>('/hr/leave/balances', {
-      // limit is the older name for perPage
-      params: { ...params, limit: params.perPage },
+    const res = await this.get<LeaveBalanceRow[]>('/hr/leave/balances', {
+      params: { ...params, view: 'rows' },
     });
 
-    return {
-      rows: balanceRows(res.data, params.policyId),
-      total: res.meta?.total ?? 0,
-    };
+    return { rows: res.data, total: res.meta?.total ?? 0 };
   }
 
-  /**
-   * M04-10 round 2: the calendar for a month or a week, 25 people a page.
-   * Either answer works (leave-shapes).
-   */
+  /** The calendar for a month or a week, a page of people (view=people). */
   async getCalendarPage(params: {
     from: string;
     to: string;
@@ -185,9 +167,12 @@ export class LeaveModule extends HttpRepository {
     page: number;
     perPage: number;
   }): Promise<LeaveCalendarPage> {
-    const res = await this.get<unknown>('/hr/leave/calendar', { params });
+    const res = await this.get<Omit<LeaveCalendarPage, 'total'>>(
+      '/hr/leave/calendar',
+      { params: { ...params, view: 'people' } },
+    );
 
-    return calendarPage(res.data, res.meta, params.page, params.perPage);
+    return { ...res.data, total: res.meta?.total ?? res.data.people.length };
   }
 
   /**
@@ -203,30 +188,34 @@ export class LeaveModule extends HttpRepository {
     ).data;
   }
 
-  async getBalances(params: Record<string, unknown>) {
-    return this.get<EmployeeLeaveBalances[]>('/hr/leave/balances', { params });
-  }
-
   async exportBalances(params: Record<string, unknown>) {
     return (
       await this.get<{ filename: string; csv: string }>(
         '/hr/leave/balances/export',
-        { params },
+        // details adds the Department and value columns
+        { params: { ...params, details: 'true' } },
       )
     ).data;
   }
 
-  /** Every leave type for one person, in either answer's shape (leave-shapes). */
-  async getEmployeeBalances(
-    employeeId: string,
-    year?: number,
-  ): Promise<LeaveBalanceItem[]> {
-    const res = await this.get<unknown>(
-      `/hr/leave/employees/${employeeId}/balances`,
-      year ? { params: { year } } : undefined,
-    );
+  /** Their balances as record leave and adjust read them. */
+  async getEmployeeBalances(employeeId: string, year?: number) {
+    return (
+      await this.get<LeaveBalance[]>(
+        `/hr/leave/employees/${employeeId}/balances`,
+        year ? { params: { year } } : undefined,
+      )
+    ).data;
+  }
 
-    return balanceItems(res.data, year);
+  /** Every leave type for one person, for an open balances row (view=rows). */
+  async getEmployeeBalanceRows(employeeId: string, year: number) {
+    return (
+      await this.get<LeaveTypeBalance[]>(
+        `/hr/leave/employees/${employeeId}/balances`,
+        { params: { year, view: 'rows' } },
+      )
+    ).data;
   }
 
   /** Less than 0 takes days away. */

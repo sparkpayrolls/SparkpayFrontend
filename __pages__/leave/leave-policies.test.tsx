@@ -12,7 +12,7 @@ import {
 import { config } from 'src/helpers/config';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import LeavePoliciesPage from '../../pages/leave/policies';
-import { dropdown, pick } from '../../test/dropdown';
+import { dropdown, pick, settle } from '../../test/dropdown';
 import { renderWithStore } from '../../test/render-with-store';
 
 jest.mock('src/api', () => ({
@@ -280,6 +280,7 @@ describe('Leave policies page (M04-01)', () => {
         employeeIds: ['employee-1'],
       });
       expect(getEmployees).toHaveBeenCalledWith({ all: true });
+      await settle();
     });
 
     it('keeps the form open with the reason when the server refuses', async () => {

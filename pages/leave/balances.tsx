@@ -7,11 +7,11 @@ import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout'
 import withAuth from 'src/helpers/HOC/withAuth';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
-import { LeaveBalanceItem } from 'src/api/modules/leave-shapes';
 import {
   LeaveBalanceRow,
   LeaveBalanceSummary,
   LeavePolicy,
+  LeaveTypeBalance,
 } from 'src/api/types';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import { isFeatureOn } from 'src/helpers/features';
@@ -71,7 +71,7 @@ const AllLeaveTypes = ({
 }) => {
   const { employee } = row;
   const name = personName(employee);
-  const [items, setItems] = useState<LeaveBalanceItem[] | null>(null);
+  const [items, setItems] = useState<LeaveTypeBalance[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
 
@@ -80,7 +80,7 @@ const AllLeaveTypes = ({
     setFailed(false);
     setItems(null);
     $api.leave
-      .getEmployeeBalances(employee.id, year)
+      .getEmployeeBalanceRows(employee.id, year)
       .then((loaded) => isCurrent && setItems(loaded))
       .catch(() => isCurrent && setFailed(true));
 
@@ -89,10 +89,15 @@ const AllLeaveTypes = ({
     };
   }, [employee.id, year, version]);
 
-  const adjust = (balance: LeaveBalanceItem) =>
+  const adjust = (item: LeaveTypeBalance) =>
     NiceModal.show(AdjustBalanceModal, {
       employeeId: employee.id,
-      balance,
+      balance: {
+        policyId: item.policy.id,
+        name: item.policy.name,
+        year,
+        available: item.left,
+      },
     }).then(() => {
       toast.success('Balance changed');
       setVersion((count) => count + 1);
@@ -165,10 +170,10 @@ const AllLeaveTypes = ({
                     : 0;
 
                 return (
-                  <tr key={item.policyId}>
-                    <th scope="row">{item.name}</th>
+                  <tr key={item.policy.id}>
+                    <th scope="row">{item.policy.name}</th>
                     <td>
-                      <LeftOf left={item.available} total={item.total} />
+                      <LeftOf left={item.left} total={item.total} />
                     </td>
                     <td>
                       <span className="leave-balances__used">
@@ -189,7 +194,7 @@ const AllLeaveTypes = ({
                         <IconButton
                           icon="pencil"
                           bare
-                          label={`Adjust ${item.name.toLowerCase()}`}
+                          label={`Adjust ${item.policy.name.toLowerCase()}`}
                           onClick={() => adjust(item)}
                         />
                       </td>
@@ -301,15 +306,21 @@ const LeaveBalancesPage: NextPage = () => {
   }, [enabled, filterKey, version]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) return undefined;
+    // nothing is set once the page has closed
+    let isCurrent = true;
     Promise.resolve()
       .then(() => $api.leave.getDepartments())
-      .then(setDepartments)
+      .then((loaded) => isCurrent && setDepartments(loaded))
       .catch(() => {});
     Promise.resolve()
       .then(() => $api.leave.getPolicies('active'))
-      .then((loaded) => setPolicies(loaded || []))
+      .then((loaded) => isCurrent && setPolicies(loaded || []))
       .catch(() => {});
+
+    return () => {
+      isCurrent = false;
+    };
   }, [enabled]);
 
   const download = async () => {

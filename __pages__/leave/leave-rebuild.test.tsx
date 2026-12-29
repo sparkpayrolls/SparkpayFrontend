@@ -11,7 +11,6 @@ import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
 import {
   Administrator,
-  EmployeeLeaveBalances,
   LeaveBalanceRow,
   LeaveBalance,
   LeavePolicy,
@@ -52,12 +51,7 @@ import LeavePage from '../../pages/leave';
 import BalancesPage from '../../pages/leave/balances';
 import CalendarPage from '../../pages/leave/calendar';
 import PoliciesPage from '../../pages/leave/policies';
-import {
-  balanceItems,
-  balanceRows,
-  calendarFromOld,
-} from 'src/api/modules/leave-shapes';
-import { chosen, pick } from '../../test/dropdown';
+import { chosen, pick, settle } from '../../test/dropdown';
 import { renderWithStore } from '../../test/render-with-store';
 
 jest.mock('src/api', () => ({
@@ -92,6 +86,7 @@ jest.mock('src/api', () => ({
       recordLeave: jest.fn(),
       getColleagues: jest.fn(),
       getEmployeeBalances: jest.fn(),
+      getEmployeeBalanceRows: jest.fn(),
       getUploadTemplate: jest.fn(),
       upload: jest.fn(),
       getBalances: jest.fn(),
@@ -383,25 +378,6 @@ const balance = (rest: Partial<LeaveBalance> = {}): LeaveBalance => ({
   belowZeroLimit: null,
   ...rest,
 });
-const person = (rest: Partial<EmployeeLeaveBalances> = {}): EmployeeLeaveBalances => ({
-  employee: { ...ada, department: 'Operations' },
-  balances: [
-    balance(),
-    balance({
-      policyId: 'policy-sick',
-      name: 'Sick leave',
-      type: 'sick',
-      yearly: 12,
-      total: 12,
-      used: 2,
-      approved: 2,
-      available: 10,
-    }),
-  ],
-  booked: 0,
-  carryText: '3 annual days move to 2027. Use them by March 31, 2027.',
-  ...rest,
-});
 
 const uploadCheck = (rest: Partial<LeaveUploadCheck> = {}): LeaveUploadCheck => ({
   kind: 'leave',
@@ -688,7 +664,7 @@ describe('Requests (M04-09)', () => {
     await waitFor(() =>
       expect(api.getRequests).toHaveBeenLastCalledWith({
         page: 1,
-        perPage: 10,
+        limit: 10,
         phase: 'away_now',
         department: 'Sales',
         type: 'sick',
@@ -697,6 +673,7 @@ describe('Requests (M04-09)', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /^Status/ }));
     expect(screen.getByRole('option', { name: 'Finished' })).toBeInTheDocument();
+    await settle();
   });
 
   it('tells HR when a manager is away with no stand-in', async () => {
@@ -910,6 +887,7 @@ describe('Record leave with a cover person and a document (M04-09)', () => {
     expect(api.recordLeave).toHaveBeenCalledWith(
       expect.objectContaining({ coverEmployeeId: 'bola', documentLater: true }),
     );
+    await settle();
   });
 });
 
@@ -995,7 +973,24 @@ describe('Balances (M04-10, redrawn)', () => {
     });
     api.getPolicies.mockResolvedValue([annualPolicy, sickPolicy]);
     api.getBalanceRows.mockResolvedValue({ rows: [row()], total: 1 });
-    api.getEmployeeBalances.mockResolvedValue(balanceItems(person().balances));
+    api.getEmployeeBalanceRows.mockResolvedValue([
+      {
+        policy: { id: 'policy-annual', name: 'Annual leave', type: 'annual' },
+        left: 3,
+        total: 20,
+        used: 17,
+        booked: 0,
+        carriedOver: 3,
+      },
+      {
+        policy: { id: 'policy-sick', name: 'Sick leave', type: 'sick' },
+        left: 10,
+        total: 12,
+        used: 2,
+        booked: 0,
+        carriedOver: 0,
+      },
+    ]);
   });
 
   it('shows one row a person for annual leave, without the value when it is left out', async () => {
@@ -1051,7 +1046,7 @@ describe('Balances (M04-10, redrawn)', () => {
     expect(within(panel).getByRole('button', { name: 'Adjust annual leave' })).toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: 'Adjust sick leave' })).toBeInTheDocument();
     expect(within(panel).getAllByRole('button', { name: 'See every change' })).toHaveLength(1);
-    expect(api.getEmployeeBalances).toHaveBeenCalledWith('ada', new Date().getFullYear());
+    expect(api.getEmployeeBalanceRows).toHaveBeenCalledWith('ada', new Date().getFullYear());
 
     fireEvent.click(screen.getByRole('button', { name: 'Close all leave types for Ada Obi' }));
     expect(screen.queryByRole('region', { name: 'All leave types for Ada Obi' })).toBeNull();
@@ -1125,6 +1120,7 @@ describe('Balances (M04-10, redrawn)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear the filters' }));
     expect(await screen.findByRole('row', { name: /Ada Obi/ })).toBeInTheDocument();
     expect(chosen('Department')).toBe('All departments');
+    await settle();
   });
 
   it('says when there are no balances yet (04d)', async () => {
@@ -1149,128 +1145,6 @@ describe('Balances (M04-10, redrawn)', () => {
     expect(screen.queryByText(/boom/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('row', { name: /Ada Obi/ })).toBeInTheDocument();
-  });
-});
-
-describe('Answers in either shape (M04-10)', () => {
-  it('turns the older balances list into one row a person', () => {
-    expect(balanceRows([person({ unusedValueKobo: 4090900 })])).toEqual([
-      {
-        employee: { ...ada, department: 'Operations' },
-        left: 3,
-        total: 20,
-        used: 17,
-        booked: 0,
-        carriedOver: 0,
-        value: 4090900,
-      },
-    ]);
-    // sick leave has no value of days left
-    expect(balanceRows([person({ unusedValueKobo: 4090900 })], 'policy-sick')[0]).toEqual(
-      expect.not.objectContaining({ value: expect.anything() }),
-    );
-    expect(balanceRows([person()], 'policy-sick')[0]).toMatchObject({ left: 10, total: 12 });
-  });
-
-  it('keeps the newer rows as they are', () => {
-    const newer = {
-      employee: { ...ada, department: 'Operations' },
-      left: 3,
-      total: 20,
-      used: 17,
-      booked: 0,
-      carriedOver: 0,
-    };
-    expect(balanceRows([newer])).toEqual([newer]);
-  });
-
-  it('reads one person\'s balances in either shape', () => {
-    expect(
-      balanceItems(
-        [
-          {
-            policy: { id: 'policy-sick', name: 'Sick leave', type: 'sick' },
-            left: 10,
-            total: 12,
-            used: 2,
-            booked: 1,
-            carriedOver: 0,
-          },
-        ],
-        2027,
-      )[0],
-    ).toMatchObject({
-      policyId: 'policy-sick',
-      name: 'Sick leave',
-      available: 10,
-      total: 12,
-      used: 2,
-      booked: 1,
-      year: 2027,
-    });
-    expect(balanceItems([balance()])[0]).toMatchObject({
-      policyId: 'policy-annual',
-      available: 3,
-      total: 20,
-      used: 17,
-    });
-  });
-
-  it('pages the older calendar here, waiting first then by first day', () => {
-    const page = calendarFromOld(
-      {
-        from: '2027-01-01',
-        to: '2027-01-03',
-        holidays: [{ date: '2027-01-01', name: "New Year's Day" }],
-        workDays: [1, 2, 3, 4, 5],
-        awayCount: { '2027-01-02': 1 },
-        leave: [
-          {
-            id: 'l1',
-            person: bola,
-            from: '2027-01-02',
-            to: '2027-01-03',
-            startsMidday: false,
-            endsMidday: false,
-            waiting: false,
-            policyName: 'Annual',
-            days: 1,
-          },
-          {
-            id: 'l2',
-            person: ada,
-            from: '2027-01-03',
-            to: '2027-01-03',
-            startsMidday: false,
-            endsMidday: false,
-            waiting: true,
-            policyName: 'Study',
-            days: 1,
-          },
-          {
-            id: 'l3',
-            person: kunle,
-            from: '2027-01-01',
-            to: '2027-01-01',
-            startsMidday: false,
-            endsMidday: false,
-            waiting: false,
-            policyName: 'Annual',
-            days: 1,
-          },
-        ],
-      },
-      1,
-      2,
-    );
-    expect(page.total).toBe(3);
-    expect(page.people.map(({ employee }) => employee.id)).toEqual(['ada', 'kunle']);
-    expect(page.days).toEqual([
-      { date: '2027-01-01', holiday: "New Year's Day", workDay: true, awayApproved: 0 },
-      { date: '2027-01-02', workDay: false, awayApproved: 1 },
-      { date: '2027-01-03', workDay: false, awayApproved: 0 },
-    ]);
-    expect(page.people[0].entries[0]).toMatchObject({ status: 'pending', label: 'Study' });
   });
 });
 
@@ -1384,7 +1258,7 @@ describe('Requests and policies use the shared parts (redrawn)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() =>
       expect(api.getRequests).toHaveBeenLastCalledWith(
-        expect.objectContaining({ page: 2, perPage: 10 }),
+        expect.objectContaining({ page: 2, limit: 10 }),
       ),
     );
     await pick('Leave type', 'Sick');
@@ -1457,6 +1331,7 @@ describe('HR changes the dates (M04-09)', () => {
         endsMidday: false,
       }),
     );
+    await settle();
   });
 
   it('says waiting leave goes through approval again, and keeps the dates on refusal', async () => {
@@ -1481,6 +1356,7 @@ describe('HR changes the dates (M04-09)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save new dates' }));
     expect(await screen.findByText(/not enough days left/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save new dates' })).toBeInTheDocument();
+    await settle();
   });
 
   it('offers no change of dates to a reader or for finished leave', async () => {

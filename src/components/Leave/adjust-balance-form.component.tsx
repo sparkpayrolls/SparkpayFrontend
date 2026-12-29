@@ -2,6 +2,12 @@ import NiceModal from '@ebay/nice-modal-react';
 import { FormEvent, useState } from 'react';
 import { $api } from 'src/api';
 import { LeaveBalance } from 'src/api/types';
+
+/** What adjusting needs to know about one balance. */
+export type AdjustableBalance = Pick<
+  LeaveBalance,
+  'policyId' | 'name' | 'year' | 'available'
+>;
 import { Button } from '../Button/Button.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
@@ -9,7 +15,7 @@ import { FormError } from '../Shared/form-error.component';
 import { daysText } from './leave-request.helpers';
 
 export const AdjustBalanceModal = NiceModal.create(
-  (props: { employeeId: string; balance: LeaveBalance }) => (
+  (props: { employeeId: string; balance: AdjustableBalance }) => (
     <ModalLayout title="Adjust a balance">
       {(modal) => (
         <AdjustBalanceForm
@@ -31,7 +37,7 @@ export const AdjustBalanceForm = ({
   onSaved,
 }: {
   employeeId: string;
-  balance: LeaveBalance;
+  balance: AdjustableBalance;
   onSaved(): void;
 }) => {
   const [days, setDays] = useState('');

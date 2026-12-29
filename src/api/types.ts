@@ -862,7 +862,13 @@ export type ApprovalStep = {
   kind: ApprovalStepKind;
   status: 'pending' | 'approved' | 'rejected' | 'skipped' | 'cancelled';
   approver: (ApprovalPerson & { kind: 'employee' | 'administrator' }) | null;
-  decidedBy: (ApprovalPerson & { kind: string }) | null;
+  decidedBy:
+    | (ApprovalPerson & {
+        kind: string;
+        /** M04-11: the line manager a stand-in decided for */
+        forPerson?: ApprovalPerson | null;
+      })
+    | null;
   decidedAt: string | null;
   comment: string | null;
   /** Why the step was skipped, as a code such as no_line_manager */
@@ -2044,44 +2050,10 @@ export type LeaveBalance = {
   belowZeroLimit?: number | null;
 };
 
-export type EmployeeLeaveBalances = {
-  employee: {
-    id: string;
-    firstname: string;
-    lastname: string;
-    department?: string | null;
-  };
-  balances: LeaveBalance[];
-  /** M04-10 */
-  booked?: number;
-  /** Only for administrators who can see pay: left out otherwise */
-  unusedValueKobo?: number;
-  carryText?: string | null;
-};
-
-export type LeaveCalendar = {
-  from: string;
-  to: string;
-  holidays: { date: string; name: string }[];
-  /** 1 is Monday */
-  workDays: number[];
-  leave: (LeaveDates & {
-    id: string;
-    person: ApprovalPerson & { id: string; department?: string | null };
-    waiting: boolean;
-    policyName: string;
-    type?: LeaveType;
-    days: number;
-    status?: 'pending' | 'approved';
-  })[];
-  /** M04-10: people with approved leave on each day */
-  awayCount?: Record<string, number>;
-};
-
 /**
- * M04-10 round 2 (29 December 2026): the shapes the redrawn calendar and
- * balances read. The api module turns the older answers into these too, so
- * the screens work against either server.
+ * M04-10: the shapes the redrawn calendar and balances read, asked for with
+ * view=people (calendar) and view=rows (balances). Without view the routes
+ * keep their older answers.
  */
 export type LeavePersonWithDepartment = ApprovalPerson & {
   id: string;

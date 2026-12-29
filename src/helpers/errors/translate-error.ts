@@ -694,6 +694,27 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     'Nothing was saved. Fix the rows listed and try again.',
   ],
   [
+    /^add the missing columns\. use the template$/,
+    'Some columns are missing. Use the template.',
+  ],
+  [
+    /^to change unpaid leave, cancel it and record it again$/,
+    'To change unpaid leave, cancel it and record it again.',
+  ],
+  [
+    /^a document can only be removed while the request waits$/,
+    'A document can only be removed while the request is waiting.',
+  ],
+  [
+    /^this request is not missing a document$/,
+    'This request is not missing a document.',
+  ],
+  [/^choose at most 366 days$/, 'Choose at most 366 days.'],
+  [
+    /^keep the reason to 200 characters$/,
+    'Keep the reason to 200 characters.',
+  ],
+  [
     /^only a line manager can choose a stand-in$/,
     'Only a line manager can have a stand-in.',
   ],

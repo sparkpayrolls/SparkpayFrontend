@@ -87,11 +87,17 @@ const LeaveCalendarPage: NextPage = () => {
   }, [name, search]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) return undefined;
+    // nothing is set once the page has closed
+    let isCurrent = true;
     Promise.resolve()
       .then(() => $api.leave.getDepartments())
-      .then(setDepartments)
+      .then((loaded) => isCurrent && setDepartments(loaded))
       .catch(() => {});
+
+    return () => {
+      isCurrent = false;
+    };
   }, [enabled]);
 
   useEffect(() => {
