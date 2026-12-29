@@ -14,6 +14,7 @@ import { FileField } from '../Input/file-field.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
+import { Dropdown } from '@/components/Controls';
 
 type Errors = Partial<
   Record<'employeeId' | 'templateId' | 'title' | 'file', string>
@@ -130,26 +131,18 @@ export const NewLetterForm = ({
       />
       {source === 'template' && (
         <div>
-          <label className="input-v2__label" htmlFor="letter_template">
-            Template
-          </label>
-          <select
-            id="letter_template"
+          <Dropdown
+            label="Template"
+            size="form"
             value={templateId}
-            aria-invalid={!!errors.templateId}
-            aria-describedby="letter_template_error"
-            onChange={(e) => setTemplateId(e.target.value)}
-          >
-            <option value="">Choose a template</option>
-            {(templates || []).map((template) => (
-              <option key={template.id} value={template.id}>
-                {template.name}
-              </option>
-            ))}
-          </select>
-          <p id="letter_template_error" className="text__text-sm text__danger">
-            {errors.templateId}
-          </p>
+            placeholder="Choose a template"
+            error={errors.templateId || undefined}
+            options={(templates || []).map((template) => ({
+              value: template.id,
+              label: template.name,
+            }))}
+            onChange={setTemplateId}
+          />
           {templates?.length === 0 && (
             <p>
               You have no templates yet.{' '}

@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
 import { $api } from 'src/api';
 import { Onboarding, OnboardingTemplate } from 'src/api/types';
-import { Options } from '../AskHr/options.component';
 import { Button } from '../Button/Button.component';
 import { EmployeeSelect } from '../EmploymentProfile/employee-select.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
+import { Dropdown } from '@/components/Controls';
 
 type Errors = Partial<
   Record<'employeeId' | 'templateId' | 'startDate', string>
@@ -81,23 +81,19 @@ export const StartOnboardingForm = ({
         onChange={setEmployeeId}
       />
       <div>
-        <label className="ask-hr__field">
-          Template
-          <select
+        <div className="ask-hr__field">
+          <Dropdown
+            label="Template"
+            size="form"
             value={templateId}
-            aria-invalid={!!errors.templateId}
-            aria-describedby="onboarding_template_error"
-            onChange={(e) => setTemplateId(e.target.value)}
-          >
-            <option value="">Choose a template</option>
-            <Options
-              options={(templates || []).map(({ id, name }) => ({
-                value: id,
-                label: name,
-              }))}
-            />
-          </select>
-        </label>
+            placeholder="Choose a template"
+            options={(templates || []).map(({ id, name }) => ({
+              value: id,
+              label: name,
+            }))}
+            onChange={setTemplateId}
+          />
+        </div>
         <p
           id="onboarding_template_error"
           className="text__text-sm text__danger"

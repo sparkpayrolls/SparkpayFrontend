@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { StaffLoanTerms } from 'src/api/types';
-import { Options } from '../AskHr/options.component';
 import { InputV2 } from '../Input/Input.component';
 import {
   loanMoney,
@@ -10,6 +9,7 @@ import {
   samePeriod,
   toKobo,
 } from './staff-loan.helpers';
+import { Dropdown } from '@/components/Controls';
 
 type Start = {
   principalKobo: number;
@@ -88,20 +88,18 @@ export const useLoanTerms = (start?: Start) => {
         error={errors.repayment}
         onChange={(e) => setRepayment(e.target.value)}
       />
-      <label className="ask-hr__field">
-        First repayment
-        <select
-          value={first}
-          onChange={(e) => setFirst(Number(e.target.value))}
-        >
-          <Options
-            options={months.map((month, index) => ({
-              value: String(index),
-              label: `${periodLabel(month)} payroll`,
-            }))}
-          />
-        </select>
-      </label>
+      <div className="ask-hr__field">
+        <Dropdown
+          label="First repayment"
+          size="form"
+          value={String(first)}
+          options={months.map((month, index) => ({
+            value: String(index),
+            label: `${periodLabel(month)} payroll`,
+          }))}
+          onChange={(next) => setFirst(Number(next))}
+        />
+      </div>
       {count > 0 && (
         <p>
           Repaid in {count === 1 ? '1 month' : `${count} months`}

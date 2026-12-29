@@ -19,6 +19,7 @@ import { FileField } from '../Input/file-field.component';
 import { InputV2 } from '../Input/Input.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
+import { Dropdown } from '@/components/Controls';
 
 type Fields = Record<Exclude<keyof OfferCandidate, 'employmentType'>, string> & {
   employmentType: EmploymentType | '';
@@ -202,21 +203,13 @@ export const OfferForm = ({ letter, onDone }: IOfferForm) => {
         />
       ))}
       <div>
-        <label className="input-v2__label" htmlFor="offer_employment_type">
-          Employment type (optional)
-        </label>
-        <select
-          id="offer_employment_type"
+        <Dropdown
+          label="Employment type (optional)"
+          size="form"
           value={fields.employmentType}
-          onChange={(e) => change('employmentType', e.target.value)}
-        >
-          <option value="">Not set</option>
-          {EMPLOYMENT_TYPE_OPTIONS.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+          options={[{ value: '', label: 'Not set' }, ...EMPLOYMENT_TYPE_OPTIONS]}
+          onChange={(next) => change('employmentType', next)}
+        />
       </div>
       {starting && (
         <HrChoice
@@ -238,29 +231,21 @@ export const OfferForm = ({ letter, onDone }: IOfferForm) => {
       )}
       {starting && source === 'template' && (
         <div>
-          <label className="input-v2__label" htmlFor="offer_template">
-            Template
-          </label>
-          <select
-            id="offer_template"
+          <Dropdown
+            label="Template"
+            size="form"
             value={templateId}
-            aria-invalid={!!errors.template}
-            aria-describedby="offer_template_error"
-            onChange={(e) => {
-              setTemplateId(e.target.value);
+            placeholder="Choose a template"
+            error={errors.template || undefined}
+            options={(templates || []).map((template) => ({
+              value: template.id,
+              label: template.name,
+            }))}
+            onChange={(next) => {
+              setTemplateId(next);
               setErrors({ ...errors, template: undefined });
             }}
-          >
-            <option value="">Choose a template</option>
-            {(templates || []).map((template) => (
-              <option key={template.id} value={template.id}>
-                {template.name}
-              </option>
-            ))}
-          </select>
-          <p id="offer_template_error" className="text__text-sm text__danger">
-            {errors.template}
-          </p>
+          />
           {templates?.length === 0 && (
             <p>
               You have no templates yet.{' '}

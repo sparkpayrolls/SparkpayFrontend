@@ -37,3 +37,55 @@ export const chosen = (label: string) => {
  * ends straight after a click does not warn about an update outside act.
  */
 export const settle = () => act(async () => {});
+
+const isDropdown = (element: HTMLElement) =>
+  element.tagName === 'BUTTON' &&
+  element.getAttribute('aria-haspopup') === 'listbox';
+
+/** A field by its label: a shared Dropdown first, then any other field. */
+const fieldFor = (field: HTMLElement | string | RegExp) => {
+  if (field instanceof HTMLElement) return field;
+  const found = screen.queryAllByRole('button').find((button) => {
+    const labelId = button.getAttribute('aria-labelledby')?.split(' ')[0];
+    const words = labelId && document.getElementById(labelId)?.textContent;
+
+    return (
+      isDropdown(button) &&
+      !!words &&
+      (typeof field === 'string' ? words === field : field.test(words))
+    );
+  });
+
+  return found || screen.getByLabelText(field);
+};
+
+/**
+ * Sets a field by its value: picks the option with that value in a shared
+ * Dropdown, or types it into any other field. Takes the field or its label.
+ */
+export const setField = (
+  field: HTMLElement | string | RegExp,
+  value: string | number,
+) => {
+  const element = fieldFor(field);
+  if (!isDropdown(element)) {
+    fireEvent.change(element, { target: { value } });
+
+    return;
+  }
+  if (element.getAttribute('aria-expanded') !== 'true') fireEvent.click(element);
+  const menu = element.closest('.sp-dropdown');
+  const option = Array.from(
+    menu?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
+  ).find((one) => one.dataset.value === String(value));
+  if (!option) throw new Error(`No option with the value ${value}`);
+  fireEvent.click(option);
+};
+
+/** Opens a shared Dropdown, so its options can be read. */
+export const openDropdown = (field: HTMLElement | string | RegExp) => {
+  const element = fieldFor(field);
+  if (element.getAttribute('aria-expanded') !== 'true') fireEvent.click(element);
+
+  return element;
+};

@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { setField } from '../../test/dropdown';
 import { webcrypto } from 'crypto';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
@@ -150,7 +151,7 @@ const summary = {
 const show = (Page: typeof ListPage, administrator = admin('write')) =>
   renderWithStore(<Page />, { user, administrator });
 const type = (label: string, value: string) =>
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  setField(label, value);
 const press = (name: string) =>
   fireEvent.click(screen.getByRole('button', { name }));
 

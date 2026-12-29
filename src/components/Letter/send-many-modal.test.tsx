@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { openDropdown, setField } from '../../../test/dropdown';
 import { $api } from 'src/api';
 import { LetterCounts } from 'src/api/types';
 import { allActiveIds, signedLabel } from './letter-batch.helpers';
@@ -26,14 +27,12 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 const fill = async () => {
-  await screen.findByText('Pay review');
-  await screen.findByText('Ngozi Ade');
-  fireEvent.change(screen.getByLabelText('Template'), {
-    target: { value: 'review' },
-  });
-  fireEvent.change(screen.getByLabelText('Who signs for the company?'), {
-    target: { value: 'ngozi' },
-  });
+  openDropdown('Template');
+  await screen.findByRole('option', { name: 'Pay review' });
+  openDropdown('Who signs for the company?');
+  await screen.findByRole('option', { name: 'Ngozi Ade' });
+  setField('Template', 'review');
+  setField('Who signs for the company?', 'ngozi');
   fireEvent.click(screen.getByLabelText('Every active employee'));
 };
 
@@ -53,7 +52,8 @@ it('counts only people who were asked to sign', () => {
 it('sends nothing until the form is complete', async () => {
   const send = jest.spyOn($api.letter, 'sendMany');
   render(<SendManyForm onDone={jest.fn()} />);
-  await screen.findByText('Pay review');
+  openDropdown('Template');
+  await screen.findByRole('option', { name: 'Pay review' });
   fireEvent.click(screen.getByText('Send'));
 
   expect(screen.getByText('Choose a template.')).toBeTruthy();

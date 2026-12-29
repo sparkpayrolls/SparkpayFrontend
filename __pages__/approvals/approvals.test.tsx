@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { setField } from '../../test/dropdown';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -121,9 +122,7 @@ describe('Approvals page (F-04)', () => {
     expect(await screen.findByText('Bola Example')).toBeInTheDocument();
     expect(getRequests).toHaveBeenLastCalledWith({ status: 'pending' });
 
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'claim' },
-    });
+    setField('Type', 'claim');
     await waitFor(() =>
       expect(getRequests).toHaveBeenLastCalledWith({
         page: 1,
@@ -132,9 +131,7 @@ describe('Approvals page (F-04)', () => {
       }),
     );
 
-    fireEvent.change(screen.getByLabelText('Status'), {
-      target: { value: '' },
-    });
+    setField('Status', '');
     await waitFor(() =>
       expect(getRequests).toHaveBeenLastCalledWith({ page: 1, type: 'claim' }),
     );
@@ -334,9 +331,7 @@ describe('Approvals page (F-04)', () => {
     ).toBeInTheDocument();
     expect(reject).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText('Reason for declining'), {
-      target: { value: 'Too many people out that week' },
-    });
+    setField('Reason for declining', 'Too many people out that week');
     fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
 
     await waitFor(() =>

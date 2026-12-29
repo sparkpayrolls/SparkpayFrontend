@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { openDropdown, setField } from '../../test/dropdown';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -251,6 +252,7 @@ describe('Onboarding (M07-01)', () => {
       )
       .mockResolvedValue(checklist);
     renderWithStore(<StartOnboardingForm onDone={onDone} />, { user });
+    openDropdown('Template');
     await screen.findByRole('option', { name: 'Sales, Lagos' });
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     expect(screen.getByText('Choose a template.')).toBeInTheDocument();
@@ -258,12 +260,8 @@ describe('Onboarding (M07-01)', () => {
     expect(api.start).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText(/Pick Tobi/));
-    fireEvent.change(screen.getByLabelText('Template'), {
-      target: { value: 'template-1' },
-    });
-    fireEvent.change(screen.getByLabelText('Start date'), {
-      target: { value: '2027-03-15' },
-    });
+    setField('Template', 'template-1');
+    setField('Start date', '2027-03-15');
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     expect(
       await screen.findByText(/This person already has a checklist/),
@@ -383,13 +381,9 @@ describe('Onboarding (M07-01)', () => {
     expect(await screen.findByText('Ikeja office')).toBeInTheDocument();
     expect(screen.queryByLabelText('Start date')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Edit first day' }));
-    fireEvent.change(screen.getByLabelText('Start date'), {
-      target: { value: '2027-04-01' },
-    });
+    setField('Start date', '2027-04-01');
     expect(screen.getByText(/keep their due date/)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Who to ask for'), {
-      target: { value: ' Bisi ' },
-    });
+    setField('Who to ask for', ' Bisi ');
     fireEvent.click(screen.getByRole('button', { name: 'Save first day' }));
     expect(
       await screen.findByText('Sales, Lagos · Starts April 1, 2027'),
@@ -470,8 +464,9 @@ describe('Onboarding (M07-01)', () => {
     config.setEnv({ NEXT_PUBLIC_FEATURE_ONBOARDING: 'true' });
     show(TemplatePage, { id: 'new' });
     const [type] = await screen.findAllByLabelText('Type');
+    openDropdown(type);
     expect(
-      within(type)
+      within(type.closest('.sp-dropdown') as HTMLElement)
         .getAllByRole('option')
         .map(({ textContent }) => textContent),
     ).toEqual([
@@ -520,8 +515,8 @@ describe('Onboarding (M07-01)', () => {
     const save = screen.getByRole('button', { name: 'Save check-ins' });
     const question = screen.getByLabelText('New hire question 1');
 
-    fireEvent.change(day, { target: { value: 'soon' } });
-    fireEvent.change(question, { target: { value: ' ' } });
+    setField(day, 'soon');
+    setField(question, ' ');
     fireEvent.click(save);
     expect(screen.getByText(/whole numbers from 1 to 365/)).toBeInTheDocument();
     expect(
@@ -529,16 +524,16 @@ describe('Onboarding (M07-01)', () => {
     ).toBeInTheDocument();
     expect(api.saveCheckInSettings).not.toHaveBeenCalled();
 
-    fireEvent.change(day, { target: { value: '14' } });
+    setField(day, '14');
     fireEvent.click(
       screen.getByRole('button', { name: 'Remove check-in day 2' }),
     );
-    fireEvent.change(question, { target: { value: ' One? ' } });
+    setField(question, ' One? ');
     const [add] = screen.getAllByRole('button', { name: 'Add a question' });
     fireEvent.click(add);
     const second = screen.getByLabelText('New hire question 2');
     expect(second).toHaveFocus();
-    fireEvent.change(second, { target: { value: 'Two?' } });
+    setField(second, 'Two?');
     // a box left empty is not sent
     fireEvent.click(add);
     fireEvent.click(save);

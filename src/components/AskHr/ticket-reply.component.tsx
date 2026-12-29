@@ -11,7 +11,7 @@ import {
 import { FileField } from '../Input/file-field.component';
 import { FormError } from '../Shared/form-error.component';
 import { REPLY_OPTIONS } from './ask-hr.helpers';
-import { Options } from './options.component';
+import { Dropdown } from '@/components/Controls';
 
 interface TicketReplyProps {
   ticketId: string;
@@ -93,15 +93,15 @@ export const TicketReply = ({ ticketId, onSaved }: TicketReplyProps) => {
       </label>
       {!isNote && (
         <>
-          <label className="ask-hr__field">
-            After this reply
-            <select
+          <div className="ask-hr__field">
+            <Dropdown
+              label="After this reply"
+              size="form"
               value={status}
-              onChange={(e) => setStatus(e.target.value as TicketReplyStatus)}
-            >
-              <Options options={REPLY_OPTIONS} />
-            </select>
-          </label>
+              options={REPLY_OPTIONS}
+              onChange={(next) => setStatus(next as TicketReplyStatus)}
+            />
+          </div>
           <FileField
             id="ticket_file"
             label="Add a file (optional)"

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { LetterBlock, ReferenceLetter } from 'src/api/types';
-import { Options } from '../AskHr/options.component';
 import { Button } from '../Button/Button.component';
 import { HrNotice } from '../HrPage/hr-page.component';
 import { LetterEditor, WORDING_HELP } from '../Letter/letter-editor.component';
@@ -15,6 +14,7 @@ import { StatusChip } from '../StatusChip/status-chip.component';
 import { doneWords } from './exit.helpers';
 import { isSwitchedOff } from './final-pay.helpers';
 import { openPaper } from './open-paper';
+import { Dropdown } from '@/components/Controls';
 
 const CHIPS = {
   none: { status: 'draft', label: 'Not written' },
@@ -153,25 +153,21 @@ export const ReferenceLetterCard = ({
       <div className="onboarding-fields">
         {blocks && (
           <>
-            <label className="ask-hr__field">
-              Start again from
-              <select
+            <div className="ask-hr__field">
+              <Dropdown
+                label="Start again from"
+                size="form"
                 value=""
-                onChange={(e) =>
-                  setBlocks(letter.templates[Number(e.target.value)].blocks)
+                placeholder="Choose a template"
+                options={letter.templates.map(({ name }, index) => ({
+                  value: String(index),
+                  label: name,
+                }))}
+                onChange={(next) =>
+                  setBlocks(letter.templates[Number(next)].blocks)
                 }
-              >
-                <option value="" disabled>
-                  Choose a template
-                </option>
-                <Options
-                  options={letter.templates.map(({ name }, index) => ({
-                    value: String(index),
-                    label: name,
-                  }))}
-                />
-              </select>
-            </label>
+              />
+            </div>
             <p>
               Keep to facts: their name, their role and their dates. The reason
               they left is not in the letter unless you write it.

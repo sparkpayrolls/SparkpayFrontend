@@ -21,6 +21,7 @@ import {
 import { OnboardingCard } from '@/components/Onboarding/onboarding-frame.component';
 import { FormError } from '@/components/Shared/form-error.component';
 import { TagEditor } from '@/components/TimeTracking/tag-editor.component';
+import { Dropdown } from '@/components/Controls';
 
 const HOURS = Array.from({ length: 24 }, (_, index) => index + 1);
 const MODES: { value: TimeMode; label: string }[] = [
@@ -83,19 +84,18 @@ const TimeTrackingSettingsPage: NextPage = () => {
 
   const hours = (name: 'reminderHours' | 'stopHours', label: string) =>
     settings && (
-      <label className="ask-hr__field">
-        {label}
-        <select
-          value={settings[name]}
-          onChange={(e) => change({ [name]: Number(e.target.value) })}
-        >
-          {HOURS.map((count) => (
-            <option key={count} value={count}>
-              {count === 1 ? '1 hour' : `${count} hours`}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="ask-hr__field">
+        <Dropdown
+          label={label}
+          size="form"
+          value={String(settings[name])}
+          options={HOURS.map((count) => ({
+            value: String(count),
+            label: count === 1 ? '1 hour' : `${count} hours`,
+          }))}
+          onChange={(next) => change({ [name]: Number(next) })}
+        />
+      </div>
     );
 
   return (
@@ -173,30 +173,29 @@ const TimeTrackingSettingsPage: NextPage = () => {
                   >
                     <div className="onboarding-fields">
                       {settings.groups.map((group) => (
-                        <label key={group.id} className="ask-hr__field">
-                          {group.name}
-                          <select
+                        <div key={group.id} className="ask-hr__field">
+                          <Dropdown
+                            label={group.name}
+                            size="form"
                             value={group.mode}
-                            onChange={(e) =>
+                            options={MODES.map(({ value, label }) => ({
+                              value,
+                              label,
+                            }))}
+                            onChange={(next) =>
                               change({
                                 groups: settings.groups.map((other) =>
                                   other.id === group.id
                                     ? {
                                         ...other,
-                                        mode: e.target.value as TimeMode,
+                                        mode: next as TimeMode,
                                       }
                                     : other,
                                 ),
                               })
                             }
-                          >
-                            {MODES.map(({ value, label }) => (
-                              <option key={value} value={value}>
-                                {label}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
+                          />
+                        </div>
                       ))}
                       {settings.groups.length === 0 && (
                         <p className="hr-hint">
