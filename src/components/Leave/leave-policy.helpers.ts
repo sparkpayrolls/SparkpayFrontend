@@ -1,8 +1,11 @@
 import {
+  CoverAsk,
+  DocumentNeed,
   EmploymentType,
   LeavePolicy,
   LeavePolicyRules,
   LeaveType,
+  WhoGender,
 } from 'src/api/types';
 
 /** Limits the API also checks (M04-01). */
@@ -12,7 +15,49 @@ export const LEAVE_LIMITS = {
   noticeDaysMax: 365,
   serviceMonthsMax: 120,
   carryOverExpiryMonthsMax: 24,
+  // M04-07
+  documentAfterDaysMax: 366,
+  laterWorkDaysMax: 30,
+  remindAfterHoursMax: 168,
+  belowZeroLimitMax: 366,
 } as const;
+
+/** What a policy left out of M04-07 reads as: nobody's leave changes. */
+export const QUIET_RULES = {
+  whoGender: 'everyone' as WhoGender,
+  askCover: 'no' as CoverAsk,
+  document: {
+    need: 'optional' as DocumentNeed,
+    afterDays: 0,
+    allowLater: false,
+    laterWorkDays: 2,
+  },
+  remindAfterHours: null as number | null,
+  allowBelowZero: false,
+  belowZeroLimit: null as number | null,
+};
+
+/** The one "Who can take it" choice on the form. */
+export type WhoChoice = 'all' | 'women' | 'men' | 'groups' | 'named' | 'mixed';
+
+export const WHO_OPTIONS: { value: WhoChoice; label: string }[] = [
+  { value: 'all', label: 'Everyone' },
+  { value: 'women', label: 'Women only' },
+  { value: 'men', label: 'Men only' },
+  { value: 'groups', label: 'Some departments' },
+  { value: 'named', label: 'Chosen people' },
+];
+
+/** A policy narrowed by gender and by group shows its own choice. */
+export const whoChoiceOf = (form: {
+  whoGender: WhoGender;
+  scope: LeavePolicyRules['appliesTo']['scope'];
+}): WhoChoice => {
+  if (form.whoGender === 'everyone') return form.scope;
+  if (form.scope === 'all') return form.whoGender;
+
+  return 'mixed';
+};
 
 export const LEAVE_TYPE_OPTIONS: { value: LeaveType; label: string }[] = [
   { value: 'annual', label: 'Annual' },
@@ -67,6 +112,17 @@ export type LeavePolicyForm = {
   locations: string;
   employmentTypes: EmploymentType[];
   employeeIds: string[];
+  // M04-07
+  whoGender: WhoGender;
+  askCover: CoverAsk;
+  documentNeed: DocumentNeed;
+  documentAfterDays: string;
+  allowLater: boolean;
+  laterWorkDays: string;
+  remind: boolean;
+  remindAfterHours: string;
+  allowBelowZero: boolean;
+  belowZeroLimit: string;
 };
 
 export type LeavePolicyFormErrors = Partial<
@@ -93,6 +149,17 @@ export const EMPTY_FORM: LeavePolicyForm = {
   locations: '',
   employmentTypes: [],
   employeeIds: [],
+  whoGender: 'everyone',
+  askCover: 'no',
+  documentNeed: 'optional',
+  documentAfterDays: '0',
+  allowLater: false,
+  laterWorkDays: '2',
+  // a new policy reminds the approver after a day
+  remind: true,
+  remindAfterHours: '24',
+  allowBelowZero: false,
+  belowZeroLimit: '',
 };
 
 export const formFromPolicy = (policy: LeavePolicyRules): LeavePolicyForm => ({
@@ -119,7 +186,30 @@ export const formFromPolicy = (policy: LeavePolicyRules): LeavePolicyForm => ({
   locations: policy.appliesTo.locations.join(', '),
   employmentTypes: [...policy.appliesTo.employmentTypes],
   employeeIds: [...policy.appliesTo.employeeIds],
+  ...newRulesForm(policy),
 });
+
+/** The M04-07 rules of a policy saved before them read as the quiet ones. */
+const newRulesForm = (policy: LeavePolicyRules) => {
+  const document = policy.document ?? QUIET_RULES.document;
+  const hours = policy.remindAfterHours ?? null;
+
+  return {
+    whoGender: policy.whoGender ?? QUIET_RULES.whoGender,
+    askCover: policy.askCover ?? QUIET_RULES.askCover,
+    documentNeed: document.need,
+    documentAfterDays: String(document.afterDays ?? 0),
+    allowLater: !!document.allowLater,
+    laterWorkDays: String(document.laterWorkDays ?? 2),
+    remind: hours !== null,
+    remindAfterHours: String(hours ?? 24),
+    allowBelowZero: !!policy.allowBelowZero,
+    belowZeroLimit:
+      policy.belowZeroLimit === null || policy.belowZeroLimit === undefined
+        ? ''
+        : String(policy.belowZeroLimit),
+  };
+};
 
 const list = (text: string) =>
   text
@@ -202,6 +292,46 @@ export const validateForm = (form: LeavePolicyForm): LeavePolicyFormErrors => {
     errors.scope = 'Choose at least one person.';
   }
 
+  if (form.documentNeed === 'required') {
+    const after = form.documentAfterDays.trim() || '0';
+    if (
+      !WHOLE.test(after) ||
+      Number(after) > LEAVE_LIMITS.documentAfterDaysMax
+    ) {
+      errors.documentAfterDays = `Enter 0 to ${LEAVE_LIMITS.documentAfterDaysMax} days. 0 means always.`;
+    }
+    const later = form.laterWorkDays.trim() || '0';
+    if (
+      form.allowLater &&
+      (!WHOLE.test(later) || Number(later) > LEAVE_LIMITS.laterWorkDaysMax)
+    ) {
+      errors.laterWorkDays = `Enter 0 to ${LEAVE_LIMITS.laterWorkDaysMax} work days.`;
+    }
+  }
+  if (form.remind) {
+    const hours = form.remindAfterHours.trim();
+    if (
+      !WHOLE.test(hours) ||
+      Number(hours) < 1 ||
+      Number(hours) > LEAVE_LIMITS.remindAfterHoursMax
+    ) {
+      errors.remindAfterHours = `Enter 1 to ${LEAVE_LIMITS.remindAfterHoursMax} hours.`;
+    }
+  }
+  if (form.allowBelowZero) {
+    const limit = form.belowZeroLimit.trim();
+    if (!limit) {
+      errors.belowZeroLimit = 'Set how many days below zero are allowed.';
+    } else if (
+      !NUMBER.test(limit) ||
+      Number(limit) < 0.5 ||
+      Number(limit) > LEAVE_LIMITS.belowZeroLimitMax ||
+      !isHalfStep(Number(limit))
+    ) {
+      errors.belowZeroLimit = `Enter whole or half days, up to ${LEAVE_LIMITS.belowZeroLimitMax}.`;
+    }
+  }
+
   return errors;
 };
 
@@ -236,7 +366,29 @@ export const rulesFromForm = (form: LeavePolicyForm): LeavePolicyRules => {
       employmentTypes: form.scope === 'groups' ? form.employmentTypes : [],
       employeeIds: form.scope === 'named' ? form.employeeIds : [],
     },
+    whoGender: form.whoGender,
+    askCover: form.askCover,
+    // kept as typed even when optional, so turning "required" back on keeps them
+    document: {
+      need: form.documentNeed,
+      afterDays: wholeOr(form.documentAfterDays, 0),
+      allowLater: form.allowLater,
+      laterWorkDays: wholeOr(form.laterWorkDays, 2),
+    },
+    remindAfterHours: form.remind ? Number(form.remindAfterHours) : null,
+    allowBelowZero: form.allowBelowZero,
+    belowZeroLimit: form.allowBelowZero ? Number(form.belowZeroLimit) : null,
   };
+};
+
+const wholeOr = (text: string, fallback: number) =>
+  WHOLE.test(text.trim()) ? Number(text.trim()) : fallback;
+
+/** Enough of the form to ask the server for its words. */
+export const canDescribe = (form: LeavePolicyForm) => {
+  const errors = validateForm({ ...form, name: form.name.trim() || 'Policy' });
+
+  return Object.keys(errors).length === 0;
 };
 
 /** Suggestions whose name is not already an active policy. */

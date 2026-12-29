@@ -1,3 +1,4 @@
+import NiceModal from '@ebay/nice-modal-react';
 import Head from 'next/head';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
@@ -30,6 +31,9 @@ import {
 import { LeaveFrame } from '@/components/HrPage/hr-page.component';
 import { Glyph } from '@/components/Onboarding/onboarding-frame.component';
 import { LeavePolicyAbout } from '@/components/Leave/leave-policy-about.component';
+import { LeaveMoreMenu } from '@/components/Leave/leave-more-menu.component';
+import { LeaveRulesModal } from '@/components/Leave/leave-rules-modal.component';
+import { MissingGenderModal } from '@/components/Leave/missing-gender-modal.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 
@@ -209,7 +213,7 @@ const LeavePoliciesPage: NextPage = () => {
             onClick={() => setEditing(null)}
           >
             <Glyph name="back" />
-            Leave policies
+            Back to policies
           </button>
           <LeavePolicyForm
             policy={editing.policy}
@@ -219,13 +223,26 @@ const LeavePoliciesPage: NextPage = () => {
         </div>
       )}
       {!off && !editing && (
-        <LeaveFrame tab="policies">
+        <LeaveFrame
+          tab="policies"
+          action={
+            <div className="leave-actions">
+              <Button
+                label={canChange ? 'Upload leave rules' : 'Leave rules'}
+                onClick={() => NiceModal.show(LeaveRulesModal, { canChange })}
+              />
+              {canChange && (
+                <Button
+                  label="Add a policy"
+                  primary
+                  onClick={() => setEditing({})}
+                />
+              )}
+            </div>
+          }
+        >
           <div className="leave">
-            <p>
-              Set the leave your staff can take. Working days use your company
-              holidays and work week.
-            </p>
-            <div className="leave__filters">
+            <div className="leave__filters is-centred">
               <label className="leave__field">
                 Show
                 <select
@@ -241,18 +258,16 @@ const LeavePoliciesPage: NextPage = () => {
                   ))}
                 </select>
               </label>
+              <p className="leave__hint">
+                {canChange
+                  ? 'Press a policy to see or change its rules.'
+                  : 'Working days use your company holidays and work week.'}
+              </p>
               {canChange && (
-                <>
-                  <Button
-                    label="Add a policy"
-                    primary
-                    onClick={() => setEditing({})}
-                  />
-                  <Button
-                    label="Start with suggested policies"
-                    onClick={showSuggestions}
-                  />
-                </>
+                <Button
+                  label="Start with suggested policies"
+                  onClick={showSuggestions}
+                />
               )}
             </div>
             {suggestions && (
@@ -308,73 +323,129 @@ const LeavePoliciesPage: NextPage = () => {
               <TableV2 loading={loading}>
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Type</th>
+                    <th>Policy</th>
                     <th>Days a year</th>
-                    <th>Pay</th>
-                    <th>For</th>
-                    <th>Status</th>
-                    {canChange && <th>Actions</th>}
+                    <th>Who can take it</th>
+                    <th className="hr-table__wide">Carry over</th>
+                    <th>We ask for</th>
+                    {status !== 'active' && <th>Status</th>}
+                    {canChange && <th className="leave-table__more">More</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {policies.map((policy) => (
                     <tr key={policy.id}>
                       <td>
-                        {policy.name}
-                        <LeavePolicyAbout
-                          name={policy.name}
-                          description={policy.description}
-                        />
+                        {canChange && policy.status === 'active' ? (
+                          <button
+                            type="button"
+                            className="onboarding-link"
+                            onClick={() => setEditing({ policy })}
+                          >
+                            {policy.name}
+                          </button>
+                        ) : (
+                          policy.name
+                        )}
+                        {!canChange && (
+                          <LeavePolicyAbout
+                            name={policy.name}
+                            description={policy.description}
+                          />
+                        )}
                       </td>
-                      <td>{leaveTypeLabel(policy.type)}</td>
-                      <td>{daysLabel(policy.daysPerYear)}</td>
-                      <td>{policy.paid ? 'Paid' : 'Unpaid'}</td>
-                      <td>{appliesToLabel(policy)}</td>
-                      <td>{policy.status === 'active' ? 'In use' : 'Archived'}</td>
-                      {canChange && (
+                      <td>
+                        {policy.listWords?.days ??
+                          `${daysLabel(policy.daysPerYear)}, ${
+                            policy.paid ? 'paid' : 'unpaid'
+                          }`}
+                      </td>
+                      <td>
+                        {policy.listWords?.who ?? appliesToLabel(policy)}
+                        {!!policy.peopleWithoutGender && (
+                          <button
+                            type="button"
+                            className="onboarding-link leave-table__notice"
+                            onClick={() =>
+                              NiceModal.show(MissingGenderModal, {
+                                policyId: policy.id,
+                                policyName: policy.name,
+                                canChange,
+                              }).then(load)
+                            }
+                          >
+                            {policy.peopleWithoutGender === 1
+                              ? '1 person has no gender set'
+                              : `${policy.peopleWithoutGender} people have no gender set`}
+                          </button>
+                        )}
+                      </td>
+                      <td className="hr-table__wide">
+                        {policy.listWords?.carryOver ??
+                          (policy.carryOver.maxDays
+                            ? daysLabel(policy.carryOver.maxDays)
+                            : 'No')}
+                      </td>
+                      <td>
+                        {policy.listWords?.asksFor ??
+                          leaveTypeLabel(policy.type)}
+                      </td>
+                      {status !== 'active' && (
                         <td>
-                          <div className="leave__row-actions">
-                            {policy.status === 'active' && (
-                              <>
-                                <Button
-                                  label="Edit"
-                                  onClick={() => setEditing({ policy })}
-                                />
-                                <Button
-                                  label="Archive"
-                                  disabled={busy === policy.id}
-                                  onClick={() => act(policy, 'archive')}
-                                />
-                              </>
-                            )}
-                            {policy.status === 'archived' && (
+                          {policy.status === 'active' ? 'In use' : 'Archived'}
+                        </td>
+                      )}
+                      {canChange && (
+                        <td className="leave-table__more">
+                          {confirmDelete === policy.id ? (
+                            <div className="leave__row-actions">
                               <Button
-                                label="Restore"
+                                label="Yes, delete"
                                 disabled={busy === policy.id}
-                                onClick={() => act(policy, 'restore')}
+                                onClick={() => act(policy, 'delete')}
                               />
-                            )}
-                            {!policy.inUse && confirmDelete !== policy.id && (
                               <Button
-                                label="Delete"
-                                onClick={() => setConfirmDelete(policy.id)}
+                                label="Keep it"
+                                onClick={() => setConfirmDelete(null)}
                               />
-                            )}
-                            {confirmDelete === policy.id && (
-                              <>
-                                <Button
-                                  label="Yes, delete"
-                                  disabled={busy === policy.id}
-                                  onClick={() => act(policy, 'delete')}
-                                />
-                                <Button
-                                  label="Keep it"
-                                  onClick={() => setConfirmDelete(null)}
-                                />
-                              </>
-                            )}
-                          </div>
+                            </div>
+                          ) : (
+                            <LeaveMoreMenu
+                              label={`More for ${policy.name}`}
+                              items={[
+                                ...(policy.status === 'active'
+                                  ? [
+                                      {
+                                        label: 'Edit',
+                                        onSelect: () => setEditing({ policy }),
+                                      },
+                                      {
+                                        label: 'Archive',
+                                        disabled: busy === policy.id,
+                                        onSelect: () => act(policy, 'archive'),
+                                      },
+                                    ]
+                                  : [
+                                      {
+                                        label: 'Restore',
+                                        disabled: busy === policy.id,
+                                        onSelect: () => act(policy, 'restore'),
+                                      },
+                                    ]),
+                                // only while nothing has used it, as today
+                                ...(!policy.inUse
+                                  ? [
+                                      {
+                                        label: 'Delete',
+                                        danger: true,
+                                        onSelect: () =>
+                                          setConfirmDelete(policy.id),
+                                      },
+                                    ]
+                                  : []),
+                              ]}
+                            />
+                          )}
                         </td>
                       )}
                     </tr>
