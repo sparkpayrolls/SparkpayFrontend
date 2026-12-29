@@ -1,6 +1,5 @@
 import NiceModal from '@ebay/nice-modal-react';
 import { FormEvent, useState } from 'react';
-import { Options } from '../AskHr/options.component';
 import { $api } from 'src/api';
 import { LeaveBalance } from 'src/api/types';
 import { Button } from '../Button/Button.component';
@@ -24,60 +23,6 @@ export const AdjustBalanceModal = NiceModal.create(
     </ModalLayout>
   ),
 );
-
-/** M04-10: one person's leave, any of their balances. */
-export const AdjustAnyBalanceModal = NiceModal.create(
-  (props: { employeeId: string; balances: LeaveBalance[] }) => (
-    <ModalLayout title="Adjust a balance">
-      {(modal) => (
-        <ChooseBalance
-          {...props}
-          onSaved={() => {
-            modal.resolve();
-            setTimeout(modal.hide, 10);
-          }}
-        />
-      )}
-    </ModalLayout>
-  ),
-);
-
-const ChooseBalance = ({
-  employeeId,
-  balances,
-  onSaved,
-}: {
-  employeeId: string;
-  balances: LeaveBalance[];
-  onSaved(): void;
-}) => {
-  const [policyId, setPolicyId] = useState(balances[0]?.policyId || '');
-  const balance = balances.find((one) => one.policyId === policyId);
-
-  return (
-    <div className="onboarding-fields">
-      <label className="ask-hr__field">
-        Leave
-        <select value={policyId} onChange={(e) => setPolicyId(e.target.value)}>
-          <Options
-            options={balances.map((one) => ({
-              value: one.policyId,
-              label: one.name,
-            }))}
-          />
-        </select>
-      </label>
-      {balance && (
-        <AdjustBalanceForm
-          key={balance.policyId}
-          employeeId={employeeId}
-          balance={balance}
-          onSaved={onSaved}
-        />
-      )}
-    </div>
-  );
-};
 
 /** Adds days to a balance by hand, or takes them away, and says why. */
 export const AdjustBalanceForm = ({

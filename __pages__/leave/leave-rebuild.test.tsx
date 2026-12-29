@@ -12,6 +12,7 @@ import { HttpError } from 'src/api/repo/http.error';
 import {
   Administrator,
   EmployeeLeaveBalances,
+  LeaveBalanceRow,
   LeaveBalance,
   LeavePolicy,
   LeaveRequest,
@@ -20,7 +21,10 @@ import {
 } from 'src/api/types';
 import { config } from 'src/helpers/config';
 import { EmploymentProfileForm } from '@/components/EmploymentProfile/employment-profile-modal.component';
-import { LeaveMonth } from '@/components/Leave/leave-month.component';
+import {
+  LeaveMonth,
+  LeaveMonthKey,
+} from '@/components/Leave/leave-month.component';
 import {
   nairaWhole,
   rangeWords,
@@ -46,7 +50,14 @@ import {
 } from '@/components/Leave/stand-in.component';
 import LeavePage from '../../pages/leave';
 import BalancesPage from '../../pages/leave/balances';
+import CalendarPage from '../../pages/leave/calendar';
 import PoliciesPage from '../../pages/leave/policies';
+import {
+  balanceItems,
+  balanceRows,
+  calendarFromOld,
+} from 'src/api/modules/leave-shapes';
+import { chosen, pick } from '../../test/dropdown';
 import { renderWithStore } from '../../test/render-with-store';
 
 jest.mock('src/api', () => ({
@@ -84,6 +95,9 @@ jest.mock('src/api', () => ({
       getUploadTemplate: jest.fn(),
       upload: jest.fn(),
       getBalances: jest.fn(),
+      getBalanceRows: jest.fn(),
+      getCalendarPage: jest.fn(),
+      changeDates: jest.fn(),
       getBalanceSummary: jest.fn(),
       exportBalances: jest.fn(),
       getStandIns: jest.fn(),
@@ -508,19 +522,17 @@ describe('Policies (M04-07)', () => {
       />,
     );
     const save = async (name: string, gender: string) => {
-      fireEvent.change(await screen.findByLabelText(`Gender for ${name}`), {
-        target: { value: gender },
-      });
+      await pick(`Gender for ${name}`, gender);
       const line = screen.getByText(name).closest('li') as HTMLElement;
       fireEvent.click(within(line).getByRole('button', { name: 'Save' }));
     };
-    await save('Ada Obi', 'female');
+    await save('Ada Obi', 'Female');
     await waitFor(() =>
       expect(profiles.updateProfile).toHaveBeenCalledWith('profile-ada', {
         gender: 'female',
       }),
     );
-    await save('Bola Adeyemi', 'male');
+    await save('Bola Adeyemi', 'Male');
     await waitFor(() =>
       expect(profiles.createProfile).toHaveBeenCalledWith('bola', {
         gender: 'male',
@@ -556,9 +568,7 @@ describe('Policies (M04-07)', () => {
     fireEvent.change(screen.getByLabelText(/^Days a year/), {
       target: { value: '84' },
     });
-    fireEvent.change(screen.getByLabelText('Who can take it'), {
-      target: { value: 'women' },
-    });
+    await pick('Who can take it', 'Women only');
     expect(
       await screen.findByText('This leave is for women.', {}, { timeout: 2000 }),
     ).toBeInTheDocument();
@@ -669,27 +679,23 @@ describe('Requests (M04-09)', () => {
   it('filters by name, status, department and type', async () => {
     show(<LeavePage />);
     await screen.findByText('Ada Obi');
-    fireEvent.change(screen.getByLabelText('Status'), {
-      target: { value: 'away_now' },
-    });
-    fireEvent.change(screen.getByLabelText('Department'), {
-      target: { value: 'Sales' },
-    });
-    fireEvent.change(screen.getByLabelText('Leave type'), {
-      target: { value: 'sick' },
-    });
+    await pick('Status', 'Away now');
+    await pick('Department', 'Sales');
+    await pick('Leave type', 'Sick');
     fireEvent.change(screen.getByLabelText('Find an employee'), {
       target: { value: 'Chi' },
     });
     await waitFor(() =>
       expect(api.getRequests).toHaveBeenLastCalledWith({
         page: 1,
+        perPage: 10,
         phase: 'away_now',
         department: 'Sales',
         type: 'sick',
         search: 'Chi',
       }),
     );
+    fireEvent.click(screen.getByRole('button', { name: /^Status/ }));
     expect(screen.getByRole('option', { name: 'Finished' })).toBeInTheDocument();
   });
 
@@ -885,18 +891,11 @@ describe('Record leave with a cover person and a document (M04-09)', () => {
     const onDone = jest.fn();
     render(<RecordLeaveForm onDone={onDone} />);
     fireEvent.click(screen.getByRole('button', { name: /Who is it for/ }));
-    await screen.findByRole('option', { name: /Annual leave/ });
-    fireEvent.change(screen.getByLabelText('Leave'), { target: { value: 'policy-annual' } });
+    await pick('Leave', /Annual leave/);
     fireEvent.change(screen.getByLabelText('First day'), { target: { value: '2027-05-03' } });
     fireEvent.change(screen.getByLabelText('Last day'), { target: { value: '2027-05-05' } });
-    fireEvent.change(
-      await screen.findByLabelText('Who will cover (optional)'),
-      { target: { value: 'bola' } },
-    );
-    expect(await screen.findByRole('option', { name: 'Bola Adeyemi' })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Who will cover (optional)'), {
-      target: { value: 'bola' },
-    });
+    await pick('Who will cover (optional)', 'Bola Adeyemi');
+    expect(chosen('Who will cover (optional)')).toBe('Bola Adeyemi');
     fireEvent.click(await screen.findByLabelText('They do not have it yet'));
     expect(
       screen.getByText('They have until May 10, 2027 to add it. We will remind them.'),
@@ -975,131 +974,525 @@ describe('Upload leave and balances (M04-09, M04-10)', () => {
   });
 });
 
-describe('Balances (M04-10)', () => {
+describe('Balances (M04-10, redrawn)', () => {
+  const row = (rest: Partial<LeaveBalanceRow> = {}): LeaveBalanceRow => ({
+    employee: { ...ada, department: 'Operations' },
+    left: 3,
+    total: 20,
+    used: 17,
+    booked: 0,
+    carriedOver: 0,
+    ...rest,
+  });
+  const annualPolicy = policy({ id: 'policy-annual', name: 'Annual leave', type: 'annual' });
+  const sickPolicy = policy({ id: 'policy-sick', name: 'Sick leave', type: 'sick' });
+
   beforeEach(() => {
     api.getBalanceSummary.mockResolvedValue({
       annualUnused: 26,
       peopleWithManyLeft: 2,
       manyDaysLeft: 8,
     });
+    api.getPolicies.mockResolvedValue([annualPolicy, sickPolicy]);
+    api.getBalanceRows.mockResolvedValue({ rows: [row()], total: 1 });
+    api.getEmployeeBalances.mockResolvedValue(balanceItems(person().balances));
   });
 
-  it('hides the value of unused leave when the API leaves it out', async () => {
-    api.getBalances.mockResolvedValue({ data: [person()], meta: undefined });
+  it('shows one row a person for annual leave, without the value when it is left out', async () => {
     show(<BalancesPage />);
-    expect(await screen.findByText('3 of 20')).toBeInTheDocument();
-    expect(screen.getByText('10 of 12')).toBeInTheDocument();
+    const adaRow = await screen.findByRole('row', { name: /Ada Obi/ });
+    expect(adaRow).toHaveTextContent('3 of 20');
+    expect(adaRow).toHaveTextContent('17');
+    expect(screen.getByRole('heading', { name: '1 employee' })).toBeInTheDocument();
     expect(screen.getByText('26 days')).toBeInTheDocument();
-    expect(screen.getByText('People with 8 days or more left')).toBeInTheDocument();
-    expect(screen.queryByText('Value of unused leave')).toBeNull();
+    expect(screen.queryByText('Value of days left')).toBeNull();
     expect(screen.queryByText('Value of unused annual leave')).toBeNull();
+    expect(chosen('Leave type')).toBe('Annual leave');
+    // left out, the server shows annual leave
+    expect(api.getBalanceRows).toHaveBeenCalledWith({
+      year: new Date().getFullYear(),
+      page: 1,
+      perPage: 10,
+    });
   });
 
-  it('shows the value when the API sends it', async () => {
+  it('shows the value of days left only when the API sends it, and only for annual leave', async () => {
     api.getBalanceSummary.mockResolvedValue({
       annualUnused: 26,
       peopleWithManyLeft: 2,
       manyDaysLeft: 8,
       unusedValueKobo: 49318200,
     });
-    api.getBalances.mockResolvedValue({
-      data: [person({ unusedValueKobo: 4090900 })],
-      meta: undefined,
-    });
+    api.getBalanceRows.mockResolvedValue({ rows: [row({ value: 4090900 })], total: 1 });
     show(<BalancesPage />);
     expect(await screen.findByText('₦ 40,909')).toBeInTheDocument();
     expect(screen.getByText('₦ 493,182')).toBeInTheDocument();
-    expect(screen.getByText('Value of unused leave')).toBeInTheDocument();
-  });
+    expect(screen.getByText('Value of days left')).toBeInTheDocument();
 
-  it('opens a row to show every leave type', async () => {
-    api.getBalances.mockResolvedValue({ data: [person()], meta: undefined });
-    show(<BalancesPage />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Show Ada Obi' }));
-    expect(screen.getByText('3 days left')).toBeInTheDocument();
-    expect(screen.getByText('17 used of 20')).toBeInTheDocument();
-    expect(screen.getByText('10 days left')).toBeInTheDocument();
-    expect(
-      screen.getByText('3 annual days move to 2027. Use them by March 31, 2027.'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Adjust a balance' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'See every change' })).toBeInTheDocument();
-  });
-
-  it('downloads what the filters show', async () => {
-    api.getBalances.mockResolvedValue({ data: [person()], meta: undefined });
-    api.exportBalances.mockRejectedValue(refused(500, 'boom'));
-    show(<BalancesPage />);
-    await screen.findByText('3 of 20');
-    fireEvent.change(screen.getByLabelText('Department'), {
-      target: { value: 'Sales' },
-    });
+    await pick('Leave type', 'Sick leave');
     await waitFor(() =>
-      expect(api.getBalances).toHaveBeenLastCalledWith(
-        expect.objectContaining({ department: 'Sales' }),
+      expect(api.getBalanceRows).toHaveBeenLastCalledWith(
+        expect.objectContaining({ policyId: 'policy-sick', page: 1 }),
       ),
     );
-    await screen.findByText('3 of 20');
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    await screen.findByRole('row', { name: /Ada Obi/ });
+    expect(screen.queryByText('Value of days left')).toBeNull();
+  });
+
+  it('opens a row to show every leave type with a pencil each and one clock', async () => {
+    show(<BalancesPage />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Open all leave types for Ada Obi' }),
+    );
+    const panel = await screen.findByRole('region', { name: 'All leave types for Ada Obi' });
+    const sickRow = await within(panel).findByRole('row', { name: /Sick leave/ });
+    expect(sickRow).toHaveTextContent('10 of 12');
+    expect(within(sickRow).getByRole('img', { name: '2 used of 12' })).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: 'Adjust annual leave' })).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: 'Adjust sick leave' })).toBeInTheDocument();
+    expect(within(panel).getAllByRole('button', { name: 'See every change' })).toHaveLength(1);
+    expect(api.getEmployeeBalances).toHaveBeenCalledWith('ada', new Date().getFullYear());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close all leave types for Ada Obi' }));
+    expect(screen.queryByRole('region', { name: 'All leave types for Ada Obi' })).toBeNull();
+  });
+
+  it('gives a reader no pencils and no upload', async () => {
+    show(<BalancesPage />, 'read');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Open all leave types for Ada Obi' }),
+    );
+    await screen.findByRole('row', { name: /Sick leave/ });
+    expect(screen.queryByRole('button', { name: /^Adjust/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Upload balances' })).toBeNull();
+  });
+
+  it('downloads what the filters show and goes back to page 1', async () => {
+    api.getBalanceRows.mockResolvedValue({ rows: [row()], total: 124 });
+    api.exportBalances.mockRejectedValue(refused(500, 'boom'));
+    show(<BalancesPage />);
+    await screen.findByRole('row', { name: /Ada Obi/ });
+    expect(screen.getByText(/Showing/)).toHaveTextContent('Showing 1 to 10 of 124 employees');
+    fireEvent.click(screen.getByRole('button', { name: 'Page 13' }));
+    await waitFor(() =>
+      expect(api.getBalanceRows).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 13 }),
+      ),
+    );
+    // 04a: the last page
+    expect(await screen.findByText(/Showing/)).toHaveTextContent(
+      'Showing 121 to 124 of 124 employees',
+    );
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+
+    await pick('Department', 'Sales');
+    await waitFor(() =>
+      expect(api.getBalanceRows).toHaveBeenLastCalledWith(
+        expect.objectContaining({ department: 'Sales', page: 1 }),
+      ),
+    );
+    await screen.findByRole('row', { name: /Ada Obi/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Download this list' }));
     await waitFor(() =>
       expect(api.exportBalances).toHaveBeenCalledWith(
         expect.objectContaining({ department: 'Sales' }),
       ),
     );
   });
+
+  it('shows skeleton rows and Loading while it loads (04b)', async () => {
+    api.getBalanceRows.mockReturnValue(new Promise(() => {}));
+    const { container } = show(<BalancesPage />);
+    expect(await screen.findByText('Loading')).toBeInTheDocument();
+    expect(container.querySelectorAll('.sp-skeleton-row')).toHaveLength(6);
+    expect(screen.queryByLabelText('Balances at a glance')).toBeNull();
+  });
+
+  it('says when nobody matches, and clears the filters (04c)', async () => {
+    show(<BalancesPage />);
+    await screen.findByRole('row', { name: /Ada Obi/ });
+    api.getBalanceRows.mockResolvedValue({ rows: [], total: 0 });
+    await pick('Department', 'Sales');
+    fireEvent.change(screen.getByLabelText('Find an employee'), {
+      target: { value: 'Adamu' },
+    });
+    expect(await screen.findByText('Nobody matches')).toBeInTheDocument();
+    expect(
+      await screen.findByText('No employee is called "Adamu" in Sales.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '0 employees' })).toBeInTheDocument();
+    api.getBalanceRows.mockResolvedValue({ rows: [row()], total: 1 });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear the filters' }));
+    expect(await screen.findByRole('row', { name: /Ada Obi/ })).toBeInTheDocument();
+    expect(chosen('Department')).toBe('All departments');
+  });
+
+  it('says when there are no balances yet (04d)', async () => {
+    api.getBalanceRows.mockResolvedValue({ rows: [], total: 0 });
+    show(<BalancesPage />);
+    expect(await screen.findByText('No balances yet')).toBeInTheDocument();
+    expect(
+      screen.getByText('Balances show here when a leave policy covers your employees.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Set up a policy' })).toHaveAttribute(
+      'href',
+      '/leave/policies',
+    );
+  });
+
+  it('says when it could not load, and tries again (04e)', async () => {
+    api.getBalanceRows.mockRejectedValueOnce(refused(500, 'boom'));
+    show(<BalancesPage />);
+    expect(await screen.findByText('We could not load the balances')).toBeInTheDocument();
+    expect(screen.getByText('Check your internet and try again.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Balances' })).toBeInTheDocument();
+    expect(screen.queryByText(/boom/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('row', { name: /Ada Obi/ })).toBeInTheDocument();
+  });
 });
 
-describe('Calendar (M04-10)', () => {
-  const days = Array.from({ length: 31 }, (_, index) =>
-    `2027-01-${String(index + 1).padStart(2, '0')}`,
-  );
+describe('Answers in either shape (M04-10)', () => {
+  it('turns the older balances list into one row a person', () => {
+    expect(balanceRows([person({ unusedValueKobo: 4090900 })])).toEqual([
+      {
+        employee: { ...ada, department: 'Operations' },
+        left: 3,
+        total: 20,
+        used: 17,
+        booked: 0,
+        carriedOver: 0,
+        value: 4090900,
+      },
+    ]);
+    // sick leave has no value of days left
+    expect(balanceRows([person({ unusedValueKobo: 4090900 })], 'policy-sick')[0]).toEqual(
+      expect.not.objectContaining({ value: expect.anything() }),
+    );
+    expect(balanceRows([person()], 'policy-sick')[0]).toMatchObject({ left: 10, total: 12 });
+  });
 
-  it('shows bars, holidays, the count away and never cuts the last day', () => {
-    render(
-      <LeaveMonth
-        days={days}
-        today="2027-01-11"
-        calendar={{
-          from: '2027-01-01',
+  it('keeps the newer rows as they are', () => {
+    const newer = {
+      employee: { ...ada, department: 'Operations' },
+      left: 3,
+      total: 20,
+      used: 17,
+      booked: 0,
+      carriedOver: 0,
+    };
+    expect(balanceRows([newer])).toEqual([newer]);
+  });
+
+  it('reads one person\'s balances in either shape', () => {
+    expect(
+      balanceItems(
+        [
+          {
+            policy: { id: 'policy-sick', name: 'Sick leave', type: 'sick' },
+            left: 10,
+            total: 12,
+            used: 2,
+            booked: 1,
+            carriedOver: 0,
+          },
+        ],
+        2027,
+      )[0],
+    ).toMatchObject({
+      policyId: 'policy-sick',
+      name: 'Sick leave',
+      available: 10,
+      total: 12,
+      used: 2,
+      booked: 1,
+      year: 2027,
+    });
+    expect(balanceItems([balance()])[0]).toMatchObject({
+      policyId: 'policy-annual',
+      available: 3,
+      total: 20,
+      used: 17,
+    });
+  });
+
+  it('pages the older calendar here, waiting first then by first day', () => {
+    const page = calendarFromOld(
+      {
+        from: '2027-01-01',
+        to: '2027-01-03',
+        holidays: [{ date: '2027-01-01', name: "New Year's Day" }],
+        workDays: [1, 2, 3, 4, 5],
+        awayCount: { '2027-01-02': 1 },
+        leave: [
+          {
+            id: 'l1',
+            person: bola,
+            from: '2027-01-02',
+            to: '2027-01-03',
+            startsMidday: false,
+            endsMidday: false,
+            waiting: false,
+            policyName: 'Annual',
+            days: 1,
+          },
+          {
+            id: 'l2',
+            person: ada,
+            from: '2027-01-03',
+            to: '2027-01-03',
+            startsMidday: false,
+            endsMidday: false,
+            waiting: true,
+            policyName: 'Study',
+            days: 1,
+          },
+          {
+            id: 'l3',
+            person: kunle,
+            from: '2027-01-01',
+            to: '2027-01-01',
+            startsMidday: false,
+            endsMidday: false,
+            waiting: false,
+            policyName: 'Annual',
+            days: 1,
+          },
+        ],
+      },
+      1,
+      2,
+    );
+    expect(page.total).toBe(3);
+    expect(page.people.map(({ employee }) => employee.id)).toEqual(['ada', 'kunle']);
+    expect(page.days).toEqual([
+      { date: '2027-01-01', holiday: "New Year's Day", workDay: true, awayApproved: 0 },
+      { date: '2027-01-02', workDay: false, awayApproved: 1 },
+      { date: '2027-01-03', workDay: false, awayApproved: 0 },
+    ]);
+    expect(page.people[0].entries[0]).toMatchObject({ status: 'pending', label: 'Study' });
+  });
+});
+
+describe('Calendar (M04-10, redrawn)', () => {
+  const days = Array.from({ length: 31 }, (_, index) => {
+    const date = `2027-01-${String(index + 1).padStart(2, '0')}`;
+    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+
+    return {
+      date,
+      ...(index === 0 ? { holiday: "New Year's Day" } : {}),
+      workDay: weekday !== 0 && weekday !== 6,
+      awayApproved: index === 3 ? 17 : index === 30 ? 2 : 0,
+    };
+  });
+  const people = [
+    {
+      employee: { ...ada, department: 'Operations' },
+      entries: [
+        {
+          id: 'l2',
+          from: '2027-01-29',
           to: '2027-01-31',
-          holidays: [{ date: '2027-01-01', name: "New Year's Day" }],
-          workDays: [1, 2, 3, 4, 5],
-          awayCount: { '2027-01-04': 1, '2027-01-31': 2 },
-          leave: [
-            {
-              id: 'l1',
-              person: { ...bola, department: 'Operations' },
-              from: '2027-01-04',
-              to: '2027-01-08',
-              startsMidday: false,
-              endsMidday: false,
-              waiting: false,
-              policyName: 'Annual',
-              days: 5,
-            },
-            {
-              id: 'l2',
-              person: { ...ada, department: 'Operations' },
-              from: '2027-01-29',
-              to: '2027-01-31',
-              startsMidday: false,
-              endsMidday: false,
-              waiting: true,
-              policyName: 'Annual',
-              days: 1,
-            },
-          ],
-        }}
-      />,
+          startsMidday: false,
+          endsMidday: false,
+          status: 'pending' as const,
+          label: 'Annual',
+        },
+      ],
+    },
+    {
+      employee: { ...bola, department: 'Operations' },
+      entries: [
+        {
+          id: 'l1',
+          from: '2027-01-04',
+          to: '2027-01-08',
+          startsMidday: false,
+          endsMidday: false,
+          status: 'approved' as const,
+          label: 'Annual',
+        },
+      ],
+    },
+  ];
+
+  it('shows the people away row, striped waiting bars and never cuts the last day', () => {
+    render(
+      <>
+        <LeaveMonth days={days} people={people} today="2027-01-11" label="People with leave" />
+        <LeaveMonthKey days={days} />
+      </>,
     );
     const header = screen.getAllByRole('row')[0];
     expect(within(header).getByText('31')).toBeInTheDocument();
-    expect(screen.getByText("Holiday: New Year's Day (1)")).toBeInTheDocument();
-    const count = screen.getByRole('row', { name: /Approved, away/ });
-    expect(within(count).getByText('2')).toBeInTheDocument();
+    const away = screen.getByRole('row', { name: /People away/ });
+    expect(away).toHaveTextContent('Approved only');
+    expect(within(away).getByText('17')).toBeInTheDocument();
+    expect(screen.getByText("Holiday: New Year's Day")).toBeInTheDocument();
+    expect(screen.getByText('Waiting for approval')).toBeInTheDocument();
     const adaRow = screen.getByRole('row', { name: /Ada Obi/ });
     const bar = adaRow.querySelector('.leave-month__bar.is-waiting');
     expect(bar?.closest('td')).toHaveAttribute('colspan', '3');
+    expect(adaRow).toHaveTextContent('Annual (Waiting)');
+    // the order the server sends: waiting first
+    const rows = screen.getAllByRole('row').slice(2);
+    expect(rows[0]).toHaveTextContent('Ada Obi');
+  });
+
+  it('asks for 25 people a page and pages through them', async () => {
+    api.getCalendarPage.mockResolvedValue({ days, people, total: 60 });
+    show(<CalendarPage />);
+    await screen.findByRole('row', { name: /Ada Obi/ });
+    expect(api.getCalendarPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, perPage: 25 }),
+    );
+    expect(screen.getByText(/Showing/)).toHaveTextContent(/Showing 1 to 25 of 60 people with leave in/);
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+    await waitFor(() =>
+      expect(api.getCalendarPage).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 2, perPage: 25 }),
+      ),
+    );
+    await pick('Department', 'Sales');
+    await waitFor(() =>
+      expect(api.getCalendarPage).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, department: 'Sales' }),
+      ),
+    );
+    expect(screen.getByRole('button', { name: 'Go to today' })).toBeInTheDocument();
+  });
+
+  it('says plainly when it could not load', async () => {
+    api.getCalendarPage.mockRejectedValueOnce(refused(500, 'boom'));
+    show(<CalendarPage />);
+    expect(await screen.findByText('We could not load the calendar')).toBeInTheDocument();
+    expect(screen.queryByText(/boom/)).toBeNull();
+  });
+});
+
+describe('Requests and policies use the shared parts (redrawn)', () => {
+  it('counts the requests and pages them', async () => {
+    api.getRequests.mockResolvedValue({
+      data: [annual, sick],
+      meta: { total: 24, page: 1, perPage: 10 },
+    });
+    show(<LeavePage />);
+    expect(await screen.findByRole('heading', { name: '24 requests' })).toBeInTheDocument();
+    expect(chosen('Status')).toBe('Waiting');
+    expect(screen.getByRole('button', { name: 'Upload leave' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() =>
+      expect(api.getRequests).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 2, perPage: 10 }),
+      ),
+    );
+    await pick('Leave type', 'Sick');
+    await waitFor(() =>
+      expect(api.getRequests).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, type: 'sick' }),
+      ),
+    );
+  });
+
+  it('finds a policy by name and counts them', async () => {
+    api.getPolicies.mockResolvedValue([
+      policy({ id: 'policy-annual', name: 'Annual leave', type: 'annual' }),
+      policy({ id: 'policy-sick', name: 'Sick leave', type: 'sick' }),
+    ]);
+    show(<PoliciesPage />);
+    expect(await screen.findByRole('heading', { name: '2 policies' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Find a policy'), { target: { value: 'sick' } });
+    expect(await screen.findByRole('heading', { name: '1 policy' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Annual leave' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Find a policy'), { target: { value: 'zzz' } });
+    expect(await screen.findByText('No policy is called "zzz".')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Upload leave rules' })).toBeInTheDocument();
+  });
+
+  it('puts Delete last and red in the row menu', async () => {
+    api.getPolicies.mockResolvedValue([policy({ id: 'policy-annual', name: 'Annual leave', inUse: false })]);
+    show(<PoliciesPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'More for Annual leave' }));
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((one) => one.textContent)).toEqual(['Edit', 'Archive', 'Delete']);
+    expect(items[2]).toHaveClass('is-danger');
+  });
+});
+
+describe('HR changes the dates (M04-09)', () => {
+  it('counts the new days, then saves them', async () => {
+    const approved = { ...annual, status: 'approved' as const, canDecide: false, phase: 'approved' as const };
+    api.getRequest.mockResolvedValue(approved);
+    api.previewRequest.mockResolvedValue({
+      days: 3,
+      holidays: [],
+      available: 10,
+      problem: null,
+      teammatesAway: 0,
+      pay: null,
+      words: { length: '3 working days', back: 'Back on January 14, 2027.' },
+    });
+    api.changeDates.mockResolvedValue({ ...approved, from: '2027-01-11', to: '2027-01-13' });
+    render(<LeaveReview requestId="leave-1" canWrite />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change dates' }));
+    expect(screen.getByText('The new dates are agreed straight away.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Last day'), { target: { value: '2027-01-13' } });
+    expect(await screen.findByText('3 working days Back on January 14, 2027.')).toBeInTheDocument();
+    expect(api.previewRequest).toHaveBeenLastCalledWith({
+      from: '2027-01-11',
+      to: '2027-01-13',
+      startsMidday: false,
+      endsMidday: false,
+      employeeId: 'ada',
+      policyId: 'policy-annual',
+      requestId: 'leave-1',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save new dates' }));
+    await waitFor(() =>
+      expect(api.changeDates).toHaveBeenCalledWith('leave-1', {
+        from: '2027-01-11',
+        to: '2027-01-13',
+        startsMidday: false,
+        endsMidday: false,
+      }),
+    );
+  });
+
+  it('says waiting leave goes through approval again, and keeps the dates on refusal', async () => {
+    api.getRequest.mockResolvedValue({ ...annual, canDecide: false });
+    api.previewRequest.mockResolvedValue({
+      days: 5,
+      holidays: [],
+      available: 10,
+      problem: null,
+      teammatesAway: 0,
+      pay: null,
+    });
+    api.changeDates.mockRejectedValue(refused(409, 'there are not enough days left for this leave'));
+    render(<LeaveReview requestId="leave-1" canWrite />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change dates' }));
+    expect(
+      screen.getByText('The new dates go through approval again from the first step.'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save new dates' }));
+    expect(await screen.findByText('Choose different dates.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('First day'), { target: { value: '2027-01-12' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save new dates' }));
+    expect(await screen.findByText(/not enough days left/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save new dates' })).toBeInTheDocument();
+  });
+
+  it('offers no change of dates to a reader or for finished leave', async () => {
+    api.getRequest.mockResolvedValue({ ...annual, status: 'rejected', phase: 'not_approved' });
+    const { unmount } = render(<LeaveReview requestId="leave-1" canWrite />);
+    await screen.findByText('Ada Obi');
+    expect(screen.queryByRole('button', { name: 'Change dates' })).toBeNull();
+    unmount();
+    api.getRequest.mockResolvedValue(annual);
+    render(<LeaveReview requestId="leave-1" canWrite={false} />);
+    await screen.findByText('Ada Obi');
+    expect(screen.queryByRole('button', { name: 'Change dates' })).toBeNull();
   });
 });
 

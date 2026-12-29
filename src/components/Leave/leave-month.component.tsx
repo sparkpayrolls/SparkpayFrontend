@@ -1,6 +1,10 @@
 import classNames from 'classnames';
 import { ReactNode } from 'react';
-import { LeaveCalendar } from 'src/api/types';
+import {
+  LeaveCalendarDay,
+  LeaveCalendarEntry,
+  LeaveCalendarPerson,
+} from 'src/api/types';
 import { personName } from '../Approvals/approvals.helpers';
 import {
   datesText,
@@ -9,70 +13,69 @@ import {
   LEAVE_STATUSES,
 } from './leave-request.helpers';
 
-type Entry = LeaveCalendar['leave'][number];
-
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 /**
  * Everybody away on some days: a row for each person, a column for each day,
- * a bar for each leave and the number away under each day (M04-04, rebuilt
- * in M04-10). On a phone it scrolls inside its own box; the names stay.
+ * a bar for each leave (M04-04, rebuilt in M04-10, redrawn 29 December 2026).
+ * Under the dates, "People away" counts everyone in the filter with approved
+ * leave, not only this page. The dates, the count and the names stay in view
+ * while the box scrolls.
  */
 export const LeaveMonth = ({
   days,
-  calendar,
+  people,
   today,
+  label,
 }: {
   /** Every day shown, in order: a month or a week */
-  days: string[];
-  calendar: LeaveCalendar;
+  days: LeaveCalendarDay[];
+  people: LeaveCalendarPerson[];
   today: string;
+  /** Names the scrolling box, such as "People with leave in January 2027" */
+  label: string;
 }) => {
-  const holidays = new Map(
-    calendar.holidays.map(({ date, name }) => [date, name]),
-  );
-  const people = Array.from(
-    new Map(calendar.leave.map(({ person }) => [person.id, person])).values(),
-  ).sort((a, b) => personName(a).localeCompare(personName(b)));
-  const isOff = (day: string) => !calendar.workDays.includes(isoWeekday(day));
-  const dayClass = (day: string) =>
+  const dates = days.map(({ date }) => date);
+  const dayClass = (day: LeaveCalendarDay) =>
     classNames({
-      'is-closed': isOff(day),
-      'is-holiday': holidays.has(day),
-      'is-today': day === today,
+      'is-closed': !day.workDay,
+      'is-holiday': !!day.holiday,
+      'is-today': day.date === today,
     });
 
-  const cells = (theirs: Entry[]) => {
+  const cells = (theirs: LeaveCalendarEntry[]) => {
     const out: ReactNode[] = [];
     let index = 0;
     while (index < days.length) {
       const day = days[index];
-      const leave = theirs.find(({ from, to }) => from <= day && day <= to);
+      const leave = theirs.find(
+        ({ from, to }) => from <= day.date && day.date <= to,
+      );
       if (!leave) {
-        out.push(<td key={day} className={dayClass(day)} />);
+        out.push(<td key={day.date} className={dayClass(day)} />);
         index += 1;
       } else {
         let span = 1;
-        while (
-          index + span < days.length &&
-          days[index + span] <= leave.to
-        ) {
+        while (index + span < days.length && dates[index + span] <= leave.to) {
           span += 1;
         }
+        const waiting = leave.status === 'pending';
         out.push(
-          <td key={day} colSpan={span} className="leave-month__bar-cell">
+          <td key={day.date} colSpan={span} className="leave-month__bar-cell">
             <span
               className={classNames('leave-month__bar', {
-                'is-waiting': leave.waiting,
-                'is-away': !leave.waiting,
-                'is-afternoon': leave.startsMidday && leave.from === day,
+                'is-waiting': waiting,
+                'is-away': !waiting,
+                'is-afternoon': leave.startsMidday && leave.from === day.date,
                 'is-morning':
-                  leave.endsMidday && leave.to === days[index + span - 1],
+                  leave.endsMidday && leave.to === dates[index + span - 1],
               })}
-              title={`${leave.policyName}, ${datesText(leave)}`}
+              title={`${leave.label}, ${datesText(leave)}${
+                waiting ? ', waiting for approval' : ''
+              }`}
               aria-hidden="true"
             >
-              {leave.policyName}
+              {leave.label}
             </span>
           </td>,
         );
@@ -84,11 +87,10 @@ export const LeaveMonth = ({
   };
 
   return (
-    <>
-      <div
+    <div
         className="leave-month"
         role="region"
-        aria-label="Who is away"
+        aria-label={label}
         tabIndex={0}
       >
         <table>
@@ -97,82 +99,80 @@ export const LeaveMonth = ({
               <th scope="col">Employee</th>
               {days.map((day) => (
                 <th
-                  key={day}
+                  key={day.date}
                   scope="col"
-                  title={holidays.get(day)}
+                  title={day.holiday}
                   className={dayClass(day)}
                 >
                   <span className="leave-month__weekday" aria-hidden="true">
-                    {WEEKDAY_LETTERS[isoWeekday(day) - 1]}
+                    {WEEKDAY_LETTERS[isoWeekday(day.date) - 1]}
                   </span>
-                  {Number(day.slice(8))}
+                  <span className="leave-month__date">
+                    {Number(day.date.slice(8))}
+                  </span>
                 </th>
+              ))}
+            </tr>
+            <tr className="leave-month__away">
+              <th scope="row">
+                People away
+                <span className="leave-month__note">Approved only</span>
+              </th>
+              {days.map((day) => (
+                <td key={day.date} className={dayClass(day)}>
+                  {day.awayApproved || ''}
+                </td>
               ))}
             </tr>
           </thead>
           <tbody>
-            {people.map((person) => {
-              const theirs = calendar.leave.filter(
-                (one) => one.person.id === person.id,
-              );
-
-              return (
-                <tr key={person.id}>
-                  <th scope="row">
-                    <span className="leave-person">
-                      <span className="leave-avatar" aria-hidden="true">
-                        {initials(person)}
-                      </span>
-                      <span>
-                        {personName(person)}
-                        {person.department && (
-                          <span className="leave-month__note">
-                            {person.department}
-                          </span>
-                        )}
-                        {theirs.map((one) => (
-                          <span key={one.id} className="sr-only">
-                            {`${datesText(one)}, ${one.policyName}${
-                              one.waiting
-                                ? ` (${LEAVE_STATUSES.pending.label})`
-                                : ''
-                            }`}
-                          </span>
-                        ))}
-                      </span>
+            {people.map(({ employee, entries }) => (
+              <tr key={employee.id}>
+                <th scope="row">
+                  <span className="leave-person">
+                    <span className="leave-avatar" aria-hidden="true">
+                      {initials(employee)}
                     </span>
-                  </th>
-                  {cells(theirs)}
-                </tr>
-              );
-            })}
-          </tbody>
-          {calendar.awayCount && (
-            <tfoot>
-              <tr>
-                <th scope="row">Approved, away</th>
-                {days.map((day) => (
-                  <td key={day} className={dayClass(day)}>
-                    {calendar.awayCount?.[day] || ''}
-                  </td>
-                ))}
+                    <span>
+                      {personName(employee)}
+                      {employee.department && (
+                        <span className="leave-month__note">
+                          {employee.department}
+                        </span>
+                      )}
+                      {entries.map((one) => (
+                        <span key={one.id} className="sr-only">
+                          {`${datesText(one)}, ${one.label}${
+                            one.status === 'pending'
+                              ? ` (${LEAVE_STATUSES.pending.label})`
+                              : ''
+                          }`}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </th>
+                {cells(entries)}
               </tr>
-            </tfoot>
-          )}
+            ))}
+          </tbody>
         </table>
-      </div>
-      <ul className="leave-month__key" aria-label="What the colours mean">
-        <li className="is-away">Approved</li>
-        <li className="is-waiting">Waiting</li>
-        {calendar.holidays
-          .filter(({ date }) => days.includes(date))
-          .map(({ date, name }) => (
-            <li key={date} className="is-holiday">
-              {`Holiday: ${name} (${Number(date.slice(8))})`}
-            </li>
-          ))}
-        <li className="is-closed">Not a work day</li>
-      </ul>
-    </>
+    </div>
   );
 };
+
+/** What the colours mean, under the pages. */
+export const LeaveMonthKey = ({ days }: { days: LeaveCalendarDay[] }) => (
+  <ul className="leave-month__key" aria-label="What the colours mean">
+    <li className="is-away">Approved</li>
+    <li className="is-waiting">Waiting for approval</li>
+    {days
+      .filter((day) => day.holiday)
+      .map((day) => (
+        <li key={day.date} className="is-holiday">
+          {`Holiday: ${day.holiday}`}
+        </li>
+      ))}
+    <li className="is-closed">Not a work day</li>
+  </ul>
+);
