@@ -805,6 +805,8 @@ export type EmploymentProfile = {
   /** YYYY-MM-DD */
   startDate: string | null;
   employmentType: EmploymentType | null;
+  /** M04-07: only on the single profile, only HR sees it */
+  gender?: Gender | null;
 };
 
 export type EmploymentProfileInput = {
@@ -815,6 +817,8 @@ export type EmploymentProfileInput = {
   location?: string;
   startDate?: string;
   employmentType?: EmploymentType;
+  /** null clears it */
+  gender?: Gender | null;
 };
 
 export type EmploymentProfileImportError = {
@@ -858,7 +862,13 @@ export type ApprovalStep = {
   kind: ApprovalStepKind;
   status: 'pending' | 'approved' | 'rejected' | 'skipped' | 'cancelled';
   approver: (ApprovalPerson & { kind: 'employee' | 'administrator' }) | null;
-  decidedBy: (ApprovalPerson & { kind: string }) | null;
+  decidedBy:
+    | (ApprovalPerson & {
+        kind: string;
+        /** M04-11: the line manager a stand-in decided for */
+        forPerson?: ApprovalPerson | null;
+      })
+    | null;
   decidedAt: string | null;
   comment: string | null;
   /** Why the step was skipped, as a code such as no_line_manager */
@@ -1588,7 +1598,73 @@ export type LeavePolicyRules = {
     employmentTypes: EmploymentType[];
     employeeIds: string[];
   };
+  /** M04-07: optional, so policies saved before it still read */
+  whoGender?: WhoGender;
+  askCover?: CoverAsk;
+  document?: DocumentRule;
+  /** null: no reminder */
+  remindAfterHours?: number | null;
+  allowBelowZero?: boolean;
+  /** Days below zero allowed; set when allowBelowZero is on */
+  belowZeroLimit?: number | null;
 };
+
+// M04-07 leave rebuild: who can take it, cover and documents
+export type WhoGender = 'everyone' | 'women' | 'men';
+export type CoverAsk = 'no' | 'optional' | 'required';
+export type DocumentNeed = 'optional' | 'required';
+export type Gender = 'female' | 'male';
+
+export type DocumentRule = {
+  need: DocumentNeed;
+  /** Required only when the leave is longer than this; 0 means always */
+  afterDays: number;
+  /** "I do not have it yet" is allowed */
+  allowLater: boolean;
+  /** Work days after the day they are back that a later document is due */
+  laterWorkDays: number;
+};
+
+/** Short words for the policies table, written by the server. */
+export type PolicyListWords = {
+  days: string;
+  who: string;
+  carryOver: string;
+  asksFor: string;
+};
+
+export type MissingGenderPerson = ApprovalPerson & {
+  /** null when they have no employment profile yet */
+  profileId: string | null;
+};
+
+export type LeaveRulesFile = {
+  id: string;
+  filename: string;
+  size: number;
+  uploadedAt: string;
+  uploadedBy: ApprovalPerson | null;
+  replacedAt: string | null;
+};
+
+export type LeaveRules = {
+  current: LeaveRulesFile | null;
+  /** Newest first, the current one left out */
+  history: LeaveRulesFile[];
+};
+
+export type LeaveFileLink = {
+  id: string;
+  kind: string;
+  filename: string;
+  mime: string;
+  size: number;
+  createdAt: string;
+  url: string;
+  expiresAt: string;
+};
+
+export type UploadFile = { filename: string; data: string };
 
 /** A leave policy in plain words, as employees read it (M04-06). */
 export type LeavePolicyDescription = {
@@ -1622,6 +1698,10 @@ export type LeavePolicy = LeavePolicyRules & {
   archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /** M04-07 */
+  listWords?: PolicyListWords;
+  /** Staff the other rules match whose gender is empty */
+  peopleWithoutGender?: number;
 };
 
 export type LeavePolicyStatusFilter = 'active' | 'archived' | 'all';
@@ -1660,6 +1740,95 @@ export type UnpaidLeaveMonth = {
   amountKobo: number;
 };
 
+/** Worked out from the status and the dates, never saved (M04-09) */
+export type LeavePhase =
+  | 'waiting'
+  | 'approved'
+  | 'away_now'
+  | 'finished'
+  | 'not_approved'
+  | 'cancelled';
+
+export type LeaveFileView = {
+  id: string;
+  filename: string;
+  mime: string;
+  size: number;
+  createdAt: string;
+  /** False for a viewer who may only see that it was added */
+  canOpen: boolean;
+};
+
+export type LeaveDocumentView = {
+  need: DocumentNeed;
+  required: boolean;
+  status: 'added' | 'not_added' | 'late';
+  later: boolean;
+  dueOn: string | null;
+  /** null for someone who may only see the status */
+  files: LeaveFileView[] | null;
+  count: number;
+  canAdd: boolean;
+  canRemind: boolean;
+  remindedOn: string | null;
+  words: {
+    label: string;
+    who: string;
+    statusText: string;
+    dueText: string | null;
+    approveHint?: string | null;
+  };
+};
+
+export type LeaveProgressStep = {
+  kind: 'sent' | 'manager' | 'hr' | 'administrator' | 'outcome';
+  status:
+    | 'done'
+    | 'approved'
+    | 'rejected'
+    | 'skipped'
+    | 'waiting'
+    | 'to_come'
+    | 'cancelled';
+  label: string;
+  role: string | null;
+  hint: string | null;
+  at: string | null;
+  person: ApprovalPerson | null;
+  forPerson: ApprovalPerson | null;
+  comment: string | null;
+};
+
+export type LeaveWaitingFor = {
+  kind: 'manager' | 'hr' | 'administrator';
+  person: ApprovalPerson | null;
+  you: boolean;
+  text: string;
+} | null;
+
+export type LeaveLeftAfter = {
+  days: number;
+  of: number;
+  year: number;
+  text: string;
+};
+
+export type LeaveCoverView = {
+  person: ApprovalPerson;
+  atWork: boolean;
+  text: string;
+} | null;
+
+export type LeaveOtherAway = {
+  person: ApprovalPerson;
+  department: string | null;
+  from: string;
+  to: string;
+  text: string;
+};
+
+export type LeaveManagerAway = { manager: ApprovalPerson; until: string } | null;
+
 export type LeaveRequest = LeaveDates & {
   id: string;
   policyId: string;
@@ -1673,7 +1842,37 @@ export type LeaveRequest = LeaveDates & {
   comment: string | null;
   decidedAt: string | null;
   createdAt: string;
-  employee: ApprovalPerson | null;
+  employee: (ApprovalPerson & { department?: string | null }) | null;
+  /** M04-09: the server fills these; older answers may leave them out */
+  phase?: LeavePhase;
+  approvalId?: string | null;
+  backOn?: string;
+  backMidday?: boolean;
+  lengthText?: string;
+  /** HR may change the dates now */
+  canChangeDates?: boolean;
+  backText?: string;
+  cover?: ApprovalPerson | null;
+  document?: LeaveDocumentView;
+  waitingFor?: LeaveWaitingFor;
+  approvedSteps?: number;
+  totalSteps?: number;
+  canDecide?: boolean;
+  reminder?: { lastOn: string | null; sentToday: boolean };
+  managerAway?: LeaveManagerAway;
+  /** Detail only */
+  progress?: LeaveProgressStep[];
+  leftAfter?: LeaveLeftAfter | null;
+  allowance?: {
+    yearly: number;
+    carriedOver: number;
+    adjusted: number;
+    year: number;
+    text: string;
+  };
+  coverView?: LeaveCoverView;
+  othersAway?: LeaveOtherAway[];
+  othersAwayText?: string | null;
   /** Unpaid leave that SparkPay takes off pay, or null (M04-05) */
   pay?: {
     months: UnpaidLeaveMonth[];
@@ -1705,6 +1904,93 @@ export type RecordLeavePayload = LeaveDates & {
   employeeId: string;
   policyId: string;
   note?: string;
+  /** M04-09 */
+  coverEmployeeId?: string;
+  documents?: UploadFile[];
+  documentLater?: boolean;
+  /** Counting new dates for this request: its own days are left out */
+  requestId?: string;
+};
+
+export type LeaveRequestSummary = {
+  waiting: number;
+  awayToday: number;
+  startingSoon: number;
+};
+
+export type LeaveColleague = ApprovalPerson & { atWork: boolean };
+
+/** What an upload would save, or saved (M04-09, M04-10). */
+export type LeaveUploadCheck = {
+  kind: 'leave' | 'balances';
+  applied: boolean;
+  total: number;
+  ready: number;
+  skipped: { row: number; reason: string }[];
+  errors: { row: number; column?: string; message: string }[];
+  rows: {
+    row: number;
+    employee: ApprovalPerson;
+    policyName: string;
+    from?: string;
+    to?: string;
+    days?: number;
+    year?: number;
+    daysLeft?: number;
+    change?: number;
+  }[];
+  created?: number;
+};
+
+export type LeaveUploadKind = 'leave' | 'balances';
+
+/** M04-11 */
+export type LeaveStandIn = {
+  id: string;
+  manager: ApprovalPerson;
+  standIn: ApprovalPerson;
+  from: string;
+  to: string;
+  setBy: 'manager' | 'hr';
+  leaveRequestId: string | null;
+  text: string;
+};
+
+export type LeaveManagerAwayRow = {
+  manager: ApprovalPerson;
+  until: string;
+  waiting: number;
+};
+
+export type LeaveBalanceChange = {
+  at: string;
+  policyId: string;
+  policyName: string;
+  year: number;
+  kind:
+    | 'adjustment'
+    | 'upload'
+    | 'leave_booked'
+    | 'leave_approved'
+    | 'leave_released'
+    | 'carried_over'
+    | 'lapsed';
+  days: number;
+  reason: string | null;
+  by:
+    | ApprovalPerson
+    | { kind: 'administrator'; id: string; name: string | null }
+    | null;
+  requestId: string | null;
+  text: string;
+};
+
+export type LeaveBalanceSummary = {
+  annualUnused: number;
+  peopleWithManyLeft: number;
+  manyDaysLeft: number;
+  /** Only for administrators who can see pay */
+  unusedValueKobo?: number;
 };
 
 export type LeaveRequestPreview = {
@@ -1721,6 +2007,24 @@ export type LeaveRequestPreview = {
     /** False: you take it off by hand */
     comesOffPay: boolean;
   } | null;
+  /** M04-08 and M04-09; older answers leave them out */
+  askCover?: CoverAsk;
+  cover?: LeaveCoverView;
+  document?: {
+    need: DocumentNeed;
+    required: boolean;
+    allowLater: boolean;
+    dueOnIfLater: string | null;
+    words: {
+      label: string;
+      who: string;
+      hint: string | null;
+      later: string | null;
+    };
+  };
+  route?: { text: string };
+  words?: { length: string; back: string };
+  leftAfter?: LeaveLeftAfter | null;
 };
 
 export type LeaveBalance = {
@@ -1738,26 +2042,65 @@ export type LeaveBalance = {
   approved: number;
   pending: number;
   available: number;
+  /** M04-10 */
+  total?: number;
+  used?: number;
+  movesToNextYear?: { days: number; useBy: string | null } | null;
+  allowBelowZero?: boolean;
+  belowZeroLimit?: number | null;
 };
 
-export type EmployeeLeaveBalances = {
-  employee: { id: string; firstname: string; lastname: string };
-  balances: LeaveBalance[];
+/**
+ * M04-10: the shapes the redrawn calendar and balances read, asked for with
+ * view=people (calendar) and view=rows (balances). Without view the routes
+ * keep their older answers.
+ */
+export type LeavePersonWithDepartment = ApprovalPerson & {
+  id: string;
+  department?: string | null;
 };
-
-export type LeaveCalendar = {
-  from: string;
-  to: string;
-  holidays: { date: string; name: string }[];
-  /** 1 is Monday */
-  workDays: number[];
-  leave: (LeaveDates & {
-    id: string;
-    person: ApprovalPerson & { id: string };
-    waiting: boolean;
-    policyName: string;
-    days: number;
-  })[];
+export type LeaveCalendarDay = {
+  date: string;
+  /** The holiday's name */
+  holiday?: string;
+  workDay: boolean;
+  /** Everyone in the filter with approved leave that day, not only this page */
+  awayApproved: number;
+};
+export type LeaveCalendarEntry = LeaveDates & {
+  id: string;
+  status: 'pending' | 'approved';
+  /** The leave's name, such as "Annual leave" */
+  label: string;
+};
+export type LeaveCalendarPerson = {
+  employee: LeavePersonWithDepartment;
+  entries: LeaveCalendarEntry[];
+};
+export type LeaveCalendarPage = {
+  days: LeaveCalendarDay[];
+  /** Only people with leave in the range; waiting first, then by first day */
+  people: LeaveCalendarPerson[];
+  /** People, not entries */
+  total: number;
+};
+export type LeaveBalanceRow = {
+  employee: LeavePersonWithDepartment;
+  left: number;
+  total: number;
+  used: number;
+  booked: number;
+  carriedOver: number;
+  /** Kobo. Annual only, and only for administrators who can see pay */
+  value?: number;
+};
+export type LeaveTypeBalance = {
+  policy: { id: string; name: string; type: LeaveType };
+  left: number;
+  total: number;
+  used: number;
+  booked: number;
+  carriedOver: number;
 };
 
 /** Onboarding (M07-01) */

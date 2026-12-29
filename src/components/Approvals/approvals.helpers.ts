@@ -79,6 +79,21 @@ export const stepNoteLabel = (note: string | null) =>
 export const personName = (person?: ApprovalPerson | null) =>
   [person?.firstname, person?.lastname].filter(Boolean).join(' ') || '-';
 
+/**
+ * "Approved by Bola Adeyemi for Kunle Ojo" when a stand-in decided for the
+ * line manager (M04-11); otherwise the status with who, as before.
+ */
+export const stepDecision = (step: ApprovalStep) => {
+  const forPerson = step.decidedBy?.forPerson;
+  if (step.decidedBy && forPerson) {
+    return `${stepStatusLabel(step.status)} by ${personName(
+      step.decidedBy,
+    )} for ${personName(forPerson)}`;
+  }
+
+  return `${stepStatusLabel(step.status)} (${stepWho(step)})`;
+};
+
 /** Who a step waits on or was decided by, in words. */
 export const stepWho = (step: ApprovalStep) => {
   if (step.decidedBy) return personName(step.decidedBy);

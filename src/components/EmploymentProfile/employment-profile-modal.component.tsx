@@ -1,9 +1,9 @@
 import NiceModal from '@ebay/nice-modal-react';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
-import { EmploymentProfile } from 'src/api/types';
+import { EmploymentProfile, Gender } from 'src/api/types';
 import { Button } from '../Button/Button.component';
 import { InputV2 } from '../Input/Input.component';
 import { Select } from '../Input/select.component';
@@ -42,7 +42,7 @@ export const EmploymentProfileModal = NiceModal.create<IEmploymentProfileModal>(
   ),
 );
 
-const EmploymentProfileForm = ({
+export const EmploymentProfileForm = ({
   profile,
   onDone,
 }: {
@@ -61,6 +61,26 @@ const EmploymentProfileForm = ({
   });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  // M04-07: the list leaves gender out, so it is read from the one profile.
+  // Until it is known it is not sent, so nothing is cleared by accident.
+  const [gender, setGender] = useState<Gender | '' | undefined>(
+    profile ? undefined : '',
+  );
+
+  useEffect(() => {
+    if (!profile) return undefined;
+    let current = true;
+    $api.employmentProfile
+      .getProfile(profile.id)
+      .then((loaded) => current && setGender(loaded.gender || ''))
+      .catch(() => {
+        // the rest of the form still works; gender stays as it is
+      });
+
+    return () => {
+      current = false;
+    };
+  }, [profile]);
 
   const set =
     (field: keyof EmploymentProfileFormValues) => (value: string) =>
@@ -75,13 +95,17 @@ const EmploymentProfileForm = ({
     setError('');
     setSaving(true);
     try {
-      const payload = toProfilePayload(values);
+      const payload = {
+        ...toProfilePayload(values),
+        ...(gender === undefined ? {} : { gender: gender || null }),
+      };
       const saved = profile
         ? await $api.employmentProfile.updateProfile(profile.id, payload)
         : await $api.employmentProfile.createProfile(employeeId, {
             ...payload,
             // nothing to remove on a new profile
             managerEmployeeId: payload.managerEmployeeId || undefined,
+            gender: gender || undefined,
           });
       toast.success('Employment details saved');
       onDone(saved);
@@ -168,6 +192,23 @@ const EmploymentProfileForm = ({
           </Select.Option>
         ))}
       </Select>
+      <label className="leave__field">
+        Gender
+        <span className="leave__hint">
+          Only HR and the employee see this. Leave policies for women or men
+          only use it.
+        </span>
+        <select
+          name="gender"
+          value={gender || ''}
+          disabled={gender === undefined}
+          onChange={(e) => setGender(e.target.value as Gender | '')}
+        >
+          <option value="">Not set</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+        </select>
+      </label>
       {error && (
         <p className="text__text-sm text__danger" role="alert">
           {error}

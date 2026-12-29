@@ -24,7 +24,7 @@ interface LeaveDetailsProps {
 }
 
 /** What unpaid leave takes off pay, and what HR has to do by hand. */
-const UnpaidPay = ({ pay }: { pay: NonNullable<LeaveRequest['pay']> }) => (
+export const UnpaidPay = ({ pay }: { pay: NonNullable<LeaveRequest['pay']> }) => (
   <section aria-label="Pay" className="leave__card">
     {pay.takenKobo > 0 && (
       <>
@@ -50,6 +50,69 @@ const UnpaidPay = ({ pay }: { pay: NonNullable<LeaveRequest['pay']> }) => (
   </section>
 );
 
+/** HR cancels leave that is waiting or agreed, and says why (M04-04). */
+export const CancelLeaveForm = ({
+  requestId,
+  onCancelled,
+}: {
+  requestId: string;
+  onCancelled(_request: LeaveRequest): void;
+}) => {
+  const [reason, setReason] = useState('');
+  const [missingReason, setMissingReason] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [saving, setSaving] = useState(false);
+
+  const cancel = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    setMissingReason(!reason.trim());
+    if (!reason.trim()) return;
+    setSaving(true);
+    try {
+      const cancelled = await $api.leave.cancelRequest(
+        requestId,
+        reason.trim(),
+      );
+      toast.success('Leave cancelled');
+      onCancelled(cancelled);
+    } catch (thrown) {
+      // on success the form goes away with the open leave
+      setError(thrown);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={cancel} className="flex flex-col gap-2" noValidate>
+      <label className="flex flex-col text-sm">
+        Reason for cancelling
+        <textarea
+          value={reason}
+          maxLength={500}
+          aria-invalid={missingReason}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </label>
+      {missingReason && (
+        <p role="alert">Say why you are cancelling this leave.</p>
+      )}
+      <p className="text__text-sm">
+        The employee gets the days back, and sees the reason.
+      </p>
+      <FormError error={error} title="Leave not cancelled" />
+      <div>
+        <Button
+          label="Cancel this leave"
+          type="submit"
+          showSpinner={saving}
+          disabled={saving}
+        />
+      </div>
+    </form>
+  );
+};
+
 /** One request for leave, with a way to cancel it (M04-04). */
 export const LeaveDetails = ({
   requestId,
@@ -59,10 +122,6 @@ export const LeaveDetails = ({
 }: LeaveDetailsProps) => {
   const [request, setRequest] = useState<LeaveRequest | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
-  const [reason, setReason] = useState('');
-  const [missingReason, setMissingReason] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     setFailure(null);
@@ -76,23 +135,6 @@ export const LeaveDetails = ({
   useEffect(() => {
     load();
   }, [load]);
-
-  const cancel = async (event: FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    setMissingReason(!reason.trim());
-    if (!reason.trim()) return;
-    setSaving(true);
-    try {
-      setRequest(await $api.leave.cancelRequest(requestId, reason.trim()));
-      toast.success('Leave cancelled');
-      onCancelled?.();
-    } catch (thrown) {
-      setError(thrown);
-    } finally {
-      setSaving(false);
-    }
-  };
 
   if (failure) {
     return (
@@ -145,32 +187,13 @@ export const LeaveDetails = ({
         <UnpaidPay pay={request.pay} />
       )}
       {canCancel && isOpen && (
-        <form onSubmit={cancel} className="flex flex-col gap-2" noValidate>
-          <label className="flex flex-col text-sm">
-            Reason for cancelling
-            <textarea
-              value={reason}
-              maxLength={500}
-              aria-invalid={missingReason}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </label>
-          {missingReason && (
-            <p role="alert">Say why you are cancelling this leave.</p>
-          )}
-          <p className="text__text-sm">
-            The employee gets the days back, and sees the reason.
-          </p>
-          <FormError error={error} title="Leave not cancelled" />
-          <div>
-            <Button
-              label="Cancel this leave"
-              type="submit"
-              showSpinner={saving}
-              disabled={saving}
-            />
-          </div>
-        </form>
+        <CancelLeaveForm
+          requestId={requestId}
+          onCancelled={(cancelled) => {
+            setRequest(cancelled);
+            onCancelled?.();
+          }}
+        />
       )}
     </section>
   );

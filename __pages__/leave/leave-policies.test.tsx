@@ -12,6 +12,7 @@ import {
 import { config } from 'src/helpers/config';
 import { notifyError } from 'src/helpers/errors/notify-error';
 import LeavePoliciesPage from '../../pages/leave/policies';
+import { dropdown, pick, settle } from '../../test/dropdown';
 import { renderWithStore } from '../../test/render-with-store';
 
 jest.mock('src/api', () => ({
@@ -116,6 +117,13 @@ const show = (administrator = withLevel('write')) =>
   renderWithStore(<LeavePoliciesPage />, { user, administrator });
 const row = async (name: string) =>
   (await screen.findByRole('cell', { name })).closest('tr') as HTMLElement;
+/** M04-07: what a row can do is in one "More" menu. */
+const menuItem = (inRow: HTMLElement, name: string) => {
+  fireEvent.click(
+    within(inRow).getByRole('button', { name: /^More for / }),
+  );
+  return within(inRow).getByRole('menuitem', { name });
+};
 const typeInto = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
@@ -162,10 +170,10 @@ describe('Leave policies page (M04-01)', () => {
       show();
       const annual = await row('Annual leave');
 
-      expect(within(annual).getByText('Annual')).toBeInTheDocument();
-      expect(within(annual).getByText('20 days')).toBeInTheDocument();
-      expect(within(annual).getByText('Paid')).toBeInTheDocument();
+      // a server answer without the M04-07 words still reads
+      expect(within(annual).getByText('20 days, paid')).toBeInTheDocument();
       expect(within(annual).getByText('Everyone')).toBeInTheDocument();
+      expect(within(annual).getByText('5 days')).toBeInTheDocument();
       expect(api.getPolicies).toHaveBeenCalledWith('active');
     });
 
@@ -174,9 +182,7 @@ describe('Leave policies page (M04-01)', () => {
       show();
 
       expect(
-        await screen.findByText(
-          'No leave policies yet. Add one, or start with the suggested policies.',
-        ),
+        await screen.findByText('Add one, or start with the suggested policies.'),
       ).toBeInTheDocument();
     });
 
@@ -185,7 +191,7 @@ describe('Leave policies page (M04-01)', () => {
       show();
 
       expect(
-        await screen.findByText('We could not load the leave policies.'),
+        await screen.findByText('We could not load the leave policies'),
       ).toBeInTheDocument();
       expect(notifyError).toHaveBeenCalledWith(
         expect.anything(),
@@ -198,9 +204,7 @@ describe('Leave policies page (M04-01)', () => {
     it('shows archived policies when asked', async () => {
       show();
       await row('Annual leave');
-      fireEvent.change(screen.getByLabelText('Show'), {
-        target: { value: 'archived' },
-      });
+      await pick('Show', 'Archived');
 
       await waitFor(() =>
         expect(api.getPolicies).toHaveBeenLastCalledWith('archived'),
@@ -212,8 +216,10 @@ describe('Leave policies page (M04-01)', () => {
       await row('Annual leave');
 
       expect(screen.queryByRole('button', { name: 'Add a policy' })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /^More for/ })).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Annual leave' }),
+      ).toBeNull();
     });
   });
 
@@ -222,7 +228,7 @@ describe('Leave policies page (M04-01)', () => {
       show();
       await row('Annual leave');
       fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
 
       expect(await screen.findByText('Enter a name.')).toBeInTheDocument();
       expect(
@@ -236,15 +242,11 @@ describe('Leave policies page (M04-01)', () => {
       await row('Annual leave');
       fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
       typeInto(/^Name/, 'Finance study');
-      fireEvent.change(screen.getByLabelText('Type of leave'), {
-        target: { value: 'study' },
-      });
+      await pick('Type', 'Study');
       typeInto(/^Days a year/, '5');
-      fireEvent.click(
-        screen.getByLabelText('By department, location or employment type'),
-      );
+      await pick('Who can take it', 'Some departments');
       typeInto(/^Departments/, 'Finance');
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
 
       await waitFor(() => expect(api.createPolicy).toHaveBeenCalled());
       expect(api.createPolicy.mock.calls[0][0]).toMatchObject({
@@ -268,9 +270,9 @@ describe('Leave policies page (M04-01)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
       typeInto(/^Name/, 'Special');
       typeInto(/^Days a year/, '2');
-      fireEvent.click(screen.getByLabelText('Chosen people'));
+      await pick('Who can take it', 'Chosen people');
       fireEvent.click(await screen.findByLabelText('Bola Obi'));
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
 
       await waitFor(() => expect(api.createPolicy).toHaveBeenCalled());
       expect(api.createPolicy.mock.calls[0][0].appliesTo).toMatchObject({
@@ -278,6 +280,7 @@ describe('Leave policies page (M04-01)', () => {
         employeeIds: ['employee-1'],
       });
       expect(getEmployees).toHaveBeenCalledWith({ all: true });
+      await settle();
     });
 
     it('keeps the form open with the reason when the server refuses', async () => {
@@ -289,7 +292,7 @@ describe('Leave policies page (M04-01)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
       typeInto(/^Name/, 'Annual leave');
       typeInto(/^Days a year/, '20');
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
 
       expect(
         await screen.findByText('There is already a leave policy with this name.'),
@@ -299,12 +302,10 @@ describe('Leave policies page (M04-01)', () => {
 
     it('changes a policy', async () => {
       show();
-      fireEvent.click(
-        within(await row('Annual leave')).getByRole('button', { name: 'Edit' }),
-      );
+      fireEvent.click(menuItem(await row('Annual leave'), 'Edit'));
       expect(screen.getByLabelText(/^Days a year/)).toHaveValue('20');
       typeInto(/^Days a year/, '22');
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
 
       await waitFor(() =>
         expect(api.updatePolicy).toHaveBeenCalledWith(
@@ -319,12 +320,10 @@ describe('Leave policies page (M04-01)', () => {
       await row('Annual leave');
       fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
       typeInto(/^Name/, 'Unpaid leave');
-      fireEvent.change(screen.getByLabelText('Type of leave'), {
-        target: { value: 'unpaid' },
-      });
-      expect(screen.getByLabelText('Paid leave')).toBeDisabled();
+      await pick('Type', 'Unpaid');
+      expect(dropdown('Pay')).toBeDisabled();
       typeInto(/^Days a year/, '30');
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
 
       await waitFor(() =>
         expect(api.createPolicy.mock.calls[0][0]).toMatchObject({
@@ -360,7 +359,7 @@ describe('Leave policies page (M04-01)', () => {
       show();
       await row('Annual leave');
       fireEvent.click(
-        screen.getByRole('button', { name: 'Start with suggested policies' }),
+        screen.getByRole('button', { name: 'Add suggested policies' }),
       );
 
       // the company already has Annual leave
@@ -380,7 +379,8 @@ describe('Leave policies page (M04-01)', () => {
 
     it('says how each policy works, as employees read it', async () => {
       api.getPolicies.mockResolvedValue([policy({ description })]);
-      show();
+      // in the list for readers; writers see it beside the form
+      show(withLevel('read'));
       const about = (await screen.findByLabelText('How Annual leave works'))
         .closest('details') as HTMLElement;
       expect(about).toHaveTextContent(description.about);
@@ -408,27 +408,25 @@ describe('Leave policies page (M04-01)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add a policy' }));
       expect(pushed[pushed.length - 1]).toEqual({ policy: 'new' });
       fireEvent.click(
-        await screen.findByRole('button', { name: 'Leave policies' }),
+        await screen.findByRole('button', { name: 'Back to policies' }),
       );
       expect(await row('Annual leave')).toBeInTheDocument();
       expect(pushed[pushed.length - 1]).toEqual({});
 
       fireEvent.click(
-        within(await row('Annual leave')).getByRole('button', { name: 'Edit' }),
+        within(await row('Annual leave')).getByRole('button', {
+          name: 'Annual leave',
+        }),
       );
       expect(pushed[pushed.length - 1]).toEqual({ policy: 'policy-1' });
-      expect(await screen.findByText('Change Annual leave')).toBeInTheDocument();
+      expect(await screen.findByText('Edit annual leave')).toBeInTheDocument();
     });
   });
 
   describe('archive and delete', () => {
     it('archives a policy', async () => {
       show();
-      fireEvent.click(
-        within(await row('Annual leave')).getByRole('button', {
-          name: 'Archive',
-        }),
-      );
+      fireEvent.click(menuItem(await row('Annual leave'), 'Archive'));
 
       await waitFor(() =>
         expect(api.archivePolicy).toHaveBeenCalledWith('policy-1'),
@@ -439,11 +437,7 @@ describe('Leave policies page (M04-01)', () => {
       api.getPolicies.mockResolvedValue([policy({ status: 'archived' })]);
       api.restorePolicy.mockResolvedValue(policy());
       show();
-      fireEvent.click(
-        within(await row('Annual leave')).getByRole('button', {
-          name: 'Restore',
-        }),
-      );
+      fireEvent.click(menuItem(await row('Annual leave'), 'Restore'));
 
       await waitFor(() =>
         expect(api.restorePolicy).toHaveBeenCalledWith('policy-1'),
@@ -453,7 +447,7 @@ describe('Leave policies page (M04-01)', () => {
     it('asks before deleting', async () => {
       show();
       const annual = await row('Annual leave');
-      fireEvent.click(within(annual).getByRole('button', { name: 'Delete' }));
+      fireEvent.click(menuItem(annual, 'Delete'));
       expect(api.deletePolicy).not.toHaveBeenCalled();
       fireEvent.click(
         within(annual).getByRole('button', { name: 'Yes, delete' }),
@@ -469,10 +463,8 @@ describe('Leave policies page (M04-01)', () => {
       show();
       const annual = await row('Annual leave');
 
-      expect(within(annual).queryByRole('button', { name: 'Delete' })).toBeNull();
-      expect(
-        within(annual).getByRole('button', { name: 'Archive' }),
-      ).toBeInTheDocument();
+      expect(menuItem(annual, 'Archive')).toBeInTheDocument();
+      expect(within(annual).queryByRole('menuitem', { name: 'Delete' })).toBeNull();
     });
 
     it('says why a delete was refused', async () => {
@@ -481,7 +473,7 @@ describe('Leave policies page (M04-01)', () => {
       );
       show();
       const annual = await row('Annual leave');
-      fireEvent.click(within(annual).getByRole('button', { name: 'Delete' }));
+      fireEvent.click(menuItem(annual, 'Delete'));
       fireEvent.click(
         within(annual).getByRole('button', { name: 'Yes, delete' }),
       );

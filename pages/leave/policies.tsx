@@ -1,7 +1,8 @@
+import NiceModal from '@ebay/nice-modal-react';
 import Head from 'next/head';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
@@ -18,7 +19,15 @@ import { isFeatureOn } from 'src/helpers/features';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
 import { Button } from '@/components/Button/Button.component';
-import { TableEmptyState } from '@/components/EmptyState/table-emptystate.component';
+import {
+  Dropdown,
+  IconButton,
+  Pages,
+  RowMenu,
+  SearchBox,
+  TableMessage,
+} from '@/components/Controls';
+import { Icon } from '@/components/Icon/icon.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { LeavePolicyForm } from '@/components/Leave/leave-policy-form.component';
 import {
@@ -30,6 +39,8 @@ import {
 import { LeaveFrame } from '@/components/HrPage/hr-page.component';
 import { Glyph } from '@/components/Onboarding/onboarding-frame.component';
 import { LeavePolicyAbout } from '@/components/Leave/leave-policy-about.component';
+import { LeaveRulesModal } from '@/components/Leave/leave-rules-modal.component';
+import { MissingGenderModal } from '@/components/Leave/missing-gender-modal.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 
@@ -94,6 +105,18 @@ const LeavePoliciesPage: NextPage = () => {
   const [adding, setAdding] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [find, setFind] = useState('');
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  // the server sends every policy; finding and pages happen here
+  const found = useMemo(() => {
+    const words = find.trim().toLowerCase();
+
+    return words
+      ? policies.filter((one) => one.name.toLowerCase().includes(words))
+      : policies;
+  }, [policies, find]);
+  const shown = found.slice((page - 1) * perPage, page * perPage);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -209,7 +232,7 @@ const LeavePoliciesPage: NextPage = () => {
             onClick={() => setEditing(null)}
           >
             <Glyph name="back" />
-            Leave policies
+            Back to policies
           </button>
           <LeavePolicyForm
             policy={editing.policy}
@@ -219,41 +242,52 @@ const LeavePoliciesPage: NextPage = () => {
         </div>
       )}
       {!off && !editing && (
-        <LeaveFrame tab="policies">
-          <div className="leave">
-            <p>
-              Set the leave your staff can take. Working days use your company
-              holidays and work week.
-            </p>
-            <div className="leave__filters">
-              <label className="leave__field">
-                Show
-                <select
-                  value={status}
-                  onChange={(e) =>
-                    setStatus(e.target.value as LeavePolicyStatusFilter)
-                  }
-                >
-                  {STATUS_OPTIONS.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+        <LeaveFrame
+          tab="policies"
+          action={
+            <div className="leave-actions">
+              <IconButton
+                icon="file-text"
+                label={canChange ? 'Upload leave rules' : 'Leave rules'}
+                onClick={() => NiceModal.show(LeaveRulesModal, { canChange })}
+              />
               {canChange && (
-                <>
-                  <Button
-                    label="Add a policy"
-                    primary
-                    onClick={() => setEditing({})}
-                  />
-                  <Button
-                    label="Start with suggested policies"
-                    onClick={showSuggestions}
-                  />
-                </>
+                <Button primary onClick={() => setEditing({})}>
+                  <Icon name="plus" size={18} />
+                  Add a policy
+                </Button>
               )}
+            </div>
+          }
+        >
+          <div className="leave">
+            <div className="leave-tools">
+              <h2 className="leave-tools__count" aria-live="polite">
+                {loading && !policies.length
+                  ? 'Loading'
+                  : `${found.length} ${
+                      found.length === 1 ? 'policy' : 'policies'
+                    }`}
+              </h2>
+              <SearchBox
+                placeholder="Find a policy"
+                value={find}
+                onChange={(value) => {
+                  setFind(value);
+                  setPage(1);
+                }}
+              />
+              <Dropdown
+                label="Show"
+                hideLabel
+                value={status}
+                options={STATUS_OPTIONS}
+                onChange={(value) => {
+                  setStatus(value);
+                  setPage(1);
+                }}
+                alignRight
+              />
             </div>
             {suggestions && (
               <section className="leave__card" aria-label="Suggested policies">
@@ -304,77 +338,141 @@ const LeavePoliciesPage: NextPage = () => {
                 </div>
               </section>
             )}
-            <TableLayout title="Leave policies">
+            <TableLayout>
               <TableV2 loading={loading}>
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Type</th>
+                    <th>Policy</th>
                     <th>Days a year</th>
-                    <th>Pay</th>
-                    <th>For</th>
-                    <th>Status</th>
-                    {canChange && <th>Actions</th>}
+                    <th>Who can take it</th>
+                    <th className="hr-table__wide">Carry over</th>
+                    <th>We ask for</th>
+                    {status !== 'active' && <th>Status</th>}
+                    {canChange && <th className="leave-table__more">More</th>}
                   </tr>
                 </thead>
                 <tbody>
-                  {policies.map((policy) => (
+                  {shown.map((policy) => (
                     <tr key={policy.id}>
                       <td>
-                        {policy.name}
-                        <LeavePolicyAbout
-                          name={policy.name}
-                          description={policy.description}
-                        />
+                        {canChange && policy.status === 'active' ? (
+                          <button
+                            type="button"
+                            className="onboarding-link"
+                            onClick={() => setEditing({ policy })}
+                          >
+                            {policy.name}
+                          </button>
+                        ) : (
+                          policy.name
+                        )}
+                        {!canChange && (
+                          <LeavePolicyAbout
+                            name={policy.name}
+                            description={policy.description}
+                          />
+                        )}
                       </td>
-                      <td>{leaveTypeLabel(policy.type)}</td>
-                      <td>{daysLabel(policy.daysPerYear)}</td>
-                      <td>{policy.paid ? 'Paid' : 'Unpaid'}</td>
-                      <td>{appliesToLabel(policy)}</td>
-                      <td>{policy.status === 'active' ? 'In use' : 'Archived'}</td>
-                      {canChange && (
+                      <td>
+                        {policy.listWords?.days ??
+                          `${daysLabel(policy.daysPerYear)}, ${
+                            policy.paid ? 'paid' : 'unpaid'
+                          }`}
+                      </td>
+                      <td>
+                        {policy.listWords?.who ?? appliesToLabel(policy)}
+                        {!!policy.peopleWithoutGender && (
+                          <button
+                            type="button"
+                            className="onboarding-link leave-table__notice"
+                            onClick={() =>
+                              NiceModal.show(MissingGenderModal, {
+                                policyId: policy.id,
+                                policyName: policy.name,
+                                canChange,
+                              }).then(load)
+                            }
+                          >
+                            {policy.peopleWithoutGender === 1
+                              ? '1 person has no gender set'
+                              : `${policy.peopleWithoutGender} people have no gender set`}
+                          </button>
+                        )}
+                      </td>
+                      <td className="hr-table__wide">
+                        {policy.listWords?.carryOver ??
+                          (policy.carryOver.maxDays
+                            ? daysLabel(policy.carryOver.maxDays)
+                            : 'No')}
+                      </td>
+                      <td>
+                        {policy.listWords?.asksFor ??
+                          leaveTypeLabel(policy.type)}
+                      </td>
+                      {status !== 'active' && (
                         <td>
-                          <div className="leave__row-actions">
-                            {policy.status === 'active' && (
-                              <>
-                                <Button
-                                  label="Edit"
-                                  onClick={() => setEditing({ policy })}
-                                />
-                                <Button
-                                  label="Archive"
-                                  disabled={busy === policy.id}
-                                  onClick={() => act(policy, 'archive')}
-                                />
-                              </>
-                            )}
-                            {policy.status === 'archived' && (
+                          {policy.status === 'active' ? 'In use' : 'Archived'}
+                        </td>
+                      )}
+                      {canChange && (
+                        <td className="leave-table__more">
+                          {confirmDelete === policy.id ? (
+                            <div className="leave__row-actions">
                               <Button
-                                label="Restore"
+                                label="Yes, delete"
                                 disabled={busy === policy.id}
-                                onClick={() => act(policy, 'restore')}
+                                onClick={() => act(policy, 'delete')}
                               />
-                            )}
-                            {!policy.inUse && confirmDelete !== policy.id && (
                               <Button
-                                label="Delete"
-                                onClick={() => setConfirmDelete(policy.id)}
+                                label="Keep it"
+                                onClick={() => setConfirmDelete(null)}
                               />
-                            )}
-                            {confirmDelete === policy.id && (
-                              <>
-                                <Button
-                                  label="Yes, delete"
-                                  disabled={busy === policy.id}
-                                  onClick={() => act(policy, 'delete')}
-                                />
-                                <Button
-                                  label="Keep it"
-                                  onClick={() => setConfirmDelete(null)}
-                                />
-                              </>
-                            )}
-                          </div>
+                            </div>
+                          ) : (
+                            <RowMenu
+                              label={`More for ${policy.name}`}
+                              items={[
+                                ...(policy.status === 'active'
+                                  ? [
+                                      {
+                                        key: 'edit',
+                                        label: 'Edit',
+                                        icon: 'pencil' as const,
+                                        onSelect: () => setEditing({ policy }),
+                                      },
+                                      {
+                                        key: 'archive',
+                                        label: 'Archive',
+                                        icon: 'archive' as const,
+                                        disabled: busy === policy.id,
+                                        onSelect: () => act(policy, 'archive'),
+                                      },
+                                    ]
+                                  : [
+                                      {
+                                        key: 'restore',
+                                        label: 'Restore',
+                                        icon: 'calendar-repeat' as const,
+                                        disabled: busy === policy.id,
+                                        onSelect: () => act(policy, 'restore'),
+                                      },
+                                    ]),
+                                // only while nothing has used it, as today
+                                ...(!policy.inUse
+                                  ? [
+                                      {
+                                        key: 'delete',
+                                        label: 'Delete',
+                                        icon: 'trash' as const,
+                                        danger: true,
+                                        onSelect: () =>
+                                          setConfirmDelete(policy.id),
+                                      },
+                                    ]
+                                  : []),
+                              ]}
+                            />
+                          )}
                         </td>
                       )}
                     </tr>
@@ -383,20 +481,70 @@ const LeavePoliciesPage: NextPage = () => {
               </TableV2>
             </TableLayout>
             {!loading && failed && (
-              <div className="flex flex-col items-center gap-2">
-                <TableEmptyState text="We could not load the leave policies." />
-                <Button label="Try again" onClick={load} />
-              </div>
+              <TableMessage
+                alert
+                title="We could not load the leave policies"
+                text="Check your internet and try again."
+                action={<Button label="Try again" onClick={load} />}
+              />
             )}
             {!loading && !failed && policies.length === 0 && (
-              <TableEmptyState
+              <TableMessage
+                title={
+                  status === 'active' ? 'No leave policies yet' : 'No policies'
+                }
                 text={
                   status === 'active'
-                    ? 'No leave policies yet. Add one, or start with the suggested policies.'
+                    ? 'Add one, or start with the suggested policies.'
                     : 'No leave policies to show.'
+                }
+                action={
+                  canChange &&
+                  status === 'active' &&
+                  !suggestions && (
+                    <Button
+                      label="Start with suggested policies"
+                      onClick={showSuggestions}
+                    />
+                  )
                 }
               />
             )}
+            {!loading && !failed && !!policies.length && !found.length && (
+              <TableMessage
+                title="Nothing matches"
+                text={`No policy is called "${find.trim()}".`}
+                action={
+                  <Button label="Clear the search" onClick={() => setFind('')} />
+                }
+              />
+            )}
+            {!failed && (
+              <Pages
+                page={page}
+                perPage={perPage}
+                total={found.length}
+                noun="policies"
+                nounOne="policy"
+                onPage={setPage}
+                onPerPage={(next) => {
+                  setPerPage(next);
+                  setPage(1);
+                }}
+              />
+            )}
+            {canChange &&
+              status === 'active' &&
+              !!policies.length &&
+              !suggestions && (
+                <button
+                  type="button"
+                  className="onboarding-link leave__more-link"
+                  onClick={showSuggestions}
+                >
+                  Add suggested policies
+                </button>
+              )}
           </div>
         </LeaveFrame>
       )}

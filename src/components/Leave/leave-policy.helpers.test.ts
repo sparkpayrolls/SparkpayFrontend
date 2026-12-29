@@ -1,6 +1,7 @@
 import { LeavePolicy, LeavePolicyRules } from 'src/api/types';
 import {
   appliesToLabel,
+  QUIET_RULES,
   EMPTY_FORM,
   formFromPolicy,
   newSuggestions,
@@ -33,7 +34,11 @@ const rules: LeavePolicyRules = {
 
 describe('leave policy form (M04-01)', () => {
   it('round-trips a policy through the form unchanged', () => {
-    expect(rulesFromForm(formFromPolicy(rules))).toEqual(rules);
+    expect(rulesFromForm(formFromPolicy(rules))).toEqual({
+      ...rules,
+      // M04-07: a policy saved before it reads as the quiet rules
+      ...QUIET_RULES,
+    });
   });
 
   it('asks for a name and the days', () => {

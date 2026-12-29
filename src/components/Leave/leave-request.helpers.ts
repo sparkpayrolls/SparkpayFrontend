@@ -1,5 +1,5 @@
-import { LeaveDates, LeaveRequestStatus } from 'src/api/types';
-import { addDays, dayLabel } from '../TimeTracking/timesheet.helpers';
+import { LeaveDates, LeavePhase, LeaveRequestStatus } from 'src/api/types';
+import { addDays, dayLabel, dayOf } from '../TimeTracking/timesheet.helpers';
 import { IStatusChip } from '../types';
 
 /** The chip's look comes from statuses it already knows. */
@@ -76,3 +76,111 @@ export const sentence = (text: string) =>
   `${text.charAt(0).toUpperCase()}${text.slice(1)}${
     /[.?!]$/.test(text) ? '' : '.'
   }`;
+
+// M04-09 to M04-11: the rebuilt screens
+
+/** January 18, 2027 */
+export const longDay = (day: string) =>
+  new Date(day.slice(0, 10)).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+/** The day of an ISO time, written in full. */
+export const longDate = (at: string) => longDay(dayOf(at));
+
+const dayMonth = (day: string) =>
+  new Date(day).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+
+/**
+ * "11 to 15 January 2027", "30 December 2026 to 2 January 2027", or one day
+ * in full: "December 29, 2026".
+ */
+export const rangeWords = (from: string, to: string) => {
+  if (from === to) return longDay(from);
+  const year = to.slice(0, 4);
+  if (from.slice(0, 4) !== year) {
+    return `${dayMonth(from)} ${from.slice(0, 4)} to ${dayMonth(to)} ${year}`;
+  }
+  if (from.slice(0, 7) === to.slice(0, 7)) {
+    return `${Number(from.slice(8))} to ${dayMonth(to)} ${year}`;
+  }
+
+  return `${dayMonth(from)} to ${dayMonth(to)} ${year}`;
+};
+
+export const LEAVE_PHASES: Record<
+  LeavePhase,
+  { label: string; tone: 'info' | 'success' | 'warning' | 'neutral' | 'danger' }
+> = {
+  waiting: { label: 'Waiting', tone: 'info' },
+  approved: { label: 'Approved', tone: 'success' },
+  away_now: { label: 'Away now', tone: 'success' },
+  finished: { label: 'Finished', tone: 'neutral' },
+  not_approved: { label: 'Not approved', tone: 'danger' },
+  cancelled: { label: 'Cancelled', tone: 'neutral' },
+};
+
+export const LEAVE_PHASE_OPTIONS = Object.entries(LEAVE_PHASES).map(
+  ([value, { label }]) => ({ value, label }),
+);
+
+/** The server sends the phase; this is only for an answer without one. */
+export const phaseOf = (
+  request: LeaveDates & { status: LeaveRequestStatus; phase?: LeavePhase },
+  today = dayOf(new Date()),
+): LeavePhase => {
+  if (request.phase) return request.phase;
+  if (request.status === 'pending') return 'waiting';
+  if (request.status === 'rejected') return 'not_approved';
+  if (request.status === 'cancelled') return 'cancelled';
+  if (today < request.from) return 'approved';
+
+  return today <= request.to ? 'away_now' : 'finished';
+};
+
+/** "AO" for Ada Obi */
+export const initials = (
+  person?: { firstname: string | null; lastname: string | null } | null,
+) =>
+  [person?.firstname, person?.lastname]
+    .map((name) => (name || '').trim().charAt(0).toUpperCase())
+    .join('') || '?';
+
+/** ₦ 40,909: whole naira, as money is written across SparkPay. */
+export const nairaWhole = (kobo: number) =>
+  `₦ ${Math.round(kobo / 100).toLocaleString('en-NG')}`;
+
+/** 180 KB */
+export const fileSize = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+/** Hands a file the API sent as base64 to the browser to save. */
+export const saveBase64 = ({
+  filename,
+  data,
+}: {
+  filename: string;
+  data: string;
+}) => {
+  const base64 = data.includes(',') ? data.slice(data.indexOf(',') + 1) : data;
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes]));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
+/** Days and words: "1 day", "2.5 days". */
+export const countDays = (days: number) =>
+  `${days} ${days === 1 ? 'day' : 'days'}`;

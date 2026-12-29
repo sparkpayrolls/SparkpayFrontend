@@ -620,6 +620,113 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^leave policy not found$/,
     'We could not find this leave policy. It may have been removed.',
   ],
+  // M04-07 to M04-11 leave rebuild
+  [
+    /^set how many days below zero are allowed$/,
+    'Set how many days below zero are allowed.',
+  ],
+  [
+    /^belowzerolimit must be whole or half days$/,
+    'Days below zero must be whole or half days.',
+  ],
+  [/^the leave rules must be a pdf$/, 'The leave rules must be a PDF.'],
+  [
+    /^the file must be 5 mb or smaller$/,
+    'The file must be 5 MB or smaller.',
+  ],
+  [
+    /^there are no leave rules to take down$/,
+    'There are no leave rules to take down.',
+  ],
+  [/^each file must be 5 mb or smaller$/, 'Each file must be 5 MB or smaller.'],
+  [/^add at most 5 files$/, 'Add at most 5 files.'],
+  [/^the file is empty$/, 'The file is empty.'],
+  [
+    /^the file must be a pdf, png or jpg$/,
+    'The file must be a PDF, PNG or JPG.',
+  ],
+  [/^choose who will cover for you$/, 'Choose who will cover.'],
+  [
+    /^this leave does not ask for cover$/,
+    'This leave does not ask for a cover person.',
+  ],
+  [
+    /^colleague not found$/,
+    'We could not find this colleague. They may have left.',
+  ],
+  [
+    /^this leave needs the document when you ask$/,
+    'This leave needs the document now.',
+  ],
+  [
+    /^add the document, or turn on i do not have it yet$/,
+    'Add the document, or turn on "They do not have it yet".',
+  ],
+  [/^add the document$/, 'Add the document.'],
+  [
+    /^this goes more than [\d.]+ days? below zero$/,
+    'This goes further below zero than this leave allows.',
+  ],
+  [
+    /^there are not enough days left for this leave$/,
+    'There are not enough days left for this leave.',
+  ],
+  [
+    /^only hr can open this document$/,
+    'Only HR can open this document.',
+  ],
+  [
+    /^a reminder was already sent today$/,
+    'A reminder was already sent today. You can send another tomorrow.',
+  ],
+  [/^say why the request is declined$/, 'Say why the request is declined.'],
+  [/^choose a status or a phase$/, 'Choose one status.'],
+  [
+    /^the file could not be read\. use the template$/,
+    'The file could not be read. Use the template.',
+  ],
+  [
+    /^upload at most 500 rows at a time$/,
+    'Upload at most 500 rows at a time.',
+  ],
+  [
+    /^nothing was saved; fix the rows listed and try again$/,
+    'Nothing was saved. Fix the rows listed and try again.',
+  ],
+  [
+    /^add the missing columns\. use the template$/,
+    'Some columns are missing. Use the template.',
+  ],
+  [
+    /^to change unpaid leave, cancel it and record it again$/,
+    'To change unpaid leave, cancel it and record it again.',
+  ],
+  [
+    /^a document can only be removed while the request waits$/,
+    'A document can only be removed while the request is waiting.',
+  ],
+  [
+    /^this request is not missing a document$/,
+    'This request is not missing a document.',
+  ],
+  [/^choose at most 366 days$/, 'Choose at most 366 days.'],
+  [
+    /^keep the reason to 200 characters$/,
+    'Keep the reason to 200 characters.',
+  ],
+  [
+    /^only a line manager can choose a stand-in$/,
+    'Only a line manager can have a stand-in.',
+  ],
+  [
+    /^the last day must be on or after the first day$/,
+    'The last day must be on or after the first day.',
+  ],
+  [/^choose days from today on$/, 'Choose days from today on.'],
+  [
+    /^this manager already has a stand-in on some of these days$/,
+    'This manager already has a stand-in on some of these days.',
+  ],
 ];
 
 /**

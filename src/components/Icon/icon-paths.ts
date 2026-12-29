@@ -159,6 +159,30 @@ export const iconPaths = {
     'M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06',
     'M15 19l2 2l4 -4',
   ],
+  // M04-07 to M04-11 leave: the shared parts
+  check: ['M5 12l5 5l10 -10'],
+  'chevron-right': ['M9 6l6 6l-6 6'],
+  'file-text': [
+    'M14 3v4a1 1 0 0 0 1 1h4',
+    'M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z',
+    'M9 9l1 0',
+    'M9 13l6 0',
+    'M9 17l6 0',
+  ],
+  archive: [
+    'M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z',
+    'M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10',
+    'M10 12l4 0',
+  ],
+  'calendar-repeat': [
+    'M12.5 21h-6.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v3',
+    'M16 3v4',
+    'M8 3v4',
+    'M4 11h12',
+    'M20 14l2 2h-3',
+    'M20 18l2 -2',
+    'M19 16a3 3 0 1 0 2 5.236',
+  ],
 };
 
 export type IconName = keyof typeof iconPaths;

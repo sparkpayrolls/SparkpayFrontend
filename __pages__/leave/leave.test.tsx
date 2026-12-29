@@ -32,6 +32,7 @@ import { RecordLeaveForm } from '@/components/Leave/record-leave-form.component'
 import LeavePage from '../../pages/leave';
 import BalancesPage from '../../pages/leave/balances';
 import CalendarPage from '../../pages/leave/calendar';
+import { chosen, pick, settle } from '../../test/dropdown';
 import { renderWithStore } from '../../test/render-with-store';
 
 jest.mock('src/api', () => ({
@@ -44,7 +45,9 @@ jest.mock('src/api', () => ({
       recordLeave: jest.fn(),
       cancelRequest: jest.fn(),
       getCalendar: jest.fn(),
+      getCalendarPage: jest.fn(),
       getBalances: jest.fn(),
+      getBalanceRows: jest.fn(),
       exportBalances: jest.fn(),
       getEmployeeBalances: jest.fn(),
       adjustBalance: jest.fn(),
@@ -153,9 +156,19 @@ beforeEach(() => {
   });
   api.getRequests.mockResolvedValue(page([request]));
   api.getRequest.mockResolvedValue(request);
-  api.getBalances.mockResolvedValue(
-    page([{ employee: tobi, balances: [balance] }]),
-  );
+  api.getBalanceRows.mockResolvedValue({
+    rows: [
+      {
+        employee: tobi,
+        left: 16.5,
+        total: 23,
+        used: 6.5,
+        booked: 4.5,
+        carriedOver: 3,
+      },
+    ],
+    total: 1,
+  });
   api.getEmployeeBalances.mockResolvedValue([balance]);
   api.previewRequest.mockResolvedValue(preview);
   api.suggestEnd.mockResolvedValue({
@@ -198,17 +211,19 @@ describe('Leave requests page (M04-04)', () => {
     show(<LeavePage />);
     expect(await screen.findByText('Tobi Test')).toBeInTheDocument();
     expect(screen.getByText('4.5 days')).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Decide the ones that are waiting' }),
-    ).toHaveAttribute('href', '/approvals');
-
-    fireEvent.change(screen.getByLabelText('Status'), {
-      target: { value: 'approved' },
+    // the list opens on the ones waiting for an answer
+    expect(api.getRequests).toHaveBeenCalledWith({
+      page: 1,
+      limit: 10,
+      phase: 'waiting',
     });
+
+    await pick('Status', 'Approved');
     await waitFor(() =>
       expect(api.getRequests).toHaveBeenLastCalledWith({
         page: 1,
-        status: 'approved',
+        limit: 10,
+        phase: 'approved',
       }),
     );
   });
@@ -339,16 +354,14 @@ describe('Leave requests page (M04-04)', () => {
 describe('Recording leave for someone', () => {
   const fill = async () => {
     fireEvent.click(screen.getByRole('button', { name: /Pick Tobi/ }));
-    await screen.findByRole('option', { name: /Annual leave/ });
-    fireEvent.change(screen.getByLabelText('Leave'), {
-      target: { value: 'policy-1' },
-    });
+    await pick('Leave', /Annual leave/);
     fireEvent.change(screen.getByLabelText('First day'), {
       target: { value: '2027-05-03' },
     });
     fireEvent.change(screen.getByLabelText('Last day'), {
       target: { value: '2027-05-05' },
     });
+    await settle();
   };
 
   it('says what is missing', () => {
@@ -364,9 +377,7 @@ describe('Recording leave for someone', () => {
     api.recordLeave.mockResolvedValue(request);
     render(<RecordLeaveForm onDone={onDone} />);
     await fill();
-    fireEvent.change(await screen.findByLabelText('On the last day'), {
-      target: { value: 'morning' },
-    });
+    await pick('On the last day', 'Morning only');
     expect(await screen.findByText('3 days')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Record leave' }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(request));
@@ -378,6 +389,7 @@ describe('Recording leave for someone', () => {
       startsMidday: false,
       endsMidday: true,
     });
+    await settle();
   });
 
   it('shows what unpaid days cost and who takes it off', async () => {
@@ -426,8 +438,9 @@ describe('Recording leave for someone', () => {
       startsMidday: false,
     });
     fireEvent.click(screen.getByRole('button', { name: 'Use all 4.5 days' }));
+    await settle();
     expect(screen.getByLabelText('Last day')).toHaveValue('May 7, 2027');
-    expect(screen.getByLabelText('On the last day')).toHaveValue('morning');
+    expect(chosen('On the last day')).toBe('Morning only');
     expect(
       screen.queryByRole('button', { name: 'Use all 4.5 days' }),
     ).not.toBeInTheDocument();
@@ -460,23 +473,24 @@ describe('Leave balances page', () => {
     const file = { filename: 'leave.csv', csv: 'Name' };
     api.exportBalances.mockResolvedValue(file);
     show(<BalancesPage />, 'read');
-    expect(await screen.findByText('16.5')).toBeInTheDocument();
-    expect(screen.getByText('6.5')).toBeInTheDocument();
+    const row = await screen.findByRole('row', { name: /Tobi Test/ });
+    expect(row).toHaveTextContent('16.5 of 23');
+    expect(row).toHaveTextContent('6.5');
     expect(
       screen.queryByRole('button', { name: /^Adjust/ }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download this list' }));
     await waitFor(() => expect(saveCsv).toHaveBeenCalledWith(file));
   });
 
   it('searches once they stop typing', async () => {
     show(<BalancesPage />);
-    await screen.findByText('16.5');
+    await screen.findByRole('row', { name: /Tobi Test/ });
     fireEvent.change(screen.getByLabelText('Find an employee'), {
       target: { value: 'Tobi' },
     });
     await waitFor(() =>
-      expect(api.getBalances).toHaveBeenLastCalledWith(
+      expect(api.getBalanceRows).toHaveBeenLastCalledWith(
         expect.objectContaining({ search: 'Tobi', page: 1 }),
       ),
     );
@@ -514,55 +528,71 @@ describe('Leave balances page', () => {
 
 describe('Leave calendar page', () => {
   const month = new Date().toISOString().slice(0, 7);
-  const calendar = (first = `${month}-01`) => ({
-    from: first,
-    to: `${first.slice(0, 7)}-28`,
-    holidays: [{ date: `${month}-02`, name: 'Company day' }],
-    workDays: [1, 2, 3, 4, 5],
-    leave: [
-      {
-        id: 'leave-1',
-        person: tobi,
-        from: `${month}-03`,
-        to: `${month}-04`,
-        startsMidday: false,
-        endsMidday: false,
-        waiting: true,
-        policyName: 'Annual leave',
-        days: 2,
-      },
-    ],
+  // the page of people the server sends with view=people
+  const answer = (first = `${month}-01`, withLeave = true) => ({
+    days: Array.from({ length: 28 }, (_, index) => {
+      const date = `${first.slice(0, 7)}-${String(index + 1).padStart(2, '0')}`;
+      const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+
+      return {
+        date,
+        ...(date === `${month}-02` ? { holiday: 'Company day' } : {}),
+        workDay: weekday !== 0 && weekday !== 6,
+        awayApproved: 0,
+      };
+    }),
+    people: withLeave
+      ? [
+          {
+            employee: tobi,
+            entries: [
+              {
+                id: 'leave-1',
+                from: `${month}-03`,
+                to: `${month}-04`,
+                startsMidday: false,
+                endsMidday: false,
+                status: 'pending' as const,
+                label: 'Annual leave',
+              },
+            ],
+          },
+        ]
+      : [],
+    total: withLeave ? 1 : 0,
   });
 
   it('gives each person a row, in words as well as colours', async () => {
-    api.getCalendar.mockResolvedValue(calendar());
+    api.getCalendarPage.mockResolvedValue(answer());
     show(<CalendarPage />);
     const row = await screen.findByRole('row', { name: /Tobi Test/ });
     expect(row).toHaveTextContent('Annual leave (Waiting)');
-    expect(row.querySelectorAll('.is-waiting')).toHaveLength(2);
+    // one bar over both days, outlined while it waits
+    expect(row.querySelectorAll('.leave-month__bar.is-waiting')).toHaveLength(
+      1,
+    );
     expect(
-      screen.getByText('Holidays: Company day (2)'),
+      screen.getByText('Holiday: Company day'),
     ).toBeInTheDocument();
   });
 
   it('moves to the next month and drops the one before', async () => {
-    api.getCalendar.mockResolvedValueOnce(calendar());
+    api.getCalendarPage.mockResolvedValueOnce(answer());
     show(<CalendarPage />);
     await screen.findByRole('row', { name: /Tobi Test/ });
     const next = monthBeside(month, 1);
-    api.getCalendar.mockResolvedValueOnce({
-      ...calendar(`${next}-01`),
-      leave: [],
-    });
+    api.getCalendarPage.mockResolvedValueOnce(answer(`${next}-01`, false));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Month after' }));
     });
     expect(
-      await screen.findByText('Nobody is away this month'),
+      await screen.findByText('Nobody has leave this month.'),
     ).toBeInTheDocument();
-    expect(api.getCalendar).toHaveBeenLastCalledWith({
+    expect(api.getCalendarPage).toHaveBeenLastCalledWith({
       from: `${next}-01`,
       to: daysOfMonth(next).slice(-1)[0],
+      page: 1,
+      perPage: 25,
     });
   });
 });
