@@ -1843,6 +1843,8 @@ export type LeaveRequest = LeaveDates & {
   backOn?: string;
   backMidday?: boolean;
   lengthText?: string;
+  /** HR may change the dates now */
+  canChangeDates?: boolean;
   backText?: string;
   cover?: ApprovalPerson | null;
   document?: LeaveDocumentView;
@@ -1900,6 +1902,8 @@ export type RecordLeavePayload = LeaveDates & {
   coverEmployeeId?: string;
   documents?: UploadFile[];
   documentLater?: boolean;
+  /** Counting new dates for this request: its own days are left out */
+  requestId?: string;
 };
 
 export type LeaveRequestSummary = {
@@ -2072,6 +2076,59 @@ export type LeaveCalendar = {
   })[];
   /** M04-10: people with approved leave on each day */
   awayCount?: Record<string, number>;
+};
+
+/**
+ * M04-10 round 2 (29 December 2026): the shapes the redrawn calendar and
+ * balances read. The api module turns the older answers into these too, so
+ * the screens work against either server.
+ */
+export type LeavePersonWithDepartment = ApprovalPerson & {
+  id: string;
+  department?: string | null;
+};
+export type LeaveCalendarDay = {
+  date: string;
+  /** The holiday's name */
+  holiday?: string;
+  workDay: boolean;
+  /** Everyone in the filter with approved leave that day, not only this page */
+  awayApproved: number;
+};
+export type LeaveCalendarEntry = LeaveDates & {
+  id: string;
+  status: 'pending' | 'approved';
+  /** The leave's name, such as "Annual leave" */
+  label: string;
+};
+export type LeaveCalendarPerson = {
+  employee: LeavePersonWithDepartment;
+  entries: LeaveCalendarEntry[];
+};
+export type LeaveCalendarPage = {
+  days: LeaveCalendarDay[];
+  /** Only people with leave in the range; waiting first, then by first day */
+  people: LeaveCalendarPerson[];
+  /** People, not entries */
+  total: number;
+};
+export type LeaveBalanceRow = {
+  employee: LeavePersonWithDepartment;
+  left: number;
+  total: number;
+  used: number;
+  booked: number;
+  carriedOver: number;
+  /** Kobo. Annual only, and only for administrators who can see pay */
+  value?: number;
+};
+export type LeaveTypeBalance = {
+  policy: { id: string; name: string; type: LeaveType };
+  left: number;
+  total: number;
+  used: number;
+  booked: number;
+  carriedOver: number;
 };
 
 /** Onboarding (M07-01) */

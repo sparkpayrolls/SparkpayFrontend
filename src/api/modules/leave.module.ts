@@ -1,11 +1,19 @@
 import { HttpError } from '../repo/http.error';
 import { HttpRepository } from '../repo/http.repo';
 import {
+  balanceItems,
+  balanceRows,
+  calendarPage,
+  LeaveBalanceItem,
+} from './leave-shapes';
+import {
   EmployeeLeaveBalances,
   LeaveBalance,
   LeaveBalanceChange,
   LeaveBalanceSummary,
   LeaveCalendar,
+  LeaveCalendarPage,
+  LeaveDates,
   LeaveColleague,
   LeaveFileLink,
   LeaveManagerAwayRow,
@@ -142,6 +150,59 @@ export class LeaveModule extends HttpRepository {
       .data;
   }
 
+  /**
+   * M04-10 round 2: one row per person for one leave type, paged on the
+   * server. `policyId` left out means annual leave. Either answer works.
+   */
+  async getBalanceRows(params: {
+    policyId?: string;
+    department?: string;
+    search?: string;
+    year: number;
+    page: number;
+    perPage: number;
+  }) {
+    const res = await this.get<unknown>('/hr/leave/balances', {
+      // limit is the older name for perPage
+      params: { ...params, limit: params.perPage },
+    });
+
+    return {
+      rows: balanceRows(res.data, params.policyId),
+      total: res.meta?.total ?? 0,
+    };
+  }
+
+  /**
+   * M04-10 round 2: the calendar for a month or a week, 25 people a page.
+   * Either answer works (leave-shapes).
+   */
+  async getCalendarPage(params: {
+    from: string;
+    to: string;
+    department?: string;
+    search?: string;
+    page: number;
+    perPage: number;
+  }): Promise<LeaveCalendarPage> {
+    const res = await this.get<unknown>('/hr/leave/calendar', { params });
+
+    return calendarPage(res.data, res.meta, params.page, params.perPage);
+  }
+
+  /**
+   * HR moves the dates of a request. Approved leave is agreed straight away;
+   * waiting leave starts its approval again. Answers with the new dates.
+   */
+  async changeDates(requestId: string, dates: LeaveDates) {
+    return (
+      await this.post<LeaveRequest>(
+        `/hr/leave/requests/${requestId}/change-dates`,
+        dates,
+      )
+    ).data;
+  }
+
   async getBalances(params: Record<string, unknown>) {
     return this.get<EmployeeLeaveBalances[]>('/hr/leave/balances', { params });
   }
@@ -155,13 +216,17 @@ export class LeaveModule extends HttpRepository {
     ).data;
   }
 
-  async getEmployeeBalances(employeeId: string, year?: number) {
-    return (
-      await this.get<LeaveBalance[]>(
-        `/hr/leave/employees/${employeeId}/balances`,
-        year ? { params: { year } } : undefined,
-      )
-    ).data;
+  /** Every leave type for one person, in either answer's shape (leave-shapes). */
+  async getEmployeeBalances(
+    employeeId: string,
+    year?: number,
+  ): Promise<LeaveBalanceItem[]> {
+    const res = await this.get<unknown>(
+      `/hr/leave/employees/${employeeId}/balances`,
+      year ? { params: { year } } : undefined,
+    );
+
+    return balanceItems(res.data, year);
   }
 
   /** Less than 0 takes days away. */
