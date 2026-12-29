@@ -10,53 +10,11 @@ body {
 .dashboardLayout,
 .drawer-menu {
   .dashboard-navigation {
-    background: var(--surface);
-    border-right: 1px solid var(--line);
-
-    // leaves the menu's edge line visible beside the logo
-    &__brand {
-      width: calc(16rem - 1px);
-    }
-
     &__list {
       grid-row-gap: 4px;
       padding-top: 5.25rem;
     }
-
-    &__link {
-      min-height: 44px;
-      padding: 0 0.75rem;
-      grid-column-gap: 0.875rem;
-      border-radius: 8px;
-      font-size: 0.875rem;
-      line-height: 1.3125rem;
-      font-weight: 500;
-      transition: color 0.2s, background 0.2s;
-
-      > div > svg {
-        transition: none;
-      }
-
-      &:hover {
-        border-radius: 8px;
-      }
-
-      &.active {
-        color: var(--on-brand);
-        background: var(--brand);
-        border-radius: 8px;
-        font-weight: 600;
-
-        > div > svg {
-          color: var(--on-brand);
-        }
-      }
-    }
   }
-}
-
-.drawer-menu .ant-drawer-body {
-  background: var(--surface);
 }
 
 .dashboardLayout__top-bar {

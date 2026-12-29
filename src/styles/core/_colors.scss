@@ -325,3 +325,25 @@
   --shadow-popup: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-raised: 0px 8px 24px rgba(0, 0, 0, 0.45);
 }
+
+// V-19: the side menu as approved on 29 December 2026 (design-system "Side
+// menu"). The dashboard look above turns canvas white and idle icons navy for
+// its pages; the menu keeps the design system's own values, in both themes.
+// Nested, so the lists of light and dark values above stay as they are.
+.new-look {
+  .dashboard-navigation,
+  .drawer-menu .ant-drawer-body {
+    --canvas: #f7f9fb;
+    --icon-idle: #b9c8d4;
+    --brand-wash: #eff6ff;
+  }
+}
+
+[data-theme='dark'] {
+  .dashboard-navigation,
+  .drawer-menu .ant-drawer-body {
+    --canvas: #1a2033;
+    --icon-idle: #6b7898;
+    --brand-wash: #1b2a55;
+  }
+}
