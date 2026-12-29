@@ -145,8 +145,8 @@ export const LeavePolicyForm = ({ policy, onSave, onCancel }: Props) => {
     try {
       await onSave(rulesFromForm(form));
     } catch (error) {
+      // on success the page closes the form
       setFailure(error);
-    } finally {
       setSaving(false);
     }
   };

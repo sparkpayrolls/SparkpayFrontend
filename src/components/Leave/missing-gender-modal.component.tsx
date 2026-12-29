@@ -104,12 +104,10 @@ export const MissingGenderList = ({
                 <select
                   aria-label={`Gender for ${personName(person)}`}
                   value={chosen[person.id] || ''}
-                  onChange={(e) =>
-                    setChosen((now) => ({
-                      ...now,
-                      [person.id]: e.target.value as Gender | '',
-                    }))
-                  }
+                  onChange={(e) => {
+                    const value = e.target.value as Gender | '';
+                    setChosen((now) => ({ ...now, [person.id]: value }));
+                  }}
                 >
                   <option value="">Choose</option>
                   <option value="female">Female</option>

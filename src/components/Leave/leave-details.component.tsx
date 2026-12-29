@@ -78,8 +78,8 @@ export const CancelLeaveForm = ({
       toast.success('Leave cancelled');
       onCancelled(cancelled);
     } catch (thrown) {
+      // on success the form goes away with the open leave
       setError(thrown);
-    } finally {
       setSaving(false);
     }
   };

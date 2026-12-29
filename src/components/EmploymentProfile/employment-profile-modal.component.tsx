@@ -42,7 +42,7 @@ export const EmploymentProfileModal = NiceModal.create<IEmploymentProfileModal>(
   ),
 );
 
-const EmploymentProfileForm = ({
+export const EmploymentProfileForm = ({
   profile,
   onDone,
 }: {
