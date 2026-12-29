@@ -1,5 +1,6 @@
 import { LookIcon } from '@/components/Icon/look-icon.component';
-import { Switch, Dropdown } from 'antd';
+import { Dropdown } from 'antd';
+import { Switch } from '@/components/Controls';
 import classNames from 'classnames';
 import Link from 'next/link';
 import { useState, useCallback, useRef, useEffect } from 'react';
@@ -131,9 +132,10 @@ export const OrganizationsMenu = ({
               />
 
               <Switch
-                loading={loading === company?.id || (!!loading && selected)}
+                label={`Use ${company?.name || 'this organisation'}`}
+                disabled={loading === company?.id || (!!loading && selected)}
                 checked={selected}
-                onClick={() => onSelect(a, () => setIsActive(false))}
+                onChange={() => onSelect(a, () => setIsActive(false))}
                 className="organization-menu__dropdown__item__switch"
               />
             </li>

@@ -8,7 +8,7 @@ import { Pagination } from '../Pagination/pagination.component';
 import { InputV2 } from '../Input/Input.component';
 import { SelectInput } from '../Input/seletct-input';
 import { StatusChip } from '../StatusChip/status-chip.component';
-import { Switch } from 'antd';
+import { Switch } from '@/components/Controls';
 import { useRemittanceEmployeesTabContext } from './organization-hooks';
 import { useStates } from 'src/helpers/hooks/use-org-details';
 
@@ -215,12 +215,10 @@ export const EmployeesTaxViewTab = () => {
 
                       <Switch
                         className="organization-menu__dropdown__item__switch"
+                        label={`Tax for ${employee.firstname} ${employee.lastname}`}
                         checked={(employee.tax?.amount || 0) > 0}
-                        loading={
-                          employeeLoading[`${employee.id}_statutoryDeductions`]
-                        }
                         disabled={
-                          employeeLoading[`${employee.id}_statutoryDeductions`]
+                          !!employeeLoading[`${employee.id}_statutoryDeductions`]
                         }
                         onChange={updateStatus(employee)}
                       />
