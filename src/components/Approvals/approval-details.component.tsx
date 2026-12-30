@@ -47,10 +47,13 @@ export const ApprovalDetails = ({
   request,
   canDecide,
   onDecided,
+  canSeePay = false,
 }: {
   request: ApprovalRequest;
   canDecide: boolean;
   onDecided: Dispatch<ApprovalRequest>;
+  /** M04-12: Payroll read; a leave allowance shows only then */
+  canSeePay?: boolean;
 }) => {
   const [comment, setComment] = useState('');
   const [declining, setDeclining] = useState(false);
@@ -127,7 +130,11 @@ export const ApprovalDetails = ({
       {request.type === 'claim' && <ClaimDetails claimId={request.subjectId} />}
       {request.type === 'staff_loan' && <LoanLink id={request.subjectId} />}
       {request.type === 'leave' && (
-        <LeaveDetails requestId={request.subjectId} key={request.status} />
+        <LeaveDetails
+          requestId={request.subjectId}
+          key={request.status}
+          canSeePay={canSeePay}
+        />
       )}
       <ol aria-label="Steps">
         {request.steps.map((step, index) => {

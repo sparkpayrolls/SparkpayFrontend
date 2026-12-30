@@ -28,6 +28,10 @@ export const FinalPayFigures = ({ pay }: { pay: FinalPay }) => (
         {NOTE_WORDS[note]}
       </HrNotice>
     ))}
+    {pay.leaveAllowance?.text && (
+      // M04-12: to read only; nothing is paid by itself
+      <HrNotice>{pay.leaveAllowance.text}</HrNotice>
+    )}
     {pay.lines.length > 0 && (
       <MoneyRows label="Lines" rows={lineRows(pay)} />
     )}

@@ -143,4 +143,47 @@ describe('What the leave screens ask the server for (M04-08 to M04-10)', () => {
       undefined,
     );
   });
+  it('asks for leave allowance and sends only the fields it needs (M04-12)', async () => {
+    const put = jest.fn().mockResolvedValue({ data: { data: {} } });
+    const withPut = new LeaveModule(() => ({ get, post, put } as never));
+    await withPut.saveAllowanceSettings({
+      enabled: true,
+      amountType: 'percent',
+      percent: 10,
+      fixedAmountKobo: 500,
+      trigger: 'leave',
+      minWorkingDays: 5,
+      month: 12,
+      probation: 'not_paid',
+    });
+    expect(put).toHaveBeenCalledWith(
+      '/hr/leave/allowance/settings',
+      {
+        enabled: true,
+        amountType: 'percent',
+        percent: 10,
+        trigger: 'leave',
+        minWorkingDays: 5,
+        probation: 'not_paid',
+      },
+      undefined,
+    );
+
+    get.mockResolvedValue({
+      data: { data: { year: 2026, people: [] }, meta: { total: 7 } },
+    });
+    expect(
+      (await withPut.getAllowanceDue({ year: 2026, page: 2, limit: 10 })).total,
+    ).toBe(7);
+    expect(get).toHaveBeenLastCalledWith('/hr/leave/allowance/due', {
+      params: { year: 2026, page: 2, limit: 10 },
+    });
+
+    await withPut.decideAllowance('emp-1', 'skip', 2026);
+    expect(post).toHaveBeenLastCalledWith(
+      '/hr/leave/allowance/employees/emp-1/skip',
+      { year: 2026 },
+      undefined,
+    );
+  });
 });

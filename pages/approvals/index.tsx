@@ -37,6 +37,8 @@ const ApprovalsPage: NextPage = () => {
   const enabled = isFeatureOn('approvals');
   const administrator = useAppSelector((state) => state.administrator);
   const canDecide = Util.canActivate([['Employee', 'write']], administrator);
+  // M04-12: a leave allowance is pay
+  const canSeePay = Util.canActivate([['Payroll', 'read']], administrator);
   const [requests, setRequests] = useState<ApprovalRequest[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [loading, setLoading] = useState(true);
@@ -190,6 +192,7 @@ const ApprovalsPage: NextPage = () => {
                 request={open}
                 canDecide={canDecide}
                 onDecided={onDecided}
+                canSeePay={canSeePay}
               />
             )}
           </Drawer>

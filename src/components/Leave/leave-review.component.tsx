@@ -16,7 +16,11 @@ import { openInNewTab } from '../HrDocument/hr-document.helpers';
 import { FormError } from '../Shared/form-error.component';
 import { ChangeDatesForm } from './change-dates-form.component';
 import { withPassedOver } from './leave-approval.helpers';
-import { CancelLeaveForm, UnpaidPay } from './leave-details.component';
+import {
+  CancelLeaveForm,
+  LeaveAllowanceBox,
+  UnpaidPay,
+} from './leave-details.component';
 import {
   daysText,
   fileSize,
@@ -123,7 +127,10 @@ type Props = {
   onChanged?: () => void;
   /** HR sets a stand-in for a manager who is away (M04-11) */
   onSetStandIn?: (_manager: ApprovalPerson) => void;
+  /** M04-12: Payroll read; the leave allowance shows only then */
+  canSeePay?: boolean;
 };
+
 
 /** One leave request, to review or only to see (M04-09). */
 export const LeaveReview = ({
@@ -131,6 +138,7 @@ export const LeaveReview = ({
   canWrite,
   onChanged,
   onSetStandIn,
+  canSeePay = false,
 }: Props) => {
   const [request, setRequest] = useState<LeaveRequest | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
@@ -416,6 +424,11 @@ export const LeaveReview = ({
           <p>{request.comment}</p>
         </div>
       )}
+
+      <LeaveAllowanceBox
+        allowance={request.leaveAllowance}
+        canSeePay={canSeePay}
+      />
 
       {request.pay && (request.pay.takenKobo > 0 || request.pay.problem) && (
         <UnpaidPay pay={request.pay} />

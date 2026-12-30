@@ -40,6 +40,7 @@ import { LeaveFrame } from '@/components/HrPage/hr-page.component';
 import { Glyph } from '@/components/Onboarding/onboarding-frame.component';
 import { LeavePolicyAbout } from '@/components/Leave/leave-policy-about.component';
 import { LeaveRulesModal } from '@/components/Leave/leave-rules-modal.component';
+import { LeaveAllowanceModal } from '@/components/Leave/leave-allowance-modal.component';
 import { LeaveApproversModal } from '@/components/Leave/leave-approvers-modal.component';
 import { MissingGenderModal } from '@/components/Leave/missing-gender-modal.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
@@ -58,6 +59,10 @@ const LeavePoliciesPage: NextPage = () => {
   const enabled = isFeatureOn('leave');
   const administrator = useAppSelector((state) => state.administrator);
   const canChange = Util.canActivate([['Employee', 'write']], administrator);
+  // M04-12: leave allowance is pay, so it is for people who can see payroll
+  const seesPay = Util.canActivate([['Payroll', 'read']], administrator);
+  const changesPay = Util.canActivate([['Payroll', 'write']], administrator);
+  const [allowanceOn, setAllowanceOn] = useState(false);
   const [status, setStatus] = useState<LeavePolicyStatusFilter>('active');
   const [policies, setPolicies] = useState<LeavePolicy[]>([]);
   const [loading, setLoading] = useState(true);
@@ -141,6 +146,23 @@ const LeavePoliciesPage: NextPage = () => {
   useEffect(() => {
     if (enabled) load();
   }, [enabled, load]);
+
+  // a 404 means the switch is off: the button stays away, quietly
+  useEffect(() => {
+    if (!enabled || !seesPay) return undefined;
+    let isCurrent = true;
+    Promise.resolve()
+      .then(() => $api.leave.getAllowanceSettings())
+      .then(() => isCurrent && setAllowanceOn(true))
+      .catch(
+        (error) =>
+          isCurrent && setAllowanceOn(HttpError.parse(error).status !== 404),
+      );
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [enabled, seesPay]);
 
   const save = async (rules: LeavePolicyRules) => {
     if (editing?.policy) {
@@ -247,6 +269,17 @@ const LeavePoliciesPage: NextPage = () => {
           tab="policies"
           action={
             <div className="leave-actions">
+              {seesPay && allowanceOn && (
+                <IconButton
+                  icon="cash"
+                  label="Leave allowance"
+                  onClick={() =>
+                    NiceModal.show(LeaveAllowanceModal, {
+                      canChange: changesPay,
+                    })
+                  }
+                />
+              )}
               <IconButton
                 icon="user-cog"
                 label="Who approves leave"

@@ -1,6 +1,10 @@
 import { HttpError } from '../repo/http.error';
 import { HttpRepository } from '../repo/http.repo';
 import {
+  LeaveAllowanceDecision,
+  LeaveAllowanceDue,
+  LeaveAllowanceSettings,
+  LeaveAllowanceSettingsInput,
   LeaveActivityFilters,
   LeaveActivityLine,
   LeaveActivityQuery,
@@ -303,6 +307,57 @@ export class LeaveModule extends HttpRepository {
       await this.put<LeaveApprovalSettings>(
         '/hr/leave/approval-settings',
         body,
+      )
+    ).data;
+  }
+
+  /** M04-12: leave allowance in pay. A 404 means it is not available. */
+  async getAllowanceSettings() {
+    return (
+      await this.get<LeaveAllowanceSettings>('/hr/leave/allowance/settings')
+    ).data;
+  }
+
+  /** Only the fields the chosen way needs are sent. */
+  async saveAllowanceSettings(input: LeaveAllowanceSettingsInput) {
+    const body: LeaveAllowanceSettingsInput = {
+      enabled: input.enabled,
+      amountType: input.amountType,
+      trigger: input.trigger,
+      probation: input.probation,
+    };
+    if (input.amountType === 'percent') body.percent = input.percent;
+    else body.fixedAmountKobo = input.fixedAmountKobo;
+    if (input.trigger === 'leave') body.minWorkingDays = input.minWorkingDays;
+    else body.month = input.month;
+
+    return (
+      await this.put<LeaveAllowanceSettings>(
+        '/hr/leave/allowance/settings',
+        body,
+      )
+    ).data;
+  }
+
+  /** Who on annual leave has not had it this leave year, a page at a time. */
+  async getAllowanceDue(params: { year?: number; page: number; limit: number }) {
+    const { data, meta } = await this.get<LeaveAllowanceDue>(
+      '/hr/leave/allowance/due',
+      { params },
+    );
+
+    return { ...data, total: meta?.total ?? data.people.length };
+  }
+
+  async decideAllowance(
+    employeeId: string,
+    decision: 'pay' | 'skip',
+    year?: number,
+  ) {
+    return (
+      await this.post<LeaveAllowanceDecision>(
+        `/hr/leave/allowance/employees/${employeeId}/${decision}`,
+        year ? { year } : {},
       )
     ).data;
   }

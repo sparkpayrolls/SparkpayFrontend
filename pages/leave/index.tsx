@@ -68,6 +68,8 @@ const LeavePage: NextPage = () => {
   const enabled = isFeatureOn('leave');
   const administrator = useAppSelector((state) => state.administrator);
   const canWrite = Util.canActivate([['Employee', 'write']], administrator);
+  // M04-12: the leave allowance is pay
+  const canSeePay = Util.canActivate([['Payroll', 'read']], administrator);
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [view, setView] = useState<'loading' | 'ready' | 'failed' | 'off'>(
@@ -433,6 +435,7 @@ const LeavePage: NextPage = () => {
               <LeaveReview
                 requestId={open.id}
                 canWrite={canWrite}
+                canSeePay={canSeePay}
                 onChanged={reload}
                 onSetStandIn={(manager) =>
                   setStandIn(manager, open.managerAway?.until)

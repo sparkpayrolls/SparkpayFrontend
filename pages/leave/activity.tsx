@@ -64,6 +64,8 @@ const LeaveActivityPage: NextPage = () => {
   const administrator = useAppSelector((state) => state.administrator);
   const allowed = Util.canActivate([['Employee', 'read']], administrator);
   const canWrite = Util.canActivate([['Employee', 'write']], administrator);
+  // M04-12: the leave allowance is pay
+  const canSeePay = Util.canActivate([['Payroll', 'read']], administrator);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [choices, setChoices] = useState<LeaveActivityFilters | null>(null);
   const [page, setPage] = useState(1);
@@ -363,6 +365,7 @@ const LeaveActivityPage: NextPage = () => {
                   <LeaveReview
                     requestId={open}
                     canWrite={canWrite}
+                    canSeePay={canSeePay}
                     onChanged={reload}
                   />
                 )}
