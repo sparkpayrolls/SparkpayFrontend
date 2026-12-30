@@ -72,6 +72,51 @@ describe('translateError: the standard', () => {
     expect(isApprovalRefusal('/payrolls', rawMessage)).toBe(false);
   });
 
+  it('says when a leave step is not yours yet, or was already decided (M04-13)', () => {
+    const url = '/hr/approvals/6b2fb9c33cdaaf0833565284/reject';
+    expect(
+      say({
+        status: 403,
+        rawMessage: 'this request is not waiting for you',
+        url,
+        method: 'post',
+      }),
+    ).toBe(
+      'This request is not waiting for you yet. An earlier step has to be decided first.',
+    );
+    expect(
+      say({
+        status: 409,
+        rawMessage: 'this request has already been decided',
+        url,
+        method: 'post',
+      }),
+    ).toBe(
+      'Someone has already decided this request. Refresh the page to see what was decided.',
+    );
+    // a loan keeps its own words
+    expect(
+      say({
+        status: 409,
+        rawMessage: 'this request has already been decided',
+        url: '/hr/staff-loans/1/approve',
+        method: 'post',
+      }),
+    ).toBe(
+      'This loan has changed since you opened it. Refresh the page and try again.',
+    );
+    expect(
+      say({
+        status: 404,
+        rawMessage: 'administrator not found',
+        url: '/hr/leave/approval-settings',
+        method: 'put',
+      }),
+    ).toBe(
+      'That administrator is no longer in your organisation. Choose another one.',
+    );
+  });
+
   it('too many tries, without the joke', () => {
     expect(
       say({ status: 429, rawMessage: 'Pipe down tiger, too many requests.' }),

@@ -858,6 +858,25 @@ export type ApprovalPerson = {
   lastname: string | null;
 };
 
+/** M04-13: how many managers approve leave, and the step after HR. */
+export type LeaveManagerLevels = 1 | 2 | 3;
+
+/** The extra step after HR: a second HR admin, one named admin, or none. */
+export type LeaveSecondStep = 'hr' | 'administrator' | null;
+
+export type LeaveApprovalSettings = {
+  managerLevels: LeaveManagerLevels;
+  secondStep: LeaveSecondStep;
+  secondStepAdministrator: ApprovalPerson | null;
+};
+
+/** What is sent: always the whole form. */
+export type LeaveApprovalSettingsInput = {
+  managerLevels: LeaveManagerLevels;
+  secondStep: LeaveSecondStep;
+  administratorId?: string;
+};
+
 export type ApprovalStep = {
   kind: ApprovalStepKind;
   status: 'pending' | 'approved' | 'rejected' | 'skipped' | 'cancelled';
