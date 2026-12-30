@@ -121,6 +121,15 @@ type Props = {
   onChanged?: () => void;
   /** HR sets a stand-in for a manager who is away (M04-11) */
   onSetStandIn?: (_manager: ApprovalPerson) => void;
+  /** M04-12: Payroll read; the leave allowance shows only then */
+  canSeePay?: boolean;
+};
+
+const ALLOWANCE_STATE: Record<string, string> = {
+  expected: 'Comes with this leave once it is approved',
+  waiting: 'Waiting for a payroll to open',
+  posted: 'In pay',
+  paid: 'Paid',
 };
 
 /** One leave request, to review or only to see (M04-09). */
@@ -129,6 +138,7 @@ export const LeaveReview = ({
   canWrite,
   onChanged,
   onSetStandIn,
+  canSeePay = false,
 }: Props) => {
   const [request, setRequest] = useState<LeaveRequest | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
@@ -391,6 +401,17 @@ export const LeaveReview = ({
           </p>
           <p>{request.comment}</p>
         </div>
+      )}
+
+      {canSeePay && request.leaveAllowance && (
+        <section aria-label="Leave allowance" className="leave__card">
+          <p>
+            <strong>{request.leaveAllowance.words}</strong>
+          </p>
+          <p className="leave__hint">
+            {ALLOWANCE_STATE[request.leaveAllowance.state] || ''}
+          </p>
+        </section>
       )}
 
       {request.pay && (request.pay.takenKobo > 0 || request.pay.problem) && (

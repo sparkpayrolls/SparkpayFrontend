@@ -773,11 +773,67 @@ const isMoneyAction = (path: string, method: string) =>
 const TIMEOUT_CODES = ['ECONNABORTED', 'ETIMEDOUT'];
 const TIMEOUT_STATUSES = [408, 504];
 
+/**
+ * M04-12: leave allowance answers are already written for people. Each one
+ * is matched whole, so anything else still gets our own words.
+ */
+const ALLOWANCE_SENTENCES = [
+  'Enter the fixed amount.',
+  'Choose the month it is paid in.',
+  'This person is not on an annual leave policy.',
+  'This person has had leave allowance this year.',
+  'This person has leave allowance in pay already.',
+  'A payroll may still pay the allowance already in pay. Try again after it is paid.',
+  'No basic pay is set for this person, so a percent of basic cannot be worked out.',
+  'This person is not active, so payroll would not pay it.',
+  'Your company pays a month in more than one part, so SparkPay cannot add it to pay. Pay it by hand.',
+  'It was in pay for a month whose payroll has gone without paying it.',
+  'It could not be added to pay yet. SparkPay tries again.',
+  'This is being changed at the moment. Try again in a minute.',
+];
+
+/** Answers with a number or a year in them, said again with it. */
+const COUNTED_MESSAGES: [RegExp, (_found: RegExpMatchArray) => string][] = [
+  [
+    /^(1 person has|(\d+) people have) no basic pay set, so choose a fixed amount, or set their basic pay first\.?$/,
+    (found) =>
+      `${
+        found[2] ? `${found[2]} people have` : '1 person has'
+      } no basic pay set, so choose a fixed amount, or set their basic pay first.`,
+  ],
+  [
+    /^you can pay or skip leave allowance for (\d{4}) from 1 november \d{4} to 31 december \d{4}\.?$/,
+    ([, year]) =>
+      `You can pay or skip leave allowance for ${year} from 1 November ${year} to 31 December ${year}.`,
+  ],
+  [
+    /^the percent (must be more than 0|can be at most 100|can have up to two decimals)$/,
+    () => 'Enter a percent from 0.01 to 100, with up to two decimals.',
+  ],
+  [
+    /^the fixed amount (must be in whole kobo|must be at least ₦ 1|is too large)$/,
+    () => 'Enter a fixed amount from ₦ 1 to ₦ 100,000,000.',
+  ],
+  [
+    /^the working days (must be a whole number|must be at least 1|can be at most 60)$/,
+    () => 'Enter a whole number of working days from 1 to 60.',
+  ],
+];
+
 const knownMessage = (rawMessage = '') => {
   const text = rawMessage.trim().toLowerCase();
   const known = KNOWN_MESSAGES.find(([pattern]) => pattern.test(text));
+  if (known) return known[1];
+  const sentence = ALLOWANCE_SENTENCES.find(
+    (one) => one.toLowerCase() === text,
+  );
+  if (sentence) return sentence;
+  for (const [pattern, say] of COUNTED_MESSAGES) {
+    const found = text.match(pattern);
+    if (found) return say(found);
+  }
 
-  return known && known[1];
+  return undefined;
 };
 
 /**

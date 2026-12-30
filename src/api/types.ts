@@ -1829,6 +1829,87 @@ export type LeaveOtherAway = {
 
 export type LeaveManagerAway = { manager: ApprovalPerson; until: string } | null;
 
+/** M04-12: the leave allowance that comes with one request. */
+export type LeaveAllowanceOnRequest = {
+  state: 'expected' | 'waiting' | 'posted' | 'paid';
+  amountKobo: number | null;
+  month: string | null;
+  year: number | null;
+  words: string;
+};
+
+export type LeaveAllowanceAmountType = 'percent' | 'fixed';
+export type LeaveAllowanceTrigger = 'leave' | 'month';
+export type LeaveAllowanceProbation = 'not_paid' | 'after_confirmation';
+
+export type LeaveAllowanceSettings = {
+  enabled: boolean;
+  amountType: LeaveAllowanceAmountType;
+  percent: number;
+  fixedAmountKobo: number | null;
+  trigger: LeaveAllowanceTrigger;
+  minWorkingDays: number;
+  month: number | null;
+  probation: LeaveAllowanceProbation;
+  /** How many on annual leave have no basic pay set */
+  peopleWithoutBasic: number;
+  words: {
+    tax: string;
+    statutory: string;
+    pensionContracts: string;
+    noBasic: string;
+  };
+};
+
+export type LeaveAllowanceSettingsInput = {
+  enabled: boolean;
+  amountType: LeaveAllowanceAmountType;
+  percent?: number;
+  fixedAmountKobo?: number;
+  trigger: LeaveAllowanceTrigger;
+  minWorkingDays?: number;
+  month?: number;
+  probation: LeaveAllowanceProbation;
+};
+
+export type LeaveAllowanceState =
+  | 'none'
+  | 'waiting'
+  | 'posted'
+  | 'paid'
+  | 'skipped'
+  | string;
+
+export type LeaveAllowanceDuePerson = {
+  employee: ApprovalPerson;
+  state: LeaveAllowanceState;
+  /** months worked in the year, out of 12 */
+  months: number;
+  amountKobo: number | null;
+  problem: string | null;
+  problemText: string | null;
+};
+
+export type LeaveAllowanceDue = {
+  year: number;
+  /** 1 November to 31 December of the year */
+  canDecide: boolean;
+  /** YYYY-11-01 */
+  opensOn: string;
+  people: LeaveAllowanceDuePerson[];
+};
+
+export type LeaveAllowanceDecision = {
+  employee: ApprovalPerson;
+  year: number;
+  state: LeaveAllowanceState;
+  amountKobo: number | null;
+  month: string | null;
+  payYear: number | null;
+  problem: string | null;
+  problemText: string | null;
+};
+
 export type LeaveRequest = LeaveDates & {
   id: string;
   policyId: string;
@@ -1870,6 +1951,8 @@ export type LeaveRequest = LeaveDates & {
     year: number;
     text: string;
   };
+  /** M04-12: only when the viewer can see pay */
+  leaveAllowance?: LeaveAllowanceOnRequest | null;
   coverView?: LeaveCoverView;
   othersAway?: LeaveOtherAway[];
   othersAwayText?: string | null;
@@ -2349,6 +2432,16 @@ export type FinalPay = {
   blocked: FinalPayBlock | null;
   notes: FinalPayNote[];
   paidAt: string | null;
+  /** M04-12: whether leave allowance was paid this year, to read only */
+  leaveAllowance?: {
+    year: number;
+    state: string;
+    paid: boolean;
+    inPay: boolean;
+    amountKobo: number | null;
+    month: string | null;
+    text: string;
+  } | null;
 };
 export type FinalPayInput = {
   unusedLeaveDays?: number;
