@@ -25,7 +25,7 @@ const AuthHead = (props: PropsWithChildren<IAuthLayout>) => {
         />
         <meta
           name="keywords"
-          content="sparkpay, payroll online, online payroll, payroll, payroll processor, payroll saas, process payroll online, payroll software as a service"
+          content="sparkpay, payroll online, online payroll, payroll, payroll processor, payroll saas, process payroll online, payroll software as a service."
         />
         <meta name="robots" content="all" />
 
