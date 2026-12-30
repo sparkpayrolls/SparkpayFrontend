@@ -1,6 +1,9 @@
 import { HttpError } from '../repo/http.error';
 import { HttpRepository } from '../repo/http.repo';
 import {
+  LeaveActivityFilters,
+  LeaveActivityLine,
+  LeaveActivityQuery,
   LeaveApprovalSettings,
   LeaveApprovalSettingsInput,
   LeaveBalance,
@@ -251,6 +254,31 @@ export class LeaveModule extends HttpRepository {
       await this.get<MissingGenderPerson[]>(
         `/hr/leave/policies/${policyId}/missing-gender`,
       )
+    ).data;
+  }
+
+  /**
+   * M04-14: what happened in leave, newest first, a page at a time. Only
+   * the filters that are set are sent.
+   */
+  async getActivity(query: LeaveActivityQuery) {
+    const params = Object.fromEntries(
+      Object.entries(query).filter(
+        ([, value]) => value !== undefined && value !== '',
+      ),
+    );
+    const { data, meta } = await this.get<LeaveActivityLine[]>(
+      '/hr/leave/activity',
+      { params },
+    );
+
+    return { lines: data || [], total: meta?.total ?? (data || []).length };
+  }
+
+  /** What happened and who did it, for the activity filters. */
+  async getActivityFilters() {
+    return (
+      await this.get<LeaveActivityFilters>('/hr/leave/activity/filters')
     ).data;
   }
 

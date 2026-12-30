@@ -1,5 +1,7 @@
 import { PropsWithChildren, ReactNode } from 'react';
 import { HrDocument } from 'src/api/types';
+import { Util } from 'src/helpers/util';
+import { useAppSelector } from 'src/redux/hooks';
 import { Options } from '../AskHr/options.component';
 import {
   PageFrame,
@@ -145,6 +147,8 @@ const LEAVE_TABS: PageTab[] = [
   { key: 'calendar', label: 'Calendar', href: '/leave/calendar' },
   { key: 'balances', label: 'Balances', href: '/leave/balances' },
   { key: 'policies', label: 'Policies', href: '/leave/policies' },
+  // M04-14: HR administrators who can see employees
+  { key: 'activity', label: 'Activity', href: '/leave/activity' },
 ];
 
 export const LeaveFrame = ({
@@ -152,13 +156,22 @@ export const LeaveFrame = ({
   action,
   children,
 }: PropsWithChildren<{
-  tab: 'requests' | 'calendar' | 'balances' | 'policies';
+  tab: 'requests' | 'calendar' | 'balances' | 'policies' | 'activity';
   action?: ReactNode;
-}>) => (
-  <PageFrame title="Leave" tabs={LEAVE_TABS} tab={tab} action={action}>
-    {children}
-  </PageFrame>
-);
+}>) => {
+  const administrator = useAppSelector((state) => state.administrator);
+  // the activity names people, so only for those who can see employees
+  const seesActivity = Util.canActivate([['Employee', 'read']], administrator);
+  const tabs = seesActivity
+    ? LEAVE_TABS
+    : LEAVE_TABS.filter(({ key }) => key !== 'activity');
+
+  return (
+    <PageFrame title="Leave" tabs={tabs} tab={tab} action={action}>
+      {children}
+    </PageFrame>
+  );
+};
 
 /** A heading with its list under it. */
 export const HrSection = ({

@@ -858,6 +858,55 @@ export type ApprovalPerson = {
   lastname: string | null;
 };
 
+/** M04-14: what happened, as the activity filter and each line name it. */
+export type LeaveActivityAction =
+  | 'asked'
+  | 'recorded'
+  | 'approved'
+  | 'not_approved'
+  | 'dates_changed'
+  | 'cancelled'
+  | 'reminded'
+  | 'document_added'
+  | 'document_removed'
+  | 'document_opened'
+  | 'adjusted'
+  | 'uploaded'
+  | 'policy_changed'
+  | 'setting_changed'
+  | 'stand_in';
+
+/** One line of the leave activity: words only, never raw data. */
+export type LeaveActivityLine = {
+  at: string;
+  /** "6 January 2027, 10:00", Lagos time */
+  when: string;
+  sentence: string;
+  action: LeaveActivityAction;
+  actor: { name: string; kind: 'administrator' | 'employee' | 'sparkpay' };
+  employee: { name: string } | null;
+  leaveType: string | null;
+  dates: { from: string; to: string } | null;
+  requestId: string | null;
+};
+
+export type LeaveActivityQuery = {
+  page?: number;
+  limit?: number;
+  employeeId?: string;
+  /** an administrator or employee id, or "sparkpay" */
+  actorId?: string;
+  action?: LeaveActivityAction;
+  /** YYYY-MM-DD, Lagos, inclusive */
+  from?: string;
+  to?: string;
+};
+
+export type LeaveActivityFilters = {
+  actions: { key: LeaveActivityAction; label: string }[];
+  actors: { id: string; name: string }[];
+};
+
 /** M04-13: how many managers approve leave, and the step after HR. */
 export type LeaveManagerLevels = 1 | 2 | 3;
 

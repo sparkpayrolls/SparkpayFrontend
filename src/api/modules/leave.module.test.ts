@@ -112,4 +112,35 @@ describe('What the leave screens ask the server for (M04-08 to M04-10)', () => {
       undefined,
     );
   });
+
+  it('asks for the activity with only the filters that are set (M04-14)', async () => {
+    get.mockResolvedValue({ data: { data: [], meta: { total: 42 } } });
+    expect(
+      await leave.getActivity({
+        page: 2,
+        limit: 25,
+        employeeId: '',
+        actorId: 'sparkpay',
+        action: 'approved',
+        from: '2027-01-01',
+        to: '',
+      }),
+    ).toEqual({ lines: [], total: 42 });
+    expect(get).toHaveBeenCalledWith('/hr/leave/activity', {
+      params: {
+        page: 2,
+        limit: 25,
+        actorId: 'sparkpay',
+        action: 'approved',
+        from: '2027-01-01',
+      },
+    });
+
+    get.mockResolvedValue({ data: { data: { actions: [], actors: [] } } });
+    await leave.getActivityFilters();
+    expect(get).toHaveBeenLastCalledWith(
+      '/hr/leave/activity/filters',
+      undefined,
+    );
+  });
 });
