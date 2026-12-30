@@ -90,7 +90,9 @@ export const AuditTable = () => {
           }
         />
       )}
-      <Pagination refresh={setParams} meta={auditLogs?.meta} />
+      <Pagination
+            noun="changes"
+            nounOne="change" refresh={setParams} meta={auditLogs?.meta} />
     </div>
   );
 };

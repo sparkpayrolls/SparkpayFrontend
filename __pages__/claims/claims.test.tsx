@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { setField } from '../../test/dropdown';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -182,9 +183,7 @@ describe('Claims employees sent (M03-04)', () => {
     show();
     await screen.findByText('Tunde Obi');
     api.getClaims.mockResolvedValue(page([]));
-    fireEvent.change(screen.getByLabelText('Status'), {
-      target: { value: 'rejected' },
-    });
+    setField('Status', 'rejected');
     expect(
       await screen.findByText('No claims match this filter'),
     ).toBeInTheDocument();

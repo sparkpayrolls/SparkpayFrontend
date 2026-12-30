@@ -161,7 +161,9 @@ export const Roles = (props: IRoles) => {
       )}
 
       <div className="roles__pagination">
-        <Pagination meta={meta} refresh={setParams} />
+        <Pagination
+            noun="roles"
+            nounOne="role" meta={meta} refresh={setParams} />
       </div>
     </div>
   );

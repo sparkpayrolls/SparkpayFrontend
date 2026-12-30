@@ -176,7 +176,9 @@ export const Administrators = (props: IAdministrators) => {
       )}
 
       <div className="administrators__pagination">
-        <Pagination meta={meta} refresh={setParams} />
+        <Pagination
+            noun="administrators"
+            nounOne="administrator" meta={meta} refresh={setParams} />
       </div>
     </div>
   );

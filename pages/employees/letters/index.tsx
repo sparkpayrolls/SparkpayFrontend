@@ -150,6 +150,8 @@ const LettersPage: NextPage = () => {
           )}
           {status === 'failed' && <Button label="Try again" onClick={load} />}
           <Pagination
+            noun="letters"
+            nounOne="letter"
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>

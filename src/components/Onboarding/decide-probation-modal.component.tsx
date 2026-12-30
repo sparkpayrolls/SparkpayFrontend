@@ -3,7 +3,6 @@ import { FormEvent, useEffect, useState } from 'react';
 import { $api } from 'src/api';
 import { LetterTemplate, Probation, ProbationOutcome } from 'src/api/types';
 import { isFeatureOn } from 'src/helpers/features';
-import { Options } from '../AskHr/options.component';
 import { Button } from '../Button/Button.component';
 import { personName } from '../EmploymentProfile/employment-profile.helpers';
 import { InputV2, TextArea } from '../Input/Input.component';
@@ -17,6 +16,7 @@ import {
   recommendationText,
   toDecision,
 } from './probation.helpers';
+import { Dropdown } from '@/components/Controls';
 
 /** What the employee hears about each decision, said before HR makes it. */
 const WHAT_HAPPENS: Record<ProbationOutcome, string> = {
@@ -168,24 +168,22 @@ export const DecideProbationForm = ({
         </>
       )}
       {canWrite && draft.outcome && (
-        <label className="ask-hr__field">
-          Letter (optional)
-          <select
+        <div className="ask-hr__field">
+          <Dropdown
+            label="Letter (optional)"
+            size="form"
             value={draft.templateId}
-            onChange={(e) => set({ templateId: e.target.value })}
-          >
-            <option value="">No letter</option>
-            <Options
-              options={templates.map(({ id, name }) => ({
+            options={[
+              { value: '', label: 'No letter' },
+              ...templates.map(({ id, name }) => ({
                 value: id,
                 label: name,
-              }))}
-            />
-          </select>
-          <span className="probation__note">
-            Saved as a draft for you to check and send
-          </span>
-        </label>
+              })),
+            ]}
+            hint="Saved as a draft for you to check and send"
+            onChange={(next) => set({ templateId: next })}
+          />
+        </div>
       )}
       <FormError error={failure?.error} title={failure?.title || ''} />
       <Button

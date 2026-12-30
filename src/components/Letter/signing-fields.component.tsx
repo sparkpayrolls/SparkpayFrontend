@@ -5,6 +5,7 @@ import { $api } from 'src/api';
 import { LetterOrder, LetterPerson, SendLetterInput } from 'src/api/types';
 import { personName } from '../EmploymentProfile/employment-profile.helpers';
 import { InputV2 } from '../Input/Input.component';
+import { Dropdown } from '@/components/Controls';
 
 const DAYS_TO_SIGN = 14;
 const ORDERS: { value: LetterOrder; label: string }[] = [
@@ -67,26 +68,18 @@ export const SigningFields = ({
   return (
     <>
       <div>
-        <label className="input-v2__label" htmlFor="letter_signatory">
-          Who signs for the company?
-        </label>
-        <select
-          id="letter_signatory"
+        <Dropdown
+          label="Who signs for the company?"
+          size="form"
           value={value.signatoryId}
-          aria-invalid={!!errors.signatory}
-          aria-describedby="letter_signatory_error"
-          onChange={(e) => onChange({ ...value, signatoryId: e.target.value })}
-        >
-          <option value="">Choose an administrator</option>
-          {people.map((person) => (
-            <option key={person.id} value={person.id}>
-              {personName(person)}
-            </option>
-          ))}
-        </select>
-        <p id="letter_signatory_error" className="text__text-sm text__danger">
-          {errors.signatory}
-        </p>
+          placeholder="Choose an administrator"
+          error={errors.signatory || undefined}
+          options={people.map((person) => ({
+            value: person.id,
+            label: personName(person),
+          }))}
+          onChange={(next) => onChange({ ...value, signatoryId: next })}
+        />
       </div>
       <HrChoice
         name="letter_order"

@@ -17,6 +17,7 @@ export const PayrollTable = () => {
   return (
     <section className="payroll-table">
       <Table
+        pageNoun="payrolls"
         isNotSearchable
         isNotSelectable
         title={`${payroll?.meta?.total || 0} Payroll`}

@@ -225,7 +225,9 @@ export const Addon = (props: IAddon) => {
           text={loading ? 'Getting addons' : 'Addons will appear here'}
         />
       )}
-      <Pagination meta={meta} refresh={setParams} />
+      <Pagination
+            noun="additions and deductions"
+            nounOne="addition or deduction" meta={meta} refresh={setParams} />
     </div>
   );
 };

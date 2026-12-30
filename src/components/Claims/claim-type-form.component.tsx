@@ -6,7 +6,6 @@ import {
   ClaimType,
   ClaimTypeInput,
 } from 'src/api/types';
-import { Options } from '@/components/AskHr/options.component';
 import { Button } from '@/components/Button/Button.component';
 import { EMPLOYMENT_TYPE_OPTIONS } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { HrChoice } from '@/components/HrPage/hr-page.component';
@@ -20,6 +19,7 @@ import {
   toKobo,
   toList,
 } from './claim.helpers';
+import { Dropdown } from '@/components/Controls';
 
 type IClaimTypeForm = {
   /** the type to change; a new one is added when left out */
@@ -142,26 +142,22 @@ export const ClaimTypeForm = ({
         />
       </label>
       {!type && (
-        <label className="ask-hr__field">
-          How it is paid
-          <select
+        <div className="ask-hr__field">
+          <Dropdown
+            label="How it is paid"
+            size="form"
             value={basis}
-            onChange={(e) => {
-              setBasis(e.target.value as ClaimBasis);
+            options={BASES.map(({ value, label }) => ({
+              value,
+              label,
+              disabled: value === 'hourly' && !hasMonthlyHours,
+            }))}
+            onChange={(next) => {
+              setBasis(next as ClaimBasis);
               setRate('');
             }}
-          >
-            {BASES.map(({ value, label }) => (
-              <option
-                key={value}
-                value={value}
-                disabled={value === 'hourly' && !hasMonthlyHours}
-              >
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
       )}
       {!type && !hasMonthlyHours && (
         <p className="hr-hint">
@@ -183,15 +179,15 @@ export const ClaimTypeForm = ({
           {problems.rate}
         </p>
       </div>
-      <label className="ask-hr__field">
-        Days it can be claimed for
-        <select
+      <div className="ask-hr__field">
+        <Dropdown
+          label="Days it can be claimed for"
+          size="form"
           value={days}
-          onChange={(e) => setDays(e.target.value as ClaimDayRule)}
-        >
-          <Options options={DAY_RULES} />
-        </select>
-      </label>
+          options={DAY_RULES}
+          onChange={(next) => setDays(next as ClaimDayRule)}
+        />
+      </div>
       <div>
         <label className="ask-hr__field">
           Limit for one person in a month (₦, optional)

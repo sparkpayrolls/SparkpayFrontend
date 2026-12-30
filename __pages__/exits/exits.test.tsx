@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { openDropdown, setField } from '../../test/dropdown';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -219,6 +220,7 @@ describe('Exit checklists (M07-03)', () => {
       )
       .mockResolvedValue(exit);
     renderWithStore(<StartExitForm onDone={onDone} />, { user });
+    openDropdown('Template');
     await screen.findByRole('option', { name: 'Everyone' });
     expect(screen.getByText(/not change their salary/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
@@ -227,12 +229,8 @@ describe('Exit checklists (M07-03)', () => {
     expect(api.start).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText(/Pick Tobi/));
-    fireEvent.change(screen.getByLabelText('Template'), {
-      target: { value: 'template-1' },
-    });
-    fireEvent.change(screen.getByLabelText('Last day'), {
-      target: { value: '2027-03-15' },
-    });
+    setField('Template', 'template-1');
+    setField('Last day', '2027-03-15');
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     expect(
       await screen.findByText(/already has an exit checklist/),
@@ -352,6 +350,7 @@ describe('Exit checklists (M07-03)', () => {
       />,
       { user },
     );
+    openDropdown('Who confirms it');
     await screen.findByRole('option', { name: 'Ike IT' });
 
     expect(
@@ -391,11 +390,10 @@ describe('Exit checklists (M07-03)', () => {
       <GiveStepForm exitId="exit-1" task={exit.tasks[0]} onDone={onDone} />,
       { user },
     );
+    openDropdown('Who confirms it');
     await screen.findByRole('option', { name: 'Ike IT' });
     const choose = (value: string) => {
-      fireEvent.change(screen.getByLabelText('Who confirms it'), {
-        target: { value },
-      });
+      setField('Who confirms it', value);
       fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     };
     choose('manager');
@@ -416,9 +414,7 @@ describe('Exit checklists (M07-03)', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Edit exit details' }),
     );
-    fireEvent.change(screen.getByLabelText('Last day'), {
-      target: { value: '2027-04-01' },
-    });
+    setField('Last day', '2027-04-01');
     fireEvent.click(screen.getByRole('button', { name: 'Save exit details' }));
     expect(await screen.findAllByText(/April 1, 2027/)).toHaveLength(2);
     expect(api.change).toHaveBeenCalledWith('exit-1', {
@@ -465,14 +461,12 @@ describe('Exit checklists (M07-03)', () => {
     );
     expect(api.saveTemplate).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText('Name'), {
-      target: { value: 'Everyone' },
-    });
+    setField('Name', 'Everyone');
     screen
       .getAllByLabelText('Who confirms it')
       .slice(3)
       .forEach((box) =>
-        fireEvent.change(box, { target: { value: 'admin-2' } }),
+        setField(box, 'admin-2'),
       );
     fireEvent.click(screen.getByRole('button', { name: 'Save template' }));
     await waitFor(() =>

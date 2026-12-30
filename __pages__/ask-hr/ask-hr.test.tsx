@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { setField } from '../../test/dropdown';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -150,9 +151,7 @@ describe('Ask HR (M12-01)', () => {
     it('filters from the first page', async () => {
       show(AskHrPage);
       await screen.findByText('Pension missing');
-      fireEvent.change(screen.getByLabelText('Show'), {
-        target: { value: 'overdue' },
-      });
+      setField('Show', 'overdue');
 
       await waitFor(() =>
         expect(api.getTickets).toHaveBeenLastCalledWith(
@@ -195,7 +194,7 @@ describe('Ask HR (M12-01)', () => {
 
   describe('one request', () => {
     const write = (label: string, value: string) =>
-      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+      setField(label, value);
 
     it('sends a reply with what happens next', async () => {
       api.reply.mockResolvedValue({ ...ticket, status: 'waiting_for_you' });
@@ -319,9 +318,7 @@ describe('Ask HR (M12-01)', () => {
 
       api.getTicket.mockResolvedValue(grievance);
       show(TicketPage);
-      fireEvent.change(await screen.findByLabelText(/^Stage/), {
-        target: { value: 'hearing' },
-      });
+      setField(await screen.findByLabelText(/^Stage/), 'hearing');
       await waitFor(() =>
         expect(screen.getByLabelText(/^Stage/)).toHaveValue('hearing'),
       );
@@ -426,10 +423,7 @@ describe('Ask HR (M12-01)', () => {
     it('lets the owner choose the target and who sees grievances', async () => {
       api.saveSettings.mockImplementation(async (saved) => saved);
       show(SettingsPage, root);
-      fireEvent.change(
-        await screen.findByLabelText('Reply to a new request within'),
-        { target: { value: '3' } },
-      );
+      setField(await screen.findByLabelText('Reply to a new request within'), '3');
       fireEvent.click(await screen.findByLabelText('Bisi Test'));
       // the owner always can, so is not offered
       expect(

@@ -114,6 +114,10 @@
 
 // M04-04 the leave calendar, rebuilt in M04-10: bars, today, the count
 .leave-month {
+  // the names column and the narrowest a day may be before the box scrolls
+  --leave-names: 200px;
+  --leave-day: 26px;
+
   overflow: auto;
   max-width: 100%;
   // the dates and the count stay in view while the people scroll
@@ -124,14 +128,29 @@
 
   table {
     width: 100%;
+    // fixed: a day with a bar is no wider than a day without one
+    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
     font-variant-numeric: tabular-nums;
+
+    &.is-week {
+      --leave-day: 64px;
+    }
+  }
+
+  &__names-col {
+    width: var(--leave-names);
+  }
+
+  @media screen and (max-width: 599px) {
+    --leave-names: 150px;
+    --leave-day: 32px;
   }
 
   th,
   td {
-    min-width: 25px;
+    min-width: 0;
     height: 66px;
     padding: 0;
     border-bottom: 1px solid var(--line);
@@ -189,7 +208,8 @@
   tr > th:first-child {
     position: sticky;
     left: 0;
-    min-width: 200px;
+    min-width: 0;
+    overflow: hidden;
     padding: 0.5rem 1rem;
     background: var(--surface);
     font-size: 0.875rem;
@@ -197,9 +217,6 @@
     text-align: left;
     z-index: 1;
 
-    @media screen and (max-width: 599px) {
-      min-width: 150px;
-    }
   }
 
   thead tr > th:first-child {
@@ -447,6 +464,20 @@
     &__search.is-narrow,
     &__select {
       flex: 1 1 100%;
+    }
+
+    // the month switcher fits the phone: the title takes what is left
+    &__move {
+      flex: 1 1 100%;
+      min-width: 0;
+      gap: 4px;
+    }
+
+    &__title {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 1.125rem;
+      text-align: center;
     }
   }
 }

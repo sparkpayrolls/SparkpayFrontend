@@ -1,8 +1,8 @@
-import { Options } from '../AskHr/options.component';
 import { GlyphButton } from '../Onboarding/onboarding-frame.component';
 import { useRef } from 'react';
 import { LetterBlock, LetterField } from 'src/api/types';
 import { blockText, moveBlock, toBlock } from './letter.helpers';
+import { Dropdown } from '@/components/Controls';
 
 const BLOCK_TYPES: { value: LetterBlock['type']; label: string }[] = [
   { value: 'heading', label: 'Heading' },
@@ -74,34 +74,29 @@ export const LetterEditor = ({ blocks, fields, onChange }: ILetterEditor) => {
               </span>
             </div>
             <div className="letter-part__tools">
-              <select
-                aria-label={`${name}: type`}
+              <Dropdown
+                label={`${name}: type`}
+                hideLabel
                 value={block.type}
-                onChange={(e) =>
+                options={BLOCK_TYPES}
+                onChange={(next) =>
                   replace(
                     index,
-                    toBlock(
-                      e.target.value as LetterBlock['type'],
-                      blockText(block),
-                    ),
+                    toBlock(next as LetterBlock['type'], blockText(block)),
                   )
                 }
-              >
-                <Options options={BLOCK_TYPES} />
-              </select>
-              <select
-                aria-label={`${name}: insert a field`}
+              />
+              <Dropdown
+                label={`${name}: insert a field`}
+                hideLabel
                 value=""
-                onChange={(e) => insertField(index, e.target.value)}
-              >
-                <option value="">Insert a field</option>
-                <Options
-                  options={fields.map(({ field, label }) => ({
-                    value: field,
-                    label,
-                  }))}
-                />
-              </select>
+                placeholder="Insert a field"
+                options={fields.map(({ field, label }) => ({
+                  value: field,
+                  label,
+                }))}
+                onChange={(next) => insertField(index, next)}
+              />
             </div>
             <textarea
               className="hr-text"

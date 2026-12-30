@@ -2,11 +2,12 @@
 import { LookIcon } from '@/components/Icon/look-icon.component';
 import classNames from 'classnames';
 import Image from 'next/image';
-import { ChangeEvent, PropsWithChildren, useState } from 'react';
+import { PropsWithChildren, useState } from 'react';
 import { Util } from 'src/helpers/util';
 import search_icon from '../../../public/svgs/search-icon.svg';
 import { Button } from '../Button/Button.component';
-import { SelectInput } from '../Input/seletct-input';
+import { Pages, SkeletonRows, TableMessage } from '../Controls';
+import { perPageChoices } from '../Pagination/pagination.component';
 import { IKebabItem, KebabMenu } from '../KebabMenu/KebabMenu.component';
 import { ITable, ITablePagination, ITablev2, ITR } from '../types';
 import { Dropdown } from 'antd';
@@ -28,99 +29,30 @@ export const TR = (props: PropsWithChildren<ITR>) => {
   );
 };
 
-const TablePagination = (props: ITablePagination) => {
-  if (props.total < 11) {
-    return null;
-  }
-
-  const refresh = (page: number, perPage: number, all?: boolean) => {
-    props.refresh && props.refresh(page, perPage, all);
-    props.refreshV2 && props.refreshV2({ page, limit: perPage, all });
-  };
-
-  const handlePerPageSelect = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    if (value === 'all') {
-      return refresh(1, props.perPage, true);
-    }
-    const numberOfPages = Math.ceil(props.total / +value);
-    const newPage = props.page > numberOfPages ? numberOfPages : props.page;
-
-    refresh(newPage, +value);
+/** V-19: the shared Pages under the table, with the same refresh as before. */
+const TablePagination = (
+  props: ITablePagination & { noun: string; nounOne?: string },
+) => {
+  const refresh = (page: number, perPage: number) => {
+    props.refresh && props.refresh(page, perPage);
+    props.refreshV2 && props.refreshV2({ page, limit: perPage });
   };
 
   return (
-    <div className="table-component__pagination">
-      <div className="table-component__pagination--page-summary">
-        <span>Showing</span> Page {props.page} of {props.pageCount}
-      </div>
-
-      <div className="table-component__pagination--per-page d-flex align-items-center">
-        <span>Items per page: </span>
-        <SelectInput
-          options={[{ value: '10' }, { value: '100' }, { value: '1000' }]}
-          displayValue="value"
-          actualValue="value"
-          onChange={handlePerPageSelect}
-          selected={{ value: String(props.perPage) }}
-          dropTop
-        />
-      </div>
-
-      <div className="table-component__pagination--btns">
-        <button
-          disabled={!props.hasPrevPage}
-          onClick={() => refresh(props.previousPage || 1, props.perPage)}
-          className="prev"
-        >
-          Prev
-        </button>
-        <button
-          onClick={() => refresh(1, props.perPage)}
-          disabled={props.page === 1}
-        >
-          1
-        </button>
-        {props.page - 3 > 0 && <button>...</button>}
-        {props.page === props.pageCount && props.pageCount > 3 && (
-          <button onClick={() => refresh(props.page - 2, props.perPage)}>
-            {props.page - 2}
-          </button>
-        )}
-        {props.page - 2 > 0 && props.page !== props.pageCount - 2 && (
-          <button onClick={() => refresh(props.page - 1, props.perPage)}>
-            {props.page - 1}
-          </button>
-        )}
-        {props.page - 1 > 0 && props.page + 1 <= props.pageCount && (
-          <button disabled>{props.page}</button>
-        )}
-        {props.page + 2 <= props.pageCount && props.page !== 3 && (
-          <button onClick={() => refresh(props.page + 1, props.perPage)}>
-            {props.page + 1}
-          </button>
-        )}
-        {props.page === 1 && props.pageCount > 3 && (
-          <button onClick={() => refresh(3, props.perPage)}>3</button>
-        )}
-        {props.page + 3 <= props.pageCount && <button>...</button>}
-        {props.pageCount !== 1 && (
-          <button
-            onClick={() => refresh(props.pageCount, props.perPage)}
-            disabled={props.page === props.pageCount}
-          >
-            {props.pageCount}
-          </button>
-        )}
-        <button
-          className="next"
-          onClick={() => refresh(props.nextPage || 1, props.perPage)}
-          disabled={!props.hasNextPage}
-        >
-          Next
-        </button>
-      </div>
-    </div>
+    <Pages
+      className="table-component__pagination"
+      page={props.page}
+      perPage={props.perPage}
+      total={props.total}
+      noun={props.noun}
+      nounOne={props.nounOne}
+      perPageChoices={perPageChoices(props.perPage)}
+      onPage={(page) => refresh(page, props.perPage)}
+      onPerPage={(perPage) => {
+        const numberOfPages = Math.max(1, Math.ceil(props.total / perPage));
+        refresh(Math.min(props.page, numberOfPages), perPage);
+      }}
+    />
   );
 };
 
@@ -137,10 +69,17 @@ export const Table = (props: ITable) => {
   const refresh = (page?: number, perPage?: number, all?: boolean) => {
     props.refresh && props.refresh(page, perPage, search, all);
   };
+  // a search that finds nobody offers to clear it, from the first page
+  const clearSearch = () => {
+    setSearch('');
+    if (props.refreshV2) props.refreshV2({ search: '', page: 1 });
+    else props.refresh && props.refresh(1, undefined, '');
+  };
 
   const menu = (
     <SearchForm
       placeholder="Search by name"
+      value={search}
       onChange={(event) => {
         setSearch(event.target.value);
         if (props.refreshV2)
@@ -183,6 +122,7 @@ export const Table = (props: ITable) => {
               <div className="table-component__search">
                 <SearchForm
                   placeholder="Search by name"
+                  value={search}
                   onChange={(event) => {
                     setSearch(event.target.value);
                     if (props.refreshV2)
@@ -225,7 +165,6 @@ export const Table = (props: ITable) => {
             <IF condition={props.kebabMenuItems?.length}>
               <div
                 style={{
-                  padding: '0.2rem',
                   border: '1px solid var(--field)',
                   borderRadius: '4px',
                 }}
@@ -323,24 +262,103 @@ export const Table = (props: ITable) => {
           {props.children()}
         </table>
         {props.isEmpty && (
-          <div className="table-component__empty-state">
-            <FileStorageSVG />
-            <span className="table-component__empty-state--text">
-              {props.isLoading
-                ? 'Getting data'
-                : props.emptyStateText ?? 'No data'}
-            </span>
-          </div>
+          <TableStates
+            loading={!!props.isLoading}
+            failed={!!props.loadFailed}
+            filtered={props.isFiltered ?? !!search}
+            emptyText={props.emptyStateText}
+            onRetry={props.onRetry}
+            onClearFilters={props.onClearFilters ?? clearSearch}
+          />
         )}
       </div>
 
-      {props.paginationMeta && !props.isEmpty && (
+      {props.paginationMeta && !props.isEmpty && !props.loadFailed && (
         <TablePagination
           {...props.paginationMeta}
+          noun={props.pageNoun || props.selectAllNoun || 'results'}
           refresh={refresh}
           refreshV2={props.refreshV2}
         />
       )}
+    </div>
+  );
+};
+
+/**
+ * V-19: what an empty table says. Loading shows grey bars; could not load
+ * offers Try again; a filter that finds nobody offers Clear the filters;
+ * otherwise the list has nothing yet.
+ */
+const TableStates = ({
+  loading,
+  failed,
+  filtered,
+  emptyText,
+  onRetry,
+  onClearFilters,
+}: {
+  loading: boolean;
+  failed: boolean;
+  filtered: boolean;
+  emptyText?: string;
+  onRetry?(): void;
+  onClearFilters?(): void;
+}) => {
+  if (loading) {
+    return (
+      <div className="table-component__empty-state" role="status">
+        <span className="sr-only">Getting data</span>
+        <table aria-hidden="true" className="table-component__skeleton">
+          <tbody>
+            <SkeletonRows columns={4} rows={5} />
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+  if (failed) {
+    return (
+      <TableMessage
+        alert
+        title="This list did not load"
+        text="Check your connection and try again."
+        action={
+          onRetry && (
+            <button type="button" className="button button--secondary" onClick={onRetry}>
+              Try again
+            </button>
+          )
+        }
+      />
+    );
+  }
+  if (filtered) {
+    return (
+      <TableMessage
+        title="Nobody matches"
+        text="Try another search or clear the filters."
+        action={
+          onClearFilters && (
+            <button
+              type="button"
+              className="button button--secondary"
+              onClick={onClearFilters}
+            >
+              Clear the filters
+            </button>
+          )
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="table-component__empty-state">
+      <FileStorageSVG />
+      <span className="table-component__empty-state--text">
+        {emptyText ?? 'Nothing here yet'}
+      </span>
     </div>
   );
 };

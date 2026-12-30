@@ -8,7 +8,7 @@ import { Pagination } from '../Pagination/pagination.component';
 import { InputV2 } from '../Input/Input.component';
 import { SelectInput } from '../Input/seletct-input';
 import { StatusChip } from '../StatusChip/status-chip.component';
-import { Switch } from 'antd';
+import { Switch } from '@/components/Controls';
 import { useRemittanceEmployeesTabContext } from './organization-hooks';
 import { usePFAs } from 'src/helpers/hooks/use-org-details';
 
@@ -195,12 +195,10 @@ export const EmployeesPensionViewTab = () => {
 
                       <Switch
                         className="organization-menu__dropdown__item__switch"
+                        label={`Pension for ${employee.firstname} ${employee.lastname}`}
                         checked={(employee.pension?.amount || 0) > 0}
-                        loading={
-                          employeeLoading[`${employee.id}_statutoryDeductions`]
-                        }
                         disabled={
-                          employeeLoading[`${employee.id}_statutoryDeductions`]
+                          !!employeeLoading[`${employee.id}_statutoryDeductions`]
                         }
                         onChange={updateStatus(employee, 'pension')}
                       />
@@ -223,7 +221,9 @@ export const EmployeesPensionViewTab = () => {
         />
       )}
 
-      <Pagination refresh={setParams} meta={data?.meta} />
+      <Pagination
+            noun="employees"
+            nounOne="employee" refresh={setParams} meta={data?.meta} />
     </div>
   );
 };

@@ -35,6 +35,7 @@ export const OrganizationTable = (props: IOrganizationTable) => {
   return (
     <div className="organization-table">
       <Table
+        pageNoun="organisations"
         title={`${paginationMeta.total} ${Util.pluraliseTitle(
           'Organisation',
           paginationMeta.total,

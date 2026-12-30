@@ -175,7 +175,9 @@ const ApprovalsPage: NextPage = () => {
           {!loading && !loadError && requests.length === 0 && (
             <TableEmptyState text={emptyText} />
           )}
-          <Pagination meta={meta} refresh={(next) => setPage(next)} />
+          <Pagination
+            noun="requests"
+            nounOne="request" meta={meta} refresh={(next) => setPage(next)} />
           <Drawer
             visible={!!open}
             onClose={() => setOpen(null)}

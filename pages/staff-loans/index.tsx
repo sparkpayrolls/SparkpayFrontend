@@ -217,6 +217,8 @@ const StaffLoansPage: NextPage = () => {
             />
           )}
           <Pagination
+            noun="loans"
+            nounOne="loan"
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>

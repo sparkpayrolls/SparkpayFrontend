@@ -15,6 +15,7 @@ import {
   personName,
   toProfilePayload,
 } from './employment-profile.helpers';
+import { Dropdown } from '@/components/Controls';
 
 type IEmploymentProfileModal = {
   /** Edit this profile; leave out to add a new one. */
@@ -192,23 +193,21 @@ export const EmploymentProfileForm = ({
           </Select.Option>
         ))}
       </Select>
-      <label className="leave__field">
-        Gender
-        <span className="leave__hint">
-          Only HR and the employee see this. Leave policies for women or men
-          only use it.
-        </span>
-        <select
-          name="gender"
+      <div className="leave__field">
+        <Dropdown<Gender | ''>
+          label="Gender"
+          size="form"
           value={gender || ''}
           disabled={gender === undefined}
-          onChange={(e) => setGender(e.target.value as Gender | '')}
-        >
-          <option value="">Not set</option>
-          <option value="female">Female</option>
-          <option value="male">Male</option>
-        </select>
-      </label>
+          hint="Only HR and the employee see this. Leave policies for women or men only use it."
+          options={[
+            { value: '', label: 'Not set' },
+            { value: 'female', label: 'Female' },
+            { value: 'male', label: 'Male' },
+          ]}
+          onChange={(next) => setGender(next)}
+        />
+      </div>
       {error && (
         <p className="text__text-sm text__danger" role="alert">
           {error}

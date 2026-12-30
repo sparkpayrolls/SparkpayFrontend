@@ -27,7 +27,6 @@ import {
   TICKET_CHIPS,
   topicLabel,
 } from '@/components/AskHr/ask-hr.helpers';
-import { Options } from '@/components/AskHr/options.component';
 import { TicketReply } from '@/components/AskHr/ticket-reply.component';
 import { useAdministrators } from '@/components/AskHr/use-administrators';
 import { Button } from '@/components/Button/Button.component';
@@ -35,6 +34,7 @@ import { TableEmptyState } from '@/components/EmptyState/table-emptystate.compon
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { openInNewTab } from '@/components/HrDocument/hr-document.helpers';
+import { Dropdown } from '@/components/Controls';
 
 const TicketPage: NextPage = () => {
   const enabled = isFeatureOn('askHr');
@@ -171,17 +171,16 @@ const TicketPage: NextPage = () => {
                 />
                 {canAnswer && (
                   <div className="onboarding-fields hr-side-fields">
-                    <label className="ask-hr__field">
-                      Given to
-                      <select
+                    <div className="ask-hr__field">
+                      <Dropdown
+                        label="Given to"
+                        size="form"
                         value={owner?.id || ''}
                         disabled={busy}
-                        onChange={(e) => assign(e.target.value || null)}
-                      >
-                        <option value="">Nobody yet</option>
-                        <Options options={people} />
-                      </select>
-                    </label>
+                        options={[{ value: '', label: 'Nobody yet' }, ...people]}
+                        onChange={(next) => assign(next || null)}
+                      />
+                    </div>
                     {administrator && owner?.id !== administrator.id && (
                       <button
                         type="button"
@@ -193,18 +192,16 @@ const TicketPage: NextPage = () => {
                       </button>
                     )}
                     {ticket.stage && (
-                      <label className="ask-hr__field">
-                        Stage (the employee is told)
-                        <select
+                      <div className="ask-hr__field">
+                        <Dropdown
+                          label="Stage (the employee is told)"
+                          size="form"
                           value={ticket.stage}
                           disabled={busy}
-                          onChange={(e) =>
-                            setStage(e.target.value as GrievanceStage)
-                          }
-                        >
-                          <Options options={STAGE_OPTIONS} />
-                        </select>
-                      </label>
+                          options={STAGE_OPTIONS}
+                          onChange={(next) => setStage(next as GrievanceStage)}
+                        />
+                      </div>
                     )}
                   </div>
                 )}

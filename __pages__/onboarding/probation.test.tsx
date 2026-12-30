@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { openDropdown, setField } from '../../test/dropdown';
 import NiceModal from '@ebay/nice-modal-react';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
@@ -159,17 +160,13 @@ describe('Probation (M07-08)', () => {
     press('Save decision');
     expect(screen.getByText('Choose one.')).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Extend probation'));
-    fireEvent.change(screen.getByLabelText('New review date'), {
-      target: { value: '2090-06-03' },
-    });
+    setField('New review date', '2090-06-03');
     press('Save decision');
     expect(screen.getByText(/Choose a day after today/)).toBeInTheDocument();
     expect(screen.getByText('Say why it is extended.')).toBeInTheDocument();
     expect(api.decideProbation).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText('New review date'), {
-      target: { value: '2090-07-03' },
-    });
+    setField('New review date', '2090-07-03');
     fireEvent.change(screen.getByLabelText(/Reason \(the employee/), {
       target: { value: ' More training ' },
     });
@@ -201,10 +198,9 @@ describe('Probation (M07-08)', () => {
     fireEvent.click(screen.getByLabelText('End employment'));
     expect(screen.getByText(/We do not message them/)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Confirm them in the job'));
+    openDropdown(/Letter \(optional\)/);
     await screen.findByRole('option', { name: 'Confirmation letter' });
-    fireEvent.change(screen.getByLabelText(/Letter \(optional\)/), {
-      target: { value: 'template-1' },
-    });
+    setField(/Letter \(optional\)/, 'template-1');
     press('Save decision');
     expect(
       await screen.findByText(/Someone has already decided this/),
@@ -223,11 +219,11 @@ describe('Probation (M07-08)', () => {
     );
     const box = screen.getByLabelText('Months');
     expect(box).toHaveValue('3');
-    fireEvent.change(box, { target: { value: '30' } });
+    setField(box, '30');
     press('Save length');
     expect(screen.getByText(/months from 1 to 24/)).toBeInTheDocument();
     expect(api.saveProbationSettings).not.toHaveBeenCalled();
-    fireEvent.change(box, { target: { value: '' } });
+    setField(box, '');
     press('Save length');
     await waitFor(() =>
       expect(api.saveProbationSettings).toHaveBeenCalledWith({ months: null }),

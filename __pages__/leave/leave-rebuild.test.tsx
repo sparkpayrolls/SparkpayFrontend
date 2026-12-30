@@ -51,7 +51,7 @@ import LeavePage from '../../pages/leave';
 import BalancesPage from '../../pages/leave/balances';
 import CalendarPage from '../../pages/leave/calendar';
 import PoliciesPage from '../../pages/leave/policies';
-import { chosen, pick, settle } from '../../test/dropdown';
+import { chosen, pick, settle, setField } from '../../test/dropdown';
 import { renderWithStore } from '../../test/render-with-store';
 
 jest.mock('src/api', () => ({
@@ -540,12 +540,8 @@ describe('Policies (M04-07)', () => {
       events: { on: jest.fn(), off: jest.fn() },
     });
     show(<PoliciesPage />);
-    fireEvent.change(await screen.findByLabelText(/^Name/), {
-      target: { value: 'Maternity leave' },
-    });
-    fireEvent.change(screen.getByLabelText(/^Days a year/), {
-      target: { value: '84' },
-    });
+    setField(await screen.findByLabelText(/^Name/), 'Maternity leave');
+    setField(/^Days a year/, '84');
     await pick('Who can take it', 'Women only');
     expect(
       await screen.findByText('This leave is for women.', {}, { timeout: 2000 }),
@@ -562,9 +558,7 @@ describe('Policies (M04-07)', () => {
     ).toBeInTheDocument();
     expect(api.createPolicy).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText(/^Days below zero allowed/), {
-      target: { value: '5' },
-    });
+    setField(/^Days below zero allowed/, '5');
     fireEvent.click(screen.getByRole('button', { name: 'Save policy' }));
     await waitFor(() => expect(api.createPolicy).toHaveBeenCalled());
     expect(api.createPolicy.mock.calls[0][0]).toMatchObject({
@@ -660,9 +654,7 @@ describe('Requests (M04-09)', () => {
     await pick('Status', 'Away now');
     await pick('Department', 'Sales');
     await pick('Leave type', 'Sick');
-    fireEvent.change(screen.getByLabelText('Find an employee'), {
-      target: { value: 'Chi' },
-    });
+    setField('Find an employee', 'Chi');
     await waitFor(() =>
       expect(api.getRequests).toHaveBeenLastCalledWith({
         page: 1,
@@ -781,9 +773,7 @@ describe('The review panel (M04-09)', () => {
     ).toBeInTheDocument();
     expect(approvals.reject).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText(/^Message to Ada/), {
-      target: { value: 'We are short that week.' },
-    });
+    setField(/^Message to Ada/, 'We are short that week.');
     fireEvent.click(screen.getByRole('button', { name: 'Do not approve' }));
     await waitFor(() =>
       expect(approvals.reject).toHaveBeenCalledWith(
@@ -934,8 +924,8 @@ describe('Record leave with a cover person and a document (M04-09)', () => {
     render(<RecordLeaveForm onDone={onDone} />);
     fireEvent.click(screen.getByRole('button', { name: /Who is it for/ }));
     await pick('Leave', /Annual leave/);
-    fireEvent.change(screen.getByLabelText('First day'), { target: { value: '2027-05-03' } });
-    fireEvent.change(screen.getByLabelText('Last day'), { target: { value: '2027-05-05' } });
+    setField('First day', '2027-05-03');
+    setField('Last day', '2027-05-05');
     await pick('Who will cover (optional)', 'Bola Adeyemi');
     expect(chosen('Who will cover (optional)')).toBe('Bola Adeyemi');
     fireEvent.click(await screen.findByLabelText('They do not have it yet'));
@@ -1173,9 +1163,7 @@ describe('Balances (M04-10, redrawn)', () => {
     await screen.findByRole('row', { name: /Ada Obi/ });
     api.getBalanceRows.mockResolvedValue({ rows: [], total: 0 });
     await pick('Department', 'Sales');
-    fireEvent.change(screen.getByLabelText('Find an employee'), {
-      target: { value: 'Adamu' },
-    });
+    setField('Find an employee', 'Adamu');
     expect(await screen.findByText('Nobody matches')).toBeInTheDocument();
     expect(
       await screen.findByText('No employee is called "Adamu" in Sales.'),
@@ -1274,6 +1262,10 @@ describe('Calendar (M04-10, redrawn)', () => {
     const bar = adaRow.querySelector('.leave-month__bar.is-waiting');
     expect(bar?.closest('td')).toHaveAttribute('colspan', '3');
     expect(adaRow).toHaveTextContent('Annual (Waiting)');
+    // one column a day, all the same width, so the 31st is never cut off
+    const table = screen.getByRole('region', { name: 'People with leave' }).querySelector('table');
+    expect(table?.querySelectorAll('col.leave-month__day-col')).toHaveLength(31);
+    expect(table?.style.minWidth).toBe('calc(var(--leave-names) + 31 * var(--leave-day))');
     // the order the server sends: waiting first
     const rows = screen.getAllByRole('row').slice(2);
     expect(rows[0]).toHaveTextContent('Ada Obi');
@@ -1341,10 +1333,10 @@ describe('Requests and policies use the shared parts (redrawn)', () => {
     ]);
     show(<PoliciesPage />);
     expect(await screen.findByRole('heading', { name: '2 policies' })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Find a policy'), { target: { value: 'sick' } });
+    setField('Find a policy', 'sick');
     expect(await screen.findByRole('heading', { name: '1 policy' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Annual leave' })).toBeNull();
-    fireEvent.change(screen.getByLabelText('Find a policy'), { target: { value: 'zzz' } });
+    setField('Find a policy', 'zzz');
     expect(await screen.findByText('No policy is called "zzz".')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Upload leave rules' })).toBeInTheDocument();
   });
@@ -1376,7 +1368,7 @@ describe('HR changes the dates (M04-09)', () => {
     render(<LeaveReview requestId="leave-1" canWrite />);
     fireEvent.click(await screen.findByRole('button', { name: 'Change dates' }));
     expect(screen.getByText('The new dates are agreed straight away.')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Last day'), { target: { value: '2027-01-13' } });
+    setField('Last day', '2027-01-13');
     expect(await screen.findByText('3 working days Back on January 14, 2027.')).toBeInTheDocument();
     expect(api.previewRequest).toHaveBeenLastCalledWith({
       from: '2027-01-11',
@@ -1417,7 +1409,7 @@ describe('HR changes the dates (M04-09)', () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Save new dates' }));
     expect(await screen.findByText('Choose different dates.')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('First day'), { target: { value: '2027-01-12' } });
+    setField('First day', '2027-01-12');
     fireEvent.click(screen.getByRole('button', { name: 'Save new dates' }));
     expect(await screen.findByText(/not enough days left/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save new dates' })).toBeInTheDocument();
@@ -1525,7 +1517,7 @@ describe('Gender on the employment profile (M04-07)', () => {
     const gender = screen.getByLabelText(/^Gender/);
     await waitFor(() => expect(gender).toHaveValue('female'));
     expect(screen.getByText(/Only HR and the employee see this/)).toBeInTheDocument();
-    fireEvent.change(gender, { target: { value: '' } });
+    setField(gender, '');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(profiles.updateProfile).toHaveBeenCalledWith(

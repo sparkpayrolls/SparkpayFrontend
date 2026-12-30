@@ -51,14 +51,15 @@ const NavBadge = ({ text, color = 'red' }: INavBadge) => (
 export const DashboardNavigationListItem = (
   props: IDashboardNavigationListItem,
 ) => {
+  const isHere = new RegExp(props.match, 'i').test(props.router.pathname);
   const className = classNames('dashboard-navigation__link', {
-    active: new RegExp(props.match, 'gi').test(props.router.pathname),
+    active: isHere,
   });
 
   return (
     <li className="dashboard-navigation__list-item">
       <Link href={props.href}>
-        <a className={className}>
+        <a className={className} aria-current={isHere ? 'page' : undefined}>
           <div className="flex items-center">
             <NavIcon {...props} />
           </div>

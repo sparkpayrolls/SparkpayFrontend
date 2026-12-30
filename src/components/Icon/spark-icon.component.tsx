@@ -111,7 +111,7 @@ export const SparkIcon = ({ name }: { name: SparkIconName }) => {
 
   return (
     <svg width={24} height={24} viewBox="0 0 24 24" fill="none" aria-hidden>
-      {soft && <path d={soft} fill="currentColor" opacity={0.32} />}
+      {soft && <path d={soft} fill="currentColor" opacity={0.5} />}
       {solid && <path d={solid} fill="currentColor" fillRule="evenodd" />}
       {line && (
         <path

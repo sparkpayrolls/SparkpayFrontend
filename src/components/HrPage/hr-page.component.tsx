@@ -2,7 +2,7 @@ import { PropsWithChildren, ReactNode } from 'react';
 import { HrDocument } from 'src/api/types';
 import { Util } from 'src/helpers/util';
 import { useAppSelector } from 'src/redux/hooks';
-import { Options } from '../AskHr/options.component';
+import { Dropdown } from '../Controls';
 import {
   PageFrame,
   PageTab,
@@ -213,6 +213,7 @@ type IHrFilter = {
   onChange(value?: string): void;
 };
 
+/** A filter above a list: the shared dropdown, showing what is chosen. */
 export const HrFilter = ({
   label,
   all,
@@ -220,16 +221,15 @@ export const HrFilter = ({
   options,
   onChange,
 }: IHrFilter) => (
-  <label className="hr-filter">
-    {label}
-    <select
+  <div className="hr-filter">
+    <Dropdown
+      label={label}
+      hideLabel
       value={value || ''}
-      onChange={(e) => onChange(e.target.value || undefined)}
-    >
-      <option value="">{all}</option>
-      <Options options={options} />
-    </select>
-  </label>
+      options={[{ value: '', label: all }, ...options]}
+      onChange={(next) => onChange(next || undefined)}
+    />
+  </div>
 );
 
 /** A few numbers side by side. */

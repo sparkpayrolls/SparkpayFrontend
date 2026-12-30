@@ -110,6 +110,8 @@ const OnboardingTemplatesPage: NextPage = () => {
           )}
           {status === 'failed' && <Button label="Try again" onClick={load} />}
           <Pagination
+            noun="templates"
+            nounOne="template"
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>

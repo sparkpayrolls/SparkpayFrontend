@@ -157,6 +157,8 @@ const SpeakUpPage: NextPage = () => {
             />
           )}
           <Pagination
+            noun="reports"
+            nounOne="report"
             meta={meta}
             perPageItems={['20', '50', '100']}
             refresh={({ page, perPage }) =>

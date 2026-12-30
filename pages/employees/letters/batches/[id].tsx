@@ -170,6 +170,8 @@ const LetterBatchPage: NextPage = () => {
           </div>
           <LetterTable letters={letters} loading={false} />
           <Pagination
+            noun="letters"
+            nounOne="letter"
             meta={meta}
             perPageItems={['50', '100']}
             refresh={({ page, perPage }) =>
