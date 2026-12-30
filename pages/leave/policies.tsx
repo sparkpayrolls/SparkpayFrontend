@@ -40,6 +40,7 @@ import { LeaveFrame } from '@/components/HrPage/hr-page.component';
 import { Glyph } from '@/components/Onboarding/onboarding-frame.component';
 import { LeavePolicyAbout } from '@/components/Leave/leave-policy-about.component';
 import { LeaveRulesModal } from '@/components/Leave/leave-rules-modal.component';
+import { LeaveApproversModal } from '@/components/Leave/leave-approvers-modal.component';
 import { MissingGenderModal } from '@/components/Leave/missing-gender-modal.component';
 import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
@@ -246,6 +247,13 @@ const LeavePoliciesPage: NextPage = () => {
           tab="policies"
           action={
             <div className="leave-actions">
+              <IconButton
+                icon="user-cog"
+                label="Who approves leave"
+                onClick={() =>
+                  NiceModal.show(LeaveApproversModal, { canChange })
+                }
+              />
               <IconButton
                 icon="file-text"
                 label={canChange ? 'Upload leave rules' : 'Leave rules'}

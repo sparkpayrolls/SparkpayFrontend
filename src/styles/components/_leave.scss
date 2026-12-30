@@ -891,10 +891,21 @@
       background: var(--error-text);
       color: var(--on-brand);
     }
+
+    // M04-13: passed over or closed by HR, so never decided here
+    .is-skipped & {
+      background: transparent;
+      border: 2px dashed var(--line-strong);
+      color: var(--muted);
+    }
   }
 
   &__label {
     font-weight: 600;
+
+    .is-skipped & {
+      color: var(--muted);
+    }
   }
 
   &__comment {
