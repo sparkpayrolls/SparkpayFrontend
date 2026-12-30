@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
@@ -18,6 +19,28 @@ import { Button } from '@/components/Button/Button.component';
 import { personName } from '@/components/EmploymentProfile/employment-profile.helpers';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { FormError } from '@/components/Shared/form-error.component';
+import Logo from '../../../public/svgs/logo.svg';
+
+/** Paper is white: the dark theme is taken off while the browser prints. */
+const usePrintInLight = () =>
+  useEffect(() => {
+    const page = document.documentElement;
+    let theme: string | null = null;
+    const before = () => {
+      theme = page.getAttribute('data-theme');
+      page.removeAttribute('data-theme');
+    };
+    const after = () => {
+      if (theme) page.setAttribute('data-theme', theme);
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
 
 /**
  * One request on paper, without the menu. The browser saves it as a PDF, so a
@@ -28,6 +51,7 @@ const TicketExportPage: NextPage = () => {
   const id = useRouter().query.id as string | undefined;
   const [request, setRequest] = useState<TicketExport | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
+  usePrintInLight();
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -46,7 +70,6 @@ const TicketExportPage: NextPage = () => {
   if (!enabled) return <FeatureOff />;
 
   const facts = request && [
-    ['Employer', request.company],
     ['Employee', personName(request.employee)],
     ['Topic', topicLabel(request.topic)],
     ['Sent', formatTime(request.createdAt)],
@@ -89,9 +112,12 @@ const TicketExportPage: NextPage = () => {
         )}
       </div>
       {request && facts && (
-        <article>
-          <p>Confidential</p>
-          <h1 className="ask-hr__title">{request.subject}</h1>
+        <article className="ask-hr-export__paper">
+          <header className="ask-hr-export__brand">
+            <strong>{request.company}</strong>
+            <span>Confidential</span>
+          </header>
+          <h1 className="ask-hr-export__title">{request.subject}</h1>
           <dl className="ask-hr-export__facts">
             {facts.map(([label, value]) => (
               <div key={label}>
@@ -144,6 +170,10 @@ const TicketExportPage: NextPage = () => {
             {request.exportedBy && ` by ${request.exportedBy}`}. Times are in
             the time zone of the computer that made this copy.
           </p>
+          <footer className="ask-hr-export__foot">
+            {/* loaded at once, so it is there when the page is printed */}
+            <Image src={Logo} alt="SparkPay" width={84} height={24} priority />
+          </footer>
         </article>
       )}
     </main>
