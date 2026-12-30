@@ -47,10 +47,13 @@ export const ApprovalDetails = ({
   request,
   canDecide,
   onDecided,
+  canSeePay = false,
 }: {
   request: ApprovalRequest;
   canDecide: boolean;
   onDecided: Dispatch<ApprovalRequest>;
+  /** M04-12: Payroll read; a leave allowance shows only then */
+  canSeePay?: boolean;
 }) => {
   const [comment, setComment] = useState('');
   const [declining, setDeclining] = useState(false);
@@ -58,9 +61,6 @@ export const ApprovalDetails = ({
   const [missingReason, setMissingReason] = useState(false);
   const [saving, setSaving] = useState(false);
   const pending = request.status === 'pending';
-  const administrator = useAppSelector((state) => state.administrator);
-  // M04-12: the leave allowance is pay
-  const canSeePay = Util.canActivate([['Payroll', 'read']], administrator);
 
   const decide = async (decision: 'approve' | 'reject') => {
     setError(null);

@@ -469,21 +469,25 @@ describe('Where leave allowance shows (M04-12)', () => {
     createdAt: '2027-01-02T09:00:00.000Z',
     updatedAt: '2027-01-02T09:00:00.000Z',
   } as unknown as ApprovalRequest;
-  const drawer = (groups: [string, 'read' | 'write'][]) =>
-    renderWithStore(
-      <ApprovalDetails request={approval} canDecide={false} onDecided={jest.fn()} />,
-      { user, administrator: withGroups(groups) } as never,
+  const drawer = (canSeePay: boolean) =>
+    render(
+      <ApprovalDetails
+        request={approval}
+        canDecide={false}
+        onDecided={jest.fn()}
+        canSeePay={canSeePay}
+      />,
     );
 
   it('shows it in the Approvals drawer only with payroll read', async () => {
     api.getRequest.mockResolvedValue(request);
-    const { unmount } = drawer([['Employee', 'write'], ['Payroll', 'read']]);
+    const { unmount } = drawer(true);
     expect(
       await screen.findByRole('region', { name: 'Leave allowance' }),
     ).toHaveTextContent('₦ 120,000 before tax');
     unmount();
 
-    const { container } = drawer([['Employee', 'write']]);
+    const { container } = drawer(false);
     await screen.findByRole('region', { name: 'Leave' });
     expect(screen.queryByRole('region', { name: 'Leave allowance' })).toBeNull();
     expect(container.textContent).not.toContain('120,000');
