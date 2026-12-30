@@ -797,6 +797,13 @@
     &::placeholder {
       color: $n-400;
     }
+
+    &--auto-grow {
+      resize: none;
+      overflow: hidden;
+      min-height: 56px;
+      max-height: 152px;
+    }
   }
 
   &__helper {

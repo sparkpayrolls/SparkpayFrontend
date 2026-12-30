@@ -7,7 +7,10 @@ import {
   FocusEvent,
   InputHTMLAttributes,
   TextareaHTMLAttributes,
+  useCallback,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
 } from 'react';
 
@@ -310,7 +313,11 @@ interface ITextArea {
   labelFor?: string;
   error?: boolean | string;
   helper?: string;
+  autoGrow?: boolean;
+  maxHeight?: number;
 }
+
+const DEFAULT_AUTO_GROW_MAX_HEIGHT = 152;
 
 export const TextArea = (
   props: DetailedHTMLProps<
@@ -319,13 +326,27 @@ export const TextArea = (
   > &
     ITextArea,
 ) => {
-  const { className, label, error, helper, labelFor, ...textAreaProps } = props;
+  const {
+    className,
+    label,
+    error,
+    helper,
+    labelFor,
+    autoGrow,
+    maxHeight = DEFAULT_AUTO_GROW_MAX_HEIGHT,
+    rows,
+    value,
+    onChange,
+    ...textAreaProps
+  } = props;
   const [focused, setFocused] = useState<boolean>(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const textareaClassname = classNames(
     'textarea__textarea',
     {
       'textarea--focused__textarea': focused,
       'textarea--error__textarea': !!error,
+      'textarea__textarea--auto-grow': autoGrow,
     },
     className,
   );
@@ -337,6 +358,32 @@ export const TextArea = (
     'textarea--error': !!error,
   });
 
+  const resizeToContent = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (!textarea || !autoGrow) {
+      return;
+    }
+
+    textarea.style.height = 'auto';
+    const nextHeight = Math.min(textarea.scrollHeight, maxHeight);
+    textarea.style.height = `${nextHeight}px`;
+    textarea.style.overflowY =
+      textarea.scrollHeight > maxHeight ? 'auto' : 'hidden';
+  }, [autoGrow, maxHeight]);
+
+  useLayoutEffect(() => {
+    resizeToContent();
+  }, [resizeToContent, value]);
+
+  useEffect(() => {
+    if (!autoGrow) {
+      return;
+    }
+
+    window.addEventListener('resize', resizeToContent);
+    return () => window.removeEventListener('resize', resizeToContent);
+  }, [autoGrow, resizeToContent]);
+
   return (
     <div className={containerClass}>
       {label && (
@@ -346,6 +393,13 @@ export const TextArea = (
       )}
       <textarea
         {...textAreaProps}
+        ref={textareaRef}
+        rows={autoGrow ? rows || 1 : rows}
+        value={value}
+        onChange={(e) => {
+          onChange && onChange(e);
+          resizeToContent();
+        }}
         onBlur={(e) => {
           props.onBlur && props.onBlur(e);
           setFocused(false);

@@ -13,7 +13,7 @@ import withAuth from 'src/helpers/HOC/withAuth';
 import { useCreatePayrollFormContext } from 'src/helpers/hooks/use-payroll-create-form-context';
 import { usePayrollSummaryPageLogic } from 'src/helpers/hooks/use-payroll-summary-page-logic.hook';
 import { Checkbox } from 'antd';
-import { InputV2 } from '@/components/Input/Input.component';
+import { TextArea } from '@/components/Input/Input.component';
 import { renderSalaryTransferDescription } from 'src/helpers/salary-transfer-description';
 
 const PayrollSummaryPage: NextPage = () => {
@@ -195,11 +195,11 @@ const PayrollSummaryPage: NextPage = () => {
                   </div>
 
                   <div className="payroll-summary__form__input">
-                    <InputV2
+                    <TextArea
                       label="Transfer description"
                       placeholder="Transfer description"
                       name="salaryTransferDescription"
-                      type="text"
+                      autoGrow
                       disabled={isSubmitting}
                       value={values.salaryTransferDescription}
                       onChange={(event) => {
