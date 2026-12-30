@@ -1365,6 +1365,97 @@ export type LiveTimers = {
   }[];
 };
 
+/** M05-11: extra hours become overtime. */
+export type OvertimeDayKind = 'working_day' | 'rest_day' | 'public_holiday';
+
+export type OvertimeClaimType = {
+  id: string;
+  name: string;
+  multiplier: number;
+  days: number;
+  /** the kinds of day this type may pay for */
+  fits: OvertimeDayKind[];
+};
+
+export type OvertimeSettings = {
+  enabled: boolean;
+  normalHours: number;
+  workingDayTypeId: string | null;
+  restDayTypeId: string | null;
+  holidayTypeId: string | null;
+  /** only active hourly claim types */
+  claimTypes: OvertimeClaimType[];
+};
+
+export type OvertimeSettingsInput = Omit<OvertimeSettings, 'claimTypes'>;
+
+export type OvertimeDayState =
+  | 'none'
+  | 'claim'
+  | 'claimed'
+  | 'left_out'
+  | 'already_claimed'
+  | 'no_type'
+  | 'not_covered'
+  | 'no_rate'
+  | 'not_claimable';
+
+export type OvertimeClaimStatus =
+  | 'waiting'
+  | 'approved'
+  | 'paid'
+  | 'declined'
+  | 'withdrawn';
+
+export type OvertimeDay = {
+  date: string;
+  kind: OvertimeDayKind;
+  holiday: string | null;
+  workedSeconds: number;
+  normalSeconds: number;
+  /** rounded down to a quarter of an hour */
+  extraSeconds: number;
+  state: OvertimeDayState;
+  claimHours: number;
+  claimedHours: number;
+  leftOutReason: string | null;
+  /** before tax; null when the viewer may not see amounts */
+  amountKobo: number | null;
+  time: {
+    entryId: string;
+    name: string;
+    seconds: number;
+    how: 'timer' | 'typed' | 'changed';
+    reasons: string[];
+  }[];
+};
+
+export type OvertimeWeek = {
+  week: string;
+  status: TimesheetStatus;
+  normalHours: number;
+  days: OvertimeDay[];
+  claimHours: number;
+  amountKobo: number | null;
+  claims: {
+    id: string;
+    name: string;
+    status: OvertimeClaimStatus;
+    amountKobo: number | null;
+  }[];
+  /**
+   * Days with fewer hours now than an earlier approval claimed. The exact
+   * shape is still to come from the backend; read it with shortfallsOf.
+   */
+  shortfalls?: OvertimeShortfall[];
+};
+
+export type OvertimeShortfall = {
+  date: string;
+  claimedHours: number;
+  hoursNow: number;
+};
+
 export type TimeReport = {
   from: string;
   to: string;
@@ -1390,6 +1481,16 @@ export type TimeReport = {
     week: string;
     status: TimesheetStatus;
     seconds: number;
+  }[];
+  /** M05-11: only while overtime is on for the company */
+  overtime?: {
+    employee: ApprovalPerson;
+    week: string;
+    normalSeconds: number;
+    extraSeconds: number;
+    claims: OvertimeClaimStatus[];
+    /** fewer hours now than were claimed; the name may still change */
+    fewerThanClaimed?: boolean;
   }[];
 };
 

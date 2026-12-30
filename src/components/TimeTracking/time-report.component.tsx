@@ -7,6 +7,10 @@ import { StatusChip } from '../StatusChip/status-chip.component';
 import { TableLayout } from '../Table/table-layout.component';
 import { TableV2 } from '../Table/Table.component';
 import {
+  FEWER_THAN_CLAIMED,
+  OVERTIME_CLAIM_STATUSES,
+} from './overtime.helpers';
+import {
   duration,
   projectName,
   TIMESHEET_STATUSES,
@@ -83,6 +87,51 @@ export const TimeReport = ({ report }: { report: Report }) => (
         </tr>
       ))}
     </Hours>
+    {report.overtime && (
+      // M05-11: only while overtime is on for the company
+      <Hours
+        title="Overtime"
+        heads={['Employee', 'Week', 'Normal hours', 'Extra hours', 'Overtime claim']}
+      >
+        {report.overtime.length === 0 && (
+          <tr>
+            <td colSpan={5}>No overtime in these dates.</td>
+          </tr>
+        )}
+        {report.overtime.map(
+          ({
+            employee,
+            week,
+            normalSeconds,
+            extraSeconds,
+            claims,
+            fewerThanClaimed,
+          }) => (
+            <tr key={`${employee?.id} ${week}`}>
+              <td>{personName(employee)}</td>
+              <td>{weekLabel(week)}</td>
+              <td>{duration(normalSeconds)}</td>
+              <td>{duration(extraSeconds)}</td>
+              <td>
+                {claims.length === 0
+                  ? 'No claim'
+                  : claims.map((status, index) => (
+                      <StatusChip
+                        key={`${status} ${index}`}
+                        {...OVERTIME_CLAIM_STATUSES[status]}
+                      />
+                    ))}
+                {fewerThanClaimed && (
+                  <span className="onboarding-table__note text__danger">
+                    {FEWER_THAN_CLAIMED}
+                  </span>
+                )}
+              </td>
+            </tr>
+          ),
+        )}
+      </Hours>
+    )}
     {report.missing.length > 0 && (
       <>
         <Hours

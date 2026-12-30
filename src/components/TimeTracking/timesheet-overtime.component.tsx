@@ -1,0 +1,168 @@
+import { useCallback, useEffect, useState } from 'react';
+import { $api } from 'src/api';
+import { HttpError } from 'src/api/repo/http.error';
+import { OvertimeWeek } from 'src/api/types';
+import { naira } from '../Claims/claim.helpers';
+import { Button } from '../Button/Button.component';
+import { FormError } from '../Shared/form-error.component';
+import { StatusChip } from '../StatusChip/status-chip.component';
+import { TableLayout } from '../Table/table-layout.component';
+import { TableV2 } from '../Table/Table.component';
+import {
+  dayStateWords,
+  hoursWords,
+  HOW_WORDS,
+  KIND_WORDS,
+  OVERTIME_CLAIM_STATUSES,
+  shortfallsOf,
+} from './overtime.helpers';
+import { HrNotice } from '../HrPage/hr-page.component';
+import { dayLabel, duration } from './timesheet.helpers';
+
+/**
+ * M05-11: a week's hours as the approver sees them: worked, normal, extra,
+ * where the time came from with the reason, and what each day's extra hours
+ * became. Nothing shows while overtime is off for the company.
+ */
+export const TimesheetOvertime = ({ timesheetId }: { timesheetId: string }) => {
+  const [week, setWeek] = useState<OvertimeWeek | null>(null);
+  const [off, setOff] = useState(false);
+  const [failure, setFailure] = useState<unknown>(null);
+
+  const load = useCallback(async () => {
+    setFailure(null);
+    try {
+      setWeek(await $api.timeTracking.getTimesheetOvertime(timesheetId));
+    } catch (thrown) {
+      if (HttpError.parse(thrown).status === 404) {
+        setOff(true);
+        return;
+      }
+      setFailure(thrown);
+    }
+  }, [timesheetId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (off) return null;
+  if (failure) {
+    return (
+      <div className="flex flex-col gap-2">
+        <FormError error={failure} title="Overtime not loaded" />
+        <Button label="Try again" onClick={load} />
+      </div>
+    );
+  }
+  if (!week) return <p role="status">Loading the overtime</p>;
+
+  const days = week.days.filter(
+    (day) => day.workedSeconds > 0 || day.extraSeconds > 0,
+  );
+  const showsMoney = week.amountKobo !== null;
+
+  return (
+    <section aria-label="Overtime" className="timesheet flex flex-col gap-2">
+      <h3 className="timesheet__line">
+        <span>Overtime</span>
+        <span>
+          {hoursWords(week.claimHours)}
+          {showsMoney && week.amountKobo !== null
+            ? `, ${naira(week.amountKobo)} before tax`
+            : ''}
+        </span>
+      </h3>
+      <p className="hr-hint">
+        {`Normal hours: ${hoursWords(week.normalHours)} a day.`}
+      </p>
+      {shortfallsOf(week).length > 0 && (
+        // HR is told; money is never taken back by itself
+        <HrNotice tone="problem">
+          {`Fewer hours than were already claimed: ${shortfallsOf(week)
+            .map(
+              (row) =>
+                `${dayLabel(row.date)}, ${hoursWords(
+                  row.claimedHours,
+                )} claimed, ${hoursWords(row.hoursNow)} now`,
+            )
+            .join('; ')}. Nothing is taken back by itself. Check this with the employee.`}
+        </HrNotice>
+      )}
+      {days.length === 0 ? (
+        <p>No time this week.</p>
+      ) : (
+        <TableLayout>
+          <TableV2>
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Worked</th>
+                <th>Normal</th>
+                <th>Extra</th>
+                <th>Overtime</th>
+              </tr>
+            </thead>
+            <tbody>
+              {days.map((day) => (
+                <tr key={day.date}>
+                  <td>
+                    <span>{dayLabel(day.date)}</span>
+                    <span className="onboarding-table__note">
+                      {day.holiday
+                        ? `${KIND_WORDS[day.kind]}: ${day.holiday}`
+                        : KIND_WORDS[day.kind]}
+                    </span>
+                  </td>
+                  <td>
+                    {duration(day.workedSeconds)}
+                    {day.time.map((piece) => (
+                      <span
+                        key={piece.entryId}
+                        className="onboarding-table__note"
+                      >
+                        {`${piece.name || 'No name'}, ${duration(
+                          piece.seconds,
+                        )}: ${HOW_WORDS[piece.how]}${
+                          piece.reasons.length
+                            ? `. ${piece.reasons.join('. ')}`
+                            : ''
+                        }`}
+                      </span>
+                    ))}
+                  </td>
+                  <td>{duration(day.normalSeconds)}</td>
+                  <td>{duration(day.extraSeconds)}</td>
+                  <td>
+                    <span>{dayStateWords(day)}</span>
+                    {day.claimHours > 0 && (
+                      <span className="onboarding-table__note">
+                        {hoursWords(day.claimHours)}
+                        {day.amountKobo !== null
+                          ? `, ${naira(day.amountKobo)}`
+                          : ''}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </TableV2>
+        </TableLayout>
+      )}
+      {week.claims.length > 0 && (
+        <ul aria-label="Overtime claims" className="timesheet__entries">
+          {week.claims.map((claim) => (
+            <li key={claim.id}>
+              <strong>{claim.name}</strong>{' '}
+              <StatusChip {...OVERTIME_CLAIM_STATUSES[claim.status]} />
+              {claim.amountKobo !== null && (
+                <p>{`${naira(claim.amountKobo)} before tax`}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+};

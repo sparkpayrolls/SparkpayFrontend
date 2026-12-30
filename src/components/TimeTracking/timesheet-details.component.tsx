@@ -4,6 +4,7 @@ import { $api } from 'src/api';
 import { EmployeeTimesheet } from 'src/api/types';
 import { Button } from '../Button/Button.component';
 import { FormError } from '../Shared/form-error.component';
+import { TimesheetOvertime } from './timesheet-overtime.component';
 import {
   dayLabel,
   duration,
@@ -104,6 +105,7 @@ export const TimesheetDetails = ({
             </ul>
           </div>
         ))}
+      <TimesheetOvertime timesheetId={timesheetId} />
       {onReopened && sheet.status === 'approved' && (
         <form onSubmit={reopen} className="onboarding-fields">
           <label className="ask-hr__field">

@@ -21,6 +21,7 @@ import {
 import { OnboardingCard } from '@/components/Onboarding/onboarding-frame.component';
 import { FormError } from '@/components/Shared/form-error.component';
 import { TagEditor } from '@/components/TimeTracking/tag-editor.component';
+import { OvertimeSettingsCard } from '@/components/TimeTracking/overtime-settings.component';
 import { Dropdown } from '@/components/Controls';
 
 const HOURS = Array.from({ length: 24 }, (_, index) => index + 1);
@@ -220,6 +221,11 @@ const TimeTrackingSettingsPage: NextPage = () => {
                 )}
               </fieldset>
             </form>
+          )}
+          {settings && (
+            <div className="onboarding__stack">
+              <OvertimeSettingsCard canEdit={canEdit} />
+            </div>
           )}
         </TimeTrackingFrame>
       )}

@@ -2,6 +2,9 @@ import { HttpRepository } from '../repo/http.repo';
 import {
   EmployeeTimesheet,
   LiveTimers,
+  OvertimeSettings,
+  OvertimeSettingsInput,
+  OvertimeWeek,
   TimeProject,
   TimeProjectInput,
   TimeReport,
@@ -81,6 +84,39 @@ export class TimeTrackingModule extends HttpRepository {
     );
 
     return data;
+  }
+
+  /** M05-11: a 404 means overtime from time is not available. */
+  async getOvertimeSettings() {
+    return (await this.get<OvertimeSettings>('/hr/time-settings/overtime'))
+      .data;
+  }
+
+  async saveOvertimeSettings(settings: OvertimeSettingsInput) {
+    const {
+      enabled,
+      normalHours,
+      workingDayTypeId,
+      restDayTypeId,
+      holidayTypeId,
+    } = settings;
+
+    return (
+      await this.put<OvertimeSettings>('/hr/time-settings/overtime', {
+        enabled,
+        normalHours,
+        workingDayTypeId,
+        restDayTypeId,
+        holidayTypeId,
+      })
+    ).data;
+  }
+
+  /** The week's extra hours, day by day, and the claims they made. */
+  async getTimesheetOvertime(timesheetId: string) {
+    return (
+      await this.get<OvertimeWeek>(`/hr/timesheets/${timesheetId}/overtime`)
+    ).data;
   }
 
   async getSettings() {

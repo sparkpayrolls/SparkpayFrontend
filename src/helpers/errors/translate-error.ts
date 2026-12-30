@@ -130,6 +130,19 @@ const ACCOUNT_ENDPOINTS = /^\/?(payouts\/validate|payments\/resolve-account|empl
 
 /** API messages we know, matched whole and without regard to case. */
 const KNOWN_MESSAGES: [RegExp, string][] = [
+  // M05-11: overtime from time
+  [
+    /^normal hours must be whole quarters of an hour$/,
+    'Enter the normal hours in whole quarters of an hour, such as 7.5 or 8.25.',
+  ],
+  [
+    /^that claim type cannot be used on that kind of day$/,
+    'That overtime type cannot be used on that kind of day. Choose another one.',
+  ],
+  [
+    /^claim type not found$/,
+    'That overtime type is no longer there. Choose another one.',
+  ],
   [
     /^someone is answering this request right now\. try again in a minute\.$/,
     'Someone at SparkPay is answering your request right now. Try again in a minute.',
