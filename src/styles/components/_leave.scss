@@ -1182,3 +1182,64 @@
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
+
+// M04-14: the leave activity, in the approved table
+.leave-activity__tools {
+  align-items: flex-end;
+
+  .leave-activity__employee {
+    flex: 0 1 240px;
+    min-width: 200px;
+
+    // the label stays for screen readers; the box shows "Any employee"
+    .text__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+      min-height: 40px;
+      align-items: center;
+      border-color: var(--field);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--heading);
+    }
+  }
+
+  .leave-activity__date {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 0 1 160px;
+
+    input {
+      height: 40px;
+      border-color: var(--field);
+    }
+  }
+
+  @media screen and (max-width: 599px) {
+    .leave-activity__employee,
+    .leave-activity__date {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+  }
+}
+
+.leave-activity {
+  &__sentence {
+    display: block;
+    color: var(--heading);
+  }
+
+  &__when {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}

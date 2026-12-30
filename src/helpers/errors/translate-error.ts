@@ -513,6 +513,15 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^this employee already has an exit checklist$/,
     'This person already has an exit checklist. Open it from the list.',
   ],
+  // M04-14: leave activity filters
+  [
+    /^person not found$/,
+    'We could not find this person. They may have been removed.',
+  ],
+  [
+    /^from must be on or before to$/,
+    'Choose a start date on or before the end date.',
+  ],
   // M04-13: who approves leave
   [
     /^administrator not found$/,
