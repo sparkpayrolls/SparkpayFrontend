@@ -1,6 +1,8 @@
 import { HttpError } from '../repo/http.error';
 import { HttpRepository } from '../repo/http.repo';
 import {
+  LeaveApprovalSettings,
+  LeaveApprovalSettingsInput,
   LeaveBalance,
   LeaveBalanceChange,
   LeaveBalanceSummary,
@@ -248,6 +250,31 @@ export class LeaveModule extends HttpRepository {
     return (
       await this.get<MissingGenderPerson[]>(
         `/hr/leave/policies/${policyId}/missing-gender`,
+      )
+    ).data;
+  }
+
+  /** M04-13: how many managers approve leave, and the step after HR. */
+  async getApprovalSettings() {
+    return (
+      await this.get<LeaveApprovalSettings>('/hr/leave/approval-settings')
+    ).data;
+  }
+
+  /** The whole form every time; administratorId only for a named admin. */
+  async saveApprovalSettings(settings: LeaveApprovalSettingsInput) {
+    const body: LeaveApprovalSettingsInput = {
+      managerLevels: settings.managerLevels,
+      secondStep: settings.secondStep,
+    };
+    if (settings.secondStep === 'administrator') {
+      body.administratorId = settings.administratorId;
+    }
+
+    return (
+      await this.put<LeaveApprovalSettings>(
+        '/hr/leave/approval-settings',
+        body,
       )
     ).data;
   }

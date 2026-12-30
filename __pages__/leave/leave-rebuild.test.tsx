@@ -57,7 +57,7 @@ import { renderWithStore } from '../../test/render-with-store';
 jest.mock('src/api', () => ({
   $api: {
     employee: { getEmployees: jest.fn() },
-    approvals: { approve: jest.fn(), reject: jest.fn() },
+    approvals: { approve: jest.fn(), reject: jest.fn(), getRequest: jest.fn() },
     employmentProfile: {
       getProfile: jest.fn(),
       updateProfile: jest.fn(),
@@ -126,6 +126,7 @@ jest.mock('@/components/EmploymentProfile/employee-select.component', () => ({
 }));
 
 const api = $api.leave as unknown as Record<string, jest.Mock>;
+const approvalsApi = $api.approvals as unknown as Record<string, jest.Mock>;
 const approvals = $api.approvals as unknown as Record<string, jest.Mock>;
 const profiles = $api.employmentProfile as unknown as Record<string, jest.Mock>;
 const refused = (status: number, message: string) =>
@@ -720,6 +721,55 @@ describe('The review panel (M04-09)', () => {
     expect(screen.getByText('Note from Ada')).toBeInTheDocument();
     expect(screen.getByText('Approved by Bola Adeyemi for Kunle Ojo')).toBeInTheDocument();
     expect(screen.getByText('Line manager, December 29, 2026')).toBeInTheDocument();
+  });
+
+  it('shows a manager passed over and one HR closed, with the reason (M04-13)', async () => {
+    (approvalsApi.getRequest as jest.Mock).mockResolvedValue({
+      steps: [
+        { kind: 'manager', status: 'approved', approver: null, decidedBy: null, decidedAt: null, comment: null, note: null },
+        { kind: 'manager', status: 'skipped', approver: null, decidedBy: null, decidedAt: null, comment: null, note: 'manager_left' },
+        {
+          kind: 'manager',
+          status: 'skipped',
+          approver: { ...kunle, kind: 'employee' },
+          decidedBy: null,
+          decidedAt: null,
+          comment: null,
+          note: 'decided_by_hr',
+        },
+        { kind: 'hr', status: 'pending', approver: null, decidedBy: null, decidedAt: null, comment: null, note: null },
+      ],
+    });
+    render(<LeaveReview requestId="leave-1" canWrite />);
+
+    const passed = await screen.findByRole('listitem', { name: 'Passed over' });
+    expect(passed).toHaveClass('is-skipped');
+    expect(passed).toHaveTextContent('Manager further up');
+    expect(passed).toHaveTextContent(
+      'The next manager up has left, so the next manager up was asked.',
+    );
+    const closed = screen.getByRole('listitem', {
+      name: 'Kunle Ojo did not need to decide',
+    });
+    expect(closed).toHaveTextContent('HR decided this before this manager did.');
+    const items = within(closed.parentElement as HTMLElement).getAllByRole('listitem');
+    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
+      'Ada sent the request',
+      'Approved by Bola Adeyemi for Kunle Ojo',
+      'Passed over',
+      'Kunle Ojo did not need to decide',
+      'Waiting for you',
+    ]);
+  });
+
+  it('keeps the progress as sent when the approval cannot be read', async () => {
+    (approvalsApi.getRequest as jest.Mock).mockRejectedValue(new Error('no'));
+    render(<LeaveReview requestId="leave-1" canWrite />);
+    expect(
+      await screen.findByText('Approved by Bola Adeyemi for Kunle Ojo'),
+    ).toBeInTheDocument();
+    await settle();
+    expect(screen.queryByRole('listitem', { name: 'Passed over' })).toBeNull();
   });
 
   it('needs a message to say no', async () => {
