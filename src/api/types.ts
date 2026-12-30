@@ -1903,7 +1903,10 @@ export type LeaveAllowanceOnRequest = {
   amountKobo: number | null;
   month: string | null;
   year: number | null;
+  /** for the employee: "your" */
   words: string;
+  /** the same sentence for HR: "their". Older servers leave it out. */
+  hrWords?: string;
 };
 
 export type LeaveAllowanceAmountType = 'percent' | 'fixed';

@@ -46,7 +46,7 @@ export const LeaveAllowanceBox = ({
   canSeePay && allowance ? (
     <section aria-label="Leave allowance" className="leave__card">
       <p>
-        <strong>{allowance.words}</strong>
+        <strong>{allowance.hrWords || allowance.words}</strong>
       </p>
       <p className="leave__hint">{ALLOWANCE_STATE[allowance.state] || ''}</p>
     </section>

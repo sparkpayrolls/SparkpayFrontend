@@ -23,6 +23,7 @@ import {
   formFromSettings,
   inputFromForm,
 } from '@/components/Leave/leave-allowance.helpers';
+import { LeaveAllowanceBox } from '@/components/Leave/leave-details.component';
 import { LeaveReview } from '@/components/Leave/leave-review.component';
 import { ApprovalDetails } from '@/components/Approvals/approval-details.component';
 import ActivityPage from '../../pages/leave/activity';
@@ -306,7 +307,29 @@ describe('Who has not had it this year (M04-12, number 9)', () => {
     ...rest,
   });
   const row = async (name: string) =>
-    (await screen.findByText(name)).closest('tr') as HTMLElement;
+    (await screen.findByText(name)).closest('li') as HTMLElement;
+
+  it('fits the modal and a phone: one card a person, amounts kept whole (joint check)', async () => {
+    api.getAllowanceDue.mockResolvedValue(due());
+    renderWithStore(<LeaveAllowanceDuePanel canChange />);
+    const list = await screen.findByRole('list', {
+      name: 'People who have not had leave allowance',
+    });
+    expect(screen.queryByRole('table')).toBeNull();
+    const people = within(list).getAllByRole('listitem');
+    expect(people).toHaveLength(2);
+    const ada = people[0];
+    // name and amount on the first line, never split between ₦ and the number
+    const top = ada.querySelector('.allowance-due__top') as HTMLElement;
+    expect(within(top).getByText('Ada Obi')).toBeInTheDocument();
+    const amount = within(top).getByText(/120,000\.00/);
+    expect(amount.textContent).toBe('₦\u00a0120,000.00');
+    expect(amount).toHaveClass('allowance-due__amount');
+    // status and the buttons below it
+    expect(ada).toHaveTextContent('Full year');
+    expect(within(ada).getByRole('button', { name: 'Pay' })).toBeInTheDocument();
+    expect(within(ada).getByRole('button', { name: 'Skip' })).toBeInTheDocument();
+  });
 
   it('pays one after HR says yes, with the amount', async () => {
     api.getAllowanceDue.mockResolvedValue(due());
@@ -448,6 +471,34 @@ describe('Where leave allowance shows (M04-12)', () => {
     const box = await screen.findByRole('region', { name: 'Leave allowance' });
     expect(box).toHaveTextContent('₦ 120,000 before tax');
     expect(box).toHaveTextContent('Comes with this leave once it is approved');
+  });
+
+  it('says "their", not "your", to HR when the server sends hrWords (joint check)', () => {
+    const allowance = {
+      state: 'expected' as const,
+      amountKobo: 12_000_000,
+      month: '2027-01',
+      year: 2027,
+      words: 'Leave allowance of ₦ 120,000 before tax comes with your January pay',
+      hrWords:
+        'Leave allowance of ₦ 120,000 before tax comes with their January pay',
+    };
+    const { unmount } = render(<LeaveAllowanceBox allowance={allowance} canSeePay />);
+    const box = screen.getByRole('region', { name: 'Leave allowance' });
+    expect(box).toHaveTextContent('comes with their January pay');
+    expect(box).not.toHaveTextContent('your');
+    unmount();
+
+    // an older server sends words alone
+    render(
+      <LeaveAllowanceBox
+        allowance={{ ...allowance, hrWords: undefined }}
+        canSeePay
+      />,
+    );
+    expect(
+      screen.getByRole('region', { name: 'Leave allowance' }),
+    ).toHaveTextContent('comes with your January pay');
   });
 
   it('never shows an amount without pay access, even if one is sent', async () => {

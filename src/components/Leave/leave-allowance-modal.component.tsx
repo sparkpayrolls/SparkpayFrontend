@@ -13,7 +13,6 @@ import { Button } from '../Button/Button.component';
 import {
   Dropdown,
   Pages,
-  SkeletonRows,
   Switch,
   TableMessage,
 } from '../Controls';
@@ -21,8 +20,6 @@ import { money } from '../Exits/final-pay.helpers';
 import { HrNotice } from '../HrPage/hr-page.component';
 import { ModalLayout } from '../Modals/ModalLayout.component';
 import { FormError } from '../Shared/form-error.component';
-import { TableLayout } from '../Table/table-layout.component';
-import { TableV2 } from '../Table/Table.component';
 import {
   AllowanceErrors,
   AllowanceForm,
@@ -38,6 +35,9 @@ import {
   TRIGGER_OPTIONS,
 } from './leave-allowance.helpers';
 import { longDate } from './leave-request.helpers';
+
+/** "₦ 120,000.00" that never breaks between ₦ and the number. */
+const wholeMoney = (kobo: number) => money(kobo).replace('₦ ', '₦\u00a0');
 
 type Access = { canChange: boolean };
 
@@ -354,103 +354,96 @@ export const LeaveAllowanceDuePanel = ({ canChange }: Access) => {
           text={`Everyone on annual leave has had leave allowance for ${due.year}, or it is already in pay.`}
         />
       )}
-      {(loading || !!due?.people.length) && (
-        <TableLayout>
-          <TableV2 aria-busy={loading}>
-            <thead>
-              <tr>
-                <th>Employee</th>
-                <th>Year worked</th>
-                <th>Amount before tax</th>
-                <th>Status</th>
-                {mayDecide && (
-                  <th className="onboarding-table__action">
-                    <span className="sr-only">Pay or skip</span>
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {loading && <SkeletonRows rows={4} columns={mayDecide ? 5 : 4} />}
-              {!loading &&
-                due?.people.map((person) => {
-                  const id = person.employee.id;
-                  const name = personName(person.employee);
-                  const asking = confirming === id;
+      {loading && (
+        <ul aria-busy="true" aria-hidden="true" className="allowance-due">
+          {[0, 1, 2].map((key) => (
+            <li key={key} className="allowance-due__person">
+              <span className="sp-skeleton" />
+              <span className="sp-skeleton" />
+            </li>
+          ))}
+        </ul>
+      )}
+      {!loading && !!due?.people.length && (
+        // one card a person: the modal is too narrow for a table
+        <ul
+          aria-label="People who have not had leave allowance"
+          className="allowance-due"
+        >
+          {due.people.map((person) => {
+            const id = person.employee.id;
+            const name = personName(person.employee);
+            const asking = confirming === id;
 
-                  return (
-                    <tr key={id}>
-                      <td>{name}</td>
-                      <td>{monthsWords(person.months)}</td>
-                      <td>
-                        {person.amountKobo != null
-                          ? money(person.amountKobo)
-                          : '-'}
-                        {person.problemText && (
-                          <span className="onboarding-table__note">
-                            {person.problemText}
-                          </span>
+            return (
+              <li key={id} className="allowance-due__person">
+                <p className="allowance-due__top">
+                  <strong>{name}</strong>
+                  <span className="allowance-due__amount">
+                    {person.amountKobo != null
+                      ? wholeMoney(person.amountKobo)
+                      : '-'}
+                  </span>
+                </p>
+                <p className="allowance-due__note">
+                  {`${monthsWords(person.months)}. ${dueStateLabel(person)}`}
+                </p>
+                {person.problemText && (
+                  <p className="allowance-due__note">{person.problemText}</p>
+                )}
+                {mayDecide && (
+                  <>
+                    {asking ? (
+                      <div className="leave__row-actions">
+                        <span>
+                          {person.amountKobo != null
+                            ? `Pay ${wholeMoney(
+                                person.amountKobo,
+                              )} with the next open payroll?`
+                            : 'Pay it with the next open payroll?'}
+                        </span>
+                        <Button
+                          label="Yes, pay it"
+                          primary
+                          showSpinner={busy === id}
+                          disabled={!!busy}
+                          onClick={() => decide(person, 'pay')}
+                        />
+                        <Button
+                          label="Keep it"
+                          disabled={!!busy}
+                          onClick={() => setConfirming(null)}
+                        />
+                      </div>
+                    ) : (
+                      <div className="leave__row-actions">
+                        <Button
+                          label="Pay"
+                          disabled={!!busy || person.amountKobo == null}
+                          onClick={() => {
+                            setRowError(undefined);
+                            setConfirming(id);
+                          }}
+                        />
+                        {person.state !== 'skipped' && (
+                          <Button
+                            label="Skip"
+                            showSpinner={busy === id}
+                            disabled={!!busy}
+                            onClick={() => decide(person, 'skip')}
+                          />
                         )}
-                      </td>
-                      <td>{dueStateLabel(person)}</td>
-                      {mayDecide && (
-                        <td className="onboarding-table__action">
-                          {asking ? (
-                            <div className="leave__row-actions">
-                              <span>
-                                {person.amountKobo != null
-                                  ? `Pay ${money(
-                                      person.amountKobo,
-                                    )} with the next open payroll?`
-                                  : 'Pay it with the next open payroll?'}
-                              </span>
-                              <Button
-                                label="Yes, pay it"
-                                primary
-                                showSpinner={busy === id}
-                                disabled={!!busy}
-                                onClick={() => decide(person, 'pay')}
-                              />
-                              <Button
-                                label="Keep it"
-                                disabled={!!busy}
-                                onClick={() => setConfirming(null)}
-                              />
-                            </div>
-                          ) : (
-                            <div className="leave__row-actions">
-                              <Button
-                                label="Pay"
-                                disabled={!!busy || person.amountKobo == null}
-                                onClick={() => {
-                                  setRowError(undefined);
-                                  setConfirming(id);
-                                }}
-                              />
-                              {person.state !== 'skipped' && (
-                                <Button
-                                  label="Skip"
-                                  showSpinner={busy === id}
-                                  disabled={!!busy}
-                                  onClick={() => decide(person, 'skip')}
-                                />
-                              )}
-                            </div>
-                          )}
-                          {rowError?.id === id && (
-                            <FormError
-                              error={rowError.error}
-                              title="Not changed"
-                            />
-                          )}
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-            </tbody>
-          </TableV2>
-        </TableLayout>
+                      </div>
+                    )}
+                    {rowError?.id === id && (
+                      <FormError error={rowError.error} title="Not changed" />
+                    )}
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
       {due && !loading && due.total > 0 && (
         <Pages
