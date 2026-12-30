@@ -8,6 +8,7 @@ import { Util } from '../util';
 import { useWalletBalance } from './use-wallet-balance.hook';
 import moment from 'moment';
 import { PayrollProcessor } from '../payroll-processor/payroll-processor';
+import { DEFAULT_SALARY_TRANSFER_DESCRIPTION } from '../salary-transfer-description';
 import { useProcessorData } from './use-create-payroll-page-logic.hook';
 import pick from 'lodash/pick';
 
@@ -25,6 +26,9 @@ export const usePayrollSummaryPageLogic = () => {
     isReady: false,
   });
   const [payItems, setPayItems] = useState<Record<string, boolean>>({});
+  const [salaryTransferDescription, setSalaryTransferDescription] = useState(
+    DEFAULT_SALARY_TRANSFER_DESCRIPTION,
+  );
   const { processorData, loading: loadingPayroll } = useProcessorData(params);
   const [updates, setUpdates] = useState<Record<string, any>>({});
 
@@ -185,6 +189,7 @@ export const usePayrollSummaryPageLogic = () => {
     ...pick(params, ['year', 'proRateMonth', 'cycles', 'currentCycle']),
     employeeIds: params.checked,
     payDate: '',
+    salaryTransferDescription,
   };
   const hack = { payroll }; // This is a hack to get the payroll object in the create payroll form handler
 
@@ -361,6 +366,8 @@ export const usePayrollSummaryPageLogic = () => {
     params,
     initialValues,
     summaryItems,
+    companyName: administrator?.company?.name || '',
+    setSalaryTransferDescription,
     setParams: (vals: Record<string, unknown>) =>
       setParams((p) => ({ ...p, ...vals })),
     getCreatePayrollFormHandler,

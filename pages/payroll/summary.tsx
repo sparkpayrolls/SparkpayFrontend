@@ -13,6 +13,8 @@ import withAuth from 'src/helpers/HOC/withAuth';
 import { useCreatePayrollFormContext } from 'src/helpers/hooks/use-payroll-create-form-context';
 import { usePayrollSummaryPageLogic } from 'src/helpers/hooks/use-payroll-summary-page-logic.hook';
 import { Checkbox } from 'antd';
+import { InputV2 } from '@/components/Input/Input.component';
+import { renderSalaryTransferDescription } from 'src/helpers/salary-transfer-description';
 
 const PayrollSummaryPage: NextPage = () => {
   const {
@@ -26,6 +28,8 @@ const PayrollSummaryPage: NextPage = () => {
     params,
     initialValues,
     summaryItems,
+    companyName,
+    setSalaryTransferDescription,
     getCreatePayrollFormHandler,
     getSaveClickHandler,
     setParams,
@@ -134,6 +138,8 @@ const PayrollSummaryPage: NextPage = () => {
               const {
                 handleSubmit,
                 handleBlur,
+                handleChange,
+                values,
                 errors,
                 touched,
                 isSubmitting,
@@ -186,6 +192,36 @@ const PayrollSummaryPage: NextPage = () => {
                       onBlur={handleBlur}
                       error={(touched.payDate && errors.payDate) || ''}
                     />
+                  </div>
+
+                  <div className="payroll-summary__form__input">
+                    <InputV2
+                      label="Transfer description"
+                      placeholder="Transfer description"
+                      name="salaryTransferDescription"
+                      type="text"
+                      disabled={isSubmitting}
+                      value={values.salaryTransferDescription}
+                      onChange={(event) => {
+                        handleChange(event);
+                        setSalaryTransferDescription(event.target.value);
+                      }}
+                      onBlur={handleBlur}
+                      helper="Use {{companyName}} and {{proRateMonth}}. They are filled in when each employee is paid."
+                      error={
+                        (touched.salaryTransferDescription &&
+                          errors.salaryTransferDescription) ||
+                        ''
+                      }
+                    />
+                    <p className="payroll-summary__form__header__sub-title">
+                      Employees will see:{' '}
+                      {renderSalaryTransferDescription(
+                        values.salaryTransferDescription,
+                        companyName,
+                        params.proRateMonth,
+                      )}
+                    </p>
                   </div>
 
                   <input

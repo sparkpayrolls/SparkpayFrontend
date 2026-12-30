@@ -95,6 +95,10 @@ export const savePayrollValidationSchema = Yup.object().shape({
   payDate: Yup.string().required('pay date is required'),
   proRateMonth: Yup.string().required('select a prorate month'),
   year: Yup.number().required('select a prorate month'),
+  salaryTransferDescription: Yup.string()
+    .trim()
+    .required('transfer description is required')
+    .max(150, 'transfer description must be 150 characters or fewer'),
 });
 export const EmployeeOnboardingValidationSchema = Yup.object().shape({
   country: format.country,
