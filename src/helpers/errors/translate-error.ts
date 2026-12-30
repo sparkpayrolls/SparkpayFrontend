@@ -96,6 +96,16 @@ const APPROVAL_REFUSALS: [RegExp, string][] = [
     /^you are the named approver of a later step/,
     'You are the approver of a later step of this request. Another admin has to decide this one.',
   ],
+  // M04-13: a manager further up is asked only once the one before decides
+  [
+    /^this request is not waiting for you$/,
+    'This request is not waiting for you yet. An earlier step has to be decided first.',
+  ],
+  // deciding twice, or after someone else did
+  [
+    /^this request has already been decided$/,
+    'Someone has already decided this request. Refresh the page to see what was decided.',
+  ],
 ];
 
 const approvalRefusal = (path: string, rawMessage = '') => {
@@ -502,6 +512,28 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
   [
     /^this employee already has an exit checklist$/,
     'This person already has an exit checklist. Open it from the list.',
+  ],
+  // M04-14: leave activity filters
+  [
+    /^person not found$/,
+    'We could not find this person. They may have been removed.',
+  ],
+  [
+    /^from must be on or before to$/,
+    'Choose a start date on or before the end date.',
+  ],
+  // M04-13: who approves leave
+  [
+    /^administrator not found$/,
+    'That administrator is no longer in your organisation. Choose another one.',
+  ],
+  [
+    /^more manager levels are for leave only$/,
+    'More than one manager can approve leave only. Other requests keep one manager.',
+  ],
+  [
+    /^choose an administrator of this organisation$/,
+    'Choose an administrator of your organisation.',
   ],
   [
     /^choose an administrator who can see employees$/,
@@ -927,6 +959,12 @@ export const translateError = (details: ErrorDetails): TranslatedError => {
 
   if (status === 429) {
     return { kind: 'throttled', message: ERROR_TEXT.throttled };
+  }
+
+  // a decision that came too late is about the request, not a loan
+  const lateDecision = status === 409 && approvalRefusal(path, rawMessage);
+  if (lateDecision) {
+    return { kind: 'request', message: lateDecision };
   }
 
   const isBankCheck =

@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { $api } from 'src/api';
 import {
   ApprovalPerson,
+  ApprovalStep,
   LeaveFileView,
   LeaveProgressStep,
   LeaveRequest,
@@ -14,6 +15,7 @@ import { Button } from '../Button/Button.component';
 import { openInNewTab } from '../HrDocument/hr-document.helpers';
 import { FormError } from '../Shared/form-error.component';
 import { ChangeDatesForm } from './change-dates-form.component';
+import { withPassedOver } from './leave-approval.helpers';
 import { CancelLeaveForm, UnpaidPay } from './leave-details.component';
 import {
   daysText,
@@ -149,6 +151,11 @@ export const LeaveReview = ({
     null,
   );
 
+  // M04-13: the approval keeps the steps passed over, with the reason
+  const [approvalSteps, setApprovalSteps] = useState<ApprovalStep[] | null>(
+    null,
+  );
+
   const load = useCallback(async () => {
     setFailure(null);
     try {
@@ -161,6 +168,23 @@ export const LeaveReview = ({
   useEffect(() => {
     load();
   }, [load]);
+
+  const approvalId = request?.approvalId;
+  // asked again once a decision changes the steps
+  const status = request?.status;
+  useEffect(() => {
+    if (!approvalId) return undefined;
+    let current = true;
+    // without it the progress shows as the leave view sends it
+    Promise.resolve()
+      .then(() => $api.approvals.getRequest(approvalId))
+      .then((approval) => current && setApprovalSteps(approval.steps || null))
+      .catch(() => current && setApprovalSteps(null));
+
+    return () => {
+      current = false;
+    };
+  }, [approvalId, status]);
 
   if (failure) {
     return (
@@ -422,7 +446,7 @@ export const LeaveReview = ({
         <div className="leave-review__fact">
           <p className="leave-review__heading">Progress</p>
           <ol className="leave-steps">
-            {request.progress.map((step, index) => (
+            {withPassedOver(request.progress, approvalSteps).map((step, index) => (
               <Step
                 key={`${step.kind} ${index}`}
                 step={step}

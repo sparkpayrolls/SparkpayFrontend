@@ -17,9 +17,9 @@ import {
   approvalTypeLabel,
   formatDate,
   personName,
-  stepKindLabel,
   stepNoteLabel,
   stepDecision,
+  stepRoleLabel,
 } from './approvals.helpers';
 
 /** Amounts are only on the loan, for people who can see payroll. */
@@ -39,8 +39,9 @@ const LoanLink = ({ id }: { id: string }) => {
 /**
  * One request in the Approvals drawer: its steps, and approve or decline
  * (with a required reason) for an admin who can change staff records.
- * A request goes to the line manager, then HR. HR deciding while it waits
- * on the manager is an override: it counts as the HR step.
+ * A request goes to the line manager (for leave, up to three managers),
+ * then HR. HR deciding while it waits on a manager is an override: it
+ * counts as the HR step and closes the manager steps still waiting.
  */
 export const ApprovalDetails = ({
   request,
@@ -129,23 +130,27 @@ export const ApprovalDetails = ({
         <LeaveDetails requestId={request.subjectId} key={request.status} />
       )}
       <ol aria-label="Steps">
-        {request.steps.map((step, index) => (
-          <li key={index}>
-            <p>
-              <strong>{stepKindLabel(step.kind)}</strong>:{' '}
-              {stepDecision(step)}
-            </p>
-            {step.decidedAt && <p>{formatDate(step.decidedAt)}</p>}
-            {step.comment && <p>&ldquo;{step.comment}&rdquo;</p>}
-            {stepNoteLabel(step.note) && <p>{stepNoteLabel(step.note)}</p>}
-          </li>
-        ))}
+        {request.steps.map((step, index) => {
+          const note = stepNoteLabel(step.note, request.steps, index);
+
+          return (
+            <li key={index}>
+              <p>
+                <strong>{stepRoleLabel(request.steps, index)}</strong>:{' '}
+                {stepDecision(step)}
+              </p>
+              {step.decidedAt && <p>{formatDate(step.decidedAt)}</p>}
+              {step.comment && <p>&ldquo;{step.comment}&rdquo;</p>}
+              {note && <p>{note}</p>}
+            </li>
+          );
+        })}
       </ol>
       {pending && canDecide && request.waitingOn === 'manager' && (
         <p>
-          This is waiting on the line manager. Deciding now overrides the
-          manager: your decision counts as the HR step, and the manager is no
-          longer asked.
+          This is waiting on a manager. Deciding now overrides the manager
+          steps still waiting: your decision counts as the HR step, and no
+          manager is asked after it.
         </p>
       )}
       {pending && canDecide && (
