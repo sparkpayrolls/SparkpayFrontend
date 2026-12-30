@@ -396,6 +396,20 @@ describe('Ask HR (M12-01)', () => {
       expect(api.exportTicket).toHaveBeenCalledTimes(1);
     });
 
+    it('prints on white paper, whatever the theme', async () => {
+      api.exportTicket.mockResolvedValue(exported);
+      const page = document.documentElement;
+      page.setAttribute('data-theme', 'dark');
+      show(ExportPage);
+      await screen.findByText('Acme Foods');
+
+      fireEvent(window, new Event('beforeprint'));
+      expect(page).not.toHaveAttribute('data-theme');
+      fireEvent(window, new Event('afterprint'));
+      expect(page).toHaveAttribute('data-theme', 'dark');
+      page.removeAttribute('data-theme');
+    });
+
     it('explains a failure and tries again', async () => {
       api.exportTicket.mockRejectedValueOnce(refused(500));
       api.exportTicket.mockResolvedValue(exported);

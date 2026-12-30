@@ -21,6 +21,27 @@ import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component
 import { FormError } from '@/components/Shared/form-error.component';
 import Logo from '../../../public/svgs/logo.svg';
 
+/** Paper is white: the dark theme is taken off while the browser prints. */
+const usePrintInLight = () =>
+  useEffect(() => {
+    const page = document.documentElement;
+    let theme: string | null = null;
+    const before = () => {
+      theme = page.getAttribute('data-theme');
+      page.removeAttribute('data-theme');
+    };
+    const after = () => {
+      if (theme) page.setAttribute('data-theme', theme);
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
+
 /**
  * One request on paper, without the menu. The browser saves it as a PDF, so a
  * grievance is not sent to an outside service to be turned into one.
@@ -30,6 +51,7 @@ const TicketExportPage: NextPage = () => {
   const id = useRouter().query.id as string | undefined;
   const [request, setRequest] = useState<TicketExport | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
+  usePrintInLight();
 
   const load = useCallback(async () => {
     if (!id) return;
