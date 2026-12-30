@@ -105,7 +105,7 @@ export const TimeReport = ({ report }: { report: Report }) => (
             normalSeconds,
             extraSeconds,
             claims,
-            fewerThanClaimed,
+            hasShortfall,
           }) => (
             <tr key={`${employee?.id} ${week}`}>
               <td>{personName(employee)}</td>
@@ -121,7 +121,7 @@ export const TimeReport = ({ report }: { report: Report }) => (
                         {...OVERTIME_CLAIM_STATUSES[status]}
                       />
                     ))}
-                {fewerThanClaimed && (
+                {hasShortfall && (
                   <span className="onboarding-table__note text__danger">
                     {FEWER_THAN_CLAIMED}
                   </span>

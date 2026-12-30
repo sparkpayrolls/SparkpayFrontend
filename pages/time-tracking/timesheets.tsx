@@ -2,6 +2,7 @@ import { Drawer } from 'antd';
 import Head from 'next/head';
 import Link from 'next/link';
 import type { NextPage } from 'next';
+import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
 import DashboardLayout from '../../src/layouts/dashboard-layout/DashBoardLayout';
 import withAuth from 'src/helpers/HOC/withAuth';
@@ -26,6 +27,10 @@ import { TableLayout } from '@/components/Table/table-layout.component';
 import { TableV2 } from '@/components/Table/Table.component';
 import { TimesheetDetails } from '@/components/TimeTracking/timesheet-details.component';
 import {
+  linkedTimesheet,
+  linkedWeek,
+} from '@/components/TimeTracking/overtime.helpers';
+import {
   addDays,
   dayOf,
   duration,
@@ -47,6 +52,35 @@ const TimesheetsPage: NextPage = () => {
     null,
   );
   const reload = useCallback(() => setVersion((count) => count + 1), []);
+  // M05-11: HR's email links to ?week=<Monday>&timesheet=<id>
+  const { query } = useRouter();
+  const [linked, setLinked] = useState<{ week: string; id?: string } | null>(
+    null,
+  );
+  const [fromLink, setFromLink] = useState(false);
+  const linkWeek = linkedWeek(query.week, dayOf(new Date()));
+  const linkId = linkedTimesheet(query.timesheet);
+
+  useEffect(() => {
+    if (!enabled || !linkWeek) return;
+    let isCurrent = true;
+    // only while overtime is on; a bad or old link is ignored quietly
+    const follow = async () => {
+      try {
+        await $api.timeTracking.getOvertimeSettings();
+      } catch {
+        return;
+      }
+      if (!isCurrent) return;
+      setLinked({ week: linkWeek, id: linkId });
+      setDate(linkWeek);
+    };
+    follow();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [enabled, linkWeek, linkId]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -77,6 +111,23 @@ const TimesheetsPage: NextPage = () => {
   const shown =
     data && data.week <= date && date <= addDays(data.week, 6) ? data : null;
   const isThisWeek = !!shown && dayOf(new Date()) <= addDays(shown.week, 6);
+
+  useEffect(() => {
+    if (!linked || !shown || shown.week !== linked.week) return;
+    const sheet = shown.timesheets.find(
+      ({ id }) => !!linked.id && id === linked.id,
+    );
+    if (sheet) {
+      setFromLink(true);
+      setOpen(sheet);
+    }
+    setLinked(null);
+  }, [linked, shown]);
+
+  const close = () => {
+    setOpen(null);
+    setFromLink(false);
+  };
 
   return (
     <DashboardLayout pageTitle="Weekly timesheets">
@@ -137,7 +188,10 @@ const TimesheetsPage: NextPage = () => {
                             type="button"
                             className="onboarding-link"
                             aria-label={`View ${personName(sheet.employee)}`}
-                            onClick={() => setOpen(sheet)}
+                            onClick={() => {
+                              setFromLink(false);
+                              setOpen(sheet);
+                            }}
                           >
                             View
                           </button>
@@ -167,7 +221,7 @@ const TimesheetsPage: NextPage = () => {
           </HrSection>
           <Drawer
             visible={!!open}
-            onClose={() => setOpen(null)}
+            onClose={close}
             destroyOnClose
             placement="right"
             title={open ? personName(open.employee) : ''}
@@ -176,6 +230,7 @@ const TimesheetsPage: NextPage = () => {
               <TimesheetDetails
                 timesheetId={open.id}
                 onReopened={canEdit ? reload : undefined}
+                focusOvertime={fromLink}
               />
             )}
           </Drawer>

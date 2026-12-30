@@ -1416,10 +1416,14 @@ export type OvertimeDay = {
   /** rounded down to a quarter of an hour */
   extraSeconds: number;
   state: OvertimeDayState;
+  /** what approving now would add on top of what is claimed */
   claimHours: number;
+  /** hours in the day's live claims: waiting, approved or paid */
   claimedHours: number;
+  /** before tax; null for the line manager */
+  claimedAmountKobo: number | null;
   leftOutReason: string | null;
-  /** before tax; null when the viewer may not see amounts */
+  /** before tax, for claimHours; null when the viewer may not see amounts */
   amountKobo: number | null;
   time: {
     entryId: string;
@@ -1435,7 +1439,16 @@ export type OvertimeWeek = {
   status: TimesheetStatus;
   normalHours: number;
   days: OvertimeDay[];
+  /**
+   * Hours in the week's live overtime claims (waiting, approved or paid).
+   * An approved week shows these.
+   */
+  claimedHours: number;
+  /** before tax; null for the line manager */
+  claimedAmountKobo: number | null;
+  /** what approving now would add on top of claimedHours */
   claimHours: number;
+  /** before tax, for claimHours; null when the viewer may not see amounts */
   amountKobo: number | null;
   claims: {
     id: string;
@@ -1444,16 +1457,17 @@ export type OvertimeWeek = {
     amountKobo: number | null;
   }[];
   /**
-   * Days with fewer hours now than an earlier approval claimed. The exact
-   * shape is still to come from the backend; read it with shortfallsOf.
+   * HR view only: days with fewer hours now than their live claims hold.
+   * Empty when none.
    */
   shortfalls?: OvertimeShortfall[];
 };
 
 export type OvertimeShortfall = {
+  /** YYYY-MM-DD */
   date: string;
   claimedHours: number;
-  hoursNow: number;
+  nowHours: number;
 };
 
 export type TimeReport = {
@@ -1489,8 +1503,8 @@ export type TimeReport = {
     normalSeconds: number;
     extraSeconds: number;
     claims: OvertimeClaimStatus[];
-    /** fewer hours now than were claimed; the name may still change */
-    fewerThanClaimed?: boolean;
+    /** fewer hours now than were claimed */
+    hasShortfall: boolean;
   }[];
 };
 

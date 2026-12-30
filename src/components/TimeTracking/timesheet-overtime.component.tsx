@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
 import { OvertimeWeek } from 'src/api/types';
-import { naira } from '../Claims/claim.helpers';
 import { Button } from '../Button/Button.component';
 import { FormError } from '../Shared/form-error.component';
 import { StatusChip } from '../StatusChip/status-chip.component';
@@ -10,22 +9,31 @@ import { TableLayout } from '../Table/table-layout.component';
 import { TableV2 } from '../Table/Table.component';
 import {
   dayStateWords,
+  hoursAndAmount,
   hoursWords,
   HOW_WORDS,
   KIND_WORDS,
   OVERTIME_CLAIM_STATUSES,
-  shortfallsOf,
 } from './overtime.helpers';
+import { naira } from '../Claims/claim.helpers';
 import { HrNotice } from '../HrPage/hr-page.component';
 import { dayLabel, duration } from './timesheet.helpers';
 
 /**
  * M05-11: a week's hours as the approver sees them: worked, normal, extra,
  * where the time came from with the reason, and what each day's extra hours
- * became. Nothing shows while overtime is off for the company.
+ * became. Nothing shows while overtime is off for the company. `focus`
+ * brings it into view once loaded (the link in HR's email).
  */
-export const TimesheetOvertime = ({ timesheetId }: { timesheetId: string }) => {
+export const TimesheetOvertime = ({
+  timesheetId,
+  focus = false,
+}: {
+  timesheetId: string;
+  focus?: boolean;
+}) => {
   const [week, setWeek] = useState<OvertimeWeek | null>(null);
+  const section = useRef<HTMLElement>(null);
   const [off, setOff] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
 
@@ -46,6 +54,11 @@ export const TimesheetOvertime = ({ timesheetId }: { timesheetId: string }) => {
     load();
   }, [load]);
 
+  const loaded = !!week;
+  useEffect(() => {
+    if (focus && loaded) section.current?.scrollIntoView?.({ block: 'start' });
+  }, [focus, loaded]);
+
   if (off) return null;
   if (failure) {
     return (
@@ -60,31 +73,46 @@ export const TimesheetOvertime = ({ timesheetId }: { timesheetId: string }) => {
   const days = week.days.filter(
     (day) => day.workedSeconds > 0 || day.extraSeconds > 0,
   );
-  const showsMoney = week.amountKobo !== null;
+  const shortfalls = week.shortfalls ?? [];
+  const beforeTax = (hours: number, amountKobo: number | null) =>
+    `${hoursAndAmount(hours, amountKobo)}${
+      amountKobo !== null ? ' before tax' : ''
+    }`;
 
   return (
-    <section aria-label="Overtime" className="timesheet flex flex-col gap-2">
+    <section
+      ref={section}
+      aria-label="Overtime"
+      className="timesheet flex flex-col gap-2"
+    >
       <h3 className="timesheet__line">
         <span>Overtime</span>
-        <span>
-          {hoursWords(week.claimHours)}
-          {showsMoney && week.amountKobo !== null
-            ? `, ${naira(week.amountKobo)} before tax`
-            : ''}
-        </span>
       </h3>
+      {/* an approved week shows what it claimed; claimHours is only what approving adds */}
+      {week.claimedHours > 0 && (
+        <p>{`Claimed: ${beforeTax(week.claimedHours, week.claimedAmountKobo)}`}</p>
+      )}
+      {week.claimHours > 0 && (
+        <p>{`Approving this week adds ${beforeTax(
+          week.claimHours,
+          week.amountKobo,
+        )}`}</p>
+      )}
+      {week.claimedHours <= 0 && week.claimHours <= 0 && (
+        <p>No overtime claimed.</p>
+      )}
       <p className="hr-hint">
         {`Normal hours: ${hoursWords(week.normalHours)} a day.`}
       </p>
-      {shortfallsOf(week).length > 0 && (
+      {shortfalls.length > 0 && (
         // HR is told; money is never taken back by itself
         <HrNotice tone="problem">
-          {`Fewer hours than were already claimed: ${shortfallsOf(week)
+          {`Fewer hours than were already claimed: ${shortfalls
             .map(
               (row) =>
                 `${dayLabel(row.date)}, ${hoursWords(
                   row.claimedHours,
-                )} claimed, ${hoursWords(row.hoursNow)} now`,
+                )} claimed, ${hoursWords(row.nowHours)} now`,
             )
             .join('; ')}. Nothing is taken back by itself. Check this with the employee.`}
         </HrNotice>
@@ -135,12 +163,18 @@ export const TimesheetOvertime = ({ timesheetId }: { timesheetId: string }) => {
                   <td>{duration(day.extraSeconds)}</td>
                   <td>
                     <span>{dayStateWords(day)}</span>
+                    {day.claimedHours > 0 && (
+                      <span className="onboarding-table__note">
+                        {`${hoursWords(day.claimedHours)} claimed${
+                          day.claimedAmountKobo !== null
+                            ? `, ${naira(day.claimedAmountKobo)}`
+                            : ''
+                        }`}
+                      </span>
+                    )}
                     {day.claimHours > 0 && (
                       <span className="onboarding-table__note">
-                        {hoursWords(day.claimHours)}
-                        {day.amountKobo !== null
-                          ? `, ${naira(day.amountKobo)}`
-                          : ''}
+                        {hoursAndAmount(day.claimHours, day.amountKobo)}
                       </span>
                     )}
                   </td>

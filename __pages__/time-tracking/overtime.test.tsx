@@ -3,10 +3,7 @@ import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
 import { OvertimeDay, OvertimeSettings, OvertimeWeek, TimeReport } from 'src/api/types';
 import { OvertimeSettingsCard } from '@/components/TimeTracking/overtime-settings.component';
-import {
-  normalHoursProblem,
-  shortfallsOf,
-} from '@/components/TimeTracking/overtime.helpers';
+import { normalHoursProblem } from '@/components/TimeTracking/overtime.helpers';
 import { TimeReport as TimeReportView } from '@/components/TimeTracking/time-report.component';
 import { TimesheetOvertime } from '@/components/TimeTracking/timesheet-overtime.component';
 import { chosen, dropdown, pick, settle } from '../../test/dropdown';
@@ -206,6 +203,7 @@ const day = (rest: Partial<OvertimeDay>): OvertimeDay => ({
   state: 'none',
   claimHours: 0,
   claimedHours: 0,
+  claimedAmountKobo: null,
   leftOutReason: null,
   amountKobo: null,
   time: [],
@@ -265,8 +263,11 @@ const week = (amounts: boolean): OvertimeWeek => ({
       ],
     }),
   ],
+  claimedHours: 0,
+  claimedAmountKobo: amounts ? 0 : null,
   claimHours: 7.5,
   amountKobo: amounts ? 2_578_125 : null,
+  shortfalls: [],
   claims: [
     {
       id: 'claim-1',
@@ -298,7 +299,11 @@ describe('Overtime on the HR timesheet (M05-11)', () => {
     expect(rows[3]).toHaveTextContent('Rest day');
     expect(rows[3]).toHaveTextContent('No name, 5h 00m: Typed by hand. Phone was off');
     // the worked example, to the kobo
-    expect(screen.getByText('7.5 hours, ₦25,781.25 before tax')).toBeInTheDocument();
+    expect(
+      screen.getByText('Approving this week adds 7.5 hours, ₦25,781.25 before tax'),
+    ).toBeInTheDocument();
+    // nothing was claimed yet, so no "0 hours claimed"
+    expect(screen.queryByText(/^Claimed:/)).toBeNull();
     const claims = screen.getByRole('list', { name: 'Overtime claims' });
     expect(claims).toHaveTextContent('Weekday overtime');
     expect(claims).toHaveTextContent('Waiting');
@@ -308,7 +313,7 @@ describe('Overtime on the HR timesheet (M05-11)', () => {
   it('tells HR about days with fewer hours than were claimed (review)', async () => {
     api.getTimesheetOvertime.mockResolvedValue({
       ...week(true),
-      shortfalls: [{ date: '2026-12-16', claimedHours: 2.5, hoursNow: 1 }],
+      shortfalls: [{ date: '2026-12-16', claimedHours: 2.5, nowHours: 1 }],
     });
     render(<TimesheetOvertime timesheetId="sheet-1" />);
     expect(
@@ -318,15 +323,89 @@ describe('Overtime on the HR timesheet (M05-11)', () => {
     ).toBeInTheDocument();
   });
 
-  it('reads the shortfall hours under the other names the backend may use', () => {
+  it('says nothing about shortfalls when there are none', async () => {
+    api.getTimesheetOvertime.mockResolvedValue(week(true));
+    render(<TimesheetOvertime timesheetId="sheet-1" />);
+    await screen.findByRole('table');
+    expect(screen.queryByText(/Fewer hours than were already claimed/)).toBeNull();
+  });
+
+  const approved = (amounts: boolean): OvertimeWeek => {
+    const base = week(amounts);
+
+    return {
+      ...base,
+      status: 'approved',
+      claimHours: 0,
+      amountKobo: amounts ? 0 : null,
+      claimedHours: 7.5,
+      claimedAmountKobo: amounts ? 2_578_125 : null,
+      days: base.days.map((one) =>
+        one.state === 'claim'
+          ? {
+              ...one,
+              state: 'claimed',
+              claimedHours: one.claimHours,
+              claimedAmountKobo: one.amountKobo,
+              claimHours: 0,
+              amountKobo: amounts ? 0 : null,
+            }
+          : one,
+      ),
+      claims: base.claims.map((claim) => ({ ...claim, status: 'approved' })),
+    };
+  };
+
+  it('shows what an approved week claimed, not 0', async () => {
+    api.getTimesheetOvertime.mockResolvedValue(approved(true));
+    render(<TimesheetOvertime timesheetId="sheet-1" />);
+    const table = await screen.findByRole('table');
     expect(
-      shortfallsOf({
-        ...week(true),
-        shortfalls: [
-          { date: '2026-12-16', hoursClaimed: 3, nowHours: 2 } as never,
-        ],
-      }),
-    ).toEqual([{ date: '2026-12-16', claimedHours: 3, hoursNow: 2 }]);
+      screen.getByText('Claimed: 7.5 hours, ₦25,781.25 before tax'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Approving this week adds/)).toBeNull();
+    expect(screen.queryByText(/0 hours/)).toBeNull();
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent('Claimed');
+    expect(rows[0]).toHaveTextContent('2.5 hours claimed, ₦7,031.25');
+    expect(rows[3]).toHaveTextContent('5 hours claimed, ₦18,750');
+  });
+
+  it('shows both what was claimed and what approving adds on top', async () => {
+    const base = approved(true);
+    api.getTimesheetOvertime.mockResolvedValue({
+      ...base,
+      status: 'submitted',
+      claimHours: 1,
+      amountKobo: 281_250,
+    });
+    render(<TimesheetOvertime timesheetId="sheet-1" />);
+    expect(
+      await screen.findByText('Claimed: 7.5 hours, ₦25,781.25 before tax'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Approving this week adds 1 hour, ₦2,812.50 before tax'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the claimed hours without amounts when the server leaves them out', async () => {
+    api.getTimesheetOvertime.mockResolvedValue(approved(false));
+    const { container } = render(<TimesheetOvertime timesheetId="sheet-1" />);
+    await screen.findByRole('table');
+    expect(container.textContent).not.toContain('₦');
+    expect(screen.getByText('Claimed: 7.5 hours')).toBeInTheDocument();
+  });
+
+  it('brings itself into view when opened from the email link', async () => {
+    const scroll = jest.fn();
+    Element.prototype.scrollIntoView = scroll;
+    api.getTimesheetOvertime.mockResolvedValue(week(true));
+    render(<TimesheetOvertime timesheetId="sheet-1" focus />);
+    await screen.findByRole('table');
+    await waitFor(() => expect(scroll).toHaveBeenCalled());
+    expect(scroll.mock.instances[0]).toBe(
+      screen.getByRole('region', { name: 'Overtime' }),
+    );
   });
 
   it('never shows amounts the server leaves out', async () => {
@@ -334,7 +413,7 @@ describe('Overtime on the HR timesheet (M05-11)', () => {
     const { container } = render(<TimesheetOvertime timesheetId="sheet-1" />);
     await screen.findByRole('table');
     expect(container.textContent).not.toContain('₦');
-    expect(screen.getByText('7.5 hours')).toBeInTheDocument();
+    expect(screen.getByText('Approving this week adds 7.5 hours')).toBeInTheDocument();
   });
 
   it('shows nothing while overtime is off, and a plain error otherwise', async () => {
@@ -379,7 +458,15 @@ describe('Overtime in the time report (M05-11)', () => {
               normalSeconds: 115_200,
               extraSeconds: 27_000,
               claims: ['approved'],
-              fewerThanClaimed: true,
+              hasShortfall: true,
+            },
+            {
+              employee: { id: 'ada', firstname: 'Ada', lastname: 'Obi' },
+              week: '2026-12-14',
+              normalSeconds: 115_200,
+              extraSeconds: 3_600,
+              claims: [],
+              hasShortfall: false,
             },
           ],
         }}
@@ -391,6 +478,9 @@ describe('Overtime in the time report (M05-11)', () => {
     expect(row).toHaveTextContent('7h 30m');
     expect(row).toHaveTextContent('Approved');
     expect(row).toHaveTextContent('Fewer hours than were claimed');
+    const other = within(section).getByText('Ada Obi').closest('tr') as HTMLElement;
+    expect(other).toHaveTextContent('No claim');
+    expect(other).not.toHaveTextContent('Fewer hours than were claimed');
     unmount();
 
     render(<TimeReportView report={report} />);

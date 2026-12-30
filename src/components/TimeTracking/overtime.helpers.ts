@@ -1,12 +1,11 @@
 import {
-  OvertimeShortfall,
-  OvertimeWeek,
   OvertimeClaimStatus,
   OvertimeClaimType,
   OvertimeDay,
   OvertimeDayKind,
   OvertimeDayState,
 } from 'src/api/types';
+import { naira } from '../Claims/claim.helpers';
 import { IStatusChip } from '../types';
 
 /** The kinds of day, and the setting that picks each one's type. */
@@ -98,21 +97,32 @@ export const OVERTIME_CLAIM_STATUSES: Record<
 export const hoursWords = (hours: number) =>
   `${Number(hours.toFixed(2))} ${hours === 1 ? 'hour' : 'hours'}`;
 
-/**
- * The shortfalls of a week, whatever the backend ends up calling the hours
- * (M05-11 review). Only this function reads the raw rows.
- */
-export const shortfallsOf = (week: OvertimeWeek): OvertimeShortfall[] =>
-  (week.shortfalls || []).map((row) => {
-    const raw = row as unknown as Record<string, unknown>;
-    const pick = (...keys: string[]) =>
-      Number(keys.map((key) => raw[key]).find((value) => value != null) ?? 0);
+/** "2.5 hours, ₦7,031.25", or "2.5 hours" when the viewer may not see amounts. */
+export const hoursAndAmount = (hours: number, amountKobo: number | null) =>
+  `${hoursWords(hours)}${amountKobo !== null ? `, ${naira(amountKobo)}` : ''}`;
 
-    return {
-      date: String(raw.date ?? ''),
-      claimedHours: pick('claimedHours', 'hoursClaimed', 'claimed'),
-      hoursNow: pick('hoursNow', 'nowHours', 'now'),
-    };
-  });
+/** The email link's week: a Monday, YYYY-MM-DD, not after this week. */
+export const linkedWeek = (value: unknown, today: string) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return undefined;
+  }
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== value ||
+    date.getUTCDay() !== 1 ||
+    value > today
+  ) {
+    return undefined;
+  }
+
+  return value;
+};
+
+/** The email link's timesheet id, when it looks like one. */
+export const linkedTimesheet = (value: unknown) =>
+  typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value)
+    ? value
+    : undefined;
 
 export const FEWER_THAN_CLAIMED = 'Fewer hours than were claimed';

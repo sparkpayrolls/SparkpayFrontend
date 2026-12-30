@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useRouter } from 'next/router';
 import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
@@ -6,6 +6,7 @@ import {
   Administrator,
   ApprovalRequest,
   EmployeeTimesheet,
+  OvertimeWeek,
   User,
 } from 'src/api/types';
 import { config } from 'src/helpers/config';
@@ -19,6 +20,8 @@ jest.mock('src/api', () => ({
       getTimesheets: jest.fn(),
       getTimesheet: jest.fn(),
       reopenTimesheet: jest.fn(),
+      getOvertimeSettings: jest.fn(),
+      getTimesheetOvertime: jest.fn(),
     },
   },
 }));
@@ -208,6 +211,91 @@ describe('Weekly timesheets (M05-09)', () => {
     await waitFor(() =>
       expect(screen.queryByText('Week before')).not.toBeInTheDocument(),
     );
+  });
+
+  describe('the link in the overtime email (M05-11)', () => {
+    const linkTo = (query: Record<string, unknown>) =>
+      (useRouter as jest.Mock).mockReturnValue({
+        pathname: '/time-tracking/timesheets',
+        asPath: '/time-tracking/timesheets',
+        query,
+        push: jest.fn(),
+        replace: jest.fn(),
+        events: { on: jest.fn(), off: jest.fn() },
+      });
+    const overtime: OvertimeWeek = {
+      week: '2026-11-30',
+      status: 'approved',
+      normalHours: 8,
+      days: [],
+      claimedHours: 2.5,
+      claimedAmountKobo: 703_125,
+      claimHours: 0,
+      amountKobo: 0,
+      claims: [],
+      shortfalls: [{ date: '2026-12-02', claimedHours: 2.5, nowHours: 1 }],
+    };
+    const weeksAsked = () =>
+      api.getTimesheets.mock.calls.map(([date]) => date as string);
+    const settle = () =>
+      act(() => new Promise<void>((done) => setTimeout(done, 0)));
+
+    beforeEach(() => {
+      api.getOvertimeSettings.mockResolvedValue({ enabled: true });
+      api.getTimesheetOvertime.mockResolvedValue(overtime);
+    });
+
+    it('opens that week and that timesheet with its overtime', async () => {
+      linkTo({ week: '2026-11-30', timesheet: 'sheet-1' });
+      show();
+      await waitFor(() => expect(weeksAsked()).toContain('2026-11-30'));
+      expect(await screen.findByLabelText('Timesheet')).toBeInTheDocument();
+      expect(api.getTimesheet).toHaveBeenCalledWith('sheet-1');
+      expect(api.getTimesheetOvertime).toHaveBeenCalledWith('sheet-1');
+      expect(
+        await screen.findByText(/Fewer hours than were already claimed/),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Claimed: 2.5 hours, ₦7,031.25 before tax'));
+    });
+
+    it('only opens the week when the timesheet is not in it', async () => {
+      linkTo({ week: '2026-11-30', timesheet: 'sheet-9' });
+      show();
+      await waitFor(() => expect(weeksAsked()).toContain('2026-11-30'));
+      await screen.findByText('Bola Ade');
+      await settle();
+      expect(api.getTimesheet).not.toHaveBeenCalled();
+    });
+
+    it('is ignored while overtime is off', async () => {
+      api.getOvertimeSettings.mockRejectedValue(refused(404, 'Cannot GET'));
+      linkTo({ week: '2026-11-30', timesheet: 'sheet-1' });
+      show();
+      await screen.findByText('Bola Ade');
+      await waitFor(() => expect(api.getOvertimeSettings).toHaveBeenCalled());
+      await settle();
+      expect(weeksAsked()).not.toContain('2026-11-30');
+      expect(api.getTimesheet).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['not a date', { week: 'last-week', timesheet: 'sheet-1' }],
+      ['not a Monday', { week: '2026-12-01', timesheet: 'sheet-1' }],
+      ['no such day', { week: '2026-02-30', timesheet: 'sheet-1' }],
+      ['a week to come', { week: '2099-01-05', timesheet: 'sheet-1' }],
+      ['given twice', { week: ['2026-11-30', '2026-11-23'], timesheet: 'sheet-1' }],
+      ['an odd timesheet', { week: '2026-11-30', timesheet: '../../x' }],
+    ])('ignores a link that is %s, quietly', async (_name, query) => {
+      linkTo(query);
+      show();
+      await screen.findByText('Bola Ade');
+      await settle();
+      expect(api.getTimesheet).not.toHaveBeenCalled();
+      expect(screen.queryByText(/went wrong|not loaded/i)).toBeNull();
+      if (query.timesheet === '../../x') return;
+      expect(weeksAsked()).toHaveLength(1);
+      expect(weeksAsked()).not.toContain('2026-11-30');
+    });
   });
 
   it('shows the hours to whoever decides the request', async () => {

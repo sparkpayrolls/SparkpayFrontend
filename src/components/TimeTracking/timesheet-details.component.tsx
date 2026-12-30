@@ -18,12 +18,15 @@ interface TimesheetDetailsProps {
   timesheetId: string;
   /** set where an approved week may be reopened */
   onReopened?: () => void;
+  /** M05-11: bring the overtime into view (the link in HR's email) */
+  focusOvertime?: boolean;
 }
 
 /** One employee's week, day by day (M05-09). */
 export const TimesheetDetails = ({
   timesheetId,
   onReopened,
+  focusOvertime = false,
 }: TimesheetDetailsProps) => {
   const [sheet, setSheet] = useState<EmployeeTimesheet | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
@@ -105,7 +108,7 @@ export const TimesheetDetails = ({
             </ul>
           </div>
         ))}
-      <TimesheetOvertime timesheetId={timesheetId} />
+      <TimesheetOvertime timesheetId={timesheetId} focus={focusOvertime} />
       {onReopened && sheet.status === 'approved' && (
         <form onSubmit={reopen} className="onboarding-fields">
           <label className="ask-hr__field">
