@@ -73,6 +73,30 @@ describe('every step of a leave request (M04-13)', () => {
     expect(closed.hint).toBe('HR decided this before this manager did.');
   });
 
+  it('shows each passed-over step once, with the reason, when the server sends them too', () => {
+    const fromServer = [
+      shown[0],
+      shown[1],
+      progress('manager', 'Passed over', 'skipped'),
+      shown[2],
+      shown[3],
+    ];
+    const steps = [
+      step({ status: 'approved' }),
+      step({ status: 'skipped', note: 'manager_left' }),
+      step({ kind: 'hr' }),
+    ];
+    const all = withPassedOver(fromServer, steps);
+
+    expect(all.filter((one) => one.status === 'skipped')).toHaveLength(1);
+    expect(all[2]).toEqual(
+      expect.objectContaining({
+        role: 'Manager further up',
+        hint: 'The next manager up has left, so this went to HR.',
+      }),
+    );
+  });
+
   it('keeps the progress as it is when nothing was passed over or it does not fit', () => {
     expect(withPassedOver(shown, [step({}), step({ kind: 'hr' })])).toBe(shown);
     expect(withPassedOver(shown, null)).toBe(shown);

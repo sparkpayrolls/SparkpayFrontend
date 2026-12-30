@@ -100,12 +100,13 @@ const passedOverStep = (
  * with the reason. The leave view leaves them out; the approval keeps them.
  */
 export const withPassedOver = (
-  progress: LeaveProgressStep[],
+  sent: LeaveProgressStep[],
   steps: ApprovalStep[] | null | undefined,
 ): LeaveProgressStep[] => {
-  if (!steps?.some((step) => step.status === 'skipped')) return progress;
-  // the server already sends them
-  if (progress.some((step) => step.status === 'skipped')) return progress;
+  if (!steps?.some((step) => step.status === 'skipped')) return sent;
+  // Newer servers send the passed-over steps too, without the role and
+  // reason this screen gives them: take them out and weave in our own.
+  const progress = sent.filter((step) => step.status !== 'skipped');
 
   const first = progress.filter((step) => step.kind === 'sent');
   const last = progress.filter((step) => step.kind === 'outcome');
