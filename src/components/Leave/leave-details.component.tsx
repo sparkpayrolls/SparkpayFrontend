@@ -21,7 +21,36 @@ interface LeaveDetailsProps {
   showStatus?: boolean;
   canCancel?: boolean;
   onCancelled?: () => void;
+  /** M04-12: Payroll read; the leave allowance shows only then */
+  canSeePay?: boolean;
 }
+
+const ALLOWANCE_STATE: Record<string, string> = {
+  expected: 'Comes with this leave once it is approved',
+  waiting: 'Waiting for a payroll to open',
+  posted: 'In pay',
+  paid: 'Paid',
+};
+
+/**
+ * The leave allowance that comes with this leave (M04-12). The server sends
+ * it only to someone who can see pay; it is shown only to them as well.
+ */
+export const LeaveAllowanceBox = ({
+  allowance,
+  canSeePay,
+}: {
+  allowance?: LeaveRequest['leaveAllowance'];
+  canSeePay?: boolean;
+}) =>
+  canSeePay && allowance ? (
+    <section aria-label="Leave allowance" className="leave__card">
+      <p>
+        <strong>{allowance.words}</strong>
+      </p>
+      <p className="leave__hint">{ALLOWANCE_STATE[allowance.state] || ''}</p>
+    </section>
+  ) : null;
 
 /** What unpaid leave takes off pay, and what HR has to do by hand. */
 export const UnpaidPay = ({ pay }: { pay: NonNullable<LeaveRequest['pay']> }) => (
@@ -119,6 +148,7 @@ export const LeaveDetails = ({
   showStatus,
   canCancel,
   onCancelled,
+  canSeePay = false,
 }: LeaveDetailsProps) => {
   const [request, setRequest] = useState<LeaveRequest | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
@@ -183,6 +213,10 @@ export const LeaveDetails = ({
           </>
         )}
       </dl>
+      <LeaveAllowanceBox
+        allowance={request.leaveAllowance}
+        canSeePay={canSeePay}
+      />
       {request.pay && (request.pay.takenKobo > 0 || request.pay.problem) && (
         <UnpaidPay pay={request.pay} />
       )}

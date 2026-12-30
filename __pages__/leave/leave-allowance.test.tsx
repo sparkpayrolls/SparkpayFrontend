@@ -5,6 +5,7 @@ import { $api } from 'src/api';
 import { HttpError } from 'src/api/repo/http.error';
 import {
   Administrator,
+  ApprovalRequest,
   FinalPay,
   LeaveAllowanceDue,
   LeaveAllowanceSettings,
@@ -23,6 +24,8 @@ import {
   inputFromForm,
 } from '@/components/Leave/leave-allowance.helpers';
 import { LeaveReview } from '@/components/Leave/leave-review.component';
+import { ApprovalDetails } from '@/components/Approvals/approval-details.component';
+import ActivityPage from '../../pages/leave/activity';
 import PoliciesPage from '../../pages/leave/policies';
 import { pick, settle } from '../../test/dropdown';
 import { renderWithStore } from '../../test/render-with-store';
@@ -38,6 +41,8 @@ jest.mock('src/api', () => ({
       getAllowanceDue: jest.fn(),
       decideAllowance: jest.fn(),
       getRequest: jest.fn(),
+      getActivity: jest.fn(),
+      getActivityFilters: jest.fn(),
     },
   },
 }));
@@ -451,6 +456,82 @@ describe('Where leave allowance shows (M04-12)', () => {
     await screen.findByText('Ada Obi');
     expect(screen.queryByRole('region', { name: 'Leave allowance' })).toBeNull();
     expect(container.textContent).not.toContain('120,000');
+  });
+
+  const approval = {
+    id: 'approval-1',
+    type: 'leave',
+    subjectId: 'leave-1',
+    status: 'pending',
+    waitingOn: 'hr',
+    employee: { id: 'emp-1', firstname: 'Ada', lastname: 'Obi' },
+    steps: [],
+    createdAt: '2027-01-02T09:00:00.000Z',
+    updatedAt: '2027-01-02T09:00:00.000Z',
+  } as unknown as ApprovalRequest;
+  const drawer = (groups: [string, 'read' | 'write'][]) =>
+    renderWithStore(
+      <ApprovalDetails request={approval} canDecide={false} onDecided={jest.fn()} />,
+      { user, administrator: withGroups(groups) } as never,
+    );
+
+  it('shows it in the Approvals drawer only with payroll read', async () => {
+    api.getRequest.mockResolvedValue(request);
+    const { unmount } = drawer([['Employee', 'write'], ['Payroll', 'read']]);
+    expect(
+      await screen.findByRole('region', { name: 'Leave allowance' }),
+    ).toHaveTextContent('₦ 120,000 before tax');
+    unmount();
+
+    const { container } = drawer([['Employee', 'write']]);
+    await screen.findByRole('region', { name: 'Leave' });
+    expect(screen.queryByRole('region', { name: 'Leave allowance' })).toBeNull();
+    expect(container.textContent).not.toContain('120,000');
+  });
+
+  const activity = async (groups: [string, 'read' | 'write'][]) => {
+    api.getActivity.mockResolvedValue({
+      lines: [
+        {
+          at: '2027-01-06T09:00:00.000Z',
+          when: '6 January 2027, 10:00',
+          sentence: 'Ada Obi asked for annual leave, 11 to 15 January 2027',
+          action: 'asked',
+          actor: { name: 'Ada Obi', kind: 'employee' },
+          employee: { name: 'Ada Obi' },
+          leaveType: 'Annual leave',
+          dates: { from: '2027-01-11', to: '2027-01-15' },
+          requestId: 'leave-1',
+        },
+      ],
+      total: 1,
+    });
+    api.getActivityFilters.mockResolvedValue({ actions: [], actors: [] });
+    api.getRequest.mockResolvedValue(request);
+    const shown = renderWithStore(<ActivityPage />, {
+      user,
+      administrator: withGroups([['Employee', 'write'], ...groups]),
+    } as never);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Open the request' }),
+    );
+    await screen.findAllByText('Ada Obi');
+    await settle();
+
+    return shown;
+  };
+
+  it('shows it in the Activity drawer only with payroll read', async () => {
+    await activity([['Payroll', 'read']]);
+    expect(
+      await screen.findByRole('region', { name: 'Leave allowance' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps it out of the Activity drawer without payroll read', async () => {
+    const { baseElement } = await activity([]);
+    expect(screen.queryByRole('region', { name: 'Leave allowance' })).toBeNull();
+    expect(baseElement.textContent).not.toContain('120,000');
   });
 
   it('says on final pay whether it was paid this year', () => {

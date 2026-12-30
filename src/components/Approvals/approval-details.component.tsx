@@ -58,6 +58,9 @@ export const ApprovalDetails = ({
   const [missingReason, setMissingReason] = useState(false);
   const [saving, setSaving] = useState(false);
   const pending = request.status === 'pending';
+  const administrator = useAppSelector((state) => state.administrator);
+  // M04-12: the leave allowance is pay
+  const canSeePay = Util.canActivate([['Payroll', 'read']], administrator);
 
   const decide = async (decision: 'approve' | 'reject') => {
     setError(null);
@@ -127,7 +130,11 @@ export const ApprovalDetails = ({
       {request.type === 'claim' && <ClaimDetails claimId={request.subjectId} />}
       {request.type === 'staff_loan' && <LoanLink id={request.subjectId} />}
       {request.type === 'leave' && (
-        <LeaveDetails requestId={request.subjectId} key={request.status} />
+        <LeaveDetails
+          requestId={request.subjectId}
+          key={request.status}
+          canSeePay={canSeePay}
+        />
       )}
       <ol aria-label="Steps">
         {request.steps.map((step, index) => {

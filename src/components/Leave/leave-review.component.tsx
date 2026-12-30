@@ -16,7 +16,11 @@ import { openInNewTab } from '../HrDocument/hr-document.helpers';
 import { FormError } from '../Shared/form-error.component';
 import { ChangeDatesForm } from './change-dates-form.component';
 import { withPassedOver } from './leave-approval.helpers';
-import { CancelLeaveForm, UnpaidPay } from './leave-details.component';
+import {
+  CancelLeaveForm,
+  LeaveAllowanceBox,
+  UnpaidPay,
+} from './leave-details.component';
 import {
   daysText,
   fileSize,
@@ -127,12 +131,6 @@ type Props = {
   canSeePay?: boolean;
 };
 
-const ALLOWANCE_STATE: Record<string, string> = {
-  expected: 'Comes with this leave once it is approved',
-  waiting: 'Waiting for a payroll to open',
-  posted: 'In pay',
-  paid: 'Paid',
-};
 
 /** One leave request, to review or only to see (M04-09). */
 export const LeaveReview = ({
@@ -427,16 +425,10 @@ export const LeaveReview = ({
         </div>
       )}
 
-      {canSeePay && request.leaveAllowance && (
-        <section aria-label="Leave allowance" className="leave__card">
-          <p>
-            <strong>{request.leaveAllowance.words}</strong>
-          </p>
-          <p className="leave__hint">
-            {ALLOWANCE_STATE[request.leaveAllowance.state] || ''}
-          </p>
-        </section>
-      )}
+      <LeaveAllowanceBox
+        allowance={request.leaveAllowance}
+        canSeePay={canSeePay}
+      />
 
       {request.pay && (request.pay.takenKobo > 0 || request.pay.problem) && (
         <UnpaidPay pay={request.pay} />
