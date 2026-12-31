@@ -20,7 +20,12 @@ export const EDUCATION_LEVEL_LABELS: Record<EducationLevel, string> = {
   other: 'Other',
 };
 
-export type DetailRow = { title: string; value: string };
+export type DetailRow = {
+  title: string;
+  value: string;
+  /** two columns on a computer, so a normal email stays on one line */
+  wide?: boolean;
+};
 
 const text = (value: string | null | undefined) =>
   value && value.trim() ? value : NOT_ADDED;
@@ -70,7 +75,11 @@ export const personalRows = (details: PersonalDetails): DetailRow[] => {
       ? { title: 'State of residence', value: text(details.stateOfResidence) }
       : null,
     has(details, 'personalEmail')
-      ? { title: 'Personal email', value: text(details.personalEmail) }
+      ? {
+          title: 'Personal email',
+          value: text(details.personalEmail),
+          wide: true,
+        }
       : null,
   ];
 

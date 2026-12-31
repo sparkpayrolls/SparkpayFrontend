@@ -7,11 +7,23 @@ export interface ISingleDetail {
   title: ReactNode;
   details: ReactNode;
   loading?: boolean;
+  wide?: boolean;
 }
 
-export const SingleDetail = ({ title, details, loading }: ISingleDetail) => {
+export const SingleDetail = ({
+  title,
+  details,
+  loading,
+  wide,
+}: ISingleDetail) => {
   return (
-    <div className="employee-details-section__single-details">
+    <div
+      className={
+        wide
+          ? 'employee-details-section__single-details employee-details-section__single-details--wide'
+          : 'employee-details-section__single-details'
+      }
+    >
       <div>
         <p className="employee-details__employee-details-text">{title}</p>
         <p className="employee-details__employee-details-text-one">

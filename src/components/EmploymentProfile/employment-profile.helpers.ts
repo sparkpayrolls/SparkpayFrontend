@@ -1,3 +1,4 @@
+import { HttpError } from 'src/api/repo/http.error';
 import {
   EmploymentProfile,
   EmploymentProfileImportReport,
@@ -32,6 +33,16 @@ export const IMPORT_TEMPLATE_HEADERS = [
   'employmentType',
   'staffNumber',
 ];
+
+/**
+ * M06-10: the staff number belongs to someone else in the company. The
+ * message goes under the Staff number box, not at the bottom of the form.
+ */
+export const isStaffNumberClash = (error: HttpError) =>
+  error.status === 409 &&
+  /^another employee in this company already has this staff number$/i.test(
+    error.rawMessage || '',
+  );
 
 /** M06-10: the server takes up to 30 characters. */
 export const STAFF_NUMBER_MAX = 30;

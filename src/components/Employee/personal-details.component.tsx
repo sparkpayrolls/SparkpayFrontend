@@ -4,7 +4,11 @@ import { ContactPerson, PersonalDetails } from 'src/api/types';
 import { isFeatureOn } from 'src/helpers/features';
 import { Button } from '../Button/Button.component';
 import { FormError } from '../Shared/form-error.component';
-import { educationRows, personalRows } from './personal-details.helpers';
+import {
+  educationRows,
+  NOT_ADDED,
+  personalRows,
+} from './personal-details.helpers';
 import { SingleDetail } from './single-detail.component';
 
 const contactLine = ({ name, relationship, phone }: ContactPerson) =>
@@ -72,18 +76,18 @@ export const PersonalDetailsSection = ({
           details={
             details.emergencyContact
               ? contactLine(details.emergencyContact)
-              : 'Not added yet'
+              : NOT_ADDED
           }
         />
         <SingleDetail
           title="Next of kin"
           details={
-            details.nextOfKin.map(contactLine).join('; ') || 'Not added yet'
+            details.nextOfKin.map(contactLine).join('; ') || NOT_ADDED
           }
         />
         <SingleDetail
           title="Home address"
-          details={details.address || 'Not added yet'}
+          details={details.address || NOT_ADDED}
         />
       </div>
       {groups.map((rows) => (
@@ -96,6 +100,7 @@ export const PersonalDetailsSection = ({
               key={row.title}
               title={row.title}
               details={row.value}
+              wide={row.wide}
             />
           ))}
         </div>

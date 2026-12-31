@@ -12,6 +12,7 @@ import { EmployeeSelect } from './employee-select.component';
 import {
   EMPLOYMENT_TYPE_OPTIONS,
   EmploymentProfileFormValues,
+  isStaffNumberClash,
   knownStaffNumber,
   personName,
   STAFF_NUMBER_MAX,
@@ -26,6 +27,8 @@ type IEmploymentProfileModal = {
 };
 
 const SAFE_MESSAGE = 'We could not save the details. Please try again.';
+const STAFF_NUMBER_ID = 'profile_staff_number';
+const STAFF_ERROR_ID = 'profile_staff_number_error';
 
 /** Adds or edits one employee's job title, department, manager and more. */
 export const EmploymentProfileModal = NiceModal.create<IEmploymentProfileModal>(
@@ -76,6 +79,12 @@ export const EmploymentProfileForm = ({
     profile ? knownStaffNumber(profile) : '',
   );
   const [loaded, setLoaded] = useState(!profile);
+  // the server's own message when the staff number is taken, shown by its box
+  const [staffError, setStaffError] = useState('');
+
+  useEffect(() => {
+    if (staffError) document.getElementById(STAFF_NUMBER_ID)?.focus();
+  }, [staffError]);
 
   useEffect(() => {
     if (!profile) return undefined;
@@ -108,6 +117,7 @@ export const EmploymentProfileForm = ({
       return;
     }
     setError('');
+    setStaffError('');
     setSaving(true);
     try {
       const payload = {
@@ -128,6 +138,10 @@ export const EmploymentProfileForm = ({
     } catch (err) {
       const httpError = err as HttpError;
       // 400, 404 and 409 carry a plain message written for the employer
+      if (isStaffNumberClash(httpError)) {
+        setStaffError(httpError.message);
+        return;
+      }
       const known = [400, 404, 409].includes(httpError.status);
       setError(known ? httpError.message : SAFE_MESSAGE);
     } finally {
@@ -169,15 +183,31 @@ export const EmploymentProfileForm = ({
         onChange={(e) => set('department')(e.target.value)}
       />
       {staffNumber !== undefined || !loaded ? (
-        <InputV2
-          label="Staff number (optional)"
-          id="profile_staff_number"
-          labelFor="profile_staff_number"
-          maxLength={STAFF_NUMBER_MAX}
-          value={staffNumber || ''}
-          disabled={staffNumber === undefined}
-          onChange={(e) => setStaffNumber(e.target.value)}
-        />
+        <div>
+          <InputV2
+            label="Staff number (optional)"
+            id={STAFF_NUMBER_ID}
+            labelFor={STAFF_NUMBER_ID}
+            maxLength={STAFF_NUMBER_MAX}
+            value={staffNumber || ''}
+            disabled={staffNumber === undefined}
+            error={!!staffError}
+            aria-invalid={staffError ? true : undefined}
+            aria-describedby={staffError ? STAFF_ERROR_ID : undefined}
+            onChange={(e) => {
+              setStaffError('');
+              setStaffNumber(e.target.value);
+            }}
+          />
+          {staffError && (
+            <p
+              id={STAFF_ERROR_ID}
+              className="input-v2--error__error text__text-sm text__danger"
+            >
+              {staffError}
+            </p>
+          )}
+        </div>
       ) : null}
       <EmployeeSelect
         label="Line manager"

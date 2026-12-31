@@ -50,7 +50,7 @@ describe('Personal details of an employee (M06-01)', () => {
     expect(
       screen.getByText('Bola Ade (Brother), 08031234567'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Not added yet')).toBeInTheDocument();
+    expect(screen.getByText('Not added')).toBeInTheDocument();
   });
 
   it('clears them for the next employee', async () => {
@@ -108,7 +108,8 @@ describe('Personal details of an employee (M06-01)', () => {
     expect(screen.getByText('University of Ibadan')).toBeInTheDocument();
     expect(screen.getByText('Fine art')).toBeInTheDocument();
     expect(screen.getByText('December 2020')).toBeInTheDocument();
-    expect(screen.getAllByText('Not added')).toHaveLength(1);
+    // personal email, emergency contact and next of kin
+    expect(screen.getAllByText('Not added')).toHaveLength(3);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /edit/i })).toBeNull();
   });
@@ -132,8 +133,9 @@ describe('Personal details of an employee (M06-01)', () => {
 
     expect(await screen.findByText('Date of birth')).toBeInTheDocument();
     expect(screen.getByText('Highest education')).toBeInTheDocument();
-    // five personal fields and four education fields
-    expect(screen.getAllByText('Not added')).toHaveLength(9);
+    // three older fields, five personal fields and four education fields
+    expect(screen.getAllByText('Not added')).toHaveLength(12);
+    expect(screen.queryByText('Not added yet')).not.toBeInTheDocument();
   });
 
   it('hides what an older server does not send, with no error', async () => {
@@ -157,6 +159,31 @@ describe('Personal details of an employee (M06-01)', () => {
       expect(screen.queryByText(title)).not.toBeInTheDocument();
     }
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.queryByText('Not added')).not.toBeInTheDocument();
+    // only the home address, which this older server sends empty
+    expect(screen.getAllByText('Not added')).toHaveLength(1);
+  });
+
+  it('gives the personal email two columns on a computer (review fix)', async () => {
+    get.mockResolvedValue({
+      address: null,
+      nextOfKin: [],
+      emergencyContact: null,
+      personalEmail: 'ada.obi.personal@example.com',
+      nationality: 'Nigerian',
+    });
+    render(<PersonalDetailsSection employeeId="e-1" />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show personal details' }),
+    );
+    const email = await screen.findByText('ada.obi.personal@example.com');
+
+    expect(
+      email.closest('.employee-details-section__single-details'),
+    ).toHaveClass('employee-details-section__single-details--wide');
+    expect(
+      screen
+        .getByText('Nigerian')
+        .closest('.employee-details-section__single-details'),
+    ).not.toHaveClass('employee-details-section__single-details--wide');
   });
 });

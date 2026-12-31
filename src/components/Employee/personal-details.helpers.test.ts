@@ -57,4 +57,17 @@ describe('personal details for HR (M06-11)', () => {
     expect(personalRows(base)).toEqual([]);
     expect(educationRows(base)).toEqual([]);
   });
+
+  it('marks the personal email as wide, and nothing else', () => {
+    const rows = personalRows({
+      ...base,
+      nationality: 'Nigerian',
+      personalEmail: 'ada@example.com',
+    });
+
+    expect(rows).toEqual([
+      { title: 'Nationality', value: 'Nigerian' },
+      { title: 'Personal email', value: 'ada@example.com', wide: true },
+    ]);
+  });
 });
