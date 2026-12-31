@@ -12,7 +12,10 @@ import { EmployeeSelect } from './employee-select.component';
 import {
   EMPLOYMENT_TYPE_OPTIONS,
   EmploymentProfileFormValues,
+  knownStaffNumber,
   personName,
+  STAFF_NUMBER_MAX,
+  staffNumberPayload,
   toProfilePayload,
 } from './employment-profile.helpers';
 import { Dropdown } from '@/components/Controls';
@@ -67,13 +70,24 @@ export const EmploymentProfileForm = ({
   const [gender, setGender] = useState<Gender | '' | undefined>(
     profile ? undefined : '',
   );
+  // M06-11: the same for the staff number. An older server never sends it,
+  // so the box stays hidden and nothing is sent for it.
+  const [staffNumber, setStaffNumber] = useState<string | undefined>(
+    profile ? knownStaffNumber(profile) : '',
+  );
+  const [loaded, setLoaded] = useState(!profile);
 
   useEffect(() => {
     if (!profile) return undefined;
     let current = true;
     $api.employmentProfile
       .getProfile(profile.id)
-      .then((loaded) => current && setGender(loaded.gender || ''))
+      .then((one) => {
+        if (!current) return;
+        setGender(one.gender || '');
+        setStaffNumber((typed) => typed ?? knownStaffNumber(one));
+        setLoaded(true);
+      })
       .catch(() => {
         // the rest of the form still works; gender stays as it is
       });
@@ -99,6 +113,7 @@ export const EmploymentProfileForm = ({
       const payload = {
         ...toProfilePayload(values),
         ...(gender === undefined ? {} : { gender: gender || null }),
+        ...staffNumberPayload(staffNumber, Boolean(profile)),
       };
       const saved = profile
         ? await $api.employmentProfile.updateProfile(profile.id, payload)
@@ -153,6 +168,17 @@ export const EmploymentProfileForm = ({
         value={values.department}
         onChange={(e) => set('department')(e.target.value)}
       />
+      {staffNumber !== undefined || !loaded ? (
+        <InputV2
+          label="Staff number (optional)"
+          id="profile_staff_number"
+          labelFor="profile_staff_number"
+          maxLength={STAFF_NUMBER_MAX}
+          value={staffNumber || ''}
+          disabled={staffNumber === undefined}
+          onChange={(e) => setStaffNumber(e.target.value)}
+        />
+      ) : null}
       <EmployeeSelect
         label="Line manager"
         allowClear

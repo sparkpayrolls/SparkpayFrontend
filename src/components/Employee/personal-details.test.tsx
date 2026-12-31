@@ -75,4 +75,88 @@ describe('Personal details of an employee (M06-01)', () => {
       await screen.findByText('Personal details not loaded'),
     ).toBeInTheDocument();
   });
+
+  it('shows the new personal details and education, read only (M06-11)', async () => {
+    get.mockResolvedValue({
+      address: '12 Bodija Road, Ibadan',
+      nextOfKin: [],
+      emergencyContact: null,
+      dateOfBirth: '1998-07-14',
+      maritalStatus: 'married',
+      nationality: 'Nigerian',
+      stateOfResidence: 'Oyo',
+      personalEmail: null,
+      education: {
+        level: 'degree_hnd',
+        school: 'University of Ibadan',
+        course: 'Fine art',
+        finishedOn: '2020-12',
+      },
+    });
+    render(<PersonalDetailsSection employeeId="e-1" />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show personal details' }),
+    );
+
+    expect(await screen.findByText('July 14, 1998')).toBeInTheDocument();
+    expect(screen.getByText('Married')).toBeInTheDocument();
+    expect(screen.getByText('Nigerian')).toBeInTheDocument();
+    expect(screen.getByText('State of residence')).toBeInTheDocument();
+    expect(screen.getByText('Oyo')).toBeInTheDocument();
+    expect(screen.getByText('Personal email')).toBeInTheDocument();
+    expect(screen.getByText('Degree or HND')).toBeInTheDocument();
+    expect(screen.getByText('University of Ibadan')).toBeInTheDocument();
+    expect(screen.getByText('Fine art')).toBeInTheDocument();
+    expect(screen.getByText('December 2020')).toBeInTheDocument();
+    expect(screen.getAllByText('Not added')).toHaveLength(1);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit/i })).toBeNull();
+  });
+
+  it('says "Not added" for each empty one, and for no education', async () => {
+    get.mockResolvedValue({
+      address: null,
+      nextOfKin: [],
+      emergencyContact: null,
+      dateOfBirth: null,
+      maritalStatus: null,
+      nationality: null,
+      stateOfResidence: null,
+      personalEmail: null,
+      education: null,
+    });
+    render(<PersonalDetailsSection employeeId="e-1" />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show personal details' }),
+    );
+
+    expect(await screen.findByText('Date of birth')).toBeInTheDocument();
+    expect(screen.getByText('Highest education')).toBeInTheDocument();
+    // five personal fields and four education fields
+    expect(screen.getAllByText('Not added')).toHaveLength(9);
+  });
+
+  it('hides what an older server does not send, with no error', async () => {
+    render(<PersonalDetailsSection employeeId="e-1" />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show personal details' }),
+    );
+    await screen.findByText(/Chioma Obi/);
+
+    for (const title of [
+      'Date of birth',
+      'Marital status',
+      'Nationality',
+      'State of residence',
+      'Personal email',
+      'Highest education',
+      'School',
+      'Course',
+      'Finished',
+    ]) {
+      expect(screen.queryByText(title)).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText('Not added')).not.toBeInTheDocument();
+  });
 });

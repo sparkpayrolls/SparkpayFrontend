@@ -4,6 +4,7 @@ import { ContactPerson, PersonalDetails } from 'src/api/types';
 import { isFeatureOn } from 'src/helpers/features';
 import { Button } from '../Button/Button.component';
 import { FormError } from '../Shared/form-error.component';
+import { educationRows, personalRows } from './personal-details.helpers';
 import { SingleDetail } from './single-detail.component';
 
 const contactLine = ({ name, relationship, phone }: ContactPerson) =>
@@ -40,10 +41,10 @@ export const PersonalDetailsSection = ({
 
   if (!details) {
     return (
-      <section aria-label="Emergency contact and next of kin">
+      <section aria-label="Personal details">
         <p>
-          The employee&rsquo;s address, emergency contact and next of kin. We
-          keep a record of who looks at them.
+          The employee&rsquo;s address, emergency contact, next of kin and other
+          personal details. We keep a record of who looks at them.
         </p>
         <FormError error={error} title="Personal details not loaded" />
         <Button
@@ -56,29 +57,49 @@ export const PersonalDetailsSection = ({
     );
   }
 
+  const groups = [personalRows(details), educationRows(details)].filter(
+    (rows) => rows.length > 0,
+  );
+
   return (
     <section
-      aria-label="Emergency contact and next of kin"
-      className="employee-details__employee-settings-flex"
+      aria-label="Personal details"
+      className="employee-details__personal"
     >
-      <SingleDetail
-        title="Emergency contact"
-        details={
-          details.emergencyContact
-            ? contactLine(details.emergencyContact)
-            : 'Not added yet'
-        }
-      />
-      <SingleDetail
-        title="Next of kin"
-        details={
-          details.nextOfKin.map(contactLine).join('; ') || 'Not added yet'
-        }
-      />
-      <SingleDetail
-        title="Home address"
-        details={details.address || 'Not added yet'}
-      />
+      <div className="employee-details__employee-settings-flex">
+        <SingleDetail
+          title="Emergency contact"
+          details={
+            details.emergencyContact
+              ? contactLine(details.emergencyContact)
+              : 'Not added yet'
+          }
+        />
+        <SingleDetail
+          title="Next of kin"
+          details={
+            details.nextOfKin.map(contactLine).join('; ') || 'Not added yet'
+          }
+        />
+        <SingleDetail
+          title="Home address"
+          details={details.address || 'Not added yet'}
+        />
+      </div>
+      {groups.map((rows) => (
+        <div
+          key={rows[0].title}
+          className="employee-details__employee-settings-flex"
+        >
+          {rows.map((row) => (
+            <SingleDetail
+              key={row.title}
+              title={row.title}
+              details={row.value}
+            />
+          ))}
+        </div>
+      ))}
     </section>
   );
 };

@@ -78,6 +78,16 @@
       grid-template-columns: 1fr 1fr 1fr 1fr;
     }
   }
+  &__personal {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  &__personal &__employee-details-text-one {
+    // long emails and school names wrap on a phone
+    overflow-wrap: anywhere;
+    line-height: 1.4rem;
+  }
   &__employee-details-text {
     font-style: normal;
     font-weight: normal;

@@ -36,6 +36,7 @@ describe('employment profile helpers (F-03)', () => {
       'location',
       'startDate',
       'employmentType',
+      'staffNumber',
     ]);
   });
 

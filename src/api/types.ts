@@ -807,6 +807,8 @@ export type EmploymentProfile = {
   employmentType: EmploymentType | null;
   /** M04-07: only on the single profile, only HR sees it */
   gender?: Gender | null;
+  /** M06-10: set by HR, unique in the company. An older server leaves it out. */
+  staffNumber?: string | null;
 };
 
 export type EmploymentProfileInput = {
@@ -819,6 +821,8 @@ export type EmploymentProfileInput = {
   employmentType?: EmploymentType;
   /** null clears it */
   gender?: Gender | null;
+  /** M06-10: up to 30 characters; null or "" clears it */
+  staffNumber?: string | null;
 };
 
 export type EmploymentProfileImportError = {
@@ -984,10 +988,39 @@ export type ContactPerson = {
   phone: string;
 };
 
+export type MaritalStatus = 'single' | 'married' | 'divorced' | 'widowed';
+
+export type EducationLevel =
+  | 'secondary'
+  | 'ond_nce'
+  | 'degree_hnd'
+  | 'masters'
+  | 'doctorate'
+  | 'professional'
+  | 'other';
+
+/** The employee's highest education, one record (M06-10) */
+export type Education = {
+  level: EducationLevel;
+  school: string | null;
+  course: string | null;
+  /** YYYY-MM */
+  finishedOn: string | null;
+};
+
 export type PersonalDetails = {
   address: string | null;
   nextOfKin: ContactPerson[];
   emergencyContact: ContactPerson | null;
+  // M06-10: only HR and the employee see these. An older server leaves
+  // them out, and then they are not shown at all.
+  /** YYYY-MM-DD */
+  dateOfBirth?: string | null;
+  maritalStatus?: MaritalStatus | null;
+  nationality?: string | null;
+  stateOfResidence?: string | null;
+  personalEmail?: string | null;
+  education?: Education | null;
 };
 
 /** What an employee asked HR to change on their record (M06-02) */
