@@ -89,8 +89,10 @@ const ImportEmploymentProfilesPage: NextPage = () => {
           <p>
             One row per employee. Find each person by employeeEmail or
             employeeId, and their line manager by managerEmail or
-            managerEmployeeId. Dates are YYYY-MM-DD. A blank cell keeps what is
-            already saved. If any row has a problem, nothing is saved.
+            managerEmployeeId. Dates are YYYY-MM-DD. The staffNumber column is
+            optional, up to 30 characters, and no two people may share one. A
+            blank cell keeps what is already saved. If any row has a problem,
+            nothing is saved.
           </p>
           <Button label="Download template" onClick={downloadTemplate} />
           <FileField

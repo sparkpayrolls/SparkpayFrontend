@@ -248,6 +248,11 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
     /^only an approved week can be reopened$/,
     'This week is not approved any more. Refresh the page to see where it stands.',
   ],
+  // M06-11: the staff number HR typed is someone else's
+  [
+    /^another employee in this company already has this staff number$/,
+    'Another employee in this company already has this staff number.',
+  ],
   // M06-09
   [
     /^this document has already been uploaded$/,

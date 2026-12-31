@@ -12,7 +12,11 @@ import { EmployeeSelect } from './employee-select.component';
 import {
   EMPLOYMENT_TYPE_OPTIONS,
   EmploymentProfileFormValues,
+  isStaffNumberClash,
+  knownStaffNumber,
   personName,
+  STAFF_NUMBER_MAX,
+  staffNumberPayload,
   toProfilePayload,
 } from './employment-profile.helpers';
 import { Dropdown } from '@/components/Controls';
@@ -23,6 +27,8 @@ type IEmploymentProfileModal = {
 };
 
 const SAFE_MESSAGE = 'We could not save the details. Please try again.';
+const STAFF_NUMBER_ID = 'profile_staff_number';
+const STAFF_ERROR_ID = 'profile_staff_number_error';
 
 /** Adds or edits one employee's job title, department, manager and more. */
 export const EmploymentProfileModal = NiceModal.create<IEmploymentProfileModal>(
@@ -67,13 +73,30 @@ export const EmploymentProfileForm = ({
   const [gender, setGender] = useState<Gender | '' | undefined>(
     profile ? undefined : '',
   );
+  // M06-11: the same for the staff number. An older server never sends it,
+  // so the box stays hidden and nothing is sent for it.
+  const [staffNumber, setStaffNumber] = useState<string | undefined>(
+    profile ? knownStaffNumber(profile) : '',
+  );
+  const [loaded, setLoaded] = useState(!profile);
+  // the server's own message when the staff number is taken, shown by its box
+  const [staffError, setStaffError] = useState('');
+
+  useEffect(() => {
+    if (staffError) document.getElementById(STAFF_NUMBER_ID)?.focus();
+  }, [staffError]);
 
   useEffect(() => {
     if (!profile) return undefined;
     let current = true;
     $api.employmentProfile
       .getProfile(profile.id)
-      .then((loaded) => current && setGender(loaded.gender || ''))
+      .then((one) => {
+        if (!current) return;
+        setGender(one.gender || '');
+        setStaffNumber((typed) => typed ?? knownStaffNumber(one));
+        setLoaded(true);
+      })
       .catch(() => {
         // the rest of the form still works; gender stays as it is
       });
@@ -94,11 +117,13 @@ export const EmploymentProfileForm = ({
       return;
     }
     setError('');
+    setStaffError('');
     setSaving(true);
     try {
       const payload = {
         ...toProfilePayload(values),
         ...(gender === undefined ? {} : { gender: gender || null }),
+        ...staffNumberPayload(staffNumber, Boolean(profile)),
       };
       const saved = profile
         ? await $api.employmentProfile.updateProfile(profile.id, payload)
@@ -113,6 +138,10 @@ export const EmploymentProfileForm = ({
     } catch (err) {
       const httpError = err as HttpError;
       // 400, 404 and 409 carry a plain message written for the employer
+      if (isStaffNumberClash(httpError)) {
+        setStaffError(httpError.message);
+        return;
+      }
       const known = [400, 404, 409].includes(httpError.status);
       setError(known ? httpError.message : SAFE_MESSAGE);
     } finally {
@@ -153,6 +182,33 @@ export const EmploymentProfileForm = ({
         value={values.department}
         onChange={(e) => set('department')(e.target.value)}
       />
+      {staffNumber !== undefined || !loaded ? (
+        <div>
+          <InputV2
+            label="Staff number (optional)"
+            id={STAFF_NUMBER_ID}
+            labelFor={STAFF_NUMBER_ID}
+            maxLength={STAFF_NUMBER_MAX}
+            value={staffNumber || ''}
+            disabled={staffNumber === undefined}
+            error={!!staffError}
+            aria-invalid={staffError ? true : undefined}
+            aria-describedby={staffError ? STAFF_ERROR_ID : undefined}
+            onChange={(e) => {
+              setStaffError('');
+              setStaffNumber(e.target.value);
+            }}
+          />
+          {staffError && (
+            <p
+              id={STAFF_ERROR_ID}
+              className="input-v2--error__error text__text-sm text__danger"
+            >
+              {staffError}
+            </p>
+          )}
+        </div>
+      ) : null}
       <EmployeeSelect
         label="Line manager"
         allowClear
