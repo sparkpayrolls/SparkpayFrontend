@@ -475,7 +475,10 @@ describe('Leave balances page', () => {
     show(<BalancesPage />, 'read');
     const row = await screen.findByRole('row', { name: /Tobi Test/ });
     expect(row).toHaveTextContent('16.5 of 23');
-    expect(row).toHaveTextContent('6.5');
+    // 6.5 in all, 4.5 of them booked: each day is in one column only
+    const cells = within(row).getAllByRole('cell');
+    expect(cells[2]).toHaveTextContent(/^2$/);
+    expect(cells[3]).toHaveTextContent(/^4.5$/);
     expect(
       screen.queryByRole('button', { name: /^Adjust/ }),
     ).not.toBeInTheDocument();

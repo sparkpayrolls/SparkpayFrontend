@@ -46,6 +46,14 @@ const thisYear = () => Number(dayOf(new Date()).slice(0, 4));
 
 type View = 'loading' | 'ready' | 'failed' | 'off';
 
+/**
+ * The server's `used` also counts leave that is booked and not yet taken,
+ * and Booked has its own column, so those days are taken off here. Without
+ * this the same days show twice.
+ */
+const takenDays = ({ used, booked }: { used: number; booked: number }) =>
+  Math.max(0, used - booked);
+
 /** "3 of 20", with the days left in bold. */
 const LeftOf = ({ left, total }: { left: number; total: number }) => (
   <span className="leave-balances__left">
@@ -164,9 +172,10 @@ const AllLeaveTypes = ({
             </thead>
             <tbody>
               {items.map((item) => {
+                const taken = takenDays(item);
                 const share =
                   item.total > 0
-                    ? Math.min(100, Math.max(0, (item.used / item.total) * 100))
+                    ? Math.min(100, Math.max(0, (taken / item.total) * 100))
                     : 0;
 
                 return (
@@ -177,11 +186,11 @@ const AllLeaveTypes = ({
                     </td>
                     <td>
                       <span className="leave-balances__used">
-                        <span>{item.used}</span>
+                        <span>{taken}</span>
                         <span
                           className="leave-balance__bar"
                           role="img"
-                          aria-label={`${item.used} used of ${item.total}`}
+                          aria-label={`${taken} used of ${item.total}`}
                         >
                           <span style={{ width: `${share}%` }} />
                         </span>
@@ -538,7 +547,7 @@ const LeaveBalancesPage: NextPage = () => {
                             <td>
                               <LeftOf left={row.left} total={row.total} />
                             </td>
-                            <td>{row.used}</td>
+                            <td>{takenDays(row)}</td>
                             <td>{row.booked}</td>
                             <td>{row.carriedOver}</td>
                             {showsValue && (
