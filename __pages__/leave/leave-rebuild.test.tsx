@@ -715,6 +715,25 @@ describe('The review panel (M04-09)', () => {
     expect(screen.getByText('Line manager, December 29, 2026')).toBeInTheDocument();
   });
 
+  it('names who recorded it, never that the employee sent it (chore-leave-polish)', async () => {
+    api.getRequest.mockResolvedValue({
+      ...annual,
+      onBehalf: true,
+      recordedBy: { name: 'Tola Obi', role: 'hr' },
+      progress: [
+        { ...annual.progress![0], label: 'Recorded by Tola Obi (HR)' },
+        ...annual.progress!.slice(1),
+      ],
+    });
+    render(<LeaveReview requestId="leave-1" canWrite />);
+    expect(await screen.findByText('Note from Tola Obi')).toBeInTheDocument();
+    expect(
+      screen.getByRole('listitem', { name: 'Recorded by Tola Obi (HR)' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Note from Ada')).toBeNull();
+    expect(screen.queryByText(/sent the request/)).toBeNull();
+  });
+
   it('shows a manager passed over and one HR closed, with the reason (M04-13)', async () => {
     (approvalsApi.getRequest as jest.Mock).mockResolvedValue({
       steps: [

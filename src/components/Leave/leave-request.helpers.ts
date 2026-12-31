@@ -1,4 +1,10 @@
-import { LeaveDates, LeavePhase, LeaveRequestStatus } from 'src/api/types';
+import {
+  LeaveDates,
+  LeavePhase,
+  LeaveRecordedBy,
+  LeaveRequest,
+  LeaveRequestStatus,
+} from 'src/api/types';
 import { addDays, dayLabel, dayOf } from '../TimeTracking/timesheet.helpers';
 import { IStatusChip } from '../types';
 
@@ -184,3 +190,15 @@ export const saveBase64 = ({
 /** Days and words: "1 day", "2.5 days". */
 export const countDays = (days: number) =>
   `${days} ${days === 1 ? 'day' : 'days'}`;
+
+/** chore-leave-polish: "Tola Obi (HR)", for leave someone recorded. */
+export const recordedByText = (by: LeaveRecordedBy | null | undefined) =>
+  by ? `${by.name} (${by.role === 'hr' ? 'HR' : 'manager'})` : null;
+
+/** Whose note it is: whoever recorded it, or the employee. */
+export const noteFrom = (
+  request: Pick<LeaveRequest, 'recordedBy' | 'employee'>,
+) =>
+  `Note from ${
+    request.recordedBy?.name || request.employee?.firstname || 'them'
+  }`;

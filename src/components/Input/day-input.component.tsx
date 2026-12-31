@@ -15,6 +15,8 @@ type IDayInput = {
   /** The first and last day that can be chosen. */
   min?: string;
   max?: string;
+  /** What the empty box says; "Choose a date" when not given. */
+  placeholder?: string;
   'aria-label'?: string;
   'aria-describedby'?: string;
   onFocus?(): void;
@@ -33,6 +35,7 @@ export const DayInput = ({
   onFocus,
   onBlur,
   onChange,
+  placeholder = 'Choose a date',
   ...input
 }: IDayInput) => {
   const [isUnread, setIsUnread] = useState(false);
@@ -59,7 +62,7 @@ export const DayInput = ({
         dropdownClassName="day-input__calendar"
         locale={locale}
         format={DAY_FORMAT}
-        placeholder="Choose a date"
+        placeholder={placeholder}
         showToday={false}
         allowClear={!required}
         value={toMoment(value)}

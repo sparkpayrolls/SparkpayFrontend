@@ -548,6 +548,21 @@
   text-align: center;
 }
 
+// chore-leave-polish: on a phone the headings wrap, so the policies table
+// fits its box (it was 364px in 350) and never scrolls sideways
+@media screen and (max-width: 599px) {
+  .leave-policies.table {
+    th {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .leave-table__more {
+      width: auto;
+    }
+  }
+}
+
 .leave-table__notice {
   display: block;
   margin-top: 0.25rem;
@@ -1184,7 +1199,8 @@
 }
 
 // M04-14: the leave activity, in the approved table
-.leave-activity__tools {
+// with .leave-tools, so it outweighs the new look's 44px boxes
+.leave-tools.leave-activity__tools {
   align-items: flex-end;
 
   .leave-activity__employee {
@@ -1202,25 +1218,58 @@
     }
 
     .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+      height: 40px;
       min-height: 40px;
       align-items: center;
       border-color: var(--field);
       border-radius: 4px;
       background: var(--surface);
       color: var(--heading);
+
+      .ant-select-selection-item,
+      .ant-select-selection-placeholder {
+        line-height: 38px;
+      }
+
+      .ant-select-selection-search-input {
+        height: 38px;
+      }
     }
   }
 
+  // chore-leave-polish: our date picker, as tall as the other filters
   .leave-activity__date {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 0 1 160px;
+    flex: 0 1 190px;
+    min-width: 160px;
 
-    input {
+    .day-input__box.ant-picker {
       height: 40px;
+      min-height: 40px;
       border-color: var(--field);
+      background: var(--surface);
+
+      &:hover,
+      &.ant-picker-focused {
+        border-color: var(--focus);
+      }
+
+      .ant-picker-input > input {
+        font-size: 15px;
+      }
     }
+
+    .day-input__box--error.ant-picker {
+      border-color: var(--error-text);
+    }
+
+    .ant-picker-clear {
+      background: var(--surface);
+    }
+  }
+
+  // every filter is 40px, the toolbar size
+  .sp-dropdown__button {
+    height: 40px;
   }
 
   @media screen and (max-width: 599px) {
@@ -1241,6 +1290,110 @@
   &__when {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+
+  // "By" only shows on a phone, where the cells stack
+  &__by {
+    display: none;
+  }
+}
+
+// under .onboarding, so it outweighs the new look's phone table padding
+.onboarding .table.leave-activity {
+  // chore-leave-polish: on a phone each event is one card: the sentence,
+  // then when and who did it. Nothing scrolls sideways.
+  @media screen and (max-width: 599px) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    tbody {
+      display: block;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 8px;
+      row-gap: 4px;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    tbody td {
+      display: block;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+
+    tbody td:first-child {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .leave-activity__when {
+      grid-column: 1;
+      grid-row: 2;
+      white-space: normal;
+      font-size: 0.875rem;
+      color: var(--text);
+    }
+
+    .leave-activity__who {
+      grid-column: 1;
+      grid-row: 3;
+      font-size: 0.875rem;
+      color: var(--text);
+    }
+
+    .leave-activity__by {
+      display: inline;
+    }
+
+    tbody td.onboarding-table__action {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      align-self: center;
+      width: auto;
+    }
+  }
+}
+
+// chore-leave-polish: a typed box drawn like the form dropdowns beside it
+// (52px, canvas, a line-strong edge), so it shows in light and dark
+.leave__field input.leave__box {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--canvas);
+  color: var(--heading);
+  font-size: 16px;
+  font-weight: 400;
+
+  &:hover {
+    border-color: var(--text);
+  }
+
+  &:focus {
+    border-color: var(--focus);
+    outline: 0;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--error-text);
   }
 }
 

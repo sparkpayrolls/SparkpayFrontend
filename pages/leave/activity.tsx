@@ -23,6 +23,7 @@ import {
   TableMessage,
 } from '@/components/Controls';
 import { EmployeeSelect } from '@/components/EmploymentProfile/employee-select.component';
+import { DayInput } from '@/components/Input/day-input.component';
 import { FeatureOff } from '@/components/EmploymentProfile/feature-off.component';
 import { LeaveFrame } from '@/components/HrPage/hr-page.component';
 import { LeaveReview } from '@/components/Leave/leave-review.component';
@@ -218,28 +219,32 @@ const LeaveActivityPage: NextPage = () => {
                   onChange={filterBy('action')}
                   alignRight
                 />
-                <label className="leave__field leave-activity__date">
-                  From
-                  <input
-                    type="date"
+                <div className="leave-activity__date">
+                  <label htmlFor="leave-activity-from" className="sr-only">
+                    From
+                  </label>
+                  <DayInput
+                    id="leave-activity-from"
+                    placeholder="From"
                     value={filters.from}
-                    max={filters.to || undefined}
-                    onChange={(event) => filterBy('from')(event.target.value)}
+                    onChange={filterBy('from')}
                   />
-                </label>
-                <label className="leave__field leave-activity__date">
-                  To
-                  <input
-                    type="date"
+                </div>
+                <div className="leave-activity__date">
+                  <label htmlFor="leave-activity-to" className="sr-only">
+                    To
+                  </label>
+                  <DayInput
+                    id="leave-activity-to"
+                    placeholder="To"
                     value={filters.to}
-                    min={filters.from || undefined}
-                    aria-invalid={datesWrong}
+                    hasProblem={datesWrong}
                     aria-describedby={
                       datesWrong ? 'leave-activity-dates' : undefined
                     }
-                    onChange={(event) => filterBy('to')(event.target.value)}
+                    onChange={filterBy('to')}
                   />
-                </label>
+                </div>
               </div>
               {datesWrong && (
                 <p
@@ -318,7 +323,10 @@ const LeaveActivityPage: NextPage = () => {
                                 </span>
                               )}
                             </td>
-                            <td>{line.actor.name}</td>
+                            <td className="leave-activity__who">
+                              <span className="leave-activity__by">By </span>
+                              {line.actor.name}
+                            </td>
                             <td className="leave-activity__when">
                               <time dateTime={line.at}>{line.when}</time>
                             </td>

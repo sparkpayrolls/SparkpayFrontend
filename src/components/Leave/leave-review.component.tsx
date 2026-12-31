@@ -28,6 +28,7 @@ import {
   LEAVE_PHASES,
   longDate,
   longDay,
+  noteFrom,
   phaseOf,
 } from './leave-request.helpers';
 
@@ -356,7 +357,7 @@ export const LeaveReview = ({
 
       {request.note && (
         <div className="leave-review__fact">
-          <p className="leave-review__heading">{`Note from ${firstName}`}</p>
+          <p className="leave-review__heading">{noteFrom(request)}</p>
           <p>{request.note}</p>
         </div>
       )}

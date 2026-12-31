@@ -13,6 +13,7 @@ import {
   LEAVE_STATUSES,
   monthLabel,
   naira,
+  recordedByText,
 } from './leave-request.helpers';
 
 interface LeaveDetailsProps {
@@ -198,6 +199,12 @@ export const LeaveDetails = ({
             </dd>
             <dt>{request.onBehalf ? 'Recorded' : 'Asked for'}</dt>
             <dd>{formatDate(request.createdAt)}</dd>
+            {request.recordedBy && (
+              <>
+                <dt>Recorded by</dt>
+                <dd>{recordedByText(request.recordedBy)}</dd>
+              </>
+            )}
           </>
         )}
         {request.note && (

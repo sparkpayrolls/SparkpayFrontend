@@ -1981,6 +1981,8 @@ export type LeaveAllowanceDecision = {
   problemText: string | null;
 };
 
+export type LeaveRecordedBy = { name: string; role: 'hr' | 'manager' };
+
 export type LeaveRequest = LeaveDates & {
   id: string;
   policyId: string;
@@ -1991,6 +1993,11 @@ export type LeaveRequest = LeaveDates & {
   note: string | null;
   status: LeaveRequestStatus;
   onBehalf: boolean;
+  /**
+   * chore-leave-polish: who recorded it for the employee; null when they
+   * sent it themselves. Older servers leave it out.
+   */
+  recordedBy?: LeaveRecordedBy | null;
   comment: string | null;
   decidedAt: string | null;
   createdAt: string;
