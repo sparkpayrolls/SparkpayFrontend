@@ -380,7 +380,7 @@ const LeavePoliciesPage: NextPage = () => {
               </section>
             )}
             <TableLayout>
-              <TableV2 loading={loading}>
+              <TableV2 loading={loading} className="leave-policies">
                 <thead>
                   <tr>
                     <th>Policy</th>

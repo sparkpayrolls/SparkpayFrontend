@@ -214,6 +214,16 @@ describe('Leave allowance setting (M04-12)', () => {
     await settle();
   });
 
+  it('draws the percent and working days boxes like the other form boxes (chore-leave-polish)', async () => {
+    api.getAllowanceSettings.mockResolvedValue(settings({ enabled: true }));
+    panel();
+    const percent = await screen.findByLabelText(/Percent of yearly basic pay/);
+    expect(percent).toHaveClass('leave__box');
+    expect(screen.getByLabelText(/Working days of leave, at least/)).toHaveClass(
+      'leave__box',
+    );
+  });
+
   it('warns about people with no basic pay when it is a percent', async () => {
     api.getAllowanceSettings.mockResolvedValue(
       settings({ enabled: true, peopleWithoutBasic: 3 }),

@@ -145,6 +145,32 @@ describe('Leave activity (M04-14)', () => {
     expect(document.querySelector('select')).toBeNull();
   });
 
+  it('uses our date picker for From and To, never the browser one (chore-leave-polish)', async () => {
+    show();
+    await screen.findByText('1 event', { selector: '.leave-tools__count' });
+    expect(document.querySelector('input[type="date"]')).toBeNull();
+    const from = screen.getByLabelText('From');
+    const to = screen.getByLabelText('To');
+    expect(from.closest('.day-input')).not.toBeNull();
+    expect(to.closest('.day-input')).not.toBeNull();
+    expect(from).toHaveAttribute('placeholder', 'From');
+    expect(to).toHaveAttribute('placeholder', 'To');
+    fireEvent.change(from, { target: { value: 'January 4, 2027' } });
+    await waitFor(() => expect(lastQuery().from).toBe('2027-01-04'));
+    expect(from).toHaveValue('January 4, 2027');
+  });
+
+  it('says who did it in words a phone card can stand alone with', async () => {
+    show();
+    const sentence = await screen.findByText(
+      "Kunle Ojo approved Ada Obi's annual leave, 11 to 15 January 2027",
+    );
+    const row = sentence.closest('tr') as HTMLElement;
+    expect(row.querySelector('.leave-activity__who')).toHaveTextContent(
+      'By Kunle Ojo',
+    );
+  });
+
   it('sends each filter, and starts again at page 1', async () => {
     api.getActivity.mockResolvedValue({ lines: [line()], total: 60 });
     show();

@@ -162,6 +162,7 @@ export const LeaveAllowancePanel = ({ canChange }: Access) => {
       {label}
       {hint && <span className="leave__hint">{hint}</span>}
       <input
+        className="leave__box"
         name={key}
         inputMode={key === 'minWorkingDays' ? 'numeric' : 'decimal'}
         value={form[key]}
